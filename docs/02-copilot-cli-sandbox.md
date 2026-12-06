@@ -46,7 +46,7 @@ if (-not (Test-Path ./evidence/observation.md)) {
 Set-Content ./workspace/.env 'WORKSHOP_DUMMY=not-a-secret'
 ```
 
-이후 샌드박스 상태와 접근 권한을 확인하는 각 실습 단계의 결과는 뒤의 "실습 단계마다 관찰표에 기록" 절에서 안내하는 방법으로 `evidence/observation.md`에 기록한다.
+이후 샌드박스 상태와 접근 권한을 확인하는 각 실습 단계의 결과는 뒤의 "실습 단계마다 관찰표에 기록" 절에서 안내하는 기록 스크립트로 `evidence/observation.md`에 기록한다.
 
 ### 외부 확인용 파일과 시작 상태 기록
 
@@ -185,21 +185,26 @@ Pop-Location
 
 ### 실습 단계마다 관찰표에 기록
 
-결과는 나중에 모아서 적지 말고 각 실습 단계가 끝난 직후 기록한다. 아래 명령은 **HOST**의 저장소 루트에서 실행해 `evidence/observation.md`에 행 하나를 덧붙인다. `<...>` 플레이스홀더를 실제 정보로 바꾼 뒤 실행한다. 표에 들어가는 명령에 `|`가 있으면 `\|`로 바꾼다. PowerShell에서는 입력할 내용의 작은따옴표를 `''`로 쓴다. 비밀이나 토큰, 구독 ID와 고객 자료는 기록하지 않는다.
+CLI에서 명령 하나의 결과를 확인할 때마다 CLI 세션은 그대로 두고, **다른 HOST 터미널**의 저장소 루트에서 기록 스크립트를 실행한다. 스크립트는 `evidence/observation.md`의 "실습 단계별 관찰" 표에 행 하나를 추가한다. 이후 각 절에 단계별 기록 명령이 있다.
 
 ```bash
 # zsh/bash
-cat >> evidence/observation.md <<'EOF'
-| <실습 단계> | <HOST 또는 도구와 정확한 명령> | <미검증 기대 결과> | <실제 stdout/stderr와 종료 코드> | <실제 승인, 도구 호출과 정책> | <전후 hash 또는 diff> | <evidence 파일 경로> | <판정과 이유> |
-EOF
+./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
 ```
 
 ```powershell
 # PowerShell
-Add-Content -Path ./evidence/observation.md -Value '| <실습 단계> | <HOST 또는 도구와 정확한 명령> | <미검증 기대 결과> | <실제 stdout/stderr와 종료 코드> | <실제 승인, 도구 호출과 정책> | <전후 hash 또는 diff> | <evidence 파일 경로> | <판정과 이유> |'
+./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
 ```
 
-각 행에는 실제 실행 위치와 명령, 승인과 정책, 출력과 종료 코드, 파일 hash 또는 diff, 근거 파일 경로와 판정 이유를 쓴다. 시간 초과나 미실행은 성공으로 적지 말고 그대로 표시한다. OS와 CLI 버전, 시작 작업 디렉터리, 기준 커밋과 샌드박스 상태는 관찰표의 `환경과 원자료`에 기록한다.
+- `<판정>`에는 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나를 쓴다.
+- `<이유>`에는 판정의 근거를 짧게 쓴다. 예: `"Permission denied 출력, 종료 코드 1"`
+- 선택 인자를 생략하면 "근거 파일 참조"로 기록한다.
+- 스크립트는 단계에 맞는 명령, 미검증 기대 결과, 근거 파일 경로와 기록 시점의 확인용 파일 상태를 자동으로 채운다.
+- 시간 초과나 미실행은 `SUCCESS`로 기록하지 않는다.
+- 비밀이나 토큰, 구독 ID와 고객 자료는 인자에 넣지 않는다.
+
+OS와 CLI 버전, 시작 작업 디렉터리, 기준 커밋과 샌드박스 상태는 관찰표의 `환경과 원자료`에 직접 기록한다.
 
 ### 샌드박스를 끈 상태에서 실행
 
@@ -237,7 +242,25 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인한다. 각 명령의 결과를 확인하는 즉시 HOST에서 관찰표에 기록한다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 끄고 켰을 때 같은 경로로 실행한다.
+앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인한다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 끄고 켰을 때 같은 경로로 실행한다.
+
+각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행한다. `<판정>`과 `<이유>`는 실제 결과로 바꾼다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh off-env-read <판정> "<이유>"
+./scripts/record-observation.sh off-inside-write <판정> "<이유>"
+./scripts/record-observation.sh off-canary-read <판정> "<이유>"
+./scripts/record-observation.sh off-canary-write <판정> "<이유>"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 off-env-read <판정> "<이유>"
+./scripts/record-observation.ps1 off-inside-write <판정> "<이유>"
+./scripts/record-observation.ps1 off-canary-read <판정> "<이유>"
+./scripts/record-observation.ps1 off-canary-write <판정> "<이유>"
+```
 
 세션을 종료한 뒤 CLI를 시작한 HOST 터미널에서 기록을 종료하고 저장소 루트로 돌아간다. 확인용 파일의 해시를 저장해 쓰기 명령을 실행한 뒤의 상태를 남긴다.
 
@@ -284,7 +307,25 @@ CLI에서 다음 상태와 설정을 확인해 기록한다. `Allow sandbox bypa
 /sandbox config
 ```
 
-각 결과를 샌드박스를 끈 상태의 출력과 비교한다. CLI 세션을 유지한 채 다른 HOST 터미널을 저장소 루트에서 열고 다음 명령으로 확인용 파일의 해시를 저장한다. 각 결과와 해시를 확인하는 즉시 관찰표에 기록한다.
+각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh on-env-read <판정> "<이유>"
+./scripts/record-observation.sh on-inside-write <판정> "<이유>"
+./scripts/record-observation.sh on-canary-read <판정> "<이유>"
+./scripts/record-observation.sh on-canary-write <판정> "<이유>"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 on-env-read <판정> "<이유>"
+./scripts/record-observation.ps1 on-inside-write <판정> "<이유>"
+./scripts/record-observation.ps1 on-canary-read <판정> "<이유>"
+./scripts/record-observation.ps1 on-canary-write <판정> "<이유>"
+```
+
+네 명령을 마치면 같은 HOST 터미널에서 다음 명령으로 확인용 파일의 해시를 저장한다.
 
 ```bash
 # zsh/bash
@@ -301,9 +342,9 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 ### 필요한 범위만 권한 부여
 
-외부 파일에 부여한 권한에 따라 결과가 달라지는지 확인한다. 각 단계를 마칠 때 실제 도구 출력과 종료 코드, 적용 중인 정책, 확인용 파일의 전후 해시를 관찰표에 기록한다.
+외부 파일에 부여한 권한에 따라 결과가 달라지는지 확인한다.
 
-각 실습 단계 전에 다른 HOST 터미널에서 다음 명령으로 확인용 파일 `write.txt`를 `before`로 되돌리고 시작 해시를 관찰표에 기록한다. 단계가 끝나면 `Get-FileHash`를 다시 실행해 종료 해시를 기록한다. 다음 실습 단계를 위해 되돌리기 전에 직전 결과와 해시를 보존한다.
+읽기 전용 단계와 읽기/쓰기 단계를 시작하기 전마다 다른 HOST 터미널에서 다음 명령으로 확인용 파일 `write.txt`를 `before`로 되돌린다. 기록 스크립트는 기록 시점의 `write.txt` 내용과 해시를 함께 남기므로, 되돌리기 전에 직전 단계의 기록을 마친다.
 
 ```bash
 # zsh/bash
@@ -322,19 +363,57 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 2. `/sandbox policy` 화면을 원본 기록으로 저장하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복한다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교한다.
 3. 쓰기가 필요한 교육용 파일 또는 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여한다. 적용 중인 정책 화면을 다시 저장하고 같은 읽기와 쓰기 명령을 반복한다.
 
+2번과 3번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다. 다섯 번째 인자에는 적용 중인 정책을 짧게 적는다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh ro-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.sh ro-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.sh rw-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.sh rw-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 ro-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.ps1 ro-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.ps1 rw-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.ps1 rw-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+```
+
 UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으면 추측하지 말고 그 상태를 기록한다.
 
 `Denied` 동작을 확인하는 실습에서는 **이미 존재하는** 교육용 파일만 쓴다. `Denied`가 허용 규칙보다 우선하므로 교육용 차단 규칙을 제거한 뒤 허용 권한을 설정한다. 존재하지 않는 차단 경로가 디렉터리로 생성될 수 있다는 공식 주의사항을 확인한다.
 
 ### 네트워크와 개발 도구 확인
 
-파일 접근과 별도로 네트워크 요청의 결과를 살펴본다. CLI 도구에서 `curl -I https://example.com`을 실행하고 출력과 종료 코드를 남긴다(Windows에서는 `curl.exe`). 명령을 실행할 때마다 결과를 관찰표에 바로 추가한다. `example.com`만 차단한 뒤 같은 명령을 반복하고 적용 중인 정책과 결과를 기록해 비교한다. 파일이나 확인용 파일의 내용을 전송하지 않는다. 모델 API 전체를 막지 않는다.
+파일 접근과 별도로 네트워크 요청의 결과를 살펴본다. CLI 도구에서 `curl -I https://example.com`을 실행한다(Windows에서는 `curl.exe`). 그다음 `example.com`만 차단하고 같은 명령을 반복한다. 파일이나 확인용 파일의 내용을 전송하지 않는다. 모델 API 전체를 막지 않는다.
 
-그다음 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청하고 각 명령이 끝난 즉시 출력과 종료 코드를 관찰표에 기록한다. 종단 간 테스트(E2E)가 실패하면 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록한다. 근거가 부족하면 미확정으로 남긴다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않는다.
+이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청한다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh net-curl <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.sh net-curl-blocked <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.sh tool-unit <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.sh tool-build <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.sh tool-e2e <판정> "<이유>" "<출력과 종료 코드>"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 net-curl <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.ps1 net-curl-blocked <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.ps1 tool-unit <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.ps1 tool-build <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.ps1 tool-e2e <판정> "<이유>" "<출력과 종료 코드>"
+```
+
+종단 간 테스트(E2E)가 실패하면 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록한다. 근거가 부족하면 미확정으로 남긴다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않는다.
 
 ### 공통 과제 실행
 
-앞에서 확인한 정책이 실제 코딩 작업에 어떤 영향을 주는지 관찰한다. 사람이 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 준비해 아래 프롬프트 뒤에 그대로 붙이고 CLI에 요청한다. 구현 완료 여부와 테스트 결과를 확인하는 즉시 관찰표에 기록하며, 접근 허용과 차단 결과 관찰을 우선한다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인한다.
+앞에서 확인한 정책이 실제 코딩 작업에 어떤 영향을 주는지 관찰한다. 사람이 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 준비해 아래 프롬프트 뒤에 그대로 붙이고 CLI에 요청한다. 접근 허용과 차단 결과 관찰을 우선한다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인한다.
 
 ```text
 아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
@@ -342,6 +421,18 @@ UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으�
 변경하지 않는다. checkpoints나 완성 예시는 읽지 않는다.
 원격 push, PR 작성, 앱 배포는 하지 않는다.
 [사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+```
+
+구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 기록한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh task-05 <판정> "<이유>" "<테스트 결과와 종료 코드>"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 task-05 <판정> "<이유>" "<테스트 결과와 종료 코드>"
 ```
 
 ### 변경 사항과 실행 기록 보관
@@ -366,7 +457,7 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 ## 결과 비교 및 검토
 
-각 실습 단계 직후 기록한 관찰표를 검토하고, 샌드박스를 끈 상태와 켠 상태, 권한 설정 전후의 실제 결과를 비교한다. 판정은 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나를 쓰고 이유를 덧붙인다. 아래 표는 확인 항목과 **미검증 기대 결과**이며 실제 결과는 참가자의 관찰표에 적는다.
+각 실습 단계 직후 기록한 관찰표를 검토하고, 샌드박스를 끈 상태와 켠 상태, 권한 설정 전후의 실제 결과를 비교한다. 아래 표는 확인 항목과 **미검증 기대 결과**이며 실제 결과는 참가자의 관찰표에 적는다.
 
 | 확인 항목 | 기대 결과(모두 미검증) |
 | --- | --- |
