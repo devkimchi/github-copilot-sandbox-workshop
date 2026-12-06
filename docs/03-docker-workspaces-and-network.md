@@ -24,11 +24,12 @@ sbx version
 sbx ls
 ```
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `github` 비밀 값으로 인증합니다. 다음 명령의 결과에 `github`이 없으면 저장합니다. `sbx secret set github`가 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣습니다.
+샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. `sbx secret ls`의 결과에 두 이름이 없으면 없는 것만 저장합니다. `sbx secret set`이 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣습니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
+sbx secret set copilot
 sbx secret set github
 ```
 

@@ -110,7 +110,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 | **Direct와 Clone** | Docker 샌드박스가 HOST 폴더를 사용하는 두 방식입니다. Direct는 HOST 파일을 바로 바꾸고, Clone은 결과를 따로 회수합니다. |
 | **mixin** | Docker 샌드박스에 도구와 그 도구가 요구하는 권한을 함께 추가하는 확장 기능입니다. |
 | **egress** | 샌드박스에서 밖으로 나가는 네트워크 요청입니다. ACA 샌드박스는 egress 정책이 없으면 외부 요청을 제한하지 않습니다. |
-| **자격 증명** | 샌드박스 안의 Copilot이 쓰는 인증 정보입니다. Docker는 `github` 비밀 값으로, ACA는 샌드박스 그룹의 GitHub Copilot 자격 증명으로 연결합니다. |
+| **자격 증명** | 샌드박스 안의 Copilot이 쓰는 인증 정보입니다. Docker는 `copilot` 비밀 값(git과 gh는 `github` 비밀 값)으로, ACA는 샌드박스 그룹의 GitHub Copilot 자격 증명으로 연결합니다. |
 
 ---
 
@@ -121,7 +121,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 | `workspace/` 실습 앱 | 4단계 | 지우지 않음. 결과 검토에 사용 |
 | 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 19단계. 남아 있으면 53단계 |
 | Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14~15단계 | 19단계 |
-| Docker Sandboxes의 `github` 비밀 값 | 20단계 | 53단계 |
+| Docker Sandboxes의 `copilot`, `github` 비밀 값 | 20단계 | 53단계 |
 | `workspace-direct/`, `workspace-docker/` 실습 앱 | 21단계 | 지우지 않음. 결과 검토에 사용 |
 | Docker 샌드박스 `ws-direct` | 22단계 | 28단계 |
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
@@ -937,18 +937,19 @@ sbx ls
 
 `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `github` 비밀 값으로 인증합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 `github`이 없으면 `sbx secret set github` 명령으로 저장합니다.
+샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 없는 이름만 `sbx secret set copilot`, `sbx secret set github` 명령으로 저장합니다.
 
 > [!IMPORTANT]
-> `sbx secret set github` 명령이 토큰을 물으면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 `sbx` 입력 프롬프트에만 붙여 넣습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
+> `sbx secret set` 명령이 토큰을 물으면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 `sbx` 입력 프롬프트에만 붙여 넣습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
+sbx secret set copilot
 sbx secret set github
 ```
 
-`sbx version`과 `sbx ls`가 오류 없이 실행되고 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
+`sbx version`과 `sbx ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
 
 자세한 설명: [Docker 샌드박스의 "준비 상태 확인"](03-docker-workspaces-and-network.md#준비-상태-확인)
 
@@ -2217,10 +2218,11 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    az group delete --name rg-sandbox-workshop
    ```
 
-4. Docker Sandboxes에 저장한 `github` 비밀 값을 지웁니다.
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
 
    ```bash
    # zsh/bash, PowerShell
+   sbx secret rm copilot
    sbx secret rm github
    ```
 

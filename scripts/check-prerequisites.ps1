@@ -105,7 +105,7 @@ function Test-WorkshopCopilot {
 function Test-WorkshopDockerSandboxes {
     Write-CheckGroup 'Docker Sandboxes'
     $null = Test-MinimumVersion sbx ([version]'0.45.0') sbx @('--version')
-    Add-Check MANUAL sbx-auth 'Run sbx login, then store the Copilot token with sbx secret set copilot.'
+    Add-Check MANUAL sbx-auth 'Run sbx login, then store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh).'
 }
 
 function Test-WorkshopAzure {

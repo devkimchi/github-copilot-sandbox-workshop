@@ -31,7 +31,7 @@
 | Playwright mixin 후에도 E2E 실패 | 프로젝트 1.65.0, 전역과 로컬 패키지, Chromium release | 원인이 맞을 때만 브라우저 설치. download decision 별도 기록 |
 | source mixin build 실패 | Docker/Buildx, base image 접근과 architecture | 제작 경로 문제로 분류. published 사용과 전제를 혼동하지 않음 |
 | Copilot 인증 실패 | PAT 유형/만료/Requests, entitlement, 정확한 endpoint | Git/gh 성공을 모델 성공으로 취급하지 않음 |
-| sbx 인증 오류 | `sbx secret ls`의 `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set github`로 저장. 강사 token 공유 금지 |
+| sbx 인증 오류 | `sbx secret ls`의 `copilot`, `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set copilot`(Copilot)과 `sbx secret set github`(git, gh)로 저장. 강사 token 공유 금지 |
 | ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파 | group 생성 성공을 data plane 성공으로 취급하지 않음 |
 | ACA 모델 호출 실패 | credential ID와 injection, egress denied host/정책 전파 | 인증/정책 분리. wildcard 확대나 default Allow로 해결하지 않음 |
 | ACA 원격 다운로드 실패 | archive redirect와 npm allowlist | 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |

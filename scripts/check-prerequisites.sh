@@ -171,7 +171,7 @@ check_copilot() {
 check_docker_sandboxes() {
     check_group 'Docker Sandboxes'
     minimum_version sbx 0.45.0 sbx --version || true
-    check_result MANUAL sbx-auth 'Run sbx login, then store the Copilot token with sbx secret set copilot.'
+    check_result MANUAL sbx-auth 'Run sbx login, then store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh).'
 }
 
 check_azure() {

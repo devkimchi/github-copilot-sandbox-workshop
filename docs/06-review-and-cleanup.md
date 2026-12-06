@@ -117,10 +117,11 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    az group delete --name rg-sandbox-workshop
    ```
 
-4. Docker Sandboxes에 저장한 `github` 비밀 값을 지웁니다.
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
 
    ```bash
    # zsh/bash, PowerShell
+   sbx secret rm copilot
    sbx secret rm github
    ```
 
