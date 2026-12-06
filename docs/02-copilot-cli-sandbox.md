@@ -163,7 +163,7 @@ Pop-Location
 # zsh/bash
 set -o pipefail
 pushd workspace > /dev/null
-npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
+NO_COLOR=1 npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
 exit_code=$?
 echo "npm run test:unit exit code: $exit_code"
 popd > /dev/null
@@ -172,8 +172,10 @@ popd > /dev/null
 ```powershell
 # PowerShell
 Push-Location ./workspace
+$env:NO_COLOR = '1'
 npm run test:unit 2>&1 | Tee-Object ../evidence/setup/unit.txt
 Write-Output "npm run test:unit exit code: $LASTEXITCODE"
+Remove-Item Env:NO_COLOR
 Pop-Location
 ```
 
