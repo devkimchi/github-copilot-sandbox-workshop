@@ -1,9 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param(
-    [Parameter(Position = 0)]
-    [string]$Policy = '인자로 지정하지 않음'
-)
+param()
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -14,6 +11,53 @@ $raw = Join-Path $setup 'environment.txt'
 if (-not (Test-Path -LiteralPath $observation -PathType Leaf)) {
     throw "관찰표가 없습니다. 실습 파일과 기록 폴더 준비 단계를 먼저 실행하세요: $observation"
 }
+
+function Get-PersonalSandboxSettings {
+    $failed = '개인 샌드박스 설정 확인 실패'
+    if (-not (Get-Command copilot -CommandType Application -ErrorAction SilentlyContinue)) { return $failed }
+    $json = & copilot config --list --json 2>$null
+    if ($LASTEXITCODE -ne 0) { return $failed }
+    try { $settings = ($json -join "`n") | ConvertFrom-Json -AsHashtable } catch { return $failed }
+    $entries = [System.Collections.Generic.List[string]]::new()
+    function Add-Entry($Value, [string]$Path) {
+        if ($Value -is [System.Collections.IDictionary]) {
+            foreach ($key in $Value.Keys) {
+                Add-Entry $Value[$key] ($(if ($Path) { "$Path.$key" } else { "$key" }))
+            }
+        }
+        elseif ($Path -eq 'sandbox' -or $Path.StartsWith('sandbox.')) {
+            if ($Value -is [bool]) { $entries.Add("$Path=$(if ($Value) { 'on' } else { 'off' })") }
+            else { $entries.Add($Path) }
+        }
+    }
+    Add-Entry $settings ''
+    if ($entries.Count -eq 0) { return '개인 샌드박스 설정 기본값' }
+    return "개인 샌드박스 설정 변경($($entries -join ', '))"
+}
+
+function Select-Option([string]$Prompt, [string[]]$Options) {
+    Write-Host $Prompt
+    for ($i = 0; $i -lt $Options.Count; $i++) { Write-Host "  $($i + 1)) $($Options[$i])" }
+    while ($true) {
+        $answer = Read-Host '번호 선택'
+        if ($null -eq $answer) { return $Options[-1] }
+        $number = 0
+        if ([int]::TryParse($answer, [ref]$number) -and $number -ge 1 -and $number -le $Options.Count) {
+            return $Options[$number - 1]
+        }
+        Write-Host '목록의 번호를 입력하세요.'
+    }
+}
+
+$settings = Get-PersonalSandboxSettings
+if ([Console]::IsInputRedirected) {
+    $org = '조직 정책 확인하지 않음'
+}
+else {
+    $org = Select-Option 'Copilot CLI의 /sandbox 화면에 (managed) 표시가 있었나요?' @('조직 정책 없음((managed) 표시 없음)', '조직 정책 있음((managed) 표시 있음)', '조직 정책 확인하지 않음')
+}
+$Policy = "$settings, $org"
+
 New-Item -ItemType Directory -Path $setup -Force | Out-Null
 
 $runtime = [System.Runtime.InteropServices.RuntimeInformation]
