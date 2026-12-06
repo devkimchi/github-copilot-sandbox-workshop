@@ -145,7 +145,7 @@ set -o pipefail
 pushd workspace > /dev/null
 npm ci 2>&1 | tee ../evidence/setup/npm-ci.txt
 exit_code=$?
-echo "$exit_code"
+echo "npm ci exit code: $exit_code"
 popd > /dev/null
 ```
 
@@ -153,7 +153,7 @@ popd > /dev/null
 # PowerShell
 Push-Location ./workspace
 npm ci 2>&1 | Tee-Object ../evidence/setup/npm-ci.txt
-$LASTEXITCODE
+Write-Output "npm ci exit code: $LASTEXITCODE"
 Pop-Location
 ```
 
@@ -165,7 +165,7 @@ set -o pipefail
 pushd workspace > /dev/null
 npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
 exit_code=$?
-echo "$exit_code"
+echo "npm run test:unit exit code: $exit_code"
 popd > /dev/null
 ```
 
@@ -173,7 +173,7 @@ popd > /dev/null
 # PowerShell
 Push-Location ./workspace
 npm run test:unit 2>&1 | Tee-Object ../evidence/setup/unit.txt
-$LASTEXITCODE
+Write-Output "npm run test:unit exit code: $LASTEXITCODE"
 Pop-Location
 ```
 
