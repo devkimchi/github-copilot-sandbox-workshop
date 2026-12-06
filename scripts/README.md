@@ -56,3 +56,17 @@ git status --short --ignored
 기대는 clean, remote 없음, 앱 파일만 존재, 바깥 저장소에서 workspace 무시다. 과거 연구 부록 A.7은 54개 추적 파일을 보고했지만 이 스크립트의 실행 결과가 아니다. OS별 파일 목록과 내용의 동일성은 예행 연습에서 확인한다.
 
 `npm ci`, 테스트, Copilot, Docker와 Azure는 실행하지 않는다. [Copilot CLI 샌드박스 실습](../docs/02-copilot-cli-sandbox.md)에서 다음 절차를 확인한다.
+
+## 관찰 기록
+
+[Copilot CLI 샌드박스 실습](../docs/02-copilot-cli-sandbox.md)에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행한다. `evidence/observation.md`의 "실습 단계별 관찰" 표 끝에 행을 추가한다.
+
+```powershell
+./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+```
+
+```bash
+./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+```
+
+판정과 이유는 참가자가 직접 정한다. 스크립트는 단계에 맞는 명령, 미검증 기대 결과와 근거 파일 경로를 채운다. 기록 시점의 `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, workspace 변경 파일 수도 함께 기록한다. 선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
