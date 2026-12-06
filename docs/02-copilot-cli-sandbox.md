@@ -144,8 +144,8 @@ Get-Content ./evidence/setup/outer-status.txt
 set -o pipefail
 pushd workspace > /dev/null
 npm ci 2>&1 | tee ../evidence/setup/npm-ci.txt
-status=$?
-echo "$status"
+exit_code=$?
+echo "$exit_code"
 popd > /dev/null
 ```
 
@@ -164,8 +164,8 @@ Pop-Location
 set -o pipefail
 pushd workspace > /dev/null
 npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
-status=$?
-echo "$status"
+exit_code=$?
+echo "$exit_code"
 popd > /dev/null
 ```
 
