@@ -9,7 +9,7 @@
 | 증상 | 확인 | 제한된 복구와 기록 |
 | --- | --- | --- |
 | 추출 대상 존재 | `workspace*` 경로와 기존 내용 | 덮어쓰지 않습니다. 다른 이름으로 시작. 부분 결과는 보존 |
-| 추출 다운로드 실패 | GitHub archive redirect, `github.com`/`codeload.github.com`, 도구와 종료 코드 | 실제 network 문제부터 해결. 다른 SHA/전체 clone으로 바꾸지 않음 |
+| 추출 다운로드 실패 | GitHub archive redirect, `github.com`/`codeload.github.com`, 도구와 종료 코드, `git clone`으로 다시 시도한다는 출력 | 스크립트가 같은 SHA를 `git clone`으로 다시 받는지 확인합니다. 둘 다 실패하면 실제 network 문제부터 해결. 다른 SHA로 바꾸지 않음 |
 | Git 기준 commit 실패 | Git 설치/버전, 잠금, 로컬 정책 | 부분 workspace 보존, 원격/전역 identity를 임의 변경하지 않음 |
 | PowerShell 스크립트가 구버전 오류 | `$PSVersionTable.PSVersion` | 추출/복구는 PowerShell 7로 실행. 조직 execution policy 우회 금지 |
 | baseline unit 실패 | HOST `npm ci`, Node.js 24.x, 원본 파일과 lock | 일반 환경부터 해결. sandbox 차단으로 오분류 금지 |
@@ -34,9 +34,10 @@
 | source mixin build 실패 | Docker/Buildx, base image 접근과 architecture | 제작 경로 문제로 분류. published 사용과 전제를 혼동하지 않음 |
 | Copilot 인증 실패 | PAT 유형/만료/Requests, entitlement, 정확한 endpoint | Git/gh 성공을 모델 성공으로 취급하지 않음 |
 | sbx 인증 오류 | `sbx secret ls`의 `copilot`, `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set copilot`(Copilot)과 `sbx secret set github`(git, gh)로 저장. 강사 token 공유 금지 |
-| ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파 | group 생성 성공을 data plane 성공으로 취급하지 않음 |
+| ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파, 이전 설정의 group을 찾을 수 없다는(`not found`) 메시지 | group 생성 성공을 data plane 성공으로 취급하지 않음. 이전 group 이름이 든 수정 명령을 그대로 실행하지 않고 교육 전용 group을 만듭니다 |
 | ACA 모델 호출 실패 | credential ID와 injection, egress denied host/정책 전파 | 인증/정책 분리. wildcard 확대나 default Allow로 해결하지 않음 |
-| ACA 원격 다운로드 실패 | archive redirect와 npm allowlist | 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |
+| ACA 원격 다운로드 실패 | archive redirect(`codeload.github.com`의 404)와 npm allowlist, egress 결정의 `matchedRule` | 자격 증명이 연결된 샌드박스에서는 아카이브 다운로드가 실패할 수 있으며 스크립트가 `git clone`으로 다시 시도합니다. 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |
+| ACA 자격 증명 삭제 후에도 목록에 남음 | 삭제 명령에 `--yes`를 붙였는지, 출력의 `Aborted` | `--yes`로 다시 실행하고 `aca sandboxgroup credential list`로 확인합니다 |
 | ACA stop/resume 판정 혼란 | `name=ws-aca` 레이블의 샌드박스가 하나인지, state 전환 완료, remote 절대 경로 | 새 create 금지. 파일 hash를 memory 복원으로 일반화하지 않음 |
 | ACA `Disabled` 등 예외 상태 | `aca sandbox get -l name=ws-aca -o json` | 원문 오류 기록, 정상 흐름 성공으로 채우지 않음 |
 | ACA 회수 후 hash 다름 | HOST 문자열 저장/줄바꿈/인코딩 | lifecycle hash는 remote끼리 비교, 회수본은 검토용으로 표시 |

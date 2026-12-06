@@ -80,7 +80,7 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'mixin-custom-kit' { 'DOCKER VM(ws-custom), sbx exec', 'cat /etc/workshop-greeting', '직접 만든 mixin의 파일 확인', 'evidence/docker-mixin/custom-vm.txt' }
     'aca-host-canary' { 'ACA REMOTE, aca sandbox exec', 'test -e <HOST의 sandbox-canary/read.txt 경로>', 'HOST 파일 없음, 자동 연결 안 됨', 'evidence/aca/host-canary.txt' }
     'aca-net-open' { 'ACA REMOTE(ws-aca-open), egress 정책 없음, 자격 증명 없음', './scripts/check-aca-egress open', '모든 요청 응답', 'evidence/aca/egress-open.txt, egress-decisions-open.json' }
-    'aca-net-deny' { 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음', './scripts/check-aca-egress deny', '모든 요청 차단과 Deny decision 연결', 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
+    'aca-net-deny' { 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음', './scripts/check-aca-egress deny', '자격 증명이 허용한 GitHub 호스트 외 요청 차단과 Deny decision 연결', 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
     'aca-net-allow' { 'ACA REMOTE(ws-aca), Deny, 필요한 호스트만 허용', './scripts/check-aca-egress allow', '허용한 호스트만 응답, example.com 차단', 'evidence/aca/egress-allow.txt, egress-decisions-allow.json' }
     'aca-task' { 'ACA REMOTE workspace', '공통 과제, npm run test:unit', 'HOST working tree 불변', 'evidence/aca/remote-task.txt' }
     'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', 'Running, Stopped, Running 전환과 같은 파일 hash', 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
