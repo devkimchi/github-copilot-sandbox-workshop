@@ -4,7 +4,7 @@
 
 ## 실행 환경
 
-Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용한다.
+Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다.
 
 ### 사전 설치 항목
 
@@ -22,9 +22,9 @@ Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh
 
 ## 템플릿으로 저장소 만들고 복제하기
 
-1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭한다.
-2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장한다. **Include all branches**는 선택하지 않는다.
-3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제한다. `<...>`는 본인의 계정과 저장소 이름으로 바꾼다(예: `octocat/github-copilot-sandbox-workshop`).
+1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭합니다.
+2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다. **Include all branches**는 선택하지 않습니다.
+3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login
@@ -33,13 +33,13 @@ cd "<저장소-이름>"
 ```
 
 > [!NOTE]
-> 복제한 폴더가 **저장소 루트**이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킨다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소다. 이후 명령은 별도 안내가 없으면 저장소 루트에서 실행한다. 원본 템플릿을 직접 복제하거나 포크하지 않는다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않는다.
+> 복제한 폴더가 **저장소 루트**이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 이후 명령은 별도 안내가 없으면 저장소 루트에서 실행합니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
 
 ## 필수 도구 점검과 설치
 
 ### 설치 여부 점검
 
-저장소 루트에서 운영체제에 맞는 명령을 실행한다.
+저장소 루트에서 운영체제에 맞는 명령을 실행합니다.
 
 ```bash
 # zsh/bash
@@ -59,7 +59,7 @@ cd "<저장소-이름>"
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-점검 결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시한다. Linux에서는 로컬 샌드박스 패키지도 확인한다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내한다.
+점검 결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시합니다. Linux에서는 로컬 샌드박스 패키지도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다.
 
 ```bash
 git --version
@@ -76,7 +76,7 @@ pwsh --version    # Windows
 
 ### 누락된 도구 설치
 
-다음 스크립트는 대화형 터미널에서 항목마다 승인을 받고 도구를 설치한다. 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인한다.
+다음 스크립트는 대화형 터미널에서 항목마다 승인을 받고 도구를 설치합니다. 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인합니다.
 
 ```bash
 # zsh/bash
@@ -88,7 +88,7 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트가 설치하는 도구는 다음과 같다.
+스크립트가 설치하는 도구는 다음과 같습니다.
 
 | 구분 | 설치 도구 | 설치 방법 |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ aca auth status
 
 ## 샘플 다운로드하기
 
-샘플 앱을 다운로드 받아 `workspace` 디렉토리에 저장한다.
+샘플 앱을 내려받아 `workspace` 디렉터리에 저장합니다.
 
 ```bash
 # zsh/bash
@@ -148,7 +148,7 @@ aca auth status
 ./scripts/download-sample.ps1
 ```
 
-`workspace`에는 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만든다. 원격 저장소는 연결하지 않는다. 다음 명령으로 상태를 확인한다.
+`workspace`에는 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만듭니다. 원격 저장소는 연결하지 않습니다. 다음 명령으로 상태를 확인합니다.
 
 ```bash
 git -C workspace status --short
@@ -160,17 +160,17 @@ git -C workspace rev-parse --verify baseline
 
 ### 저장소와 도구
 
-- [ ] 개인 계정에 템플릿으로 저장소를 만들고 복제했다.
-- [ ] 도구 점검에서 `FAIL` 항목이 없고 Node.js가 24.x 이상이다.
-- [ ] GitHub CLI에서 `gh auth status`로 로그인 상태를 확인했다.
-- [ ] Copilot CLI에 로그인했다.
-- [ ] Azure CLI에서 로그인과 구독 상태를 확인했다.
-- [ ] Docker Sandboxes에 로그인했다.
-- [ ] ACA CLI에 로그인했다.
+- [ ] 개인 계정에 템플릿으로 저장소를 만들고 복제했습니다.
+- [ ] 도구 점검에서 `FAIL` 항목이 없고 Node.js가 24.x 이상입니다.
+- [ ] GitHub CLI에서 `gh auth status`로 로그인 상태를 확인했습니다.
+- [ ] Copilot CLI에 로그인했습니다.
+- [ ] Azure CLI에서 로그인과 구독 상태를 확인했습니다.
+- [ ] Docker Sandboxes에 로그인했습니다.
+- [ ] ACA CLI에 로그인했습니다.
 
 ### 샘플 준비
 
-- [ ] `workspace/package.json`과 `workspace/LICENSE`가 있다.
-- [ ] `workspace`의 작업 트리가 깨끗하고 `baseline` 태그가 있으며 원격 저장소는 없다.
+- [ ] `workspace/package.json`과 `workspace/LICENSE`가 있습니다.
+- [ ] `workspace`의 작업 트리가 깨끗하고 `baseline` 태그가 있으며 원격 저장소는 없습니다.
 
-준비를 마쳤다면 [1. 실습 공통 기준](01-workshop-guidelines.md)으로 이동한다.
+준비를 마쳤다면 [1. 실습 공통 기준](01-workshop-guidelines.md)으로 이동합니다.
