@@ -82,85 +82,23 @@ HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트
 
 ### HOST에서 의존성 설치와 단위 테스트
 
-샌드박스 실습 전에 HOST에서 의존성을 설치하고 단위 테스트를 실행한다. 각 명령 직후 출력된 종료 코드에 맞는 기록 명령을 저장소 루트에서 실행한다. 기록 스크립트는 뒤의 "실습 단계마다 관찰표에 기록" 절에서 설명한다.
+샌드박스 실습 전에 HOST에서 의존성을 설치하고 단위 테스트를 실행한다. HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트는 다음 작업을 차례로 수행한다.
+
+1. `workspace`에서 `npm ci`를 실행하고 출력을 `evidence/setup/npm-ci.txt`에 저장한다.
+2. `npm ci`가 성공하면 색상 코드 없이(`NO_COLOR=1`) `npm run test:unit`을 실행하고 출력을 `evidence/setup/unit.txt`에 저장한다.
+3. 각 명령의 종료 코드를 출력하고 기록 스크립트로 관찰표에 기록한다. 종료 코드가 0이면 `SUCCESS`, 0이 아니면 `ENVIRONMENT_FAILURE`로 기록한다.
 
 ```bash
 # zsh/bash
-set -o pipefail
-pushd workspace > /dev/null
-npm ci 2>&1 | tee ../evidence/setup/npm-ci.txt
-exit_code=$?
-echo "npm ci exit code: $exit_code"
-popd > /dev/null
+./scripts/run-host-tests.sh
 ```
 
 ```powershell
 # PowerShell
-Push-Location ./workspace
-npm ci 2>&1 | Tee-Object ../evidence/setup/npm-ci.txt
-Write-Output "npm ci exit code: $LASTEXITCODE"
-Pop-Location
+./scripts/run-host-tests.ps1
 ```
 
-출력된 종료 코드에 맞는 줄 하나를 실행해 기록한다. 0이 아니면 `<종료 코드>`를 실제 값으로 바꾼다.
-
-```bash
-# zsh/bash
-# 종료 코드가 0일 때
-./scripts/record-observation.sh host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
-# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
-./scripts/record-observation.sh host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: 1"
-```
-
-```powershell
-# PowerShell
-# 종료 코드가 0일 때
-./scripts/record-observation.ps1 host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
-# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
-./scripts/record-observation.ps1 host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: 1"
-```
-
-종료 코드가 0이 아니면 단위 테스트로 넘어가지 말고 일반 실행 환경을 확인한다. 0이면 다음 명령을 실행한다.
-
-```bash
-# zsh/bash
-set -o pipefail
-pushd workspace > /dev/null
-NO_COLOR=1 npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
-exit_code=$?
-echo "npm run test:unit exit code: $exit_code"
-popd > /dev/null
-```
-
-```powershell
-# PowerShell
-Push-Location ./workspace
-$env:NO_COLOR = '1'
-npm run test:unit 2>&1 | Tee-Object ../evidence/setup/unit.txt
-Write-Output "npm run test:unit exit code: $LASTEXITCODE"
-Remove-Item Env:NO_COLOR
-Pop-Location
-```
-
-마찬가지로 종료 코드에 맞는 줄 하나를 실행해 기록한다.
-
-```bash
-# zsh/bash
-# 종료 코드가 0일 때
-./scripts/record-observation.sh host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
-# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
-./scripts/record-observation.sh host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: 1"
-```
-
-```powershell
-# PowerShell
-# 종료 코드가 0일 때
-./scripts/record-observation.ps1 host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
-# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
-./scripts/record-observation.ps1 host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: 1"
-```
-
-단위 테스트가 실패하면 일반 실행 환경부터 확인한다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있다.
+`npm ci`가 실패하면 단위 테스트를 실행하지 않고 실패한 종료 코드로 끝난다. 이때는 저장된 출력에서 오류를 확인하고 일반 실행 환경을 점검한다. 단위 테스트가 실패해도 일반 실행 환경부터 확인한다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있다.
 
 ## 샌드박스 상태와 접근 권한 비교
 
