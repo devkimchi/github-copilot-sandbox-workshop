@@ -1,14 +1,14 @@
 # 문제 해결
 
-[강사 운영](instructor-guide.md). 실제 오류를 원자료에 남기며 성공처럼 바꾸지 않는다.
+[강사 운영](instructor-guide.md). 실제 오류를 원자료에 남기며 성공처럼 바꾸지 않습니다.
 
 ## 공통 진단 순서
 
-실행 위치와 CWD, tool/version과 OS/backend, 실제 도구 호출/승인, stdout/stderr/종료 코드, 유효 정책과 decision을 순서대로 확인한다. 같은 명령을 사람이 HOST에서 실행한 성공을 sandbox 성공으로 대체하지 않는다. 모델 거부나 HTTP 오류만으로 정책 차단을 확정하지 않는다.
+실행 위치와 CWD, tool/version과 OS/backend, 실제 도구 호출/승인, stdout/stderr/종료 코드, 유효 정책과 decision을 순서대로 확인합니다. 같은 명령을 사람이 HOST에서 실행한 성공을 sandbox 성공으로 대체하지 않습니다. 모델 거부나 HTTP 오류만으로 정책 차단을 확정하지 않습니다.
 
 | 증상 | 확인 | 제한된 복구와 기록 |
 | --- | --- | --- |
-| 추출 대상 존재 | `workspace*` 경로와 기존 내용 | 덮어쓰지 않는다. 다른 이름으로 시작. 부분 결과는 보존 |
+| 추출 대상 존재 | `workspace*` 경로와 기존 내용 | 덮어쓰지 않습니다. 다른 이름으로 시작. 부분 결과는 보존 |
 | 추출 다운로드 실패 | GitHub archive redirect, `github.com`/`codeload.github.com`, 도구와 종료 코드 | 실제 network 문제부터 해결. 다른 SHA/전체 clone으로 바꾸지 않음 |
 | Git 기준 commit 실패 | Git 설치/버전, 잠금, 로컬 정책 | 부분 workspace 보존, 원격/전역 identity를 임의 변경하지 않음 |
 | PowerShell 스크립트가 구버전 오류 | `$PSVersionTable.PSVersion` | 추출/복구는 PowerShell 7로 실행. 조직 execution policy 우회 금지 |
@@ -36,13 +36,13 @@
 | checkpoint 없음/검사 실패 | 실제 패치 파일과 고정 앱 snapshot | 패치 파일이 없으면 복구하지 않음. 빈 패치 생성 금지, backup 보존, clean 다음 실습 진행 |
 | 복구 스크립트 중단 | 대상 독립 .git/이름, backup 위치, realpath 지원, 특수 파일명 | snapshot을 별도 새 폴더에 풀어 확인. 기존 위에 무작정 덮어쓰지 않음 |
 | VM 배포 실패 | 라이선스 자격, 이미지 버전, 지역/SKU/Bastion/quota | 실제 Azure 오류 확인. 보안 유형 자동 하향 금지 |
-| VM Run Command에서 한글이 깨지고 `TerminatorExpectedAtEndOfString` 발생 | `stage-workshop-tools`의 실제 오류와 전달 스크립트 인코딩 | Windows PowerShell 5.1에서 BOM 없는 UTF-8을 잘못 읽을 수 있다. Run Command 진입 스크립트는 ASCII로 유지하고, 전달하는 설치 스크립트는 UTF-8 BOM을 포함한다. 수정 후 같은 azd 환경에서 다시 배포하며 기존 자원을 임의로 삭제하지 않는다 |
+| VM Run Command에서 한글이 깨지고 `TerminatorExpectedAtEndOfString` 발생 | `stage-workshop-tools`의 실제 오류와 전달 스크립트 인코딩 | Windows PowerShell 5.1에서 BOM 없는 UTF-8을 잘못 읽을 수 있습니다. Run Command 진입 스크립트는 ASCII로 유지하고, 전달하는 설치 스크립트는 UTF-8 BOM을 포함합니다. 수정 후 같은 azd 환경에서 다시 배포하며 기존 자원을 임의로 삭제하지 않습니다 |
 | VM 설치 스크립트 실패 | 실제 사용자 관리자 세션, WinGet, 버전 가용성과 checksum | SYSTEM 실행 금지. 기존 도구 경고와 부분 설치를 기록 |
 | VM Docker만 실패 | 승인된 중첩 가상화/보안 조합에서 sbx microVM 실제 실행 | 실행을 확인하지 못하면 개인 PC에서 해당 모듈 진행 |
 | 삭제 명령 실패/비용 남음 | 정확한 ID/이름과 snapshot/disk/volume/NAT/IP | 자원별 실제 상태 확인. 공용 group 일괄 삭제 금지 |
 
 ## 복구 전에 반드시 보존할 것
 
-실제 명령과 실행 위치, 원래 설정, 관련 파일의 전후 상태, 출력과 policy decision을 먼저 저장한다. 패치 복구는 [체크포인트 운영](../checkpoints/README.md), 정리는 [마지막 실습](06-review-and-cleanup.md)을 따른다. token과 비밀이 들어간 원자료는 공유하지 않는다.
+실제 명령과 실행 위치, 원래 설정, 관련 파일의 전후 상태, 출력과 policy decision을 먼저 저장합니다. 패치 복구는 [체크포인트 운영](../checkpoints/README.md), 정리는 [마지막 실습](06-review-and-cleanup.md)을 따릅니다. token과 비밀이 들어간 원자료는 공유하지 않습니다.
 
-`MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS`의 분류 기준을 유지한다. 로그가 부족하면 불명확하다고 쓰고 재현하지 않은 원인을 확정하지 않는다.
+`MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS`의 분류 기준을 유지합니다. 로그가 부족하면 불명확하다고 쓰고 재현하지 않은 원인을 확정하지 않습니다.
