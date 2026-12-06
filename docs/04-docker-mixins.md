@@ -250,7 +250,7 @@ mixin은 도구와 그 도구가 요구하는 권한을 함께 추가한다. 도
 
 ## 복구와 체크포인트
 
-직접 만든 mixin이 동작하지 않으면 `mixins/workshop-greeting.yaml`을 다시 복사해 문구 하나만 바꾸는 단계부터 다시 시작한다. 완성된 mixin 예시는 제공하지 않는다.
+직접 만든 mixin이 동작하지 않으면 `mixins/workshop-greeting.yaml`을 다시 복사해 문구 하나만 바꾸는 단계부터 다시 시작한다.
 
 ## 정리
 
