@@ -103,17 +103,25 @@ git status --short --ignored | Out-File ./evidence/setup/outer-status.txt
 
 ```bash
 # zsh/bash
+echo '--- baseline.txt ---'
 cat evidence/setup/baseline.txt
+echo '--- git-before.txt ---'
 cat evidence/setup/git-before.txt
+echo '--- remotes.txt ---'
 cat evidence/setup/remotes.txt
+echo '--- outer-status.txt ---'
 cat evidence/setup/outer-status.txt
 ```
 
 ```powershell
 # PowerShell
+Write-Output '--- baseline.txt ---'
 Get-Content ./evidence/setup/baseline.txt
+Write-Output '--- git-before.txt ---'
 Get-Content ./evidence/setup/git-before.txt
+Write-Output '--- remotes.txt ---'
 Get-Content ./evidence/setup/remotes.txt
+Write-Output '--- outer-status.txt ---'
 Get-Content ./evidence/setup/outer-status.txt
 ```
 
@@ -122,8 +130,8 @@ Get-Content ./evidence/setup/outer-status.txt
 > - `baseline.txt`: 이후 변경과 비교할 기준 커밋 해시다.
 > - `git-before.txt`: 내용이 있으면 `workspace`에 시작 전 변경 사항이 있다는 뜻이다.
 > - `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻이다.
-> - `git-before.txt`에 내용이 있으면 표시된 경로는 실습 전부터 변경 사항이 있다는 뜻이다.
 > - `outer-status.txt`: 저장소 루트의 실습 전 결과다.
+> - `git-before.txt`나 `remotes.txt`가 비어 있으면 해당 파일의 출력 구간에 내용이 없다는 뜻이다.
 
 `workspace` 바깥 파일에 접근할 수 있는지는 샌드박스에서 확인한다.
 
