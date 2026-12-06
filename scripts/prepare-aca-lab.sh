@@ -37,11 +37,13 @@ aca --version | tee "$evidence/aca-version.txt"
 printf -- '--- %s ---\n' 'aca doctor'
 aca doctor || { printf '%s\n' 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.' >&2; exit 1; }
 
-sandboxes="$(aca sandbox list -l name=ws-aca -o json)" || { printf '%s\n' '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' >&2; exit 1; }
-if printf '%s' "$sandboxes" | grep -q '"id"'; then
-  printf '%s\n' 'name=ws-aca 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=ws-aca --yes 명령으로 지우고 다시 실행하세요.' >&2
-  exit 1
-fi
+for name in ws-aca ws-aca-open; do
+  sandboxes="$(aca sandbox list -l "name=$name" -o json)" || { printf '%s\n' '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' >&2; exit 1; }
+  if printf '%s' "$sandboxes" | grep -q '"id"'; then
+    printf 'name=%s 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=%s --yes 명령으로 지우고 다시 실행하세요.\n' "$name" "$name" >&2
+    exit 1
+  fi
+done
 
 credentials="$(copilot_credentials)" || { printf '%s\n' '자격 증명 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' >&2; exit 1; }
 if [[ -z "$credentials" ]]; then

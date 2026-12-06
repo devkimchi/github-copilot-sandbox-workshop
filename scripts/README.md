@@ -151,7 +151,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
 ```
 
-보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록한다. `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.
+보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록한다. `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.
 
 ## Docker와 ACA 실습 준비
 
@@ -161,7 +161,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 | --- | --- | --- |
 | `prepare-docker-lab.ps1`, `prepare-docker-lab.sh` | [Docker 샌드박스](../docs/03-docker-workspaces-and-network.md) | `ws-direct`, `ws-clone` 샌드박스가 이미 있으면 실패한다. `workspace-direct`, `workspace-docker`가 없으면 앱 추출 스크립트로 만들고, 있으면 `baseline` 태그를 확인해 다시 사용한다. `evidence/docker`에 두 앱의 Git 상태, `workspace-direct/package.json` 해시와 `workspace-docker`의 원격 저장소 목록을 저장하고 출력한다. |
 | `prepare-mixin-lab.ps1`, `prepare-mixin-lab.sh` | [Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md) | `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 실패한다. `evidence/docker-mixin`에 `workspace-docker`의 Playwright 패키지 버전과 `sbx policy ls` 결과를 저장하고 출력한다. `ws-clone`이 없으면 경고한다. |
-| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행한다. `name=ws-aca` 레이블의 샌드박스가 이미 있으면 실패한다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만들고, 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장한다. 토큰 값은 저장하거나 출력하지 않는다. |
+| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행한다. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 실패한다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만들고, 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장한다. 토큰 값은 저장하거나 출력하지 않는다. |
 
 ```powershell
 ./scripts/prepare-docker-lab.ps1
@@ -175,7 +175,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/prepare-aca-lab.sh
 ```
 
-ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복한다. 인자는 `open`(정책 없음), `deny`(모두 차단), `allow`(필요한 호스트만 허용) 중 하나다.
+ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복한다. 인자는 `open`(자격 증명과 egress 정책 없이 만든 `ws-aca-open`), `deny`(Deny 정책으로 만든 `ws-aca`), `allow`(필요한 호스트만 허용한 `ws-aca`) 중 하나다.
 
 ```powershell
 ./scripts/check-aca-egress.ps1 <open|deny|allow>
@@ -185,4 +185,4 @@ ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확�
 ./scripts/check-aca-egress.sh <open|deny|allow>
 ```
 
-스크립트는 `name=ws-aca` 샌드박스의 egress 정책을 출력하고, 원격에서 `https://example.com`, `https://github.com`, `https://api.github.com/user`, `https://api.individual.githubcopilot.com/models`에 토큰 없이 요청한 응답 코드를 출력한다. 200이 아닌 응답은 본문 앞 120바이트를 함께 출력하고, 이름에 `token`이 들어간 원격 환경 변수는 이름만 출력한다. 결과와 egress 결정 기록은 `evidence/aca/egress-<단계>.txt`, `evidence/aca/egress-decisions-<단계>.json`에 저장한다. `deny`와 `allow` 단계에서는 정책이 적용되도록 10초 기다린 뒤 확인한다.
+스크립트는 인자에 맞는 샌드박스의 egress 정책을 출력하고, 원격에서 `https://example.com`, `https://github.com`, `https://api.github.com/user`, `https://api.individual.githubcopilot.com/models`에 토큰 없이 요청한 응답 코드를 출력한다. 200이 아닌 응답은 본문 앞 120바이트를 함께 출력하고, 이름에 `token`이 들어간 원격 환경 변수는 이름만 출력한다. 결과와 egress 결정 기록은 `evidence/aca/egress-<단계>.txt`, `evidence/aca/egress-decisions-<단계>.json`에 저장한다. 실행 중에 정책을 바꾸는 `allow` 단계에서는 정책이 적용되도록 10초 기다린 뒤 확인한다.

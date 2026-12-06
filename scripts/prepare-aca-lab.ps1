@@ -50,12 +50,14 @@ if ($LASTEXITCODE -ne 0) {
     throw 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.'
 }
 
-$sandboxes = & aca sandbox list -l name=ws-aca -o json
-if ($LASTEXITCODE -ne 0) {
-    throw '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.'
-}
-if (@(ConvertFrom-JsonList $sandboxes).Count -gt 0) {
-    throw 'name=ws-aca 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=ws-aca --yes 명령으로 지우고 다시 실행하세요.'
+foreach ($name in 'ws-aca', 'ws-aca-open') {
+    $sandboxes = & aca sandbox list -l "name=$name" -o json
+    if ($LASTEXITCODE -ne 0) {
+        throw '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.'
+    }
+    if (@(ConvertFrom-JsonList $sandboxes).Count -gt 0) {
+        throw "name=$name 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=$name --yes 명령으로 지우고 다시 실행하세요."
+    }
 }
 
 $credentials = @(Get-CopilotCredential)

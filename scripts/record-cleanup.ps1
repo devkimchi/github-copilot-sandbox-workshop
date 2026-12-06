@@ -78,12 +78,15 @@ switch ($Target) {
             if (Get-Command aca -CommandType Application -ErrorAction SilentlyContinue) {
                 $sandboxes = & aca sandbox list -l name=ws-aca -o json 2>$null
                 $sandboxesOk = $LASTEXITCODE -eq 0
+                $openSandboxes = & aca sandbox list -l name=ws-aca-open -o json 2>$null
+                $sandboxesOk = $sandboxesOk -and $LASTEXITCODE -eq 0
                 $credentials = & aca sandboxgroup credential list -o json 2>$null
                 if ($sandboxesOk -and $LASTEXITCODE -eq 0) {
                     try {
                         $sandboxCount = @(ConvertFrom-JsonList $sandboxes).Count
+                        $openSandboxCount = @(ConvertFrom-JsonList $openSandboxes).Count
                         $credentialCount = @(ConvertFrom-JsonList $credentials | Where-Object { "$($_.type)" -match 'copilot' }).Count
-                        $Remaining = "aca 목록 결과 ws-aca $($sandboxCount)개, GitHub Copilot 자격 증명 $($credentialCount)개"
+                        $Remaining = "aca 목록 결과 ws-aca $($sandboxCount)개, ws-aca-open $($openSandboxCount)개, GitHub Copilot 자격 증명 $($credentialCount)개"
                     }
                     catch {
                         $Remaining = 'aca 목록 확인 불가'

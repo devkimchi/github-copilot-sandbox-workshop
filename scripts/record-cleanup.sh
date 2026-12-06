@@ -53,16 +53,18 @@ case "$target" in
       remaining="$4"
     elif command -v aca > /dev/null 2>&1 && command -v node > /dev/null 2>&1 \
       && sandboxes="$(aca sandbox list -l name=ws-aca -o json 2>/dev/null)" \
+      && open_sandboxes="$(aca sandbox list -l name=ws-aca-open -o json 2>/dev/null)" \
       && credentials="$(aca sandboxgroup credential list -o json 2>/dev/null)"; then
-      remaining="$(SANDBOXES="$sandboxes" CREDENTIALS="$credentials" node -e '
+      remaining="$(SANDBOXES="$sandboxes" OPEN_SANDBOXES="$open_sandboxes" CREDENTIALS="$credentials" node -e '
         const list = (text) => {
           const value = JSON.parse(text.trim() || "[]");
           return Array.isArray(value) ? value : value.value || value.items || [value];
         };
         try {
           const sandboxes = list(process.env.SANDBOXES).length;
+          const openSandboxes = list(process.env.OPEN_SANDBOXES).length;
           const credentials = list(process.env.CREDENTIALS).filter((item) => /copilot/i.test(String(item.type))).length;
-          process.stdout.write(`aca 목록 결과 ws-aca ${sandboxes}개, GitHub Copilot 자격 증명 ${credentials}개`);
+          process.stdout.write(`aca 목록 결과 ws-aca ${sandboxes}개, ws-aca-open ${openSandboxes}개, GitHub Copilot 자격 증명 ${credentials}개`);
         } catch {
           process.stdout.write("aca 목록 확인 불가");
         }

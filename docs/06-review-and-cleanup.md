@@ -105,6 +105,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    ```bash
    # zsh/bash, PowerShell
    aca sandbox list -l name=ws-aca
+   aca sandbox list -l name=ws-aca-open
    aca sandboxgroup credential list
    ```
 
