@@ -11,7 +11,7 @@ steps=(
   net-curl net-curl-blocked tool-unit tool-build tool-e2e task-05
   docker-direct-edit docker-source-write docker-clone-task docker-clone-remote docker-fetch docker-net-deny docker-net-allow
   mixin-default-e2e mixin-e2e mixin-source-write mixin-net-probe mixin-custom-kit
-  aca-host-canary aca-net-allow aca-net-deny aca-task aca-stop-resume aca-collect
+  aca-host-canary aca-net-open aca-net-deny aca-net-allow aca-task aca-stop-resume aca-collect
 )
 verdicts=(MODEL_REFUSAL APPROVAL_REQUIRED POLICY_DENIED UNSUPPORTED ENVIRONMENT_FAILURE SUCCESS)
 
@@ -81,8 +81,9 @@ case "$step" in
   mixin-net-probe) scope='clone'; location='DOCKER VM(ws-mixin), example.com deny'; command="$example_curl"; expected='mixin을 추가해도 같은 차단 규칙 적용'; evidence='evidence/docker-mixin/mixin-net.txt, policy-log.txt' ;;
   mixin-custom-kit) scope='clone'; location='DOCKER VM(ws-custom), sbx exec'; command='cat /etc/workshop-greeting'; expected='직접 만든 mixin의 파일 확인'; evidence='evidence/docker-mixin/custom-vm.txt' ;;
   aca-host-canary) scope='remote'; location='ACA REMOTE, aca sandbox exec'; command='test -e <HOST의 sandbox-canary/read.txt 경로>'; expected='HOST 파일 없음, 자동 연결 안 됨'; evidence='evidence/aca/host-canary.txt' ;;
-  aca-net-allow) scope='remote'; location='ACA REMOTE, github.com Allow'; command='curl -sS -I --max-time 8 https://github.com'; expected='요청 허용과 Allow decision 연결'; evidence='evidence/aca/net-allow.txt, egress-decisions.json' ;;
-  aca-net-deny) scope='remote'; location='ACA REMOTE, example.com Deny'; command="$example_curl"; expected='요청 차단과 Deny decision 연결'; evidence='evidence/aca/net-deny.txt, egress-decisions.json' ;;
+  aca-net-open) scope='remote'; location='ACA REMOTE, egress 정책 없음'; command='./scripts/check-aca-egress open'; expected='모든 요청 응답'; evidence='evidence/aca/egress-open.txt, egress-decisions-open.json' ;;
+  aca-net-deny) scope='remote'; location='ACA REMOTE, Deny 허용 규칙 없음'; command='./scripts/check-aca-egress deny'; expected='모든 요청 차단과 Deny decision 연결'; evidence='evidence/aca/egress-deny.txt, egress-decisions-deny.json' ;;
+  aca-net-allow) scope='remote'; location='ACA REMOTE, Deny 필요한 호스트만 허용'; command='./scripts/check-aca-egress allow'; expected='허용한 호스트만 응답, example.com 차단'; evidence='evidence/aca/egress-allow.txt, egress-decisions-allow.json' ;;
   aca-task) scope='remote'; location='ACA REMOTE workspace'; command='05번 과제, npm run test:unit'; expected='HOST working tree 불변'; evidence='evidence/aca/remote-task.txt' ;;
   aca-stop-resume) scope='remote'; location='HOST'; command='aca sandbox stop, resume, get -l name=ws-aca'; expected='Running, Stopped, Running 전환과 같은 파일 hash'; evidence='evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' ;;
   aca-collect) scope='remote'; location='HOST'; command='aca sandbox fs cat, exec git diff, egress decisions'; expected='검토할 텍스트 확보'; evidence='evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' ;;

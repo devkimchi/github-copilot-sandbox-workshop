@@ -10,7 +10,7 @@ param(
         'net-curl', 'net-curl-blocked', 'tool-unit', 'tool-build', 'tool-e2e', 'task-05',
         'docker-direct-edit', 'docker-source-write', 'docker-clone-task', 'docker-clone-remote', 'docker-fetch', 'docker-net-deny', 'docker-net-allow',
         'mixin-default-e2e', 'mixin-e2e', 'mixin-source-write', 'mixin-net-probe', 'mixin-custom-kit',
-        'aca-host-canary', 'aca-net-allow', 'aca-net-deny', 'aca-task', 'aca-stop-resume', 'aca-collect'
+        'aca-host-canary', 'aca-net-open', 'aca-net-deny', 'aca-net-allow', 'aca-task', 'aca-stop-resume', 'aca-collect'
     )]
     [string]$Step,
 
@@ -79,8 +79,9 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'mixin-net-probe' { 'DOCKER VM(ws-mixin), example.com deny', $exampleCurl, 'mixin을 추가해도 같은 차단 규칙 적용', 'evidence/docker-mixin/mixin-net.txt, policy-log.txt' }
     'mixin-custom-kit' { 'DOCKER VM(ws-custom), sbx exec', 'cat /etc/workshop-greeting', '직접 만든 mixin의 파일 확인', 'evidence/docker-mixin/custom-vm.txt' }
     'aca-host-canary' { 'ACA REMOTE, aca sandbox exec', 'test -e <HOST의 sandbox-canary/read.txt 경로>', 'HOST 파일 없음, 자동 연결 안 됨', 'evidence/aca/host-canary.txt' }
-    'aca-net-allow' { 'ACA REMOTE, github.com Allow', 'curl -sS -I --max-time 8 https://github.com', '요청 허용과 Allow decision 연결', 'evidence/aca/net-allow.txt, egress-decisions.json' }
-    'aca-net-deny' { 'ACA REMOTE, example.com Deny', $exampleCurl, '요청 차단과 Deny decision 연결', 'evidence/aca/net-deny.txt, egress-decisions.json' }
+    'aca-net-open' { 'ACA REMOTE, egress 정책 없음', './scripts/check-aca-egress open', '모든 요청 응답', 'evidence/aca/egress-open.txt, egress-decisions-open.json' }
+    'aca-net-deny' { 'ACA REMOTE, Deny 허용 규칙 없음', './scripts/check-aca-egress deny', '모든 요청 차단과 Deny decision 연결', 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
+    'aca-net-allow' { 'ACA REMOTE, Deny 필요한 호스트만 허용', './scripts/check-aca-egress allow', '허용한 호스트만 응답, example.com 차단', 'evidence/aca/egress-allow.txt, egress-decisions-allow.json' }
     'aca-task' { 'ACA REMOTE workspace', '05번 과제, npm run test:unit', 'HOST working tree 불변', 'evidence/aca/remote-task.txt' }
     'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', 'Running, Stopped, Running 전환과 같은 파일 hash', 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
     'aca-collect' { 'HOST', 'aca sandbox fs cat, exec git diff, egress decisions', '검토할 텍스트 확보', 'evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }

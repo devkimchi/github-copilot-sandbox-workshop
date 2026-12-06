@@ -88,7 +88,7 @@
 | 04 Docker mixin | source 쓰기와 네트워크 차단 | `mixin-source-write`, `mixin-net-probe` |
 | 04 Docker mixin | 직접 만든 mixin(확장 과정) | `mixin-custom-kit` |
 | 05 ACA | HOST 파일 연결 여부 | `aca-host-canary` |
-| 05 ACA | egress 허용과 차단 | `aca-net-allow`, `aca-net-deny` |
+| 05 ACA | egress 정책 없음, 모두 차단, 필요한 호스트만 허용 | `aca-net-open`, `aca-net-deny`, `aca-net-allow` |
 | 05 ACA | 원격에서 공통 과제 실행 | `aca-task` |
 | 05 ACA | 중지 후 재개 | `aca-stop-resume` |
 | 05 ACA | 결과 회수 | `aca-collect` |

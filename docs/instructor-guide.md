@@ -12,7 +12,7 @@
 | Copilot | OFF 5, ON 8, 최소 grant 6, network/tool 6, 설명/복구 5분. 기능 구현 완료보다 동일 probe 비교 우선 |
 | Docker | 준비 5, Direct 5, Clone 과제와 결과 회수 12, network 8분. 결과 회수 전에 샌드박스 삭제 금지 |
 | mixin | 기본 20분, 확장만 추가 30분. 버전 불일치와 browser 다운로드를 분리 |
-| ACA | 준비 5, 생성 6, egress 7, 과제 6, 중지와 재개 7, 회수 4분. 상태 전환이 끝날 때까지 기다림 |
+| ACA | 준비 5, 생성 6, egress 세 단계 7, 과제 6, 중지와 재개 7, 회수 4분. 상태 전환이 끝날 때까지 기다림 |
 | 비교/정리 | 관찰표 기록 스크립트 실행 완료, 비교표 수기 작성과 정확한 자원 삭제, 잔존 비용 확인 |
 
 05번 과제를 기본으로 쓴다. 02번 대안을 고르면 세 환경 모두 같은 과제를 사용한다. 01번 검색, 앱 현대화 전체 실행, PR/앱 배포, ACA ingress와 memory 복원 심화는 넣지 않는다.
@@ -69,7 +69,7 @@
 - [ ] clean 앱에서 Direct 즉시 전파와 Clone read-only source, VM/host 양쪽 remote와 fetch/diff 확인
 - [ ] 각 network 요청의 허용/차단 decision과 실제 결과 연결, OS별 한계 기록
 - [ ] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행
-- [ ] ACA `--credential`과 05 문서의 허용 목록만으로 원격 Copilot 인증과 모델 호출이 되는지 확인
+- [ ] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인
 - [ ] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인
 - [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인

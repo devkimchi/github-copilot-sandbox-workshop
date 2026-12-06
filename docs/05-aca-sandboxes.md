@@ -2,7 +2,7 @@
 
 ## 목표
 
-Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행한다. HOST 파일이 원격 환경에 자동으로 연결되지 않는지, 기본 동작이 차단(Deny)인 egress 정책에서 허용한 호스트에만 연결되는지, 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수한다.
+Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행한다. HOST 파일이 원격 환경에 자동으로 연결되지 않는지 확인한다. egress 정책이 없을 때 모든 외부 요청이 나가는 것을 확인한 뒤, 모든 요청을 차단하고 필요한 호스트만 허용했을 때 결과가 어떻게 바뀌는지 비교한다. 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수한다.
 
 ## 실행 위치
 
@@ -72,17 +72,19 @@ HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트
 
 ### 샌드박스 만들기
 
-`copilot` 공개 디스크 이미지로 샌드박스를 만든다. 이 이미지에는 GitHub Copilot CLI, GitHub CLI와 Node.js 24가 들어 있다. 준비 스크립트가 저장한 자격 증명을 연결하고, Copilot과 의존성 설치에 필요한 CPU 2개와 메모리 4GiB를 지정한다. egress 정책은 만들 때부터 기본 동작을 차단(Deny)으로 두고 모든 요청을 검사(`Full`)한다. 아직 허용한 호스트가 없으므로 외부 요청은 모두 차단된다.
+`copilot` 공개 디스크 이미지로 샌드박스를 만든다. 이 이미지에는 GitHub Copilot CLI, GitHub CLI와 Node.js 24가 들어 있다. 준비 스크립트가 저장한 자격 증명을 연결하고, Copilot과 의존성 설치에 필요한 CPU 2개와 메모리 4GiB를 지정한다.
+
+egress 정책은 지정하지 않는다. ACA 샌드박스는 egress 정책이 없으면 외부 요청을 제한하지 않는다. 이 기본 상태를 먼저 확인한 뒤 정책을 적용한다. 자격 증명을 연결한 샌드박스이므로 정책을 적용하기 전에는 확인 스크립트 외에 Copilot이나 앱 코드를 실행하지 않는다.
 
 ```bash
 # zsh/bash
-aca sandbox create --disk copilot --credential "$(cat evidence/aca/credential-id.txt)" --label name=ws-aca --cpu 2000m --memory 4096Mi --egress-default Deny --traffic-inspection Full
+aca sandbox create --disk copilot --credential "$(cat evidence/aca/credential-id.txt)" --label name=ws-aca --cpu 2000m --memory 4096Mi
 aca sandbox get -l name=ws-aca
 ```
 
 ```powershell
 # PowerShell
-aca sandbox create --disk copilot --credential (Get-Content ./evidence/aca/credential-id.txt) --label name=ws-aca --cpu 2000m --memory 4096Mi --egress-default Deny --traffic-inspection Full
+aca sandbox create --disk copilot --credential (Get-Content ./evidence/aca/credential-id.txt) --label name=ws-aca --cpu 2000m --memory 4096Mi
 aca sandbox get -l name=ws-aca
 ```
 
@@ -92,20 +94,7 @@ aca sandbox get -l name=ws-aca
 
 ## 원격 격리, egress와 상태 보존 확인
 
-필요한 호스트만 허용하는 egress 규칙을 적용한 뒤, HOST 파일 연결 여부와 egress 결정을 확인한다. 이어서 원격에서 공통 과제를 실행하고, 샌드박스를 중지했다가 재개한 뒤 결과를 회수한다.
-
-### egress 허용 규칙 설정
-
-원격에서 앱을 내려받고 의존성을 설치하는 호스트와 Copilot이 사용하는 API 호스트만 정확한 이름으로 허용한다. Copilot 호스트는 GitHub [Copilot 허용 목록](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)에 있는 사용자 정보 API(`api.github.com`)와 `githubcopilot.com`의 API 호스트다. Copilot API 호스트는 요금제에 따라 `individual`, `business`, `enterprise` 하위 도메인으로 나뉘므로 세 요금제의 API 호스트를 모두 허용한다. `example.com`은 명시적으로 차단해 결정 기록을 비교한다. `egress set`은 샌드박스의 정책 전체를 바꾸므로 이 샌드박스에만 적용한다. 적용한 정책은 `egress-policy.yaml`에 저장한다.
-
-```bash
-# zsh/bash, PowerShell
-aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full --rule "github.com:Allow" --rule "codeload.github.com:Allow" --rule "registry.npmjs.org:Allow" --rule "api.github.com:Allow" --rule "api.githubcopilot.com:Allow" --rule "api.individual.githubcopilot.com:Allow" --rule "api.business.githubcopilot.com:Allow" --rule "api.enterprise.githubcopilot.com:Allow" --rule "example.com:Deny"
-aca sandbox egress show -l name=ws-aca
-aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
-```
-
-ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용한다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않는다.
+HOST 파일이 원격에 연결되는지 확인한 뒤, egress 정책을 정책 없음, 모든 요청 차단, 필요한 호스트만 허용의 세 단계로 바꾸며 같은 요청을 반복한다. 이어서 원격에서 공통 과제를 실행하고, 샌드박스를 중지했다가 재개한 뒤 결과를 회수한다.
 
 ### HOST 파일 연결 여부 확인
 
@@ -131,38 +120,119 @@ aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; ech
 ./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST 확인용 파일 경로가 원격에 없음" "exit=1"
 ```
 
-### egress 허용과 차단 확인
+### egress 확인 방법
 
-허용한 `github.com`과 차단한 `example.com`에 각각 요청하고 egress 결정 기록을 저장한다.
+egress의 세 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복한다. 스크립트는 다음 작업을 차례로 수행하고 결과를 `evidence/aca/egress-<단계>.txt`와 `evidence/aca/egress-decisions-<단계>.json`에 저장한다. 정책을 바꾼 단계에서는 정책이 적용되도록 10초 기다린 뒤 확인한다.
+
+1. 현재 egress 정책을 출력한다.
+2. 원격에서 다음 네 URL에 토큰 없이 요청하고 응답 코드를 출력한다. 200이 아닌 응답은 본문 앞부분을 함께 출력한다.
+   - `https://example.com`: 실습과 관계없는 외부 사이트
+   - `https://github.com`: 앱을 내려받는 사이트
+   - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
+   - `https://api.individual.githubcopilot.com/models`: Copilot API
+3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력한다. 값은 출력하지 않는다.
+4. egress 결정 기록을 출력하고 저장한다. 결정 기록에는 앞 단계의 요청도 함께 남는다.
+
+결과는 다음 기준으로 해석한다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것이다.
+
+| 결과 | 의미 |
+| --- | --- |
+| `example.com`, `github.com`의 `HTTP 200` | 요청이 허용되어 응답을 받음 |
+| `연결 실패` 또는 차단 응답, egress 결정의 Deny | egress 정책이 요청을 막음 |
+| `api.github.com/user`의 `HTTP 401` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
+| `api.github.com/user`의 `HTTP 200` | 샌드박스 밖에서 인증 정보를 붙임 |
+| Copilot API의 `missing required Authorization header` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
+| 토큰 관련 환경 변수 이름이 보임 | 토큰이 샌드박스 안에 전달됨 |
+
+### 1단계: 정책이 없을 때의 요청
+
+정책을 지정하지 않은 상태에서 확인한다.
 
 ```bash
 # zsh/bash
-aca sandbox exec -l name=ws-aca -c 'curl -sS -I --max-time 8 https://github.com; echo exit=$?' 2>&1 | tee evidence/aca/net-allow.txt
-aca sandbox exec -l name=ws-aca -c 'curl -sS -I --max-time 8 https://example.com; echo exit=$?' 2>&1 | tee evidence/aca/net-deny.txt
-aca sandbox egress decisions -l name=ws-aca
-aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
+./scripts/check-aca-egress.sh open
 ```
 
 ```powershell
 # PowerShell
-aca sandbox exec -l name=ws-aca -c 'curl -sS -I --max-time 8 https://github.com; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/net-allow.txt
-aca sandbox exec -l name=ws-aca -c 'curl -sS -I --max-time 8 https://example.com; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/net-deny.txt
-aca sandbox egress decisions -l name=ws-aca
-aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
+./scripts/check-aca-egress.ps1 open
 ```
 
-요청 결과와 egress 결정이 일치하는지 확인하고 기록한다. 아래는 `github.com`이 허용되고 `example.com`이 차단된 경우다. 결정 기록에서 차단을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록한다.
+정책이 없으므로 `example.com`을 포함한 네 URL이 모두 연결되어야 한다. 결과를 확인하는 즉시 기록한다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-allow SUCCESS "github.com 응답과 Allow 결정 확인" "HTTP 응답, exit=0" "github.com Allow"
-./scripts/record-observation.sh aca-net-deny POLICY_DENIED "example.com 요청 실패와 Deny 결정 확인" "curl 오류, exit 코드 0 아님" "example.com Deny"
+./scripts/record-observation.sh aca-net-open SUCCESS "정책이 없어 네 URL이 모두 연결됨" "example.com, github.com HTTP 200" "egress 정책 없음"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-allow SUCCESS "github.com 응답과 Allow 결정 확인" "HTTP 응답, exit=0" "github.com Allow"
-./scripts/record-observation.ps1 aca-net-deny POLICY_DENIED "example.com 요청 실패와 Deny 결정 확인" "curl 오류, exit 코드 0 아님" "example.com Deny"
+./scripts/record-observation.ps1 aca-net-open SUCCESS "정책이 없어 네 URL이 모두 연결됨" "example.com, github.com HTTP 200" "egress 정책 없음"
+```
+
+### 2단계: 모든 요청 차단
+
+기본 동작을 차단(Deny)으로 바꾸고 허용 규칙은 넣지 않는다. 모든 요청을 검사(`Full`)한다. 실행 중인 샌드박스의 정책은 바로 바꿀 수 있으며 이후 요청부터 적용된다.
+
+```bash
+# zsh/bash, PowerShell
+aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full
+```
+
+```bash
+# zsh/bash
+./scripts/check-aca-egress.sh deny
+```
+
+```powershell
+# PowerShell
+./scripts/check-aca-egress.ps1 deny
+```
+
+네 URL이 모두 차단되고 egress 결정에 Deny가 남는지 확인하고 기록한다. `api.github.com`이나 Copilot API가 이 단계에서도 응답하면 자격 증명 연결이 해당 호스트를 따로 허용한다는 관찰이므로 그 결과를 그대로 기록한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-net-deny POLICY_DENIED "Deny 정책에서 네 URL이 모두 차단되고 Deny 결정 확인" "연결 실패 또는 차단 응답" "Deny, 허용 규칙 없음"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-net-deny POLICY_DENIED "Deny 정책에서 네 URL이 모두 차단되고 Deny 결정 확인" "연결 실패 또는 차단 응답" "Deny, 허용 규칙 없음"
+```
+
+### 3단계: 필요한 호스트만 허용
+
+원격에서 앱을 내려받고 의존성을 설치하는 호스트와 Copilot이 사용하는 API 호스트만 정확한 이름으로 허용한다. Copilot 호스트는 GitHub [Copilot 허용 목록](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)에 있는 사용자 정보 API(`api.github.com`)와 `githubcopilot.com`의 API 호스트다. Copilot API 호스트는 요금제에 따라 `individual`, `business`, `enterprise` 하위 도메인으로 나뉘므로 세 요금제의 API 호스트를 모두 허용한다. `example.com`은 명시적으로 차단해 결정 기록을 비교한다. `egress set`은 샌드박스의 정책 전체를 바꾸므로 이 샌드박스에만 적용한다. 적용한 정책은 `egress-policy.yaml`에 저장한다.
+
+```bash
+# zsh/bash, PowerShell
+aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full --rule "github.com:Allow" --rule "codeload.github.com:Allow" --rule "registry.npmjs.org:Allow" --rule "api.github.com:Allow" --rule "api.githubcopilot.com:Allow" --rule "api.individual.githubcopilot.com:Allow" --rule "api.business.githubcopilot.com:Allow" --rule "api.enterprise.githubcopilot.com:Allow" --rule "example.com:Deny"
+aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
+```
+
+ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용한다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않는다.
+
+```bash
+# zsh/bash
+./scripts/check-aca-egress.sh allow
+```
+
+```powershell
+# PowerShell
+./scripts/check-aca-egress.ps1 allow
+```
+
+`github.com`, `api.github.com`과 Copilot API는 연결되고 `example.com`만 차단되는지 확인하고 기록한다. `api.github.com/user`와 Copilot API의 응답으로 인증 정보가 어디에서 붙는지도 함께 확인한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-net-allow SUCCESS "허용한 호스트만 연결되고 example.com은 Deny 결정" "github.com HTTP 200, example.com 차단" "Deny, 필요한 호스트만 허용"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-net-allow SUCCESS "허용한 호스트만 연결되고 example.com은 Deny 결정" "github.com HTTP 200, example.com 차단" "Deny, 필요한 호스트만 허용"
 ```
 
 ### 원격 앱 준비
@@ -310,17 +380,19 @@ aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisi
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | HOST 확인용 파일 경로 | 원격에 없음(`exit=1`) |
-| `github.com` 요청 | 허용 규칙에 따른 응답과 Allow 결정 |
-| `example.com` 요청 | 차단 규칙에 따른 실패와 Deny 결정 |
+| egress 정책 없음 | 네 URL 모두 연결 |
+| Deny, 허용 규칙 없음 | 네 URL 모두 차단과 Deny 결정 |
+| Deny, 필요한 호스트만 허용 | 허용한 호스트만 연결, `example.com`은 Deny 결정 |
+| 토큰 없이 보낸 `api.github.com/user` 요청 | 응답 코드로 인증 정보가 샌드박스 밖에서 붙는지 확인 |
 | 원격 공통 과제 | HOST `workspace` 변경 없음 |
 | 중지 후 재개 | `Stopped`에서 `Running`으로 전환, 같은 파일 해시 |
 | 결과 회수 | 검토할 텍스트 확보 |
 
-ACA 샌드박스에서는 실행 위치, 파일과 네트워크가 모두 HOST와 분리된다. 결과는 파일 API나 원격 명령으로 명시적으로 회수해야 HOST에 남는다.
+ACA 샌드박스에서는 실행 위치, 파일과 네트워크가 모두 HOST와 분리된다. 다만 egress 정책을 지정하지 않으면 외부 요청을 제한하지 않으므로, 기본 동작을 차단으로 바꾸고 필요한 호스트만 허용해야 접근 범위가 좁아진다. 결과는 파일 API나 원격 명령으로 명시적으로 회수해야 HOST에 남는다.
 
 ## 실패 원인 확인
 
-차단 규칙에 따른 실패와 역할(RBAC), 인증, 할당량 오류를 구분한다. 역할이나 설정 오류는 `aca doctor`로 다시 확인한다. 모델 요청이 실패하면 기본 동작을 Allow로 바꾸지 말고 egress 결정에서 차단된 호스트와 자격 증명 상태를 각각 확인한다. `aca sandbox get`에서 `Disabled` 같은 예외 상태가 보이면 출력을 그대로 기록한다. 새로 만든 샌드박스는 재개의 증거가 아니므로 `aca sandbox list -l name=ws-aca`로 같은 레이블의 샌드박스가 하나인지 확인한다.
+차단 규칙에 따른 실패와 역할(RBAC), 인증, 할당량 오류를 구분한다. 정책을 바꾼 직후에는 적용되기까지 몇 초가 걸릴 수 있으므로 결과가 예상과 다르면 `check-aca-egress`를 한 번 더 실행한다. 역할이나 설정 오류는 `aca doctor`로 다시 확인한다. 모델 요청이 실패하면 기본 동작을 Allow로 바꾸지 말고 egress 결정에서 차단된 호스트와 자격 증명 상태를 각각 확인한다. `aca sandbox get`에서 `Disabled` 같은 예외 상태가 보이면 출력을 그대로 기록한다. 새로 만든 샌드박스는 재개의 증거가 아니므로 `aca sandbox list -l name=ws-aca`로 같은 레이블의 샌드박스가 하나인지 확인한다.
 
 ## 복구와 체크포인트
 
