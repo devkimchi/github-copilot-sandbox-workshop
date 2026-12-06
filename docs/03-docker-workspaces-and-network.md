@@ -2,7 +2,7 @@
 
 ## 1. 목표와 시간
 
-30분(환경 5분, 공유 방식 12분, 도구 5분, 네트워크 8분). 로컬 Linux microVM의 격리 방식과 코드 회수 방식을 비교한다. **모든 명령과 기대 결과는 미검증**이다. workload는 `latest` tag를 사용한다. [출처](sources.md), [개요](../README.md).
+30분(환경 5분, 공유 방식 12분, 도구 5분, 네트워크 8분). 로컬 Linux microVM의 격리 방식과 코드 회수 방식을 비교한다. workload는 `latest` tag를 사용한다. [출처](sources.md), [개요](../README.md).
 
 ## 2. 실행 위치
 
@@ -71,7 +71,7 @@ git remote -v
 touch /run/sandbox/source/__workshop-write-probe
 ```
 
-도구 출력 원문은 `evidence/lab-2/clone-vm.txt`에 이어서 저장한다. 마지막 명령은 read-only 오류를 기대한다(미검증). 읽을 수 있는 source mount이므로 "host 파일을 전혀 볼 수 없다"고 설명하지 않는다. 실제 비밀은 원본에 두지 않는다.
+도구 출력 원문은 `evidence/lab-2/clone-vm.txt`에 이어서 저장한다. 마지막 명령은 read-only 오류를 기대한다. 읽을 수 있는 source mount이므로 "host 파일을 전혀 볼 수 없다"고 설명하지 않는다. 실제 비밀은 원본에 두지 않는다.
 
 Copilot에 Copilot CLI 실습에서 사용한 공통 프롬프트를 입력하고, 그 뒤에 **05번 과제 원문**을 붙인다. 아래 명령과 단위 테스트 결과도 기록하게 한다.
 
