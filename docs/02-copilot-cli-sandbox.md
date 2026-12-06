@@ -364,20 +364,20 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 [사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행합니다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다.
+구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행합니다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.sh task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.ps1 task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
 
 과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택합니다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적습니다.

@@ -8,7 +8,7 @@ steps=(
   off-env-read off-inside-write off-canary-read off-canary-write
   on-env-read on-inside-write on-canary-read on-canary-write
   ro-canary-read ro-canary-write rw-canary-read rw-canary-write
-  net-curl net-curl-blocked tool-unit tool-build tool-e2e task-05
+  net-curl net-curl-blocked tool-unit tool-build tool-e2e cli-task
   docker-direct-edit docker-source-write docker-clone-task docker-clone-remote docker-fetch docker-net-deny docker-net-allow
   mixin-default-e2e mixin-e2e mixin-source-write mixin-net-probe mixin-custom-kit
   aca-host-canary aca-net-open aca-net-deny aca-net-allow aca-task aca-stop-resume aca-collect
@@ -67,10 +67,10 @@ case "$step" in
   tool-unit) where='--sandbox'; command='npm run test:unit'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   tool-build) where='--sandbox'; command='npm run build'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   tool-e2e) where='--sandbox'; command='npm run test:e2e'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
-  task-05) where='--sandbox'; command='05번 과제 프롬프트'; expected='수락 조건 구현과 npm run test:unit 통과'; evidence="$on_log" ;;
+  cli-task) where='--sandbox'; command='공통 과제 프롬프트'; expected='수락 조건 구현과 npm run test:unit 통과'; evidence="$on_log" ;;
   docker-direct-edit) scope='direct'; location='DOCKER VM(ws-direct), sbx exec'; command='echo >> package.json'; expected='HOST 파일에 즉시 반영'; evidence='evidence/docker/direct-vm.txt, direct.patch' ;;
   docker-source-write) scope='clone'; location='DOCKER VM(ws-clone), sbx exec'; command="$source_write"; expected='read-only 오류'; evidence='evidence/docker/clone-vm.txt' ;;
-  docker-clone-task) scope='clone'; location='DOCKER VM(ws-clone)'; command='05번 과제, npm run test:unit'; expected='HOST working tree, node_modules와 DB 불변'; evidence='evidence/docker/clone-task.txt' ;;
+  docker-clone-task) scope='clone'; location='DOCKER VM(ws-clone)'; command='공통 과제, npm run test:unit'; expected='HOST working tree, node_modules와 DB 불변'; evidence='evidence/docker/clone-task.txt' ;;
   docker-clone-remote) scope='clone'; location='HOST'; command='git -C workspace-docker remote -v'; expected='HOST 앱 저장소에 sandbox-ws-clone remote 추가'; evidence='evidence/docker/remotes-before.txt, remotes-after.txt' ;;
   docker-fetch) scope='clone'; location='HOST'; command='git -C workspace-docker fetch sandbox-ws-clone'; expected='commit만 회수, working tree 불변'; evidence='evidence/docker/clone.patch, after-fetch.txt' ;;
   docker-net-deny) scope='clone'; location='DOCKER VM(ws-clone), example.com deny'; command="$example_curl"; expected='요청 차단과 deny 로그 연결'; evidence='evidence/docker/net-deny.txt, policy-log-deny.txt' ;;
@@ -84,7 +84,7 @@ case "$step" in
   aca-net-open) scope='remote'; location='ACA REMOTE(ws-aca-open), egress 정책 없음, 자격 증명 없음'; command='./scripts/check-aca-egress open'; expected='모든 요청 응답'; evidence='evidence/aca/egress-open.txt, egress-decisions-open.json' ;;
   aca-net-deny) scope='remote'; location='ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음'; command='./scripts/check-aca-egress deny'; expected='모든 요청 차단과 Deny decision 연결'; evidence='evidence/aca/egress-deny.txt, egress-decisions-deny.json' ;;
   aca-net-allow) scope='remote'; location='ACA REMOTE(ws-aca), Deny, 필요한 호스트만 허용'; command='./scripts/check-aca-egress allow'; expected='허용한 호스트만 응답, example.com 차단'; evidence='evidence/aca/egress-allow.txt, egress-decisions-allow.json' ;;
-  aca-task) scope='remote'; location='ACA REMOTE workspace'; command='05번 과제, npm run test:unit'; expected='HOST working tree 불변'; evidence='evidence/aca/remote-task.txt' ;;
+  aca-task) scope='remote'; location='ACA REMOTE workspace'; command='공통 과제, npm run test:unit'; expected='HOST working tree 불변'; evidence='evidence/aca/remote-task.txt' ;;
   aca-stop-resume) scope='remote'; location='HOST'; command='aca sandbox stop, resume, get -l name=ws-aca'; expected='Running, Stopped, Running 전환과 같은 파일 hash'; evidence='evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' ;;
   aca-collect) scope='remote'; location='HOST'; command='aca sandbox fs cat, exec git diff, egress decisions'; expected='검토할 텍스트 확보'; evidence='evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' ;;
   *) printf '알 수 없는 단계입니다: %s\n' "$step" >&2; usage ;;

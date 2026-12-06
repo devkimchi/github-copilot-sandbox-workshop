@@ -7,7 +7,7 @@ param(
         'off-env-read', 'off-inside-write', 'off-canary-read', 'off-canary-write',
         'on-env-read', 'on-inside-write', 'on-canary-read', 'on-canary-write',
         'ro-canary-read', 'ro-canary-write', 'rw-canary-read', 'rw-canary-write',
-        'net-curl', 'net-curl-blocked', 'tool-unit', 'tool-build', 'tool-e2e', 'task-05',
+        'net-curl', 'net-curl-blocked', 'tool-unit', 'tool-build', 'tool-e2e', 'cli-task',
         'docker-direct-edit', 'docker-source-write', 'docker-clone-task', 'docker-clone-remote', 'docker-fetch', 'docker-net-deny', 'docker-net-allow',
         'mixin-default-e2e', 'mixin-e2e', 'mixin-source-write', 'mixin-net-probe', 'mixin-custom-kit',
         'aca-host-canary', 'aca-net-open', 'aca-net-deny', 'aca-net-allow', 'aca-task', 'aca-stop-resume', 'aca-collect'
@@ -65,10 +65,10 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'tool-unit' { '--sandbox', 'npm run test:unit', '성공 또는 정책과 연결된 오류', $onLog }
     'tool-build' { '--sandbox', 'npm run build', '성공 또는 정책과 연결된 오류', $onLog }
     'tool-e2e' { '--sandbox', 'npm run test:e2e', '성공 또는 정책과 연결된 오류', $onLog }
-    'task-05' { '--sandbox', '05번 과제 프롬프트', '수락 조건 구현과 npm run test:unit 통과', $onLog }
+    'cli-task' { '--sandbox', '공통 과제 프롬프트', '수락 조건 구현과 npm run test:unit 통과', $onLog }
     'docker-direct-edit' { 'DOCKER VM(ws-direct), sbx exec', 'echo >> package.json', 'HOST 파일에 즉시 반영', 'evidence/docker/direct-vm.txt, direct.patch' }
     'docker-source-write' { 'DOCKER VM(ws-clone), sbx exec', $sourceWrite, 'read-only 오류', 'evidence/docker/clone-vm.txt' }
-    'docker-clone-task' { 'DOCKER VM(ws-clone)', '05번 과제, npm run test:unit', 'HOST working tree, node_modules와 DB 불변', 'evidence/docker/clone-task.txt' }
+    'docker-clone-task' { 'DOCKER VM(ws-clone)', '공통 과제, npm run test:unit', 'HOST working tree, node_modules와 DB 불변', 'evidence/docker/clone-task.txt' }
     'docker-clone-remote' { 'HOST', 'git -C workspace-docker remote -v', 'HOST 앱 저장소에 sandbox-ws-clone remote 추가', 'evidence/docker/remotes-before.txt, remotes-after.txt' }
     'docker-fetch' { 'HOST', 'git -C workspace-docker fetch sandbox-ws-clone', 'commit만 회수, working tree 불변', 'evidence/docker/clone.patch, after-fetch.txt' }
     'docker-net-deny' { 'DOCKER VM(ws-clone), example.com deny', $exampleCurl, '요청 차단과 deny 로그 연결', 'evidence/docker/net-deny.txt, policy-log-deny.txt' }
@@ -82,7 +82,7 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'aca-net-open' { 'ACA REMOTE(ws-aca-open), egress 정책 없음, 자격 증명 없음', './scripts/check-aca-egress open', '모든 요청 응답', 'evidence/aca/egress-open.txt, egress-decisions-open.json' }
     'aca-net-deny' { 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음', './scripts/check-aca-egress deny', '모든 요청 차단과 Deny decision 연결', 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
     'aca-net-allow' { 'ACA REMOTE(ws-aca), Deny, 필요한 호스트만 허용', './scripts/check-aca-egress allow', '허용한 호스트만 응답, example.com 차단', 'evidence/aca/egress-allow.txt, egress-decisions-allow.json' }
-    'aca-task' { 'ACA REMOTE workspace', '05번 과제, npm run test:unit', 'HOST working tree 불변', 'evidence/aca/remote-task.txt' }
+    'aca-task' { 'ACA REMOTE workspace', '공통 과제, npm run test:unit', 'HOST working tree 불변', 'evidence/aca/remote-task.txt' }
     'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', 'Running, Stopped, Running 전환과 같은 파일 hash', 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
     'aca-collect' { 'HOST', 'aca sandbox fs cat, exec git diff, egress decisions', '검토할 텍스트 확보', 'evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }
 }

@@ -778,20 +778,20 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 
 프롬프트의 `evidence/summary.md`는 앱 내부의 `workspace/evidence/summary.md`로, 관찰표와 다른 파일입니다. 접근 허용과 차단 결과 관찰을 우선합니다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인합니다.
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 **HOST** 터미널에서 결과에 맞는 명령을 실행합니다. 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다.
+구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 **HOST** 터미널에서 결과에 맞는 명령을 실행합니다. 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.sh task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.ps1 task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
 
 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택합니다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적습니다.
@@ -853,7 +853,7 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
 
 자세한 설명: [Copilot CLI 샌드박스의 "결과 비교 및 검토"](02-copilot-cli-sandbox.md#결과-비교-및-검토), ["실패 원인 확인"](02-copilot-cli-sandbox.md#실패-원인-확인), ["복구와 체크포인트"](02-copilot-cli-sandbox.md#복구와-체크포인트)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`를 읽고 Copilot CLI 실습 단계(`off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `task-05`) 행의 판정과 이유가 실제 출력과 정책 기록으로 뒷받침되는지 판정 기준에 비추어 설명해 주세요. 근거가 부족한 행이 있으면 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`를 읽고 Copilot CLI 실습 단계(`off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `cli-task`) 행의 판정과 이유가 실제 출력과 정책 기록으로 뒷받침되는지 판정 기준에 비추어 설명해 주세요. 근거가 부족한 행이 있으면 알려 주세요. 판정을 고칠지는 제가 정합니다."*
 
 #### 19단계. 정리
 
@@ -1063,16 +1063,16 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone sh -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-`evidence/docker/clone-task.txt`에서 `git log --oneline -2` 출력과 단위 테스트의 `exit=` 값을 확인한 즉시 HOST 터미널에서 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`evidence/docker/clone-task.txt`에서 `git log --oneline -2` 출력과 단위 테스트의 `exit=` 값을 확인한 즉시 HOST 터미널에서 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-clone-task SUCCESS "VM에서 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-clone-task SUCCESS "VM에서 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
 ```
 
 자세한 설명: [Docker 샌드박스의 "Clone 워크스페이스에서 공통 과제 실행"](03-docker-workspaces-and-network.md#clone-워크스페이스에서-공통-과제-실행)
@@ -1894,16 +1894,16 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-task SUCCESS "원격에서 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-task SUCCESS "원격에서 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
 ```
 
 자세한 설명: [Azure Container Apps 샌드박스의 "공통 과제 실행"](05-aca-sandboxes.md#공통-과제-실행)

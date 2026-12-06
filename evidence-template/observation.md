@@ -77,7 +77,7 @@
 | 02 Copilot CLI | 샌드박스를 켠 상태 | `on-env-read`, `on-inside-write`, `on-canary-read`, `on-canary-write` |
 | 02 Copilot CLI | 필요한 범위만 권한 부여 | `ro-canary-read`, `ro-canary-write`, `rw-canary-read`, `rw-canary-write` |
 | 02 Copilot CLI | 네트워크와 개발 도구 | `net-curl`, `net-curl-blocked`, `tool-unit`, `tool-build`, `tool-e2e` |
-| 02 Copilot CLI | 공통 과제 | `task-05` |
+| 02 Copilot CLI | 공통 과제 | `cli-task` |
 | 03 Docker | Direct 워크스페이스 수정 | `docker-direct-edit` |
 | 03 Docker | Clone source 쓰기 | `docker-source-write` |
 | 03 Docker | Clone에서 공통 과제 실행 | `docker-clone-task` |
