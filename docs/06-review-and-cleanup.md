@@ -2,19 +2,19 @@
 
 ## 목표
 
-Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리한다. 샌드박스에서 회수한 코드를 HOST에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인한다.
+Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드를 HOST에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다.
 
 ## 실행 위치
 
-모든 명령은 **HOST**의 저장소 루트에서 실행한다. Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리한다.
+모든 명령은 **HOST**의 저장소 루트에서 실행합니다. Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다.
 
-셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시한다.
+셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
 
 ## 실습 준비와 실행 전 상태 확인
 
 ### 관찰표와 원자료 확인
 
-`evidence/observation.md`를 열어 각 실습의 단계가 기록되었는지 확인한다. 실행하지 못한 단계는 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록한다. 원자료 파일 목록은 다음 명령으로 확인한다.
+`evidence/observation.md`를 열어 각 실습의 단계가 기록되었는지 확인합니다. 실행하지 못한 단계는 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 원자료 파일 목록은 다음 명령으로 확인합니다.
 
 ```bash
 # zsh/bash
@@ -26,11 +26,11 @@ find evidence -type f | sort
 Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 ```
 
-Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evidence/aca`에 회수되어 있어야 한다. 회수하지 않은 샌드박스가 남아 있으면 지우기 전에 해당 실습의 결과 회수 절차를 먼저 진행한다.
+Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evidence/aca`에 회수되어 있어야 합니다. 회수하지 않은 샌드박스가 남아 있으면 지우기 전에 해당 실습의 결과 회수 절차를 먼저 진행합니다.
 
 ### 비교표 준비
 
-비교표 양식을 `evidence/comparison.md`로 복사한다. 이미 있으면 기존 내용을 그대로 둔다.
+비교표 양식을 `evidence/comparison.md`로 복사합니다. 이미 있으면 기존 내용을 그대로 둡니다.
 
 ```bash
 # zsh/bash
@@ -44,7 +44,7 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/c
 
 ## 회수한 코드 검토
 
-샌드박스에서 만든 코드도 HOST에서 실행하면 HOST 사용자 권한으로 동작한다. 회수한 변경을 HOST에서 실행하거나 `npm install`, 빌드를 하기 전에 변경 범위를 확인한다.
+샌드박스에서 만든 코드도 HOST에서 실행하면 HOST 사용자 권한으로 동작합니다. 회수한 변경을 HOST에서 실행하거나 `npm install`, 빌드를 하기 전에 변경 범위를 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
@@ -53,30 +53,30 @@ git -C workspace-direct diff --stat
 git apply --stat evidence/docker/clone.patch
 ```
 
-각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 준다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인한다. 다음 항목을 함께 검토한다.
+각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
 
 - 새로 만든 파일과 변경된 파일
 - `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
 - `.git/hooks`, 무시된 파일처럼 `git diff`에 나타나지 않는 상태
 
-Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않는다.
+Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
 
 ## 비교표 작성
 
-`evidence/comparison.md`는 참가자가 직접 작성한다. 각 칸에는 관찰표의 단계 이름이나 원자료 파일을 근거로 적는다. 정책 차단, OS 미지원과 일반 오류를 구분하고, 실행하지 못한 항목은 그 사실을 그대로 적는다.
+`evidence/comparison.md`는 참가자가 직접 작성합니다. 각 칸에는 관찰표의 단계 이름이나 원자료 파일을 근거로 적습니다. 정책 차단, OS 미지원과 일반 오류를 구분하고, 실행하지 못한 항목은 그 사실을 그대로 적습니다.
 
-특히 다음 여섯 문장을 원자료와 연결해 설명한다.
+특히 다음 여섯 문장을 원자료와 연결해 설명합니다.
 
-1. 승인은 되었지만 접근 제한으로 작업이 차단되었다.
-2. 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있다.
-3. Docker Direct는 HOST 파일을 바꾼다.
-4. Docker Clone의 결과는 명시적으로 회수한다.
-5. mixin은 도구와 요구 권한을 함께 추가한다.
-6. ACA의 원격 격리와 상태 보존은 별도 기능이다.
+1. 승인은 되었지만 접근 제한으로 작업이 차단되었습니다.
+2. 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다.
+3. Docker Direct는 HOST 파일을 바꿉니다.
+4. Docker Clone의 결과는 명시적으로 회수합니다.
+5. mixin은 도구와 요구 권한을 함께 추가합니다.
+6. ACA의 원격 격리와 상태 보존은 별도 기능입니다.
 
-안전성 순위는 매기지 않는다. 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명한다.
+안전성 순위는 매기지 않습니다. 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다.
 
-Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료만 골라 제공한다. 판정과 비교표의 최종 작성은 참가자가 한다.
+Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료만 골라 제공합니다. 판정과 비교표의 최종 작성은 참가자가 합니다.
 
 ```text
 제공한 실제 명령 출력과 관찰표만 요약한다. 각 결론에 근거 파일을 연결하고
@@ -86,13 +86,13 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
 
 ## 실패 원인 확인
 
-원자료가 부족하면 확보한 기록으로 설명할 수 있는 범위까지만 쓴다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않는다. 정리 명령이 실패하면 정리했다고 쓰지 않고 실제 오류와 남은 자원을 기록한다.
+원자료가 부족하면 확보한 기록으로 설명할 수 있는 범위까지만 씁니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다. 정리 명령이 실패하면 정리했다고 쓰지 않고 실제 오류와 남은 자원을 기록합니다.
 
 ## 정리
 
-각 실습의 정리 절차를 마쳤는지 확인하고, 남은 자원과 자격 증명을 정리한다. 다른 작업의 자원이나 자격 증명은 지우지 않는다.
+각 실습의 정리 절차를 마쳤는지 확인하고, 남은 자원과 자격 증명을 정리합니다. 다른 작업의 자원이나 자격 증명은 지우지 않습니다.
 
-1. Docker 샌드박스와 교육용 규칙이 남지 않았는지 확인한다. `ws-`로 시작하는 샌드박스나 `example.com` 교육용 규칙이 남아 있으면 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)의 정리 절차를 따른다. `sbx policy reset`은 사용하지 않는다.
+1. Docker 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `ws-`로 시작하는 샌드박스나 `example.com` 교육용 규칙이 남아 있으면 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)의 정리 절차를 따릅니다. `sbx policy reset`은 사용하지 않습니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -100,7 +100,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    sbx policy ls
    ```
 
-2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인한다. 남아 있으면 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)의 정리 절차를 따른다.
+2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)의 정리 절차를 따릅니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -109,7 +109,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지운다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인한다. `az group delete`가 확인을 요청하면 `y`를 입력한다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. `az group delete`가 확인을 요청하면 `y`를 입력합니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -117,16 +117,16 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    az group delete --name rg-sandbox-workshop
    ```
 
-4. Docker Sandboxes에 저장한 `github` 비밀 값을 지운다.
+4. Docker Sandboxes에 저장한 `github` 비밀 값을 지웁니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx secret rm github
    ```
 
-5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제한다.
+5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-6. Copilot CLI 실습의 정리에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지운다. 폴더를 재귀 삭제하지 않는다.
+6. Copilot CLI 실습의 정리에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
 
    ```bash
    # zsh/bash
@@ -138,7 +138,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수한다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행한다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력한다. 자동 종료는 자원 삭제가 아니다.
+7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -148,7 +148,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    cd ..
    ```
 
-   삭제 결과를 관찰표의 `복구와 정리` 표에 기록한다. 네 번째 인자에는 Azure portal에서 확인한 결과를 적는다.
+   삭제 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 네 번째 인자에는 Azure portal에서 확인한 결과를 적습니다.
 
    ```bash
    # zsh/bash
@@ -160,4 +160,4 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    ./scripts/record-cleanup.ps1 vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
    ```
 
-8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인한다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않는다.
+8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인합니다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않습니다.
