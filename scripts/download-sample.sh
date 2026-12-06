@@ -22,8 +22,14 @@ temp="$(mktemp -d "${TMPDIR:-/tmp}/tailspin-workshop.XXXXXXXX")"
 trap 'rm -rf -- "$temp"' EXIT
 trap 'printf "%s\n" "추출 실패. 부분 workspace가 있다면 보존했습니다." >&2' ERR
 mkdir "$temp/app"
-curl -fsSL --output "$temp/tailspin.tar.gz" \
-  "https://github.com/github-samples/tailspin-toys/archive/$sha.tar.gz"
+# 자격 증명이 연결된 ACA 샌드박스처럼 아카이브 다운로드가 막힌 곳에서는 같은 커밋을 git clone으로 가져온다.
+if ! curl -fsSL --output "$temp/tailspin.tar.gz" \
+  "https://github.com/github-samples/tailspin-toys/archive/$sha.tar.gz"; then
+  printf '%s\n' '아카이브를 내려받지 못해 git clone으로 다시 시도합니다.' >&2
+  git clone --quiet https://github.com/github-samples/tailspin-toys.git "$temp/source"
+  git -C "$temp/source" archive --format=tar.gz --prefix="tailspin-toys-$sha/" \
+    --output="$temp/tailspin.tar.gz" "$sha"
+fi
 members=()
 for path in "${paths[@]}"; do members+=("tailspin-toys-$sha/$path"); done
 tar -xzf "$temp/tailspin.tar.gz" -C "$temp/app" --strip-components=1 "${members[@]}"
