@@ -137,7 +137,7 @@ Get-Content ./evidence/setup/outer-status.txt
 
 ### HOST에서 의존성 설치와 단위 테스트
 
-샌드박스 실습 전에 HOST에서 의존성을 설치하고 단위 테스트를 실행한다. 각 명령 직후 표시한 종료 코드를 관찰표에 기록한다.
+샌드박스 실습 전에 HOST에서 의존성을 설치하고 단위 테스트를 실행한다. 각 명령 직후 출력된 종료 코드에 맞는 기록 명령을 저장소 루트에서 실행한다. 기록 스크립트는 뒤의 "실습 단계마다 관찰표에 기록" 절에서 설명한다.
 
 ```bash
 # zsh/bash
@@ -157,7 +157,25 @@ Write-Output "npm ci exit code: $LASTEXITCODE"
 Pop-Location
 ```
 
-종료 코드를 기록한다. 0이 아니면 단위 테스트로 넘어가지 말고 오류를 기록한 뒤 일반 실행 환경을 확인한다. 성공했다면 다음 명령을 실행한다.
+출력된 종료 코드에 맞는 줄 하나를 실행해 기록한다. 0이 아니면 `<종료 코드>`를 실제 값으로 바꾼다.
+
+```bash
+# zsh/bash
+# 종료 코드가 0일 때
+./scripts/record-observation.sh host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
+# 종료 코드가 0이 아닐 때
+./scripts/record-observation.sh host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: <종료 코드>"
+```
+
+```powershell
+# PowerShell
+# 종료 코드가 0일 때
+./scripts/record-observation.ps1 host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
+# 종료 코드가 0이 아닐 때
+./scripts/record-observation.ps1 host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: <종료 코드>"
+```
+
+종료 코드가 0이 아니면 단위 테스트로 넘어가지 말고 일반 실행 환경을 확인한다. 0이면 다음 명령을 실행한다.
 
 ```bash
 # zsh/bash
@@ -179,7 +197,25 @@ Remove-Item Env:NO_COLOR
 Pop-Location
 ```
 
-단위 테스트가 실패하면 오류와 종료 코드를 기록하고 일반 실행 환경부터 확인한다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있다.
+마찬가지로 종료 코드에 맞는 줄 하나를 실행해 기록한다.
+
+```bash
+# zsh/bash
+# 종료 코드가 0일 때
+./scripts/record-observation.sh host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
+# 종료 코드가 0이 아닐 때
+./scripts/record-observation.sh host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: <종료 코드>"
+```
+
+```powershell
+# PowerShell
+# 종료 코드가 0일 때
+./scripts/record-observation.ps1 host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
+# 종료 코드가 0이 아닐 때
+./scripts/record-observation.ps1 host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: <종료 코드>"
+```
+
+단위 테스트가 실패하면 일반 실행 환경부터 확인한다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있다.
 
 ## 샌드박스 상태와 접근 권한 비교
 
