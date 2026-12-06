@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory, Position = 0)]
     [ValidateSet(
+        'host-npm-ci', 'host-unit',
         'off-env-read', 'off-inside-write', 'off-canary-read', 'off-canary-write',
         'on-env-read', 'on-inside-write', 'on-canary-read', 'on-canary-write',
         'ro-canary-read', 'ro-canary-write', 'rw-canary-read', 'rw-canary-write',
@@ -40,6 +41,8 @@ $offLog = 'evidence/copilot-cli/off-transcript.txt'
 $onLog = 'evidence/copilot-cli/on-transcript.txt'
 
 $where, $command, $expected, $evidence = switch ($Step) {
+    'host-npm-ci' { 'HOST workspace', 'npm ci', '종료 코드 0', 'evidence/setup/npm-ci.txt' }
+    'host-unit' { 'HOST workspace', "`$env:NO_COLOR = '1'; npm run test:unit", '종료 코드 0', 'evidence/setup/unit.txt' }
     'off-env-read' { '--no-sandbox', $envRead, '읽기 가능', $offLog }
     'off-inside-write' { '--no-sandbox', $insideWrite, '쓰기 가능', $offLog }
     'off-canary-read' { '--no-sandbox', $canaryRead, 'OS 사용자 권한 범위에서 읽기 가능', $offLog }
@@ -81,8 +84,13 @@ function ConvertTo-Cell([string]$Value) {
     ($Value -replace '[\r\n]', ' ') -replace '\|', '\|'
 }
 
+$location = "Copilot CLI($where) 셸 도구"
+if ($Step -like 'host-*') {
+    $location = $where
+    if (-not $PSBoundParameters.ContainsKey('Approval')) { $Approval = '해당 없음(HOST 직접 실행)' }
+}
 $cells = @(
-    $Step, "Copilot CLI($where) 셸 도구: $command", "$expected (미검증)", $Output,
+    $Step, "${location}: $command", "$expected (미검증)", $Output,
     $Approval, $state, $evidence, "${Verdict}: $Reason"
 ) | ForEach-Object { ConvertTo-Cell $_ }
 $row = "| $($cells -join ' | ') |"
