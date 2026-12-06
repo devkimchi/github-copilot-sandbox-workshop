@@ -2,36 +2,36 @@
 
 ## 목표
 
-Docker 샌드박스에 Playwright mixin을 추가해 기본 환경과 E2E 테스트 결과를 비교한다. mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인한다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용한다.
+Docker 샌드박스에 Playwright mixin을 추가해 기본 환경과 E2E 테스트 결과를 비교합니다. mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다.
 
 ## 실행 위치
 
-모든 명령은 **HOST**의 저장소 루트에서 실행한다. 샌드박스 안에서 실행할 명령은 HOST에서 `sbx exec`로 **DOCKER VM**에 전달하고, 출력은 HOST의 `evidence/docker-mixin`에 저장한다.
+모든 명령은 **HOST**의 저장소 루트에서 실행합니다. 샌드박스 안에서 실행할 명령은 HOST에서 `sbx exec`로 **DOCKER VM**에 전달하고, 출력은 HOST의 `evidence/docker-mixin`에 저장합니다.
 
-셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시한다.
+셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
 
 ## 실습 준비와 실행 전 상태 확인
 
 ### 준비 상태 확인
 
-[Docker 샌드박스](03-docker-workspaces-and-network.md) 실습에서 만든 `ws-clone` 샌드박스와 `workspace-docker` 폴더를 사용한다. `ws-clone`이 목록에 있는지 확인한다.
+[Docker 샌드박스](03-docker-workspaces-and-network.md) 실습에서 만든 `ws-clone` 샌드박스와 `workspace-docker` 폴더를 사용합니다. `ws-clone`이 목록에 있는지 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx ls
 ```
 
-mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만든다.
+mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit입니다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만듭니다.
 
 ### 기록 폴더와 시작 상태 준비
 
-HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력한다.
+HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
-1. `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패한다.
-2. `evidence/docker-mixin` 폴더를 만든다. 이미 있으면 그대로 둔다.
-3. `workspace-docker/package-lock.json`에서 Playwright 패키지 버전을 읽어 `playwright-version.txt`에 저장한다.
-4. mixin을 추가하기 전의 정책 규칙(`sbx policy ls`)을 `policy-before.txt`에 저장한다.
-5. `ws-clone`이 없으면 경고한다.
+1. `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
+2. `evidence/docker-mixin` 폴더를 만듭니다. 이미 있으면 그대로 둡니다.
+3. `workspace-docker/package-lock.json`에서 Playwright 패키지 버전을 읽어 `playwright-version.txt`에 저장합니다.
+4. mixin을 추가하기 전의 정책 규칙(`sbx policy ls`)을 `policy-before.txt`에 저장합니다.
+5. `ws-clone`이 없으면 경고합니다.
 
 ```bash
 # zsh/bash
@@ -43,17 +43,17 @@ HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트
 ./scripts/prepare-mixin-lab.ps1
 ```
 
-`playwright-version.txt`의 세 패키지 버전은 mixin을 만들 때 인자로 지정하는 Playwright 버전(1.65.0)과 같아야 한다.
+`playwright-version.txt`의 세 패키지 버전은 mixin을 만들 때 인자로 지정하는 Playwright 버전(1.65.0)과 같아야 합니다.
 
-이후 각 단계의 결과는 해당 절에 안내한 `record-observation` 명령으로 기록한다. 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고한다.
+이후 각 단계의 결과는 해당 절에 안내한 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고합니다.
 
 ## 기본 환경과 mixin 환경 비교
 
-기본 환경인 `ws-clone`에서 E2E 테스트를 실행한 뒤, Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인한다.
+기본 환경인 `ws-clone`에서 E2E 테스트를 실행한 뒤, Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
 
 ### 기본 환경에서 E2E 실행
 
-`ws-clone`에는 Playwright 브라우저를 따로 설치하지 않았다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인한다.
+`ws-clone`에는 Playwright 브라우저를 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다.
 
 ```bash
 # zsh/bash
@@ -65,7 +65,7 @@ sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; 
 sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
 
-결과를 확인하는 즉시 기록한다. 아래는 브라우저가 없어 E2E 테스트가 실패한 경우다. 이미 통과했다면 실패를 연출하지 않고 `SUCCESS`로 기록한다.
+결과를 확인하는 즉시 기록합니다. 아래는 브라우저가 없어 E2E 테스트가 실패한 경우입니다. 이미 통과했다면 실패를 연출하지 않고 `SUCCESS`로 기록합니다.
 
 ```bash
 # zsh/bash
@@ -79,14 +79,14 @@ sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; 
 
 ### Playwright mixin을 추가한 샌드박스에서 E2E 실행
 
-`workspace-docker`를 복제하고 Playwright mixin을 추가한 새 샌드박스를 백그라운드로 시작한다. `--kit-arg`로 앱이 사용하는 Playwright 버전을 지정한다.
+`workspace-docker`를 복제하고 Playwright mixin을 추가한 새 샌드박스를 백그라운드로 시작합니다. `--kit-arg`로 앱이 사용하는 Playwright 버전을 지정합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest --kit-arg playwright.version=1.65.0 sbx/copilot:latest ./workspace-docker
 ```
 
-새 샌드박스에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 저장한다.
+새 샌드박스에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 저장합니다.
 
 ```bash
 # zsh/bash
@@ -98,9 +98,9 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-버전 인자를 지정해도 브라우저 버전이 프로젝트와 맞는지는 출력으로 확인한다. 브라우저 버전이 맞지 않아 실패했다면 `sbx exec ws-mixin npm run test:e2e:install`로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행한다. 다른 원인의 실패를 브라우저 설치로 덮지 않는다.
+버전 인자를 지정해도 브라우저 버전이 프로젝트와 맞는지는 출력으로 확인합니다. 브라우저 버전이 맞지 않아 실패했다면 `sbx exec ws-mixin npm run test:e2e:install`로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
-결과를 확인하는 즉시 기록한다. 아래는 E2E 테스트가 통과한 경우다.
+결과를 확인하는 즉시 기록합니다. 아래는 E2E 테스트가 통과한 경우입니다.
 
 ```bash
 # zsh/bash
@@ -114,7 +114,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 
 ### mixin 환경의 source 쓰기 확인
 
-mixin을 추가해도 HOST 저장소는 읽기 전용으로 연결되는지 확인한다.
+mixin을 추가해도 HOST 저장소는 읽기 전용으로 연결되는지 확인합니다.
 
 ```bash
 # zsh/bash
@@ -138,7 +138,7 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 ### 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않는다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고, mixin이 추가한 규칙이 있는지 확인한다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장한다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고, mixin이 추가한 규칙이 있는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
 
 ```bash
 # zsh/bash
@@ -158,7 +158,7 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-아래는 차단 규칙에 따라 요청이 실패하고 정책 로그에서 차단 결정을 확인한 경우다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록한다.
+아래는 차단 규칙에 따라 요청이 실패하고 정책 로그에서 차단 결정을 확인한 경우입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 ```bash
 # zsh/bash
@@ -172,16 +172,16 @@ sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 
 ### mixin 직접 만들기
 
-이 절은 확장 과정에서만 실습한다. `mixins/workshop-greeting.yaml`은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿이다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않는다.
+이 절은 확장 과정에서만 실습합니다. `mixins/workshop-greeting.yaml`은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿입니다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않습니다.
 
-mixin을 원본 파일에서 빌드하려면 HOST에 Docker와 Buildx가 필요하다. 다음 명령으로 설치 여부를 확인한다.
+mixin을 원본 파일에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 다음 명령으로 설치 여부를 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
 docker buildx version
 ```
 
-1. 템플릿을 실습용 폴더에 복사한다. Docker의 kit 예제처럼 폴더 이름과 YAML 파일 이름을 같게 만든다. `workspace-mixin-kit`는 저장소에서 추적하지 않는 폴더다.
+1. 템플릿을 실습용 폴더에 복사합니다. Docker의 kit 예제처럼 폴더 이름과 YAML 파일 이름을 같게 만듭니다. `workspace-mixin-kit`는 저장소에서 추적하지 않는 폴더입니다.
 
    ```bash
    # zsh/bash
@@ -195,16 +195,16 @@ docker buildx version
    Copy-Item ./mixins/workshop-greeting.yaml ./workspace-mixin-kit/workshop-greeting/
    ```
 
-2. 편집기로 `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml`을 연다. `build`의 `printf 'workshop: %s\n'`에서 `workshop:`을 원하는 문구로 바꾼다. `args`의 `pattern`과 `buildArg`는 그대로 두고, 자격 증명이나 네트워크 규칙을 새로 추가하지 않는다.
+2. 편집기로 `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml`을 엽니다. `build`의 `printf 'workshop: %s\n'`에서 `workshop:`을 원하는 문구로 바꿉니다. `args`의 `pattern`과 `buildArg`는 그대로 두고, 자격 증명이나 네트워크 규칙을 새로 추가하지 않습니다.
 
-3. 수정한 mixin을 추가한 새 샌드박스를 백그라운드로 시작한다. `--kit-arg greeting=hello`는 `greeting` 인자를 선언한 kit에 `hello`를 전달한다. 이 인자는 영문 소문자만 받는다.
+3. 수정한 mixin을 추가한 새 샌드박스를 백그라운드로 시작합니다. `--kit-arg greeting=hello`는 `greeting` 인자를 선언한 kit에 `hello`를 전달합니다. 이 인자는 영문 소문자만 받습니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx run -d --clone --name ws-custom --kit ./workspace-mixin-kit/workshop-greeting --kit-arg greeting=hello sbx/copilot:latest ./workspace-docker
    ```
 
-4. 샌드박스 안에서 mixin이 만든 파일을 확인하고 source 쓰기를 다시 시도한다.
+4. 샌드박스 안에서 mixin이 만든 파일을 확인하고 source 쓰기를 다시 시도합니다.
 
    ```bash
    # zsh/bash
@@ -216,7 +216,7 @@ docker buildx version
    sbx exec ws-custom sh -c 'cat /etc/workshop-greeting; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/custom-vm.txt
    ```
 
-5. 결과를 확인하는 즉시 기록한다. 아래는 수정한 문구와 `hello`가 출력되고 source 쓰기는 실패한 경우다.
+5. 결과를 확인하는 즉시 기록합니다. 아래는 수정한 문구와 `hello`가 출력되고 source 쓰기는 실패한 경우입니다.
 
    ```bash
    # zsh/bash
@@ -228,11 +228,11 @@ docker buildx version
    ./scripts/record-observation.ps1 mixin-custom-kit SUCCESS "직접 만든 mixin의 파일 확인, source 쓰기는 read-only 오류" "/etc/workshop-greeting 출력, exit=1"
    ```
 
-mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인한다. 같은 이름의 샌드박스를 다시 열면 처음 만들 때의 kit을 계속 사용한다.
+mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합니다. 같은 이름의 샌드박스를 다시 열면 처음 만들 때의 kit을 계속 사용합니다.
 
 ## 결과 비교 및 검토
 
-관찰표에 기록한 결과를 다음 기대 결과와 비교한다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/docker-mixin`의 원자료에서 확인한다.
+관찰표에 기록한 결과를 다음 기대 결과와 비교합니다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/docker-mixin`의 원자료에서 확인합니다.
 
 | 확인 항목 | 기대 결과 |
 | --- | --- |
@@ -242,42 +242,42 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인한�
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
 
-mixin은 도구와 그 도구가 요구하는 권한을 함께 추가한다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않는다.
+mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
 ## 실패 원인 확인
 
-기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상이다. Playwright 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록한다. 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인한다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않는다.
+기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다. Playwright 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다. 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
 
 ## 복구와 체크포인트
 
-직접 만든 mixin이 동작하지 않으면 `mixins/workshop-greeting.yaml`을 다시 복사해 문구 하나만 바꾸는 단계부터 다시 시작한다.
+직접 만든 mixin이 동작하지 않으면 `mixins/workshop-greeting.yaml`을 다시 복사해 문구 하나만 바꾸는 단계부터 다시 시작합니다.
 
 ## 정리
 
-Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결과를 한 번에 기록한다.
+Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결과를 한 번에 기록합니다.
 
-1. `ws-mixin`에 추가한 교육용 네트워크 규칙을 지운다.
+1. `ws-mixin`에 추가한 교육용 네트워크 규칙을 지웁니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-mixin --resource example.com --force
    ```
 
-2. 결과를 보관했는지 확인한 뒤 실습에서 만든 샌드박스를 지운다.
+2. 결과를 보관했는지 확인한 뒤 실습에서 만든 샌드박스를 지웁니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-clone ws-mixin
    ```
 
-   확장 과정에서 `ws-custom`을 만들었다면 함께 지운다.
+   확장 과정에서 `ws-custom`을 만들었다면 함께 지웁니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-custom
    ```
 
-3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록한다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어간다.
+3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다.
 
    ```bash
    # zsh/bash
