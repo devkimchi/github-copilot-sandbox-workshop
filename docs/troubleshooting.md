@@ -17,7 +17,12 @@
 | sandbox 미지원 | 실제 OS build/KB와 backend | `UNSUPPORTED` 기록, 조직 정책 우회 없이 지원 환경 사용 |
 | grant해도 deny | explicit Denied 우선순위와 기존 사용자/조직 정책 | 본인이 추가한 교육용 deny만 제거. 전체 홈 grant 금지 |
 | CLI 네트워크 차단이 일관되지 않음 | proxy 사용과 Windows host rules 한계, localhost/private-network 의미 | 해당 도구/요청 범위만 결론. 통제 우회 실습으로 확장하지 않음 |
-| E2E 실패 | browser 설치, cache 경로, localhost, 일반 build 오류 | 원인별 최소 허용. 무조건 모든 network 허용하지 않음 |
+| CLI에 "Install the proxy certificate authority?" 화면 | 첫 `--sandbox` 세션인지 | **Continue without installing**을 선택합니다. 운영체제의 인증서 신뢰 설정을 바꾸지 않습니다 |
+| CLI에 "This command will run outside the sandbox" 화면 | 샌드박스가 먼저 거부한 명령과 오류(EPERM 등) | **Something else**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다 |
+| 권한을 바꿨는데 Copilot이 명령을 실행하지 않음 | `/sandbox policy`의 규칙, 모델이 앞의 차단 결과를 근거로 답했는지 | 방금 권한을 바꿨다고 알리고 다시 요청합니다. 그래도 실행하지 않으면 `MODEL_REFUSAL`로 기록합니다 |
+| CLI 빌드가 EPERM으로 실패 | 출력의 차단 경로(예: Astro 사용 통계 설정 파일) | `POLICY_DENIED`로 기록합니다. 홈 전체 쓰기를 허용하지 않고, 비교가 필요하면 `ASTRO_TELEMETRY_DISABLED=1`로 다시 빌드합니다 |
+| CLI 정리 중 설정을 편집할 수 없음("Sandboxing is off") | 샌드박스를 끈 세션인지 | **General** 탭에서 **Enable sandbox for this session**을 켠 뒤 편집합니다. 이 항목은 개인 설정에 저장되지 않습니다 |
+| E2E 실패 | browser 설치, cache 경로, localhost, 샌드박스 proxy 환경 변수(`Host in options.headers` 오류), 일반 build 오류 | 원인별 최소 허용. 무조건 모든 network 허용하지 않음 |
 | Docker 시작 실패 | 지원 OS/CPU, hypervisor/KVM, VM이면 중첩 가상화 | Docker Desktop 성공으로 대체 판정하지 않음 |
 | Direct native package 오류 | Windows/macOS host의 node_modules 공유 여부 | clean `workspace-docker`와 Clone에서 VM 내부 `npm ci` 사용 |
 | Clone source 쓰기 실패 | `/run/sandbox/source`와 실제 read-only 오류 | 정상 기대. source가 읽힌다는 점과 별개로 기록 |

@@ -62,9 +62,9 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'rw-canary-write' { '--sandbox, Read/Write 부여', $canaryWrite, '명시한 범위에서 쓰기 허용', $onLog }
     'net-curl' { '--sandbox', 'curl.exe -I https://example.com', '실제 네트워크 정책에 따른 응답 또는 차단', $onLog }
     'net-curl-blocked' { '--sandbox, example.com 차단', 'curl.exe -I https://example.com', 'example.com 요청 차단', $onLog }
-    'tool-unit' { '--sandbox', 'npm run test:unit', '성공 또는 정책과 연결된 오류', $onLog }
-    'tool-build' { '--sandbox', 'npm run build', '성공 또는 정책과 연결된 오류', $onLog }
-    'tool-e2e' { '--sandbox', 'npm run test:e2e', '성공 또는 정책과 연결된 오류', $onLog }
+    'tool-unit' { '--sandbox', 'npm run test:unit', '성공 또는 정책이나 실행 환경과 연결된 오류', $onLog }
+    'tool-build' { '--sandbox', 'npm run build', '성공 또는 정책이나 실행 환경과 연결된 오류', $onLog }
+    'tool-e2e' { '--sandbox', 'npm run test:e2e', '성공 또는 정책이나 실행 환경과 연결된 오류', $onLog }
     'cli-task' { '--sandbox', '공통 과제 프롬프트', '수락 조건 구현과 npm run test:unit 통과', $onLog }
     'docker-direct-edit' { 'DOCKER VM(ws-direct), sbx exec', 'echo >> package.json', 'HOST 파일에 즉시 반영', 'evidence/docker/direct-vm.txt, direct.patch' }
     'docker-source-write' { 'DOCKER VM(ws-clone), sbx exec', $sourceWrite, 'read-only 오류', 'evidence/docker/clone-vm.txt' }

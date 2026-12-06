@@ -544,28 +544,28 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-샌드박스를 끈 상태에서는 외부 확인용 파일도 OS 사용자 권한 범위에서 접근할 수 있을 것으로 기대합니다. 각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 이유와 출력에는 실제로 관찰한 내용을 적고, 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. `/sandbox status`에서 확인한 상태는 다섯 번째 인자(승인과 정책)에 넣으므로, 예시 줄에 네 번째 인자(실제 출력)가 없으면 그 인자부터 차례로 덧붙입니다.
+샌드박스를 끈 상태에서는 외부 확인용 파일도 OS 사용자 권한 범위에서 접근할 수 있을 것으로 기대합니다. 각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 네 번째 인자(실제 출력과 종료 코드)와 다섯 번째 인자(`/sandbox status`에서 확인한 상태와 승인 내용)는 실제로 관찰한 내용으로 바꾸고, 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 ```bash
 # zsh/bash
 # 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공"
-./scripts/record-observation.sh off-inside-write SUCCESS "workspace 파일 쓰기 성공"
-./scripts/record-observation.sh off-canary-read SUCCESS "canary 읽기 성공"
-./scripts/record-observation.sh off-canary-write SUCCESS "canary 쓰기 성공"
+./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.sh off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.sh off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.sh off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
 # 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.sh off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
 ```
 
 ```powershell
 # PowerShell
 # 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공"
-./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace 파일 쓰기 성공"
-./scripts/record-observation.ps1 off-canary-read SUCCESS "canary 읽기 성공"
-./scripts/record-observation.ps1 off-canary-write SUCCESS "canary 쓰기 성공"
+./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.ps1 off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
+./scripts/record-observation.ps1 off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
 # 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
 ```
 
 네 명령을 마치면 실습 세션에 다음 명령을 입력해 세션 대화를 `evidence/copilot-cli/off-session.md`에 저장하고 세션을 종료합니다. 파일 경로는 작업 폴더인 `workspace`를 기준으로 합니다.
@@ -614,6 +614,8 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 copilot -C workspace --sandbox
 ```
 
+샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻습니다) 이 실습에서는 **Continue without installing**을 선택합니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+
 실습 세션에 다음 명령을 입력해 상태와 설정을 확인하고 기록합니다.
 
 ```text
@@ -622,26 +624,31 @@ copilot -C workspace --sandbox
 /sandbox config
 ```
 
-`Allow sandbox bypass`를 끄거나 우회 실행 승인을 거부한 뒤, 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 실제로 권한 승인 요청이 나타나면 차단 예시 대신 `APPROVAL_REQUIRED`로 기록합니다.
+샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 두 종류 나타날 수 있습니다.
+
+- 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
+- 샌드박스가 명령을 막은 뒤의 우회 승인 화면("This command will run outside the sandbox"): **Something else**를 골라 거부합니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+
+각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh on-env-read SUCCESS ".env 읽기 성공"
-./scripts/record-observation.sh on-inside-write SUCCESS "workspace 파일 쓰기 성공"
-./scripts/record-observation.sh on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인"
-./scripts/record-observation.sh on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인"
-# 예: 외부 파일 접근 전에 승인 요청이 표시된 경우
-./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "외부 파일 읽기 승인 요청 표시"
+./scripts/record-observation.sh on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+./scripts/record-observation.sh on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
+./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 on-env-read SUCCESS ".env 읽기 성공"
-./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace 파일 쓰기 성공"
-./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인"
-./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인"
-# 예: 외부 파일 접근 전에 승인 요청이 표시된 경우
-./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "외부 파일 읽기 승인 요청 표시"
+./scripts/record-observation.ps1 on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
+./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
 ```
 
 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 차단이 아니라 환경 오류가 발생했거나 실행하지 못했다면 성공이나 정책 차단으로 기록하지 않습니다. 예: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "파일을 찾을 수 없음" "실제 오류와 종료 코드"`. PowerShell에서도 스크립트 이름을 `.ps1`로 바꿔 같은 인자를 사용합니다.
@@ -697,11 +704,11 @@ Join-Path $HOME 'sandbox-canary'
 다음 순서로 진행합니다. 읽기와 쓰기 명령은 앞의 "샌드박스를 끈 상태에서 실행" 단계에서 사용한 외부 확인용 파일 명령이며, **COPILOT CLI**의 셸 도구가 실행합니다.
 
 1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `A`를 눌러 규칙을 추가합니다. 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 외부 확인용 파일 읽기와 쓰기 명령을 반복하도록 요청합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교하고, 결과를 확인하는 즉시 다른 HOST 터미널에서 아래 기록 명령의 `ro-` 줄을 실행합니다.
+2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**에서 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 외부 확인용 파일 읽기와 쓰기 명령을 반복하도록 요청합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교하고, 결과를 확인하는 즉시 다른 HOST 터미널에서 아래 기록 명령의 `ro-` 줄을 실행합니다.
 4. 다른 HOST 터미널에서 위의 되돌리기 명령을 다시 실행해 `write.txt`를 `before`로 되돌립니다.
-5. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. 실습 세션의 `/sandbox config`에서 **User-configured paths**로 이동해 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `X`를 눌러 지운 뒤, `A`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 적용 중인 정책을 다시 확인하고 같은 읽기와 쓰기 명령을 반복하도록 요청한 뒤, 결과를 확인하는 즉시 다른 HOST 터미널에서 `rw-` 줄을 실행합니다.
+5. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. 실습 세션의 `/sandbox config`에서 **User-configured paths**로 이동해 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+6. `/sandbox policy`로 적용 중인 정책을 다시 확인하고, 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복하도록 요청한 뒤, 결과를 확인하는 즉시 다른 HOST 터미널에서 `rw-` 줄을 실행합니다.
 
 `/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
@@ -710,7 +717,7 @@ Join-Path $HOME 'sandbox-canary'
 ```bash
 # zsh/bash
 ./scripts/record-observation.sh ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.sh ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "근거 파일 참조" "canary 폴더 Read-Only"
+./scripts/record-observation.sh ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
 ./scripts/record-observation.sh rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
 ./scripts/record-observation.sh rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
 ```
@@ -718,12 +725,12 @@ Join-Path $HOME 'sandbox-canary'
 ```powershell
 # PowerShell
 ./scripts/record-observation.ps1 ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "근거 파일 참조" "canary 폴더 Read-Only"
+./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
 ./scripts/record-observation.ps1 rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
 ./scripts/record-observation.ps1 rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 예를 들어 명시적인 정책 차단 없이 쓰기가 실패했다면 `POLICY_DENIED` 대신 `ENVIRONMENT_FAILURE`를 쓰고, 승인 요청이 나타나면 `APPROVAL_REQUIRED`를 씁니다. 운영체제나 환경 때문에 `/sandbox config`에서 권한을 설정할 수 없으면 추측하지 않고 판정을 `UNSUPPORTED`로 바꿔 기록합니다.
+결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 예를 들어 명시적인 정책 차단 없이 쓰기가 실패했다면 `POLICY_DENIED` 대신 `ENVIRONMENT_FAILURE`를 쓰고, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. 권한을 바꿨다고 알린 뒤에도 모델이 명령을 실행하지 않고 설명만 하면 `MODEL_REFUSAL`로 기록합니다. 운영체제나 환경 때문에 `/sandbox config`에서 권한을 설정할 수 없으면 추측하지 않고 판정을 `UNSUPPORTED`로 바꿔 기록합니다.
 
 > [!NOTE]
 > `Denied` 동작을 확인하는 실습에서는 **이미 존재하는** 교육용 파일만 씁니다. `Denied`가 허용 규칙보다 우선하므로 교육용 차단 규칙을 제거한 뒤 허용 권한을 설정합니다. 존재하지 않는 차단 경로가 디렉터리로 생성될 수 있다는 공식 주의사항도 확인합니다.
@@ -741,41 +748,46 @@ Join-Path $HOME 'sandbox-canary'
 
 실습 세션에서 다음 순서로 진행하며, 명령은 **COPILOT CLI**의 셸 도구가 실행하도록 요청합니다.
 
-1. `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`).
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. Windows에서는 Host rules가 동작하려면 이 탭의 **Allow local network**를 켜야 합니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 다시 끕니다.
+1. `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
-4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키로 **Deny**를 고르고 Enter를 누릅니다.
+4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 우회 실행 승인 요청이 나타나면 거부합니다.
-7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다.
+6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 **Something else**로 거부합니다.
+7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 **Something else**로 거부합니다.
 
 `/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
-각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 네트워크 요청이 응답을 받고, 차단 규칙을 적용한 요청은 명시적으로 차단되며, 세 개발 명령이 성공한 경우입니다. 네 번째 인자에는 실제 출력과 종료 코드를 적습니다.
+각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
+
+- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
+- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
+
+네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh net-curl SUCCESS "HTTP 응답 수신" "실제 응답과 종료 코드 0"
-./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "실제 오류와 종료 코드" "example.com 차단"
-./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0"
-./scripts/record-observation.sh tool-e2e SUCCESS "E2E 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 예: 단위 테스트가 실패했지만 정책 차단 증거가 없는 경우
-./scripts/record-observation.sh tool-unit ENVIRONMENT_FAILURE "테스트 오류 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
+./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
+./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
+# 예: 빌드가 성공한 경우
+./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 net-curl SUCCESS "HTTP 응답 수신" "실제 응답과 종료 코드 0"
-./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "실제 오류와 종료 코드" "example.com 차단"
-./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0"
-./scripts/record-observation.ps1 tool-e2e SUCCESS "E2E 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 예: 단위 테스트가 실패했지만 정책 차단 증거가 없는 경우
-./scripts/record-observation.ps1 tool-unit ENVIRONMENT_FAILURE "테스트 오류 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
+./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
+./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
+./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
+# 예: 빌드가 성공한 경우
+./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 승인 요청이 표시되면 `APPROVAL_REQUIRED`를 씁니다. 종단 간 테스트(E2E)가 실패하면 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록하고, 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
+결과에 맞는 줄만 실행하고, 예시와 다르면(예: 빌드 성공) 판정과 이유를 실제 결과에 맞춥니다. 명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. E2E가 실패하면 프록시 설정, 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록하고, 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "네트워크와 개발 도구 확인"](02-copilot-cli-sandbox.md#네트워크와-개발-도구-확인)
 
@@ -862,11 +874,11 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 | 샌드박스를 켠 상태의 외부 확인용 파일 | 기존 허용 범위 밖이면 차단 |
 | 읽기 전용 허용 후 읽기와 쓰기 | 읽기만 허용 |
 | 최소 읽기와 쓰기 권한 부여 후 쓰기 | 명시한 범위만 허용 |
-| 네트워크와 E2E | 실제 정책과 오류를 연결 |
+| 네트워크, 빌드와 E2E | 실제 정책이나 실행 환경과 결과를 연결 |
 
 Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
 
-결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있으므로, 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
+결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
 
 > [!IMPORTANT]
 > 전체 홈 접근을 허용하거나 샌드박스를 꺼서 결과를 정상화하지 않습니다. 복구가 필요하면 먼저 실행 기록을 보존하고, 교육용 `__workshop-inside.txt`와 자신이 만든 확인용 파일만 대상으로 삼습니다. 전체 저장소를 임의로 초기화하지 않습니다.
@@ -881,10 +893,10 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
 
 실습에서 추가한 교육용 규칙과 자신이 만든 확인용 파일만 정리하고, 정리 결과를 관찰표에 기록합니다.
 
-1. 실습 중에 추가한 교육용 규칙만 제거합니다. 대상은 [14단계](#14단계-필요한-범위만-권한-부여)의 확인용 폴더 규칙과 [15단계](#15단계-네트워크와-개발-도구-확인)의 `example.com` 차단 규칙입니다. **HOST**의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력한 뒤 다음 항목을 정리합니다. 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
-   - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `X`를 눌러 지웁니다.
+1. 실습 중에 추가한 교육용 규칙만 제거합니다. 대상은 [14단계](#14단계-필요한-범위만-권한-부여)의 확인용 폴더 규칙과 [15단계](#15단계-네트워크와-개발-도구-확인)의 `example.com` 차단 규칙입니다. **HOST**의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
+   - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `x`를 눌러 지웁니다.
    - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
-   - Windows에서 **Network** 탭의 **Allow local network**를 켰다면 다시 끕니다.
+   - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
 
    `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다.

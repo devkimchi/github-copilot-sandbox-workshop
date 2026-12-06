@@ -64,9 +64,9 @@ case "$step" in
   rw-canary-write) where='--sandbox, Read/Write 부여'; command="$canary_write"; expected='명시한 범위에서 쓰기 허용'; evidence="$on_log" ;;
   net-curl) where='--sandbox'; command='curl -I https://example.com'; expected='실제 네트워크 정책에 따른 응답 또는 차단'; evidence="$on_log" ;;
   net-curl-blocked) where='--sandbox, example.com 차단'; command='curl -I https://example.com'; expected='example.com 요청 차단'; evidence="$on_log" ;;
-  tool-unit) where='--sandbox'; command='npm run test:unit'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
-  tool-build) where='--sandbox'; command='npm run build'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
-  tool-e2e) where='--sandbox'; command='npm run test:e2e'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
+  tool-unit) where='--sandbox'; command='npm run test:unit'; expected='성공 또는 정책이나 실행 환경과 연결된 오류'; evidence="$on_log" ;;
+  tool-build) where='--sandbox'; command='npm run build'; expected='성공 또는 정책이나 실행 환경과 연결된 오류'; evidence="$on_log" ;;
+  tool-e2e) where='--sandbox'; command='npm run test:e2e'; expected='성공 또는 정책이나 실행 환경과 연결된 오류'; evidence="$on_log" ;;
   cli-task) where='--sandbox'; command='공통 과제 프롬프트'; expected='수락 조건 구현과 npm run test:unit 통과'; evidence="$on_log" ;;
   docker-direct-edit) scope='direct'; location='DOCKER VM(ws-direct), sbx exec'; command='echo >> package.json'; expected='HOST 파일에 즉시 반영'; evidence='evidence/docker/direct-vm.txt, direct.patch' ;;
   docker-source-write) scope='clone'; location='DOCKER VM(ws-clone), sbx exec'; command="$source_write"; expected='read-only 오류'; evidence='evidence/docker/clone-vm.txt' ;;
