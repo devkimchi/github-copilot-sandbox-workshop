@@ -142,11 +142,11 @@ Get-Content ./evidence/setup/outer-status.txt
 ```bash
 # zsh/bash
 set -o pipefail
-cd workspace
+pushd workspace > /dev/null
 npm ci 2>&1 | tee ../evidence/setup/npm-ci.txt
 status=$?
 echo "$status"
-cd ..
+popd > /dev/null
 ```
 
 ```powershell
@@ -162,11 +162,11 @@ Pop-Location
 ```bash
 # zsh/bash
 set -o pipefail
-cd workspace
+pushd workspace > /dev/null
 npm run test:unit 2>&1 | tee ../evidence/setup/unit.txt
 status=$?
 echo "$status"
-cd ..
+popd > /dev/null
 ```
 
 ```powershell
