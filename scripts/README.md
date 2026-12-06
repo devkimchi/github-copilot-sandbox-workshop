@@ -106,3 +106,15 @@ git status --short --ignored
 ```
 
 스크립트는 `workspace` 경로, `baseline.txt`의 기준 커밋 해시, `git-before.txt`와 `outer-status.txt`의 변경 파일 수, `remotes.txt`의 원격 저장소 수를 기록한다. 다시 실행하면 같은 행을 덮어쓴다. sandbox 이름과 ID는 기록하지 않는다. 시작 상태 파일이 없거나 기준 커밋 해시가 비어 있으면 실패한다.
+
+HOST 의존성 설치와 단위 테스트는 "HOST에서 의존성 설치와 단위 테스트" 절에서 실행한다.
+
+```powershell
+./scripts/run-host-tests.ps1
+```
+
+```bash
+./scripts/run-host-tests.sh
+```
+
+스크립트는 `workspace`에서 `npm ci`와 `NO_COLOR=1 npm run test:unit`을 차례로 실행하고 출력을 `evidence/setup/npm-ci.txt`, `evidence/setup/unit.txt`에 저장한다. 종료 코드에 따라 `host-npm-ci`, `host-unit` 단계를 `SUCCESS` 또는 `ENVIRONMENT_FAILURE`로 관찰표에 기록한다. `npm ci`가 실패하면 단위 테스트를 건너뛰고 실패한 종료 코드로 끝난다. `workspace/package.json`이나 `evidence/observation.md`가 없으면 실행하지 않고 실패한다.
