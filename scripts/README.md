@@ -152,3 +152,25 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ```
 
 보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록한다. `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.
+
+## Docker와 ACA 실습 준비
+
+각 실습의 "실습 준비와 실행 전 상태 확인" 절에서 HOST의 저장소 루트에서 실행한다. 세 스크립트 모두 `evidence/observation.md`가 없으면 실패한다.
+
+| 스크립트 | 실습 | 동작 |
+| --- | --- | --- |
+| `prepare-docker-lab.ps1`, `prepare-docker-lab.sh` | [Docker 샌드박스](../docs/03-docker-workspaces-and-network.md) | `ws-direct`, `ws-clone` 샌드박스가 이미 있으면 실패한다. `workspace-direct`, `workspace-docker`가 없으면 앱 추출 스크립트로 만들고, 있으면 `baseline` 태그를 확인해 다시 사용한다. `evidence/docker`에 두 앱의 Git 상태, `workspace-direct/package.json` 해시와 `workspace-docker`의 원격 저장소 목록을 저장하고 출력한다. |
+| `prepare-mixin-lab.ps1`, `prepare-mixin-lab.sh` | [Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md) | `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 실패한다. `evidence/docker-mixin`에 `workspace-docker`의 Playwright 패키지 버전과 `sbx policy ls` 결과를 저장하고 출력한다. `ws-clone`이 없으면 경고한다. |
+| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행한다. `name=ws-aca` 레이블의 샌드박스가 이미 있으면 실패한다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만들고, 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장한다. 토큰 값은 저장하거나 출력하지 않는다. |
+
+```powershell
+./scripts/prepare-docker-lab.ps1
+./scripts/prepare-mixin-lab.ps1
+./scripts/prepare-aca-lab.ps1
+```
+
+```bash
+./scripts/prepare-docker-lab.sh
+./scripts/prepare-mixin-lab.sh
+./scripts/prepare-aca-lab.sh
+```
