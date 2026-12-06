@@ -71,6 +71,18 @@ git status --short --ignored
 
 판정과 이유는 참가자가 직접 정한다. 스크립트는 단계에 맞는 명령, 미검증 기대 결과와 근거 파일 경로를 채운다. 기록 시점의 `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, workspace 변경 파일 수도 함께 기록한다. 선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
 
+실습 파일과 기록 폴더는 "실습 파일과 기록 폴더 준비" 절에서 준비한다.
+
+```powershell
+./scripts/prepare-lab-files.ps1
+```
+
+```bash
+./scripts/prepare-lab-files.sh
+```
+
+스크립트는 `evidence/setup`과 `evidence/copilot-cli` 폴더를 만들고, `evidence/observation.md`가 없을 때만 양식을 복사한다. `workspace/.env`를 쓴 뒤 각 작업 결과와 `.env` 내용을 출력한다. `workspace` 폴더가 없으면 아무것도 만들지 않고 실패한다.
+
 시작 상태는 "외부 확인용 파일과 시작 상태 기록" 절에서 한 번에 준비하고 기록한다.
 
 ```powershell
