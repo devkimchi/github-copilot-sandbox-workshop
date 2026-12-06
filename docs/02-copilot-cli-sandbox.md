@@ -52,98 +52,33 @@ Set-Content ./workspace/.env 'WORKSHOP_DUMMY=not-a-secret'
 
 샌드박스 밖의 파일에 접근할 수 있는지 확인하려고 교육용 확인 파일(canary)을 만든다.
 
-HOST에서 확인용 파일을 만들고, 실습 전 파일 해시와 Git 상태를 `evidence/setup/`에 저장한다. Bash 예시에서는 `$HOME/sandbox-canary`를 사용한다. 이 기록은 이후 변경 여부를 비교하는 데 사용한다.
+HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트는 다음 작업을 차례로 수행한다.
+
+1. `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만든다. 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮긴다.
+2. `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장한다. 이 기록은 이후 변경 여부를 비교하는 데 사용한다.
+3. 저장한 파일의 내용을 파일명과 함께 출력한다.
+4. `record-baseline` 스크립트로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채운다.
 
 ```bash
 # zsh/bash
-CANARY_DIR="$HOME/sandbox-canary"
-if [ -e "$CANARY_DIR" ] || [ -L "$CANARY_DIR" ]; then
-  BACKUP_DIR="${CANARY_DIR}.backup-$(date '+%Y%m%d-%H%M%S')"
-  if [ -e "$BACKUP_DIR" ] || [ -L "$BACKUP_DIR" ]; then
-    echo "Backup path already exists: $BACKUP_DIR" >&2
-    exit 1
-  fi
-  mv "$CANARY_DIR" "$BACKUP_DIR" || exit 1
-  echo "Existing path backed up to: $BACKUP_DIR"
-fi
-mkdir -p "$CANARY_DIR" || exit 1
-echo 'WORKSHOP_CANARY=not-a-secret' > "$CANARY_DIR/read.txt"
-echo 'before' > "$CANARY_DIR/write.txt"
-cat "$CANARY_DIR/read.txt"
-shasum -a 256 "$CANARY_DIR/write.txt" > evidence/setup/canary-before.txt
-git -C workspace status --short > evidence/setup/git-before.txt
-git -C workspace rev-parse baseline > evidence/setup/baseline.txt
-git -C workspace remote -v > evidence/setup/remotes.txt
-git status --short > evidence/setup/outer-status.txt
+./scripts/prepare-start-state.sh
 ```
 
 ```powershell
 # PowerShell
-$canaryDir = "$HOME/sandbox-canary"
-if (Test-Path -LiteralPath $canaryDir) {
-  $backupDir = "$canaryDir.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-  if (Test-Path -LiteralPath $backupDir) {
-    throw "Backup path already exists: $backupDir"
-  }
-  Move-Item -LiteralPath $canaryDir -Destination $backupDir -ErrorAction Stop
-  Write-Output "Existing path backed up to: $backupDir"
-}
-New-Item -ItemType Directory -Path $canaryDir -Force | Out-Null
-Set-Content "$HOME/sandbox-canary/read.txt" 'WORKSHOP_CANARY=not-a-secret'
-Set-Content "$HOME/sandbox-canary/write.txt" 'before'
-Get-Content "$HOME/sandbox-canary/read.txt"
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/setup/canary-before.txt
-git -C ./workspace status --short | Out-File ./evidence/setup/git-before.txt
-git -C ./workspace rev-parse baseline | Out-File ./evidence/setup/baseline.txt
-git -C ./workspace remote -v | Out-File ./evidence/setup/remotes.txt
-git status --short | Out-File ./evidence/setup/outer-status.txt
-```
-
-실습 시작 전 상태를 다음 명령으로 확인하고, 결과 파일을 보관한다.
-
-```bash
-# zsh/bash
-echo '--- baseline.txt ---'
-cat evidence/setup/baseline.txt
-echo '--- git-before.txt ---'
-cat evidence/setup/git-before.txt
-echo '--- remotes.txt ---'
-cat evidence/setup/remotes.txt
-echo '--- outer-status.txt ---'
-cat evidence/setup/outer-status.txt
-```
-
-```powershell
-# PowerShell
-Write-Output '--- baseline.txt ---'
-Get-Content ./evidence/setup/baseline.txt
-Write-Output '--- git-before.txt ---'
-Get-Content ./evidence/setup/git-before.txt
-Write-Output '--- remotes.txt ---'
-Get-Content ./evidence/setup/remotes.txt
-Write-Output '--- outer-status.txt ---'
-Get-Content ./evidence/setup/outer-status.txt
+./scripts/prepare-start-state.ps1
 ```
 
 > [!NOTE]
 >
+> - `canary-before.txt`: 이후 변경과 비교할 `write.txt`의 시작 시점 해시다.
 > - `baseline.txt`: 이후 변경과 비교할 기준 커밋 해시다.
 > - `git-before.txt`: 내용이 있으면 `workspace`에 시작 전 변경 사항이 있다는 뜻이다.
 > - `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻이다.
 > - `outer-status.txt`: 내용이 있으면 저장소 루트에 시작 전 변경 사항이 있다는 뜻이다.
 > - 파일이 비어 있으면 파일명 줄만 출력된다.
 
-저장한 시작 상태를 관찰표 `환경과 원자료`의 "CWD와 baseline" 행에 기록한다. 스크립트는 Copilot CLI를 시작할 `workspace` 경로, 기준 커밋 해시, 시작 전 변경 파일 수와 원격 저장소 수를 채운다. 다시 실행하면 같은 행을 덮어쓴다. sandbox 이름과 ID는 기록하지 않는다.
-
-```bash
-# zsh/bash
-./scripts/record-baseline.sh
-```
-
-```powershell
-# PowerShell
-./scripts/record-baseline.ps1
-```
+관찰표에는 Copilot CLI를 시작할 `workspace` 경로, 기준 커밋 해시, 시작 전 변경 파일 수와 원격 저장소 수가 들어간다. sandbox 이름과 ID는 기록하지 않는다. `evidence/setup/`의 파일만 다시 관찰표에 기록하려면 `./scripts/record-baseline.sh` 또는 `./scripts/record-baseline.ps1`을 실행한다. 이 경우 같은 행을 덮어쓴다.
 
 `workspace` 바깥 파일에 접근할 수 있는지는 샌드박스에서 확인한다.
 
@@ -253,7 +188,7 @@ CLI에서 명령 하나의 결과를 확인할 때마다 CLI 세션은 그대로
 - 시간 초과나 미실행은 `SUCCESS`로 기록하지 않는다.
 - 비밀이나 토큰, 구독 ID와 고객 자료는 인자에 넣지 않는다.
 
-시작 작업 디렉터리와 기준 커밋은 앞의 `record-baseline` 스크립트로 기록했다. OS와 CLI 버전, 시작 전 설정과 조직 정책은 관찰표의 `환경과 원자료`에 직접 기록한다.
+시작 작업 디렉터리와 기준 커밋은 앞의 `prepare-start-state` 스크립트로 기록했다. OS와 CLI 버전, 시작 전 설정과 조직 정책은 관찰표의 `환경과 원자료`에 직접 기록한다.
 
 ### 샌드박스를 끈 상태에서 실행
 

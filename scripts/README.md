@@ -71,7 +71,19 @@ git status --short --ignored
 
 판정과 이유는 참가자가 직접 정한다. 스크립트는 단계에 맞는 명령, 미검증 기대 결과와 근거 파일 경로를 채운다. 기록 시점의 `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, workspace 변경 파일 수도 함께 기록한다. 선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
 
-시작 상태는 "외부 확인용 파일과 시작 상태 기록" 절에서 `evidence/setup/`에 저장한 뒤 별도 스크립트로 기록한다. `evidence/observation.md`의 `환경과 원자료` 표에서 "CWD와 baseline" 행을 채운다.
+시작 상태는 "외부 확인용 파일과 시작 상태 기록" 절에서 한 번에 준비하고 기록한다.
+
+```powershell
+./scripts/prepare-start-state.ps1
+```
+
+```bash
+./scripts/prepare-start-state.sh
+```
+
+스크립트는 `$HOME/sandbox-canary`에 확인용 파일을 만들고, 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮긴다. `write.txt` 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 내용을 출력한다. 마지막으로 `record-baseline` 스크립트를 실행한다. `workspace` 저장소나 `baseline` 태그가 없으면 아무것도 만들지 않고 실패한다.
+
+`record-baseline` 스크립트는 `evidence/observation.md`의 `환경과 원자료` 표에서 "CWD와 baseline" 행을 채운다. 저장한 파일만 다시 기록할 때는 단독으로 실행한다.
 
 ```powershell
 ./scripts/record-baseline.ps1
