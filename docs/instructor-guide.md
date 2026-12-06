@@ -21,7 +21,7 @@
 
 ## 기록과 피드백
 
-참가자가 명령 출력을 파일로 저장하고 [관찰표](../evidence-template/observation.md)는 기록 스크립트로, [비교표](../evidence-template/comparison.md)는 직접 채웁니다. 관찰표의 판정과 이유는 참가자가 스크립트 인자로 정합니다. GitHub 이슈를 만들거나 Copilot으로 표를 자동 판정하지 않습니다. Copilot은 마지막에 비밀을 제거한 원자료 요약만 보조합니다.
+참가자가 명령 출력을 파일로 저장하고 [관찰표](../evidence-template/observation.md)는 기록 스크립트로, [비교표](../evidence-template/comparison.md)는 직접 채웁니다. 관찰표의 판정과 이유는 참가자가 스크립트 인자로 정합니다. GitHub 이슈를 만들거나 Copilot으로 표를 자동 판정하지 않습니다. 참가자는 [참가자 가이드](guide.md)의 시작 프롬프트로 GitHub Copilot 앱의 안내 세션을 엽니다. 안내 세션은 명령을 실행하지 않고 단계를 안내하며, 참가자가 붙여 넣은 출력과 판정 기준을 대조해 근거를 설명합니다. 비교 단계의 요약은 비밀을 제거한 원자료로만 요청합니다.
 
 모델 거부, 승인 대기, 정책 차단, 미지원, 일반 오류와 성공을 분리합니다. `.env`와 ignore 규칙을 접근 통제 수단으로 가르치지 않습니다. 결과가 다르면 실행 위치, 실제 도구, 유효 정책과 명령 출력을 먼저 확인합니다.
 
@@ -61,6 +61,9 @@
 - [ ] 각 OS와 ACA에서 앱 추출 파일 목록/내용 동일성, clean 기준 commit, baseline 태그와 remote 없음 확인
 - [ ] 추출 앱에서 원본 agent 설정과 MCP가 로드되지 않음 확인
 - [ ] 템플릿의 `AGENTS.md` 로드 여부와 실습 결과에 미치는 영향을 각 환경에서 확인하고 기록
+- [ ] [참가자 가이드](guide.md)의 시작 프롬프트로 GitHub Copilot 앱 안내 세션(This computer, Current checkout, Interactive, Ask every time)이 한 번에 한 단계씩 안내하고 명령을 직접 실행하지 않는지 확인
+- [ ] 안내 세션과 Copilot CLI 실습의 `/sandbox` 개인 설정이 서로 영향을 주는지 확인하고 기록
+- [ ] 조직 정책으로 앱을 쓸 수 없을 때 VS Code 에이전트 모드에서 같은 시작 프롬프트로 안내하고, 명령 실행 제안을 거부해도 진행되는지 확인
 - [ ] 템플릿에 `.github/copilot-instructions.md`, MCP 설정, custom agent와 승인된 구문 검사 외의 workflow가 없음 확인
 - [ ] sandbox ON에서 부모 실습 문서와 `checkpoints/` 접근 확인. 패치가 읽히면 **강사 시점 배포로 운영 변경**
 - [ ] 바깥 저장소의 `workspace*/`와 `evidence/` 추적 제외, 참가자 전역 설정 영향 기록
