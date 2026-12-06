@@ -294,11 +294,27 @@ Set-Content "$HOME/sandbox-canary/write.txt" 'before'
 Get-FileHash "$HOME/sandbox-canary/write.txt"
 ```
 
-1. `/sandbox config`에서 정확한 UI 표기를 확인하고 외부 확인용 폴더 하나만 읽기 전용(Read-Only)으로 허용합니다.
-2. `/sandbox policy`로 적용 중인 정책을 확인하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
-3. 쓰기가 필요한 교육용 파일 또는 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox policy`로 적용 중인 정책을 다시 확인하고 같은 읽기와 쓰기 명령을 반복합니다.
+권한 규칙에는 확인용 폴더의 절대 경로가 필요합니다. 다른 HOST 터미널에서 다음 명령으로 경로를 출력해 둡니다.
 
-2번과 3번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 줄을 실행합니다. 다음 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우입니다. 다섯 번째 인자에는 실제 적용 중인 정책을 적습니다.
+```bash
+# zsh/bash
+echo "$HOME/sandbox-canary"
+```
+
+```powershell
+# PowerShell
+Join-Path $HOME 'sandbox-canary'
+```
+
+1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
+2. `A`를 눌러 규칙을 추가합니다. 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
+4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `X`를 눌러 지운 뒤, `A`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+5. `/sandbox policy`로 적용 중인 정책을 다시 확인하고 같은 읽기와 쓰기 명령을 반복합니다.
+
+`/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
+
+3번과 5번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 줄을 실행합니다. 다음 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우입니다. 다섯 번째 인자에는 실제 적용 중인 정책을 적습니다.
 
 ```bash
 # zsh/bash
@@ -324,7 +340,16 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 
 ### 네트워크와 개발 도구 확인
 
-파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. CLI 도구에서 `curl -I https://example.com`을 실행합니다(Windows에서는 `curl.exe`). 그다음 `example.com`만 차단하고 같은 명령을 반복합니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
+파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
+
+1. CLI 도구로 `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`).
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. Windows에서는 Host rules가 동작하려면 이 탭의 **Allow local network**를 켜야 합니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 다시 끕니다.
+3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
+4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키로 **Deny**를 고르고 Enter를 누릅니다.
+5. Esc를 세 번 눌러 저장하고 닫습니다.
+6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 우회 실행 승인 요청이 나타나면 거부합니다.
+
+`/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
 이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 네트워크 요청이 응답을 받고, 차단 규칙을 적용한 요청은 명시적으로 차단되며, 세 개발 명령이 성공한 경우입니다. 실제 출력과 종료 코드를 네 번째 인자에 적습니다.
 
@@ -434,18 +459,24 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
 
 ## 정리
 
-1. 추가한 교육용 규칙만 제거하고 일시적으로 바꾼 개인 설정을 시작 전 상태로 되돌립니다. `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다.
+1. 추가한 교육용 규칙만 제거하고 일시적으로 바꾼 개인 설정을 시작 전 상태로 되돌립니다. HOST의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력한 뒤 다음 항목을 정리합니다. 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
+   - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `X`를 눌러 지웁니다.
+   - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
+   - Windows에서 **Network** 탭의 **Allow local network**를 켰다면 다시 끕니다.
+   - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
+
+   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다.
 2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만든 설정과 정리 결과로 바꿉니다.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 교육용 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 교육용 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
    ```
 
    보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다.
