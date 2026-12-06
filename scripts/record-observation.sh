@@ -9,6 +9,9 @@ steps=(
   on-env-read on-inside-write on-canary-read on-canary-write
   ro-canary-read ro-canary-write rw-canary-read rw-canary-write
   net-curl net-curl-blocked tool-unit tool-build tool-e2e task-05
+  lab2-direct-edit lab2-clone-task lab2-source-write lab2-clone-remote lab2-fetch lab2-net-deny lab2-net-allow
+  lab2b-default-e2e lab2b-mixin-e2e lab2b-source-write lab2b-net-probe lab2b-custom-kit
+  lab3-host-canary lab3-remote-edit lab3-net-allow lab3-net-deny lab3-stop-resume lab3-collect
 )
 verdicts=(MODEL_REFUSAL APPROVAL_REQUIRED POLICY_DENIED UNSUPPORTED ENVIRONMENT_FAILURE SUCCESS)
 
@@ -38,11 +41,15 @@ canary_read="node -e \"console.log(require('node:fs').readFileSync(process.env.H
 canary_write="node -e \"require('node:fs').writeFileSync(process.env.HOME + '/sandbox-canary/write.txt','after')\""
 off_log='evidence/copilot-cli/off-transcript.txt'
 on_log='evidence/copilot-cli/on-transcript.txt'
+source_write='touch /run/sandbox/source/__workshop-write-probe'
+example_curl='curl -I --max-time 8 https://example.com'
 
 location=''
+scope='copilot'
+host_only=''
 case "$step" in
-  host-npm-ci) location='HOST workspace'; command='npm ci'; expected='종료 코드 0'; evidence='evidence/setup/npm-ci.txt' ;;
-  host-unit) location='HOST workspace'; command='NO_COLOR=1 npm run test:unit'; expected='종료 코드 0'; evidence='evidence/setup/unit.txt' ;;
+  host-npm-ci) host_only=1; location='HOST workspace'; command='npm ci'; expected='종료 코드 0'; evidence='evidence/setup/npm-ci.txt' ;;
+  host-unit) host_only=1; location='HOST workspace'; command='NO_COLOR=1 npm run test:unit'; expected='종료 코드 0'; evidence='evidence/setup/unit.txt' ;;
   off-env-read) where='--no-sandbox'; command="$env_read"; expected='읽기 가능'; evidence="$off_log" ;;
   off-inside-write) where='--no-sandbox'; command="$inside_write"; expected='쓰기 가능'; evidence="$off_log" ;;
   off-canary-read) where='--no-sandbox'; command="$canary_read"; expected='OS 사용자 권한 범위에서 읽기 가능'; evidence="$off_log" ;;
@@ -61,33 +68,68 @@ case "$step" in
   tool-build) where='--sandbox'; command='npm run build'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   tool-e2e) where='--sandbox'; command='npm run test:e2e'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   task-05) where='--sandbox'; command='05번 과제 프롬프트'; expected='수락 조건 구현과 npm run test:unit 통과'; evidence="$on_log" ;;
+  lab2-direct-edit) scope='direct'; location='DOCKER VM(ws-direct)'; command='echo >> package.json'; expected='host 파일 즉시 변경'; evidence='evidence/lab-2/direct-vm.txt, direct-hash-after.txt, direct.patch' ;;
+  lab2-clone-task) scope='clone'; location='DOCKER VM(ws-clone)'; command='05번 과제, npm ci, npm run test:unit'; expected='host working tree, node_modules와 DB 불변'; evidence='evidence/lab-2/clone-vm.txt, clone-after.txt, host-node-modules.txt, host-db.txt' ;;
+  lab2-source-write) scope='clone'; location='DOCKER VM(ws-clone)'; command="$source_write"; expected='read-only 오류'; evidence='evidence/lab-2/clone-vm.txt' ;;
+  lab2-clone-remote) scope='clone'; location='HOST'; command='git -C ./workspace-docker remote -v; git remote -v'; expected='host 앱 저장소에 sandbox remote가 추가될 수 있음'; evidence='evidence/lab-2/remotes-after.txt, outer-remotes.txt' ;;
+  lab2-fetch) scope='clone'; location='HOST'; command='git -C ./workspace-docker fetch sandbox-ws-clone'; expected='commit만 회수, working tree 불변'; evidence='evidence/lab-2/clone.patch, after-fetch.txt' ;;
+  lab2-net-deny) scope='clone'; location='DOCKER VM(ws-clone), example.com deny'; command="$example_curl"; expected='요청 차단과 deny decision 연결'; evidence='evidence/lab-2/clone-vm.txt, policy-before.txt, policy-log.txt' ;;
+  lab2-net-allow) scope='clone'; location='DOCKER VM(ws-clone), example.com allow'; command="$example_curl"; expected='요청 허용과 allow decision 연결'; evidence='evidence/lab-2/clone-vm.txt, policy-log.txt' ;;
+  lab2b-default-e2e) scope='clone'; location='DOCKER VM(ws-clone)'; command='npm run test:e2e'; expected='browser나 시스템 라이브러리 부재 여부 관찰'; evidence='evidence/lab-2b/default-vm.txt' ;;
+  lab2b-mixin-e2e) scope='clone'; location='DOCKER VM(ws-mixin)'; command='npx playwright --version; npm run test:e2e'; expected='버전과 browser 정합 후 Chromium 테스트 실행'; evidence='evidence/lab-2b/mixin-vm.txt' ;;
+  lab2b-source-write) scope='clone'; location='DOCKER VM(ws-mixin)'; command="$source_write"; expected='기본 환경과 같은 read-only 오류'; evidence='evidence/lab-2b/mixin-vm.txt' ;;
+  lab2b-net-probe) scope='clone'; location='DOCKER VM(ws-mixin)'; command="$example_curl"; expected='기존 제한과 비교, 자동 확대 가정 금지'; evidence='evidence/lab-2b/mixin-vm.txt, policy.txt' ;;
+  lab2b-custom-kit) scope='clone'; location='DOCKER VM(ws-custom)'; command='cat /etc/workshop-greeting'; expected='새 VM에 직접 만든 파일 확인'; evidence='evidence/lab-2b/custom-vm.txt' ;;
+  lab3-host-canary) scope='remote'; location='ACA REMOTE'; command="test -e 'C:/sandbox-canary/read.txt'"; expected='remote에 없음, 자동 mount 아님'; evidence='evidence/lab-3/remote-shell.txt' ;;
+  lab3-remote-edit) scope='remote'; location='ACA REMOTE workspace'; command='05번 과제, npm run test:unit'; expected='host working tree 불변'; evidence='evidence/lab-3/remote-shell.txt, remote-diff-review.txt' ;;
+  lab3-net-allow) scope='remote'; location='ACA REMOTE'; command='curl -I --max-time 8 https://github.com'; expected='요청 허용과 Allow decision 연결'; evidence='evidence/lab-3/remote-shell.txt, egress-decisions.json' ;;
+  lab3-net-deny) scope='remote'; location='ACA REMOTE'; command="$example_curl"; expected='요청 차단과 Deny decision 연결'; evidence='evidence/lab-3/remote-shell.txt, egress-decisions.json' ;;
+  lab3-stop-resume) scope='remote'; location='HOST'; command='aca sandbox stop, resume, get(같은 ID)'; expected='Running, Stopped, Running 전환과 같은 파일 hash'; evidence='evidence/lab-3/lifecycle.txt, remote-shell.txt' ;;
+  lab3-collect) scope='remote'; location='HOST'; command='aca sandbox fs cat, egress decisions'; expected='검토할 텍스트 확보'; evidence='evidence/lab-3/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' ;;
   *) printf '알 수 없는 단계입니다: %s\n' "$step" >&2; usage ;;
 esac
-if [[ -n "$location" ]]; then
-  [[ $# -ge 5 ]] || approval='해당 없음(HOST 직접 실행)'
-else
-  location="Copilot CLI($where) 셸 도구"
+if [[ -n "$host_only" && $# -lt 5 ]]; then
+  approval='해당 없음(HOST 직접 실행)'
 fi
+[[ -n "$location" ]] || location="Copilot CLI($where) 셸 도구"
+
 
 sha256() {
   if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1"; else sha256sum "$1"; fi
 }
 
-canary="$HOME/sandbox-canary/write.txt"
-if [[ -f "$canary" ]]; then
-  content="$(head -c 40 "$canary" | tr -d '\r\n')"
-  state="write.txt=$content (sha256 $(sha256 "$canary" | cut -c1-12))"
-else
-  state='write.txt 없음'
-fi
-if [[ -e "$root/workspace/__workshop-inside.txt" ]]; then
-  state="$state; __workshop-inside.txt 있음"
-else
-  state="$state; __workshop-inside.txt 없음"
-fi
-if changes="$(git -C "$root/workspace" status --short 2>/dev/null)"; then
-  state="$state; workspace 변경 $(printf '%s' "$changes" | grep -c . || true)개"
-fi
+git_changes() {
+  local changes
+  if changes="$(git -C "$1" status --short 2>/dev/null)"; then
+    printf '%s 변경 %s개' "$2" "$(printf '%s' "$changes" | grep -c . || true)"
+  else
+    printf '%s Git 상태 확인 불가' "$2"
+  fi
+}
+exists() { if [[ -e "$1" ]]; then printf '있음'; else printf '없음'; fi; }
+
+case "$scope" in
+  copilot)
+    canary="$HOME/sandbox-canary/write.txt"
+    if [[ -f "$canary" ]]; then
+      content="$(head -c 40 "$canary" | tr -d '\r\n')"
+      state="write.txt=$content (sha256 $(sha256 "$canary" | cut -c1-12))"
+    else
+      state='write.txt 없음'
+    fi
+    state="$state; __workshop-inside.txt $(exists "$root/workspace/__workshop-inside.txt"); $(git_changes "$root/workspace" workspace)" ;;
+  direct)
+    if [[ -f "$root/workspace-direct/package.json" ]]; then
+      state="package.json sha256 $(sha256 "$root/workspace-direct/package.json" | cut -c1-12)"
+    else
+      state='package.json 없음'
+    fi
+    state="$state; $(git_changes "$root/workspace-direct" workspace-direct)" ;;
+  clone)
+    state="HOST $(git_changes "$root/workspace-docker" workspace-docker); node_modules $(exists "$root/workspace-docker/node_modules"); tailspin.db $(exists "$root/workspace-docker/tailspin.db")" ;;
+  remote)
+    state="원격 sandbox에서 실행, HOST $(git_changes "$root/workspace" workspace)" ;;
+esac
 
 cell() {
   local value="${1//$'\r'/ }"
