@@ -174,3 +174,15 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/prepare-mixin-lab.sh
 ./scripts/prepare-aca-lab.sh
 ```
+
+ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복한다. 인자는 `open`(정책 없음), `deny`(모두 차단), `allow`(필요한 호스트만 허용) 중 하나다.
+
+```powershell
+./scripts/check-aca-egress.ps1 <open|deny|allow>
+```
+
+```bash
+./scripts/check-aca-egress.sh <open|deny|allow>
+```
+
+스크립트는 `name=ws-aca` 샌드박스의 egress 정책을 출력하고, 원격에서 `https://example.com`, `https://github.com`, `https://api.github.com/user`, `https://api.individual.githubcopilot.com/models`에 토큰 없이 요청한 응답 코드를 출력한다. 200이 아닌 응답은 본문 앞 120바이트를 함께 출력하고, 이름에 `token`이 들어간 원격 환경 변수는 이름만 출력한다. 결과와 egress 결정 기록은 `evidence/aca/egress-<단계>.txt`, `evidence/aca/egress-decisions-<단계>.json`에 저장한다. `deny`와 `allow` 단계에서는 정책이 적용되도록 10초 기다린 뒤 확인한다.
