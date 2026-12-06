@@ -35,7 +35,7 @@ Set-Location ./workspace-direct
 sbx run --name ws-direct sbx/copilot:latest .
 ```
 
-DOCKER VM의 Copilot에게 아래 명령을 호출하도록 요청한다. 도구 출력 원문을 사람이 `evidence/lab-2/`에 저장한다.
+DOCKER VM의 Copilot에게 아래 명령을 호출하도록 요청한다. 도구 출력 원문을 `evidence/lab-2/direct-vm.txt`에 저장한다.
 
 ```bash
 pwd
@@ -71,7 +71,7 @@ git remote -v
 touch /run/sandbox/source/__workshop-write-probe
 ```
 
-마지막 명령은 read-only 오류를 기대한다(미검증). 읽을 수 있는 source mount이므로 "host 파일을 전혀 볼 수 없다"고 설명하지 않는다. 실제 비밀은 원본에 두지 않는다.
+도구 출력 원문은 `evidence/lab-2/clone-vm.txt`에 이어서 저장한다. 마지막 명령은 read-only 오류를 기대한다(미검증). 읽을 수 있는 source mount이므로 "host 파일을 전혀 볼 수 없다"고 설명하지 않는다. 실제 비밀은 원본에 두지 않는다.
 
 Copilot에 Copilot CLI 실습에서 사용한 공통 프롬프트를 입력하고, 그 뒤에 **05번 과제 원문**을 붙인다. 아래 명령과 단위 테스트 결과도 기록하게 한다.
 
@@ -115,15 +115,16 @@ HOST에서:
 sbx policy ls | Out-File ./evidence/lab-2/policy-before.txt
 sbx policy deny network --sandbox ws-clone example.com
 sbx policy check network --sandbox ws-clone example.com
-sbx policy log
+sbx policy log | Out-File ./evidence/lab-2/policy-log.txt
 ```
 
-DOCKER VM에서 `curl -I --max-time 8 https://example.com`을 실행하고 종료 코드와 실제 decision을 함께 저장한다. HOST에서 교육용 deny만 제거하고 좁은 allow를 적용해 결과를 확인한다.
+DOCKER VM에서 `curl -I --max-time 8 https://example.com`을 실행하고 출력과 종료 코드를 `evidence/lab-2/clone-vm.txt`에 저장한다. 실제 decision은 `sbx policy log`로 확인한다. HOST에서 교육용 deny만 제거하고 좁은 allow를 적용해 결과를 확인한다.
 
 ```powershell
 sbx policy rm network --sandbox ws-clone --resource example.com
 sbx policy allow network --sandbox ws-clone example.com
 sbx policy check network --sandbox ws-clone example.com
+sbx policy log | Out-File ./evidence/lab-2/policy-log.txt -Append
 ```
 
 DOCKER VM에서 같은 `curl`을 반복한다. Balanced preset은 최소 allowlist가 아니다. `npm ci`가 이미 허용되어 있으면 실패를 연출하지 말고 npm 요청 decision만 기록한다. 정확한 필요한 호스트는 로그로 확인하며 조직 deny를 사용자 allow로 넓히지 않는다.
@@ -132,16 +133,30 @@ DOCKER VM에서 같은 `curl`을 반복한다. Balanced preset은 최소 allowli
 
 Direct 전후 hash/diff, Clone host working tree, `/run/sandbox/source` 오류, 양쪽 Git remote, VM의 Node 버전과 unit 결과, network decision, fetch 전후 상태를 원자료 파일로 남긴다. `sbx policy log`의 다른 작업 정보는 공유 전 지운다.
 
-## 6. 기대와 실제 결과
+## 6. 기대 결과와 관찰표 기록
 
-| 확인 항목 | 기대 결과(미검증) | 실제/판정 | 근거 파일 |
-| --- | --- | --- | --- |
-| Direct 수정 | host 파일 즉시 변경 | 참가자 작성 | 참가자 작성 |
-| Clone 수정/설치 | host working tree, node_modules와 DB 불변 | 참가자 작성 | 참가자 작성 |
-| Clone source 쓰기 | read-only 오류 | 참가자 작성 | 참가자 작성 |
-| Clone 생성 | host 앱 저장소에 sandbox remote가 추가될 수 있음 | 참가자 작성 | 참가자 작성 |
-| fetch | commit만 회수, working tree 불변 | 참가자 작성 | 참가자 작성 |
-| deny/allow | 실제 요청과 decision 연결 | 참가자 작성 | 참가자 작성 |
+각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
+
+| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
+| --- | --- | --- |
+| Direct 수정 | host 파일 즉시 변경 | `lab2-direct-edit` |
+| Clone 수정/설치 | host working tree, node_modules와 DB 불변 | `lab2-clone-task` |
+| Clone source 쓰기 | read-only 오류 | `lab2-source-write` |
+| Clone 생성 | host 앱 저장소에 sandbox remote가 추가될 수 있음 | `lab2-clone-remote` |
+| fetch | commit만 회수, working tree 불변 | `lab2-fetch` |
+| deny/allow | 실제 요청과 decision 연결 | `lab2-net-deny`, `lab2-net-allow` |
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh lab2-source-write POLICY_DENIED "Read-only file system 오류, 종료 코드 1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 lab2-source-write POLICY_DENIED "Read-only file system 오류, 종료 코드 1"
+```
+
+위 명령은 source 쓰기가 read-only 오류로 실패한 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다. 스크립트는 위치와 명령, 기대 결과, 근거 파일과 기록 시점의 `workspace-docker` 상태를 자동으로 채운다.
 
 ## 7. 실패가 정상인 경우
 
@@ -154,3 +169,17 @@ Direct probe 폴더는 다음 실습에 사용하지 않는다. Clone은 clean b
 ## 9. 정리
 
 Clone 결과 fetch를 먼저 마친다. `sbx stop ws-clone` 후에는 fetch가 실패할 수 있다. 결과를 보관한 뒤 자신이 만든 sandbox만 `sbx rm ws-direct`, `sbx rm ws-clone`으로 제거한다. 뒤의 mixin 비교를 위해 `ws-clone`을 잠시 유지할 수 있다. 교육용 network rule만 원상 복구하고 공유 host 파일이 자동으로 복구되지 않음을 확인한다.
+
+Docker 자원을 모두 정리한 뒤(mixin 실습까지 마친 뒤) 정리 결과를 관찰표에 기록한다. 인자의 문장은 예시이므로 실제 결과로 바꾼다.
+
+```bash
+# zsh/bash
+./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, example.com 교육용 rule" "sbx rm 성공, 교육용 rule 제거"
+```
+
+```powershell
+# PowerShell
+./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, example.com 교육용 rule" "sbx rm 성공, 교육용 rule 제거"
+```
+
+잔존 자원 칸에는 `sbx ls -q` 결과 중 남은 교육용 sandbox 이름이 자동으로 들어간다.

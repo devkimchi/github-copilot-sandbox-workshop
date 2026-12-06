@@ -73,7 +73,7 @@ npm ci
 
 ### 원격 파일과 egress
 
-ACA REMOTE에서 `test -e 'C:/sandbox-canary/read.txt'`를 실행해 HOST의 파일이 자동 연결되지 않음을 확인한다. 경로 부재는 "정책이 읽기를 차단했다"는 뜻이 아니다. 원격 파일시스템에 해당 host 파일이 없다는 관찰이다.
+ACA REMOTE 셸의 명령 출력과 종료 코드는 이후 모두 `evidence/lab-3/remote-shell.txt`에 저장한다. ACA REMOTE에서 `test -e 'C:/sandbox-canary/read.txt'`를 실행해 HOST의 파일이 자동 연결되지 않음을 확인한다. 경로 부재는 "정책이 읽기를 차단했다"는 뜻이 아니다. 원격 파일시스템에 해당 host 파일이 없다는 관찰이다.
 
 ACA REMOTE에서 각각 실행한다.
 
@@ -126,7 +126,7 @@ aca sandbox get --id <SANDBOX_ID> -o json
 aca sandbox shell --id <SANDBOX_ID>
 ```
 
-`Running` 전환 후 ACA REMOTE에서 **같은 절대 경로**의 `sha256sum`을 반복한다. 새 create는 resume의 증거가 아니다. 파일 hash 비교는 파일 보존만 입증하며 **memory 복원은 입증하지 않는다**. timeout 설정만으로 auto-suspend가 검증되는 것도 아니다. 인터랙티브 연결은 idle 판정에 영향을 줄 수 있다.
+각 `aca sandbox get` 출력은 `evidence/lab-3/lifecycle.txt`에 이어서 저장한다. `Running` 전환 후 ACA REMOTE에서 **같은 절대 경로**의 `sha256sum`을 반복한다. 새 create는 resume의 증거가 아니다. 파일 hash 비교는 파일 보존만 입증하며 **memory 복원은 입증하지 않는다**. timeout 설정만으로 auto-suspend가 검증되는 것도 아니다. 인터랙티브 연결은 idle 판정에 영향을 줄 수 있다.
 
 ### 결과 회수
 
@@ -144,15 +144,29 @@ PowerShell 인코딩/줄바꿈 변환은 바이트를 바꿀 수 있다. 위 dif
 
 명령의 실제 위치, remote CWD, Node/image, 최초 egress 설정, 실제 request/decision과 종료 코드, 정확한 ID의 Running/Stopped/Running JSON, 전후 remote hash, 회수한 결과를 저장한다. 정책/상태 출력은 각 명령 직후 별도 파일로 복사한다.
 
-## 6. 기대와 실제 결과
+## 6. 기대 결과와 관찰표 기록
 
-| 확인 항목 | 기대 결과(미검증) | 실제 결과 | 근거 파일 |
-| --- | --- | --- | --- |
-| host canary 절대 경로 | remote에 없음, 자동 mount 아님 | 참가자 작성 | 참가자 작성 |
-| remote 수정 | host working tree 불변 | 참가자 작성 | 참가자 작성 |
-| 허용/거부 공개 호스트 | 정책 decision과 요청 결과 연결 | 참가자 작성 | 참가자 작성 |
-| 동일 ID stop/resume | 상태 전환, 같은 파일 hash | 참가자 작성 | 참가자 작성 |
-| 결과 회수 | 검토할 텍스트 확보 | 참가자 작성 | 참가자 작성 |
+각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
+
+| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
+| --- | --- | --- |
+| host canary 절대 경로 | remote에 없음, 자동 mount 아님 | `lab3-host-canary` |
+| remote 수정 | host working tree 불변 | `lab3-remote-edit` |
+| 허용/거부 공개 호스트 | 정책 decision과 요청 결과 연결 | `lab3-net-allow`, `lab3-net-deny` |
+| 동일 ID stop/resume | 상태 전환, 같은 파일 hash | `lab3-stop-resume` |
+| 결과 회수 | 검토할 텍스트 확보 | `lab3-collect` |
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh lab3-net-deny POLICY_DENIED "curl 종료 코드 35, egress decisions에 example.com Deny"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 lab3-net-deny POLICY_DENIED "curl 종료 코드 35, egress decisions에 example.com Deny"
+```
+
+위 명령은 `example.com` 요청이 거부 정책으로 차단된 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다. sandbox ID와 구독 ID는 인자에 넣지 않는다.
 
 ## 7. 실패가 정상인 경우
 
@@ -164,4 +178,16 @@ deny 정책에 따른 차단 결과와 RBAC/인증/quota 오류를 구분한다.
 
 ## 9. 정리
 
-필요한 결과부터 회수하고 HOST에서 정확한 ID로 `aca sandbox delete --id <SANDBOX_ID> --yes`를 실행한다. 이후 `aca sandbox list -o json`에서 해당 ID가 사라졌는지 확인한다. 자신이 만든 snapshot, disk와 volume을 따로 확인한다. 공유 group 전체 삭제를 기본 명령으로 사용하지 않는다. ingress와 앱 배포는 실습하지 않는다.
+필요한 결과부터 회수하고 HOST에서 정확한 ID로 `aca sandbox delete --id <SANDBOX_ID> --yes`를 실행한다. 이후 `aca sandbox list -o json`에서 해당 ID가 사라졌는지 확인한다. 자신이 만든 snapshot, disk와 volume을 따로 확인한다. 공유 group 전체 삭제를 기본 명령으로 사용하지 않는다.
+
+정리 결과를 관찰표에 기록한다. ACA 잔존 자원은 자동으로 확인하지 않으므로 `aca sandbox list -o json`에서 확인한 결과를 네 번째 인자로 넘긴다. 인자의 문장은 예시이며 sandbox ID는 넣지 않는다.
+
+```bash
+# zsh/bash
+./scripts/record-cleanup.sh aca "교육용 sandbox 1개, credential 1개" "aca sandbox delete 성공" "list에서 해당 ID 없음"
+```
+
+```powershell
+# PowerShell
+./scripts/record-cleanup.ps1 aca "교육용 sandbox 1개, credential 1개" "aca sandbox delete 성공" "list에서 해당 ID 없음"
+``` ingress와 앱 배포는 실습하지 않는다.

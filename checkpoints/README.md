@@ -37,7 +37,7 @@ Linux/ACA Bash 복구에는 GNU `realpath`의 `-m`이 필요하다. macOS에서 
 
 ignored 파일은 백업하되 workspace에서 제거하지 않는다. `node_modules`, DB와 cache는 필요 시 사람이 **정확한 파일/디렉터리**를 검토해 별도 정리한다. staged/unstaged 상태와 ignored 파일까지 이전 상태로 돌아가려면 snapshot을 **새 별도 폴더**에 풀어 확인한다. 기존 대상 위에 무작정 덮어쓰지 않는다.
 
-복구 후 `git diff baseline`, `git status --short`와 실제 테스트를 확인하고 "제공 패치 사용"을 관찰표에 적는다. HEAD가 이전 feature commit에 남아 있으면 `git diff HEAD`는 baseline 대비 결과와 다를 수 있다.
+복구 후 `git diff baseline`, `git status --short`와 실제 테스트를 확인하고 `record-observation` 스크립트의 이유 인자에 "제공 패치 사용"을 넣어 관찰표에 기록한다. HEAD가 이전 feature commit에 남아 있으면 `git diff HEAD`는 baseline 대비 결과와 다를 수 있다.
 
 ## ACA 수동 경로
 

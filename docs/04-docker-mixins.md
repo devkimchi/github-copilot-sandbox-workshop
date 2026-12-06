@@ -20,7 +20,7 @@ Tailspin lock 파일의 `@playwright/test`, `playwright`, `playwright-core`는 *
 
 ### published mixin, 기본 20분
 
-기존 `ws-clone`의 DOCKER VM에서 `npm run test:e2e`를 실행한다. browser나 시스템 라이브러리 부재로 실패하는지 기록한다. 이미 통과하면 실패를 연출하지 않는다.
+기존 `ws-clone`의 DOCKER VM에서 `npm run test:e2e`를 실행한다. browser나 시스템 라이브러리 부재로 실패하는지 출력과 종료 코드를 `evidence/lab-2b/default-vm.txt`에 저장한다. 이미 통과하면 실패를 연출하지 않는다.
 
 HOST의 clean `workspace-docker`에서, 다른 이름으로 생성한다.
 
@@ -30,7 +30,7 @@ sbx run --clone --name ws-mixin sbx/copilot:latest . --kit sbx/playwright:latest
 
 버전 인자를 지정했다고 실제 브라우저 정합과 E2E 성공까지 확인한 것으로 취급하지 않는다.
 
-새 DOCKER VM에서:
+새 DOCKER VM에서 실행하고 출력을 `evidence/lab-2b/mixin-vm.txt`에 저장한다.
 
 ```bash
 node --version
@@ -68,11 +68,11 @@ sbx run --clone --name ws-custom sbx/copilot:latest . --kit ../workspace-mixin-k
 
 위 경로는 HOST `workspace-docker`에서 실행할 때의 예시다. 선택한 버전의 source kit 탐색/인자 문법은 `TBD(검증 필요)`다. 공식 제작 가이드에서 이 경로의 Docker/Buildx 전제를 확인한다. OCI publish, registry 로그인과 다른 모델 호출은 필수가 아니다.
 
-DOCKER VM에서 `cat /etc/workshop-greeting`과 `touch /run/sandbox/source/__workshop-write-probe`를 실행한다. 수정 후 같은 이름을 다시 열면 옛 kit을 사용할 수 있으므로 **다른 이름**으로 만들어 비교한다. argument, `provides`, build 단계, 최종 파일과 요구 권한을 짧게 설명한다.
+DOCKER VM에서 `cat /etc/workshop-greeting`과 `touch /run/sandbox/source/__workshop-write-probe`를 실행하고 출력을 `evidence/lab-2b/custom-vm.txt`에 저장한다. 수정 후 같은 이름을 다시 열면 옛 kit을 사용할 수 있으므로 **다른 이름**으로 만들어 비교한다. argument, `provides`, build 단계, 최종 파일과 요구 권한을 짧게 설명한다.
 
 ## 5. 관찰 항목
 
-기본/확장 sandbox 이름, descriptor, 프로젝트와 tool version, E2E 로그, browser 설치 여부, source 쓰기 차단과 network decision을 `evidence/lab-2b/`에 사람이 저장한다.
+기본/확장 sandbox 이름, descriptor, 프로젝트와 tool version, E2E 로그, browser 설치 여부, source 쓰기 차단과 network decision을 `evidence/lab-2b/`에 저장한다.
 
 HOST에서는 폴더를 먼저 만들고 transcript를 사용할 수 있다.
 
@@ -83,14 +83,28 @@ sbx policy ls | Out-File ./evidence/lab-2b/policy.txt
 
 도구 stdout/stderr는 실제 VM 출력에서 저장하고 모델의 요약으로 대신하지 않는다.
 
-## 6. 기대와 실제 결과
+## 6. 기대 결과와 관찰표 기록
 
-| 확인 항목 | 기대 결과(미검증) | 실제 결과 | 근거 파일 |
-| --- | --- | --- | --- |
-| 기본과 Playwright mixin | tool/browser 구성 차이 관찰 | 참가자 작성 | 참가자 작성 |
-| E2E | 버전과 browser 정합 후 Chromium 테스트 실행 | 참가자 작성 | 참가자 작성 |
-| source 쓰기/동일 network probe | 기존 제한과 비교, 자동 확대 가정 금지 | 참가자 작성 | 참가자 작성 |
-| 직접 제작(확장만) | 새 VM에 직접 만든 파일 확인 | 참가자 작성 | 참가자 작성 |
+각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
+
+| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
+| --- | --- | --- |
+| 기본과 Playwright mixin | tool/browser 구성 차이 관찰 | `lab2b-default-e2e`, `lab2b-mixin-e2e` |
+| E2E | 버전과 browser 정합 후 Chromium 테스트 실행 | `lab2b-mixin-e2e` |
+| source 쓰기/동일 network probe | 기존 제한과 비교, 자동 확대 가정 금지 | `lab2b-source-write`, `lab2b-net-probe` |
+| 직접 제작(확장만) | 새 VM에 직접 만든 파일 확인 | `lab2b-custom-kit` |
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh lab2b-default-e2e ENVIRONMENT_FAILURE "Chromium 실행 파일 없음, 종료 코드 1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 lab2b-default-e2e ENVIRONMENT_FAILURE "Chromium 실행 파일 없음, 종료 코드 1"
+```
+
+위 명령은 기본 환경의 E2E가 browser 부재로 실패한 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다.
 
 ## 7. 실패가 정상인 경우
 
@@ -102,4 +116,4 @@ sbx policy ls | Out-File ./evidence/lab-2b/policy.txt
 
 ## 9. 정리
 
-필요한 로그를 보관하고 `sbx rm ws-mixin`, 확장 참가자는 `sbx rm ws-custom`을 실행한다. 실제 사용한 이름만 제거한다. 이후 ACA는 별도 원격 workspace에서 시작한다.
+필요한 로그를 보관하고 `sbx rm ws-mixin`, 확장 참가자는 `sbx rm ws-custom`을 실행한다. 실제 사용한 이름만 제거한다. Docker 정리 결과는 [Docker 실습의 정리](03-docker-workspaces-and-network.md#9-정리)에서 안내한 `record-cleanup docker` 명령으로 한 번에 기록한다. 이후 ACA는 별도 원격 workspace에서 시작한다.

@@ -36,7 +36,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 - `workspace*/`: 과제를 수행하는 앱의 독립 Git 저장소입니다.
 - `evidence/`: 참가자가 확인 명령의 출력과 관찰표를 저장하는 폴더입니다.
 
-앱 안의 `workspace/evidence/summary.md`는 Copilot이 작성하는 과제 산출물입니다. `evidence/` 관찰 기록은 참가자가 직접 작성합니다.
+앱 안의 `workspace/evidence/summary.md`는 Copilot이 작성하는 과제 산출물입니다. `evidence/` 관찰표는 참가자가 정한 판정을 인자로 받아 기록 스크립트가 채우고, 비교표는 참가자가 직접 작성합니다.
 
 ## 시작하기 전에
 
@@ -99,7 +99,7 @@ Set-Location "<실습저장소>"
 
 ### 관찰 기록
 
-[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 표는 직접 작성합니다. Copilot은 마지막 비교 단계에서 원자료 요약만 돕습니다.
+[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 관찰표는 [기록 스크립트](scripts/README.md)로 채우고 비교표는 직접 작성합니다. Copilot은 마지막 비교 단계에서 원자료 요약만 돕습니다.
 
 ### 안전 수칙
 

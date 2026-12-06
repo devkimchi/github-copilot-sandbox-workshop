@@ -10,7 +10,7 @@
 
 ## 3. 사전 조건과 현재 상태
 
-삭제하기 전에 Clone commit과 ACA 결과를 회수한다. `evidence/observation.md`, `evidence/comparison.md`를 참가자가 직접 작성한다. 앱 내부의 `evidence/summary.md`는 과제 산출물이며 정책 증거가 아니다.
+삭제하기 전에 Clone commit과 ACA 결과를 회수한다. `evidence/observation.md`는 각 실습의 기록 스크립트로 채웠는지 확인하고, `evidence/comparison.md`는 참가자가 직접 작성한다. 앱 내부의 `evidence/summary.md`는 과제 산출물이며 정책 증거가 아니다.
 
 ## 4. 검토 명령과 요약 프롬프트
 
@@ -44,7 +44,7 @@ GitHub 이슈나 PR은 만들지 않는다.
 | --- | --- | --- |
 | 수기 비교표 | 실행 위치와 근거 파일 연결 | 참가자 작성 |
 | 과제 산출물 검토 | 변경/새 파일과 실행 코드 확인 | 참가자 작성 |
-| cleanup | 정확한 자원 삭제와 잔존 상태 확인 | 참가자 작성 |
+| cleanup | 정확한 자원 삭제와 잔존 상태 확인 | `record-cleanup`으로 관찰표에 기록 |
 | 비용/권한 | 남은 저장소/네트워크와 PAT 확인 | 참가자 작성 |
 
 자신의 작업에 맞는 접근 범위를 선택하고 허용한 자원의 비용/위험을 설명한다. 안전성 순위는 매기지 않는다.
