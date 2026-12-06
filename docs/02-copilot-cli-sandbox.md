@@ -133,6 +133,18 @@ Get-Content ./evidence/setup/outer-status.txt
 > - `outer-status.txt`: 내용이 있으면 저장소 루트에 시작 전 변경 사항이 있다는 뜻이다.
 > - 파일이 비어 있으면 파일명 줄만 출력된다.
 
+저장한 시작 상태를 관찰표 `환경과 원자료`의 "CWD와 baseline" 행에 기록한다. 스크립트는 Copilot CLI를 시작할 `workspace` 경로, 기준 커밋 해시, 시작 전 변경 파일 수와 원격 저장소 수를 채운다. 다시 실행하면 같은 행을 덮어쓴다. sandbox 이름과 ID는 기록하지 않는다.
+
+```bash
+# zsh/bash
+./scripts/record-baseline.sh
+```
+
+```powershell
+# PowerShell
+./scripts/record-baseline.ps1
+```
+
 `workspace` 바깥 파일에 접근할 수 있는지는 샌드박스에서 확인한다.
 
 ### HOST에서 의존성 설치와 단위 테스트
@@ -241,7 +253,7 @@ CLI에서 명령 하나의 결과를 확인할 때마다 CLI 세션은 그대로
 - 시간 초과나 미실행은 `SUCCESS`로 기록하지 않는다.
 - 비밀이나 토큰, 구독 ID와 고객 자료는 인자에 넣지 않는다.
 
-OS와 CLI 버전, 시작 작업 디렉터리, 기준 커밋과 샌드박스 상태는 관찰표의 `환경과 원자료`에 직접 기록한다.
+시작 작업 디렉터리와 기준 커밋은 앞의 `record-baseline` 스크립트로 기록했다. OS와 CLI 버전, 시작 전 설정과 조직 정책은 관찰표의 `환경과 원자료`에 직접 기록한다.
 
 ### 샌드박스를 끈 상태에서 실행
 
