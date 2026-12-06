@@ -8,6 +8,8 @@ Docker Sandboxes의 Direct와 Clone 워크스페이스에서 샌드박스 안의
 
 모든 명령은 **HOST**의 저장소 루트에서 실행합니다. 샌드박스 안에서 실행할 명령은 HOST에서 `sbx exec`로 **DOCKER VM**에 전달하고, 출력은 HOST의 `evidence/docker`에 저장합니다. 공통 과제만 `sbx run`으로 연 DOCKER VM의 Copilot 세션에서 실행합니다.
 
+Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 공통 과제를 실행할 Clone 샌드박스에는 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 함께 지정하고 샌드박스 안에서 Node 24를 설치합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에서 자세히 다룹니다.
+
 Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
 
 셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
@@ -76,16 +78,16 @@ Direct 워크스페이스는 HOST 폴더를 샌드박스에 그대로 연결합�
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-샌드박스 안에서 위치, 운영체제, Node 버전과 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
+샌드박스 안에서 위치, 운영체제와 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 이 샌드박스에는 Node가 없으므로 Node를 쓰지 않습니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
 HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다.
@@ -110,24 +112,26 @@ git -C workspace-direct diff --output=../evidence/docker/direct.patch
 
 ### Clone 워크스페이스에서 source 쓰기 확인
 
-Clone 워크스페이스는 HOST 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다. `workspace-docker`를 복제한 샌드박스를 백그라운드로 시작합니다.
+Clone 워크스페이스는 HOST 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다. `workspace-docker`를 복제하고 `sbx/mise` mixin을 추가한 샌드박스를 백그라운드로 시작합니다.
 
 ```bash
 # zsh/bash, PowerShell
-sbx run -d --clone --name ws-clone sbx/copilot:latest ./workspace-docker
+sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
 ```
 
-샌드박스 안의 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다.
+샌드박스 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-clone sh -c 'pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker/clone-vm.txt
+sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker/clone-vm.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-clone sh -c 'pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
+sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
 ```
+
+`node --version`이 `v24`로 시작하는지 확인합니다. Node가 설치되지 않았다면 공통 과제로 넘어가지 말고 출력의 오류를 확인합니다.
 
 source를 읽을 수 있다는 점과 쓸 수 없다는 점을 구분합니다. 결과를 확인하는 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우입니다.
 
@@ -166,13 +170,13 @@ HOST에서 샌드박스 안의 변경을 `workshop/task05` 브랜치에 커밋�
 ```bash
 # zsh/bash
 sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c user.name=workshop -c user.email=workshop@example.invalid commit -q -m "feat: catalog summary"; git log --oneline -2' 2>&1 | tee evidence/docker/clone-task.txt
-sbx exec ws-clone sh -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | tee -a evidence/docker/clone-task.txt
+sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | tee -a evidence/docker/clone-task.txt
 ```
 
 ```powershell
 # PowerShell
 sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c user.name=workshop -c user.email=workshop@example.invalid commit -q -m "feat: catalog summary"; git log --oneline -2' 2>&1 | Tee-Object ./evidence/docker/clone-task.txt
-sbx exec ws-clone sh -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
+sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
 결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
@@ -267,17 +271,19 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 아래는 차단 규칙에서 요청이 실패하고 허용 규칙에서 응답을 받은 경우입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+
+아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-clone example.com deny"
+./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
 ./scripts/record-observation.sh docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-clone example.com deny"
+./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
 ./scripts/record-observation.ps1 docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
 ```
 
@@ -292,14 +298,14 @@ sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 | Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
 | Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |
 | fetch | 커밋만 회수, HOST 작업 트리 변경 없음 |
-| `example.com` 차단 규칙 | 요청 실패와 차단 로그 |
-| `example.com` 허용 규칙 | HTTP 응답과 허용 로그 |
+| `example.com` 차단 규칙 | `Denied`, 프록시의 403 응답 또는 요청 실패와 차단 로그 |
+| `example.com` 허용 규칙 | `Allowed`, HTTP 응답과 허용 로그 |
 
 Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검토 전에 HOST에서 실행될 수 있습니다. Clone에서는 fetch한 커밋을 검토한 뒤 사람이 반영하기 전까지 HOST 작업 트리가 바뀌지 않습니다.
 
 ## 실패 원인 확인
 
-source 쓰기 실패는 기대 결과입니다. microVM 시작 실패, VM의 Node 버전 부족과 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다. fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다. 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다.
+source 쓰기 실패는 기대 결과입니다. microVM 시작 실패, VM에 Node가 없거나 `sh -c`로 실행해 mise로 설치한 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다. fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다. 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다.
 
 ## 복구와 체크포인트
 

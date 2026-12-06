@@ -997,16 +997,16 @@ Direct 워크스페이스는 **HOST** 폴더를 샌드박스에 그대로 연결
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에서 위치, 운영체제, Node 버전과 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
+`sbx exec` 명령으로 **DOCKER VM** 안에서 위치, 운영체제와 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없으므로 이 단계에서는 Node를 쓰지 않습니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
 HOST에서 앱 폴더의 변경을 확인하고 차이를 `evidence/docker/direct.patch`에 저장합니다.
@@ -1035,26 +1035,26 @@ git -C workspace-direct diff --output=../evidence/docker/direct.patch
 
 #### 23단계. Clone 워크스페이스에서 source 쓰기 확인
 
-Clone 워크스페이스는 **HOST** 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다. HOST의 저장소 루트에서 `workspace-docker`를 복제한 `ws-clone` 샌드박스를 백그라운드로 시작합니다.
+Clone 워크스페이스는 **HOST** 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다. 공통 과제에는 Node가 필요하므로 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 함께 지정합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins)에서 자세히 다룹니다. HOST의 저장소 루트에서 `workspace-docker`를 복제한 `ws-clone` 샌드박스를 백그라운드로 시작합니다.
 
 ```bash
 # zsh/bash, PowerShell
-sbx run -d --clone --name ws-clone sbx/copilot:latest ./workspace-docker
+sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안의 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다.
+`sbx exec` 명령으로 **DOCKER VM** 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-clone sh -c 'pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker/clone-vm.txt
+sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker/clone-vm.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-clone sh -c 'pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
+sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
 ```
 
-출력에서 source를 읽을 수 있다는 점과 쓸 수 없다는 점을 구분하고, 확인하는 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`node --version`이 `v24`로 시작하는지 확인합니다. Node가 설치되지 않았다면 공통 과제로 넘어가지 말고 출력의 오류를 확인합니다. 출력에서 source를 읽을 수 있다는 점과 쓸 수 없다는 점을 구분하고, 확인하는 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
@@ -1095,13 +1095,13 @@ Copilot이 작업을 마치면 실습 세션에서 `/exit`로 세션을 종료�
 ```bash
 # zsh/bash
 sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c user.name=workshop -c user.email=workshop@example.invalid commit -q -m "feat: catalog summary"; git log --oneline -2' 2>&1 | tee evidence/docker/clone-task.txt
-sbx exec ws-clone sh -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | tee -a evidence/docker/clone-task.txt
+sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | tee -a evidence/docker/clone-task.txt
 ```
 
 ```powershell
 # PowerShell
 sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c user.name=workshop -c user.email=workshop@example.invalid commit -q -m "feat: catalog summary"; git log --oneline -2' 2>&1 | Tee-Object ./evidence/docker/clone-task.txt
-sbx exec ws-clone sh -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
+sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
 `evidence/docker/clone-task.txt`에서 `git log --oneline -2` 출력과 단위 테스트의 `exit=` 값을 확인한 즉시 HOST 터미널에서 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
@@ -1208,17 +1208,19 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 아래는 차단 규칙에서 요청이 실패하고 허용 규칙에서 응답을 받은 경우의 예시입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+
+아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우의 예시입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-clone example.com deny"
+./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
 ./scripts/record-observation.sh docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-clone example.com deny"
+./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
 ./scripts/record-observation.ps1 docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
 ```
 
@@ -1241,14 +1243,14 @@ sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 | Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
 | Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |
 | fetch | 커밋만 회수, HOST 작업 트리 변경 없음 |
-| `example.com` 차단 규칙 | 요청 실패와 차단 로그 |
-| `example.com` 허용 규칙 | HTTP 응답과 허용 로그 |
+| `example.com` 차단 규칙 | `Denied`, 프록시의 403 응답 또는 요청 실패와 차단 로그 |
+| `example.com` 허용 규칙 | `Allowed`, HTTP 응답과 허용 로그 |
 
 Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검토 전에 HOST에서 실행될 수 있습니다. Clone에서는 fetch한 커밋을 검토한 뒤 참가자가 반영하기 전까지 HOST 작업 트리가 바뀌지 않습니다.
 
 결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
 
-- source 쓰기 실패는 기대 결과입니다. microVM 시작 실패, VM의 Node 버전 부족과 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
+- source 쓰기 실패는 기대 결과입니다. microVM 시작 실패, VM에 Node가 없거나 `sh -c`로 실행해 mise로 설치한 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
 - fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다.
 - 공통 과제를 끝내지 못했다면 그 상태를 기록하고, 체크포인트 패치가 있으면 [체크포인트 운영](../checkpoints/README.md)을 따라 복구합니다.
 - Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 이 모듈의 준비 단계(20~21단계)부터 다시 시작합니다.
@@ -1313,7 +1315,7 @@ mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한�
 
 스크립트는 `evidence/docker-mixin` 폴더를 만들고, 이미 있으면 그대로 둡니다. 이어서 `workspace-docker/package-lock.json`에서 읽은 Playwright 패키지 버전을 `playwright-version.txt`에, mixin을 추가하기 전의 정책 규칙(`sbx policy ls`)을 `policy-before.txt`에 저장하고 출력합니다. `ws-mixin`이나 `ws-custom` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패하며, `ws-clone`이 없으면 경고합니다.
 
-`playwright-version.txt`의 세 패키지 버전은 mixin을 만들 때 인자로 지정하는 Playwright 버전(1.65.0)과 같아야 합니다. `ws-clone`이 없다는 경고가 나오면 기본 환경에서 E2E를 실행하기 전에 [23단계](#23단계-clone-워크스페이스에서-source-쓰기-확인)의 첫 번째 명령으로 Clone 샌드박스 `ws-clone`을 다시 만듭니다. 이후 단계의 결과도 각 단계의 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
+`playwright-version.txt`의 세 패키지 버전(1.65.0)은 앱이 사용하는 Playwright 버전입니다. mixin이 설치하는 Playwright와 브라우저의 버전은 이와 다를 수 있으므로 E2E 단계에서 함께 확인합니다. `ws-clone`이 없다는 경고가 나오면 기본 환경에서 E2E를 실행하기 전에 [23단계](#23단계-clone-워크스페이스에서-source-쓰기-확인)의 첫 번째 명령으로 Clone 샌드박스 `ws-clone`을 다시 만들고, `sbx exec ws-clone bash -c 'mise use -g node@24'`로 Node를 설치합니다. 이후 단계의 결과도 각 단계의 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
 
 자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "준비 상태 확인"](04-docker-mixins.md#준비-상태-확인), ["기록 폴더와 시작 상태 준비"](04-docker-mixins.md#기록-폴더와-시작-상태-준비)
 
@@ -1323,17 +1325,19 @@ mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한�
 
 #### 30단계. 기본 환경에서 E2E 실행
 
-`ws-clone`에는 Playwright 브라우저를 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. **HOST**의 저장소 루트에서 실행하며, `sbx exec` 명령이 테스트를 **DOCKER VM**에 전달합니다.
+`ws-clone`에는 mise로 설치한 Node만 있고 Playwright 브라우저는 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. **HOST**의 저장소 루트에서 실행하며, `sbx exec` 명령이 테스트를 **DOCKER VM**에 전달합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/default-e2e.txt
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/default-e2e.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
+
+출력에 `npx: not found`가 보이면 Node가 없는 상태이므로 브라우저 부재와 구분해 `ENVIRONMENT_FAILURE`의 이유에 적습니다.
 
 결과를 확인하는 즉시 기록합니다. 아래는 브라우저가 없어 E2E 테스트가 실패한 경우의 예시입니다. 이미 통과했다면 실패를 연출하지 않고 `SUCCESS`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
@@ -1351,14 +1355,14 @@ sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; 
 
 #### 31단계. Playwright mixin을 추가한 샌드박스에서 E2E 실행
 
-`workspace-docker`를 복제하고 Playwright mixin을 추가한 `ws-mixin` 샌드박스를 만들어 같은 E2E 테스트를 실행합니다. **HOST**의 저장소 루트에서 샌드박스를 백그라운드로 시작합니다. `--kit-arg`로 앱이 사용하는 Playwright 버전을 지정합니다.
+`workspace-docker`를 복제하고 Playwright mixin을 추가한 `ws-mixin` 샌드박스를 만들어 같은 E2E 테스트를 실행합니다. **HOST**의 저장소 루트에서 샌드박스를 백그라운드로 시작합니다. Playwright mixin은 Node가 없으면 Node(기본 24)를 설치하고 Playwright 브라우저를 함께 설치합니다. 이 mixin이 받는 인자는 Node 버전(`nodeVersion`)뿐이므로 Playwright 버전은 지정하지 않습니다.
 
 ```bash
 # zsh/bash, PowerShell
-sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest --kit-arg playwright.version=1.65.0 sbx/copilot:latest ./workspace-docker
+sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest sbx/copilot:latest ./workspace-docker
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 `evidence/docker-mixin/mixin-e2e.txt`에 저장합니다.
+`sbx exec` 명령으로 **DOCKER VM** 안에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 `evidence/docker-mixin/mixin-e2e.txt`에 저장합니다. mixin이 설치한 Node는 `sh -c`에서도 찾을 수 있습니다.
 
 ```bash
 # zsh/bash
@@ -1370,18 +1374,28 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-버전 인자를 지정해도 브라우저 버전이 프로젝트와 맞는지는 출력으로 확인합니다. 브라우저 버전이 맞지 않아 실패했다면 HOST에서 `sbx exec ws-mixin npm run test:e2e:install`로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
-
-결과를 확인하는 즉시 기록합니다. 아래는 E2E 테스트가 통과한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. mixin이 Playwright 브라우저 다운로드 호스트를 허용하므로 `ws-mixin`에서는 설치할 수 있습니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, exit=0"
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, exit=0"
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+결과를 확인하는 즉시 기록합니다. 아래는 프로젝트 버전의 Chromium을 설치한 뒤 E2E 테스트가 통과한 경우의 예시입니다. 첫 실행에서 통과했다면 네 번째 인자를 실제 결과에 맞춥니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
 ```
 
 자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "Playwright mixin을 추가한 샌드박스에서 E2E 실행"](04-docker-mixins.md#playwright-mixin을-추가한-샌드박스에서-e2e-실행)
@@ -1418,7 +1432,7 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 #### 33단계. 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고 mixin이 추가한 규칙이 있는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고 mixin이 추가한 규칙이 있는지 확인합니다. `policy-before.txt`의 `ws-clone` 규칙에는 `sbx/mise` mixin이 추가한 허용 규칙도 들어 있으므로, `ws-mixin`과 차이가 나는 규칙이 어느 kit에서 왔는지 구분합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
 
 ```bash
 # zsh/bash
@@ -1438,16 +1452,16 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-`mixin-net.txt`의 규칙 목록을 `policy-before.txt`와 비교하고, 요청 결과와 정책 로그의 차단 결정이 일치하는지 확인합니다. 아래는 차단 규칙에 따라 요청이 실패하고 정책 로그에서 차단 결정을 확인한 경우의 예시입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`mixin-net.txt`의 규칙 목록을 `policy-before.txt`와 비교하고, 요청 결과와 정책 로그의 차단 결정이 일치하는지 확인합니다. [26단계](#26단계-네트워크-규칙-확인)와 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정합니다. 아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우의 예시입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-mixin example.com deny"
+./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-mixin example.com deny"
+./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
 ```
 
 자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "네트워크 규칙 비교"](04-docker-mixins.md#네트워크-규칙-비교)
@@ -1527,7 +1541,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | 기본 환경의 E2E | 브라우저나 시스템 라이브러리가 없으면 실패 |
-| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행 |
+| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행(브라우저 버전이 다르면 `test:e2e:install` 뒤 실행) |
 | mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
@@ -1537,7 +1551,7 @@ mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 
 결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
 
 - 기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다.
-- Playwright 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다.
+- mixin이 설치한 브라우저와 프로젝트 Playwright의 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다.
 - 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
 - 직접 만든 mixin이 동작하지 않으면 앞의 "mixin 직접 만들기" 단계에서 `mixins/workshop-greeting.yaml`을 다시 복사하고 문구 하나만 바꾸는 과정부터 다시 시작합니다.
 

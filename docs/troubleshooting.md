@@ -25,10 +25,12 @@
 | E2E 실패 | browser 설치, cache 경로, localhost, 샌드박스 proxy 환경 변수(`Host in options.headers` 오류), 일반 build 오류 | 원인별 최소 허용. 무조건 모든 network 허용하지 않음 |
 | Docker 시작 실패 | 지원 OS/CPU, hypervisor/KVM, VM이면 중첩 가상화 | Docker Desktop 성공으로 대체 판정하지 않음 |
 | Direct native package 오류 | Windows/macOS host의 node_modules 공유 여부 | clean `workspace-docker`와 Clone에서 VM 내부 `npm ci` 사용 |
+| Docker VM에서 `node: not found`, `npm: not found` | 샌드박스를 `--kit sbx/mise:latest`로 만들었는지, `mise use -g node@24`를 실행했는지, `sh -c`로 실행했는지 | `sbx/copilot`에는 Node가 없습니다. mise로 설치한 Node는 `bash -c`로 실행합니다 |
+| Docker 차단 규칙인데 `curl -I`가 `exit=0` | 출력의 `403 Forbidden`, `sbx policy check`의 `Denied`, 정책 로그의 `denied` | 프록시의 403 응답은 차단 결과입니다. 종료 코드가 아니라 정책 확인 결과와 로그로 판정합니다 |
 | Clone source 쓰기 실패 | `/run/sandbox/source`와 실제 read-only 오류 | 정상 기대. source가 읽힌다는 점과 별개로 기록 |
 | Clone fetch 실패 | 실행 중인지, 앱 저장소의 실제 sandbox remote/branch | 먼저 해당 sandbox 상태 확인. fetch가 VM을 자동 시작하지 않음 |
 | mixin 버전/feature 충돌 | v3 `requires`/`provides`, descriptor와 workload 정합 | 새 이름의 sandbox로 검증. v2/legacy와 `sbx kit add`로 우회 금지 |
-| Playwright mixin 후에도 E2E 실패 | 프로젝트 1.65.0, 전역과 로컬 패키지, Chromium release | 원인이 맞을 때만 브라우저 설치. download decision 별도 기록 |
+| Playwright mixin 후에도 E2E 실패 | 프로젝트 1.65.0, 전역과 로컬 패키지, Chromium release(`Executable doesn't exist`의 경로) | mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저 설치. download decision 별도 기록 |
 | source mixin build 실패 | Docker/Buildx, base image 접근과 architecture | 제작 경로 문제로 분류. published 사용과 전제를 혼동하지 않음 |
 | Copilot 인증 실패 | PAT 유형/만료/Requests, entitlement, 정확한 endpoint | Git/gh 성공을 모델 성공으로 취급하지 않음 |
 | sbx 인증 오류 | `sbx secret ls`의 `copilot`, `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set copilot`(Copilot)과 `sbx secret set github`(git, gh)로 저장. 강사 token 공유 금지 |

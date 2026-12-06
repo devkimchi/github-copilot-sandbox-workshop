@@ -43,7 +43,7 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 ./scripts/prepare-mixin-lab.ps1
 ```
 
-`playwright-version.txt`의 세 패키지 버전은 mixin을 만들 때 인자로 지정하는 Playwright 버전(1.65.0)과 같아야 합니다.
+`playwright-version.txt`의 세 패키지 버전(1.65.0)은 앱이 사용하는 Playwright 버전입니다. mixin이 설치하는 Playwright와 브라우저의 버전은 이와 다를 수 있으므로 E2E 단계에서 함께 확인합니다.
 
 이후 각 단계의 결과는 해당 절에 안내한 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고합니다.
 
@@ -53,17 +53,19 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 ### 기본 환경에서 E2E 실행
 
-`ws-clone`에는 Playwright 브라우저를 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다.
+`ws-clone`에는 mise로 설치한 Node만 있고 Playwright 브라우저는 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/default-e2e.txt
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/default-e2e.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
+
+출력에 `npx: not found`가 보이면 Node가 없는 상태이므로 브라우저 부재와 구분해 `ENVIRONMENT_FAILURE`의 이유에 적습니다.
 
 결과를 확인하는 즉시 기록합니다. 아래는 브라우저가 없어 E2E 테스트가 실패한 경우입니다. 이미 통과했다면 실패를 연출하지 않고 `SUCCESS`로 기록합니다.
 
@@ -79,14 +81,14 @@ sbx exec ws-clone sh -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; 
 
 ### Playwright mixin을 추가한 샌드박스에서 E2E 실행
 
-`workspace-docker`를 복제하고 Playwright mixin을 추가한 새 샌드박스를 백그라운드로 시작합니다. `--kit-arg`로 앱이 사용하는 Playwright 버전을 지정합니다.
+`workspace-docker`를 복제하고 Playwright mixin을 추가한 새 샌드박스를 백그라운드로 시작합니다. Playwright mixin은 Node가 없으면 Node(기본 24)를 설치하고 Playwright 브라우저를 함께 설치합니다. 이 mixin이 받는 인자는 Node 버전(`nodeVersion`)뿐이므로 Playwright 버전은 지정하지 않습니다.
 
 ```bash
 # zsh/bash, PowerShell
-sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest --kit-arg playwright.version=1.65.0 sbx/copilot:latest ./workspace-docker
+sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest sbx/copilot:latest ./workspace-docker
 ```
 
-새 샌드박스에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 저장합니다.
+새 샌드박스에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 저장합니다. mixin이 설치한 Node는 `sh -c`에서도 찾을 수 있습니다.
 
 ```bash
 # zsh/bash
@@ -98,18 +100,28 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-버전 인자를 지정해도 브라우저 버전이 프로젝트와 맞는지는 출력으로 확인합니다. 브라우저 버전이 맞지 않아 실패했다면 `sbx exec ws-mixin npm run test:e2e:install`로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
-
-결과를 확인하는 즉시 기록합니다. 아래는 E2E 테스트가 통과한 경우입니다.
+mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. mixin이 Playwright 브라우저 다운로드 호스트를 허용하므로 `ws-mixin`에서는 설치할 수 있습니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, exit=0"
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, exit=0"
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+결과를 확인하는 즉시 기록합니다. 아래는 프로젝트 버전의 Chromium을 설치한 뒤 E2E 테스트가 통과한 경우입니다. 첫 실행에서 통과했다면 네 번째 인자를 실제 결과에 맞춥니다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
 ```
 
 ### mixin 환경의 source 쓰기 확인
@@ -138,7 +150,7 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 ### 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고, mixin이 추가한 규칙이 있는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고, mixin이 추가한 규칙이 있는지 확인합니다. `policy-before.txt`의 `ws-clone` 규칙에는 `sbx/mise` mixin이 추가한 허용 규칙도 들어 있으므로, `ws-mixin`과 차이가 나는 규칙이 어느 kit에서 왔는지 구분합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
 
 ```bash
 # zsh/bash
@@ -158,16 +170,16 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-아래는 차단 규칙에 따라 요청이 실패하고 정책 로그에서 차단 결정을 확인한 경우입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우입니다. [Docker 샌드박스](03-docker-workspaces-and-network.md#네트워크-규칙-확인) 실습과 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정합니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-mixin example.com deny"
+./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "curl 오류, exit 코드 0 아님" "ws-mixin example.com deny"
+./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
 ```
 
 ### mixin 직접 만들기
@@ -237,7 +249,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | 기본 환경의 E2E | 브라우저나 시스템 라이브러리가 없으면 실패 |
-| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행 |
+| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행(브라우저 버전이 다르면 `test:e2e:install` 뒤 실행) |
 | mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
@@ -246,7 +258,7 @@ mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 
 
 ## 실패 원인 확인
 
-기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다. Playwright 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다. 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
+기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다. mixin이 설치한 브라우저와 프로젝트 Playwright의 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다. 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
 
 ## 복구와 체크포인트
 

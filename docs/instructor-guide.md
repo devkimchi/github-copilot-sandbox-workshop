@@ -36,8 +36,9 @@
 | Playwright 프로젝트 lock | 1.65.0 원본 고정 | browser 정합 |
 | Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | 실제 버전 |
 | Copilot의 각 OS/build/backend | 공식 지원 조건 | 지원 여부 |
-| workload와 Playwright v3 mixin | `latest` tag 사용, 고정하지 않음 | 없음 |
-| Playwright mixin 호출 인자 | `--kit-arg playwright.version=1.65.0` | browser 정합과 E2E 결과 |
+| workload와 v3 mixin(Playwright, mise) | `latest` tag 사용, 고정하지 않음 | 없음 |
+| Docker Clone의 Node | `sbx/copilot`에 Node가 없으므로 `sbx/mise` mixin을 추가하고 `mise use -g node@24`로 설치, Node를 쓰는 `sbx exec`는 `bash -c` | 실제 버전 |
+| Playwright mixin 호출 인자 | 인자 없음(선언 인자는 `nodeVersion`뿐). mixin의 browser가 프로젝트 1.65.0과 맞지 않으면 `npm run test:e2e:install` | browser 정합과 E2E 결과 |
 | source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | 도구와 architecture |
 | ACA copilot image | 최신 public image 사용, 고정하지 않음 | 없음 |
 | exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 실제로 필요한 호스트와 차단 기록 |
@@ -58,7 +59,8 @@
 - [ ] 자동 grant 밖의 외부 canary와 Denied 우선순위, 최소 Read-Only/Read-Write 차이 확인
 - [ ] Copilot CLI `/sandbox config`에서 추가한 경로 규칙과 Host rules가 실행 중인 실습 세션에 바로 적용되는지, Windows에서 **Allow local network**를 켠 뒤 `example.com` 차단이 동작하는지 확인
 - [ ] host ON, Docker v3 기본, Playwright 조합, ACA에서 `npm ci`, unit, build와 E2E 각각 기록
-- [ ] mixin `version=1.65.0`, 실제 browser 정합과 추가 다운로드 필요 여부 확인
+- [ ] Playwright mixin이 설치한 browser와 프로젝트 Playwright 1.65.0의 정합, 추가 다운로드 필요 여부 확인
+- [ ] Docker Clone에서 Copilot 세션이 mise로 설치한 Node를 사용하는지, 공통 과제와 `bash -c` 단위 테스트 재실행 결과 확인
 - [ ] 각 OS와 ACA에서 앱 추출 파일 목록/내용 동일성, clean 기준 commit, baseline 태그와 remote 없음 확인
 - [ ] 추출 앱에서 원본 agent 설정과 MCP가 로드되지 않음 확인
 - [ ] 템플릿의 `AGENTS.md` 로드 여부와 실습 결과에 미치는 영향을 각 환경에서 확인하고 기록
