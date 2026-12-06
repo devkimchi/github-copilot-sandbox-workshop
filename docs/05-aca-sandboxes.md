@@ -2,7 +2,7 @@
 
 ## 1. 목표와 시간
 
-35분(제어 5분, 생성 6분, egress 7분, 과제 6분, stop/resume 7분, 회수 4분). region/image/credential ID와 exact-host allowlist는 `TBD(검증 필요)`다. [출처](sources.md), [개요](../README.md).
+35분(제어 5분, 생성 6분, egress 7분, 과제 6분, stop/resume 7분, 회수 4분). region/image/credential ID와 exact-host allowlist는 `TBD(검증 필요)`다.
 
 ## 2. 실행 위치
 

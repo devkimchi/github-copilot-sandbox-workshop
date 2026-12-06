@@ -2,7 +2,7 @@
 
 ## 1. 목표와 시간
 
-30분(환경 5분, 공유 방식 12분, 도구 5분, 네트워크 8분). 로컬 Linux microVM의 격리 방식과 코드 회수 방식을 비교한다. workload는 `latest` tag를 사용한다. [출처](sources.md), [개요](../README.md).
+30분(환경 5분, 공유 방식 12분, 도구 5분, 네트워크 8분). 로컬 Linux microVM의 격리 방식과 코드 회수 방식을 비교한다. workload는 `latest` tag를 사용한다.
 
 ## 2. 실행 위치
 
