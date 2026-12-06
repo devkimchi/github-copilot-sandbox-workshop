@@ -31,25 +31,35 @@
 
 | 항목 | 기준 | 리허설 기록 |
 | --- | --- | --- |
-| Tailspin 원본 SHA | `9cd9a450f923c7a084bd47d661877d82ff710826` 고정 | OS별 추출 내용 |
-| Node | nvm으로 24.x 최신 버전 설치 | 실제 버전 |
-| Playwright 프로젝트 lock | 1.65.0 원본 고정 | browser 정합 |
-| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | 실제 버전 |
-| Copilot의 각 OS/build/backend | 공식 지원 조건 | 지원 여부 |
+| Tailspin 원본 SHA | `9cd9a450f923c7a084bd47d661877d82ff710826` 고정 | 2026-12-07 macOS: clean 추출, `baseline` 태그, remote 없음. ACA: 아카이브 다운로드 404 뒤 `git clone` 대체 경로로 같은 트리 |
+| Node | nvm으로 24.x 최신 버전 설치 | macOS HOST v24.22.3, ACA `copilot` 이미지 v24.22.3, Docker의 mise와 Playwright mixin v24.23.0 |
+| Playwright 프로젝트 lock | 1.65.0 원본 고정 | mixin은 Playwright 1.65.2용 Chromium(1255)을 설치. 프로젝트에 필요한 1254는 `npm run test:e2e:install`로 설치한 뒤 21 passed |
+| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | Git 2.54.0(Apple), Azure CLI 2.94.0, Copilot CLI 1.0.121(리허설 중 1.0.119에서 자동 업데이트), sbx v0.55.0, aca 1.0.0-preview.4, PowerShell 7.7.0 |
+| Copilot의 각 OS/build/backend | 공식 지원 조건 | macOS 27.2.1(26B131) arm64에서 샌드박스 동작. Windows, Linux는 별도 리허설 |
 | workload와 v3 mixin(Playwright, mise) | `latest` tag 사용, 고정하지 않음 | 없음 |
-| Docker Clone의 Node | `sbx/copilot`에 Node가 없으므로 `sbx/mise` mixin을 추가하고 `mise use -g node@24`로 설치, Node를 쓰는 `sbx exec`는 `bash -c` | 실제 버전 |
-| Playwright mixin 호출 인자 | 인자 없음(선언 인자는 `nodeVersion`뿐). mixin의 browser가 프로젝트 1.65.0과 맞지 않으면 `npm run test:e2e:install` | browser 정합과 E2E 결과 |
-| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | 도구와 architecture |
+| Docker Clone의 Node | `sbx/copilot`에 Node가 없으므로 `sbx/mise` mixin을 추가하고 `mise use -g node@24`로 설치, Node를 쓰는 `sbx exec`는 `bash -c` | 시험용 샌드박스에서 v24.23.0 설치(4초), `npm ci`와 단위 테스트 39개 통과 |
+| Playwright mixin 호출 인자 | 인자 없음(선언 인자는 `nodeVersion`뿐). mixin의 browser가 프로젝트 1.65.0과 맞지 않으면 `npm run test:e2e:install` | `--kit-arg playwright.version` 거부 확인. 인자 없이 생성(1분 53초), 첫 E2E 21 failed, 설치 뒤 21 passed |
+| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | Buildx v0.39.0, arm64, `ws-custom` 생성 14초 |
 | ACA copilot image | 최신 public image 사용, 고정하지 않음 | 없음 |
-| exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 실제로 필요한 호스트와 차단 기록 |
-| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | region, quota, 비용 |
+| exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 자격 증명의 `Copilot` 규칙이 Deny에서도 GitHub, Copilot API와 Copilot telemetry 호스트를 허용. 명시 규칙으로 원격 `npm ci` 성공. 차단 기록: `example.com`, `raw.githubusercontent.com`, `telemetry.astro.build` |
+| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | Korea Central, Visual Studio 구독(지출 한도 사용). 샌드박스 그룹 생성 8초, 삭제 16초, 리소스 그룹 삭제 16초. 비용 금액은 기록하지 않음 |
 | Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 |
 | VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | 버전, checksum, 동작 여부 |
 | checkpoint 패치와 확장 완성본 | 리허설에서 검증한 결과로 제작 | 생성 여부 |
-| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | 시간과 크기 |
+| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | macOS: `ws-direct` 시작 44초(이미지 받기 포함), `ws-mixin` 1분 53초, ACA 중지 14초와 재개 1초, Copilot CLI 13~17단계 세션 1시간 46분(리허설 도구의 화면 지연 포함) |
 | 원격 template URL/public/template 설정/자료 라이선스 | 원격 생성 전 확정 | URL과 설정 |
 
 계정, 구독 ID와 token은 공개 버전표에 쓰지 않습니다.
+
+### 2026-12-07 리허설(macOS)
+
+- 범위: [참가자 가이드](guide.md)의 1~53단계를 macOS 27.2.1 arm64와 zsh에서 처음부터 끝까지 실행했습니다. Azure 자원(Korea Central)을 만들고 지웠으며, 확장 과정(34단계)과 PowerShell 스크립트(macOS의 PowerShell 7.7.0)도 시험했습니다.
+- AI 크레딧: Copilot CLI 실습 세션 9.06(12단계)과 39.55(13~17단계), 그 밖의 Copilot CLI 세션 10.38, Docker 공통 과제 세션 29.73입니다.
+- 문서에 반영한 주요 발견
+  - Copilot CLI: `/sandbox config`의 키는 소문자 `a`, `x`입니다. 첫 `--sandbox` 세션의 인증서 설치 화면, 샌드박스가 거부한 뒤 뜨는 우회 승인 화면(`POLICY_DENIED`로 기록), URL 접근 승인 화면, Astro 사용 통계 설정 파일 쓰기로 인한 빌드 실패, 프록시 환경 변수로 인한 E2E 실패를 확인했습니다. 개인 설정이 비어 있어도 **Allow local network**가 켜져 있어 공식 문서의 기본값(꺼짐)과 달랐습니다.
+  - Docker: Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. docs.docker.com의 Copilot 에이전트 페이지는 `github` 비밀 값만 안내해 Docker Hub의 `sbx/copilot` 설명과 다릅니다. 리허설 VM에는 `COPILOT_GITHUB_TOKEN`과 `GH_TOKEN` 환경 변수가 모두 있었습니다. `sbx/copilot`에는 Node가 없습니다. 차단 규칙에서 `curl -I`는 프록시의 403과 `exit=0`으로 끝납니다. Playwright mixin은 `--kit-arg playwright.version`을 받지 않습니다.
+  - ACA: 자격 증명이 더한 `Copilot` 규칙이 Deny에서도 GitHub와 Copilot 호스트를 허용합니다. 원격 `COPILOT_GITHUB_TOKEN`은 PAT가 아닌 자리표시자였습니다. 앱 아카이브 다운로드는 실패하고 `git clone`은 성공했습니다. 자격 증명 삭제에는 `--yes`가 필요합니다. 이전 설정이 남아 있으면 `aca doctor`가 `not found`를 표시합니다.
+- 리허설에서 확인하지 못한 항목: Windows와 Linux 실행, Windows의 **Allow local network**와 Host rules, Windows에서의 `download-sample.ps1`과 `check-prerequisites.ps1`(macOS의 PowerShell에서는 각각 `curl.exe`, Windows 전용 검사 때문에 멈춤), 안내 세션의 두 번째 턴 이후와 Ask every time 설정, Docker Clone에서 mise로 설치한 Node를 쓰는 공통 과제, 리허설 뒤 고친 명령을 처음부터 다시 실행하는 리허설입니다.
 
 ## 리허설 필수 통과 조건
 
@@ -59,7 +69,7 @@
 - [ ] 자동 grant 밖의 외부 canary와 Denied 우선순위, 최소 Read-Only/Read-Write 차이 확인
 - [ ] Copilot CLI `/sandbox config`에서 추가한 경로 규칙과 Host rules가 실행 중인 실습 세션에 바로 적용되는지, Windows에서 **Allow local network**를 켠 뒤 `example.com` 차단이 동작하는지 확인
 - [ ] host ON, Docker v3 기본, Playwright 조합, ACA에서 `npm ci`, unit, build와 E2E 각각 기록
-- [ ] Playwright mixin이 설치한 browser와 프로젝트 Playwright 1.65.0의 정합, 추가 다운로드 필요 여부 확인
+- [x] Playwright mixin이 설치한 browser와 프로젝트 Playwright 1.65.0의 정합, 추가 다운로드 필요 여부 확인 (2026-12-07: 1.65.2용 Chromium 설치, `npm run test:e2e:install` 필요)
 - [ ] Docker Clone에서 Copilot 세션이 mise로 설치한 Node를 사용하는지, 공통 과제와 `bash -c` 단위 테스트 재실행 결과 확인
 - [ ] 각 OS와 ACA에서 앱 추출 파일 목록/내용 동일성, clean 기준 commit, baseline 태그와 remote 없음 확인
 - [ ] 추출 앱에서 원본 agent 설정과 MCP가 로드되지 않음 확인
@@ -72,11 +82,11 @@
 - [ ] 바깥 저장소의 `workspace*/`와 `evidence/` 추적 제외, 참가자 전역 설정 영향 기록
 - [ ] Copilot 모델 인증과 Git/gh 인증을 분리하고 필요한 service만 설정
 - [ ] `latest` v3 workload/mixin 조합, 지원 CPU architecture와 설치 시간 확인
-- [ ] clean 앱에서 Direct 즉시 전파와 Clone read-only source, VM/host 양쪽 remote와 fetch/diff 확인
+- [x] clean 앱에서 Direct 즉시 전파와 Clone read-only source, VM/host 양쪽 remote와 fetch/diff 확인 (2026-12-07 macOS)
 - [ ] 각 network 요청의 허용/차단 decision과 실제 결과 연결, OS별 한계 기록
-- [ ] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행
-- [ ] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인
-- [ ] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인
+- [x] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행 (2026-12-07 macOS)
+- [x] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인 (2026-12-07)
+- [x] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인 (2026-12-07)
 - [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인
