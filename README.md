@@ -22,7 +22,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 
 ```text
 .
-├── docs/               # 순서대로 읽는 실습 문서
+├── docs/               # 참가자 가이드와 순서대로 읽는 실습 문서
 ├── tasks/              # 고정 SHA 기준의 과제 원문
 ├── scripts/            # Tailspin 앱 추출 스크립트
 ├── checkpoints/        # 복구 스크립트와 단계별 패치
@@ -46,6 +46,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
 - 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
+- 단계별 안내를 받을 GitHub Copilot 앱(조직 정책으로 쓸 수 없으면 VS Code의 에이전트 모드)
 
 로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](windows-vm/README.md)을 사용할 수 있습니다. 이 VM은 샌드박스 실습 환경을 준비하는 데 사용합니다.
 
@@ -75,6 +76,8 @@ Set-Location "<실습저장소>"
 
 ## 실습 진행
 
+[참가자 가이드](docs/guide.md)에서 시작합니다. 가이드의 시작 프롬프트를 GitHub Copilot 앱에 붙여 넣으면 Copilot이 아래 실습 문서를 한 단계씩 안내합니다. 실행할 명령은 모두 가이드에 있습니다.
+
 기본 과정은 150분, 확장 과정은 180분입니다. 확장 과정에서 늘어난 30분은 mixin을 직접 만드는 데 씁니다.
 
 | 순서 | 실습 문서 | 기본 | 확장 |
@@ -99,7 +102,7 @@ Set-Location "<실습저장소>"
 
 ### 관찰 기록
 
-[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 관찰표는 [기록 스크립트](scripts/README.md)로 채우고 비교표는 직접 작성합니다. Copilot은 마지막 비교 단계에서 원자료 요약만 돕습니다.
+[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 관찰표는 [기록 스크립트](scripts/README.md)로 채우고 비교표는 직접 작성합니다. 안내 세션의 Copilot은 단계를 안내하고 출력과 판정 기준을 대조해 근거를 설명합니다. 관찰표의 판정과 비교표 작성은 참가자가 합니다.
 
 ### 안전 수칙
 
