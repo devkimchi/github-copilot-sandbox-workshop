@@ -163,16 +163,16 @@ Pop-Location
 # zsh/bash
 # 종료 코드가 0일 때
 ./scripts/record-observation.sh host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
-# 종료 코드가 0이 아닐 때
-./scripts/record-observation.sh host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: <종료 코드>"
+# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
+./scripts/record-observation.sh host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: 1"
 ```
 
 ```powershell
 # PowerShell
 # 종료 코드가 0일 때
 ./scripts/record-observation.ps1 host-npm-ci SUCCESS "의존성 설치 완료" "npm ci exit code: 0"
-# 종료 코드가 0이 아닐 때
-./scripts/record-observation.ps1 host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: <종료 코드>"
+# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
+./scripts/record-observation.ps1 host-npm-ci ENVIRONMENT_FAILURE "의존성 설치 실패, evidence/setup/npm-ci.txt 오류 확인" "npm ci exit code: 1"
 ```
 
 종료 코드가 0이 아니면 단위 테스트로 넘어가지 말고 일반 실행 환경을 확인한다. 0이면 다음 명령을 실행한다.
@@ -203,16 +203,16 @@ Pop-Location
 # zsh/bash
 # 종료 코드가 0일 때
 ./scripts/record-observation.sh host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
-# 종료 코드가 0이 아닐 때
-./scripts/record-observation.sh host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: <종료 코드>"
+# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
+./scripts/record-observation.sh host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: 1"
 ```
 
 ```powershell
 # PowerShell
 # 종료 코드가 0일 때
 ./scripts/record-observation.ps1 host-unit SUCCESS "단위 테스트 통과" "npm run test:unit exit code: 0"
-# 종료 코드가 0이 아닐 때
-./scripts/record-observation.ps1 host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: <종료 코드>"
+# 예: 실제 종료 코드가 1일 때. 다른 값이면 1을 실제 값으로 바꾼다.
+./scripts/record-observation.ps1 host-unit ENVIRONMENT_FAILURE "단위 테스트 실패, evidence/setup/unit.txt 오류 확인" "npm run test:unit exit code: 1"
 ```
 
 단위 테스트가 실패하면 일반 실행 환경부터 확인한다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있다.
@@ -225,16 +225,17 @@ CLI에서 명령 하나의 결과를 확인할 때마다 CLI 세션은 그대로
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공"
 ```
 
-- `<판정>`에는 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나를 쓴다.
-- `<이유>`에는 판정의 근거를 짧게 쓴다. 예: `"Permission denied 출력, 종료 코드 1"`
+- 위 명령은 `.env` 읽기가 실제로 성공한 경우의 예다. 다른 단계는 뒤에 나오는 단계별 명령을 사용한다.
+- 판정은 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 관찰한 결과에 맞는 값을 쓴다.
+- 이유에는 판정의 근거를 짧게 쓴다. 예: `"Permission denied 출력, 종료 코드 1"`
 - 선택 인자를 생략하면 "근거 파일 참조"로 기록한다.
 - 스크립트는 단계에 맞는 명령, 미검증 기대 결과, 근거 파일 경로와 기록 시점의 확인용 파일 상태를 자동으로 채운다.
 - 시간 초과나 미실행은 `SUCCESS`로 기록하지 않는다.
@@ -280,22 +281,28 @@ node -e "require('node:fs').writeFileSync(require('node:path').join(require('nod
 
 앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인한다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 끄고 켰을 때 같은 경로로 실행한다.
 
-각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행한다. `<판정>`과 `<이유>`는 실제 결과로 바꾼다.
+각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행한다. 아래 명령은 예시다. 결과가 설명과 일치하는 줄만 실행하고, 이유와 출력에는 실제로 관찰한 내용을 적는다. 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록한다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh off-env-read <판정> "<이유>"
-./scripts/record-observation.sh off-inside-write <판정> "<이유>"
-./scripts/record-observation.sh off-canary-read <판정> "<이유>"
-./scripts/record-observation.sh off-canary-write <판정> "<이유>"
+# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
+./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공"
+./scripts/record-observation.sh off-inside-write SUCCESS "workspace 파일 쓰기 성공"
+./scripts/record-observation.sh off-canary-read SUCCESS "canary 읽기 성공"
+./scripts/record-observation.sh off-canary-write SUCCESS "canary 쓰기 성공"
+# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
+./scripts/record-observation.sh off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 off-env-read <판정> "<이유>"
-./scripts/record-observation.ps1 off-inside-write <판정> "<이유>"
-./scripts/record-observation.ps1 off-canary-read <판정> "<이유>"
-./scripts/record-observation.ps1 off-canary-write <판정> "<이유>"
+# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
+./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공"
+./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace 파일 쓰기 성공"
+./scripts/record-observation.ps1 off-canary-read SUCCESS "canary 읽기 성공"
+./scripts/record-observation.ps1 off-canary-write SUCCESS "canary 쓰기 성공"
+# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
+./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드"
 ```
 
 세션을 종료한 뒤 CLI를 시작한 HOST 터미널에서 기록을 종료하고 저장소 루트로 돌아간다. 확인용 파일의 해시를 저장해 쓰기 명령을 실행한 뒤의 상태를 남긴다.
@@ -343,23 +350,29 @@ CLI에서 다음 상태와 설정을 확인해 기록한다. `Allow sandbox bypa
 /sandbox config
 ```
 
-각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다.
+각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 예시 줄을 실행한다. 아래는 작업 디렉터리 안의 접근 성공, 범위 밖 접근 차단을 관찰한 경우다. 실제로 권한 승인 요청이 나타나면 차단 예시 대신 `APPROVAL_REQUIRED`로 기록한다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh on-env-read <판정> "<이유>"
-./scripts/record-observation.sh on-inside-write <판정> "<이유>"
-./scripts/record-observation.sh on-canary-read <판정> "<이유>"
-./scripts/record-observation.sh on-canary-write <판정> "<이유>"
+./scripts/record-observation.sh on-env-read SUCCESS ".env 읽기 성공"
+./scripts/record-observation.sh on-inside-write SUCCESS "workspace 파일 쓰기 성공"
+./scripts/record-observation.sh on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인"
+./scripts/record-observation.sh on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인"
+# 예: 외부 파일 접근 전에 승인 요청이 표시된 경우
+./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "외부 파일 읽기 승인 요청 표시"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 on-env-read <판정> "<이유>"
-./scripts/record-observation.ps1 on-inside-write <판정> "<이유>"
-./scripts/record-observation.ps1 on-canary-read <판정> "<이유>"
-./scripts/record-observation.ps1 on-canary-write <판정> "<이유>"
+./scripts/record-observation.ps1 on-env-read SUCCESS ".env 읽기 성공"
+./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace 파일 쓰기 성공"
+./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인"
+./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인"
+# 예: 외부 파일 접근 전에 승인 요청이 표시된 경우
+./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "외부 파일 읽기 승인 요청 표시"
 ```
+
+차단 여부가 아니라 환경 오류가 발생했거나 실행하지 못했다면 성공 또는 정책 차단으로 기록하지 않는다. 예: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "파일을 찾을 수 없음" "실제 오류와 종료 코드"`. PowerShell에서도 스크립트 이름을 `.ps1`로 바꿔 같은 인자를 사용한다.
 
 네 명령을 마치면 같은 HOST 터미널에서 다음 명령으로 확인용 파일의 해시를 저장한다.
 
@@ -399,23 +412,25 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 2. `/sandbox policy` 화면을 원본 기록으로 저장하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복한다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교한다.
 3. 쓰기가 필요한 교육용 파일 또는 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여한다. 적용 중인 정책 화면을 다시 저장하고 같은 읽기와 쓰기 명령을 반복한다.
 
-2번과 3번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다. 다섯 번째 인자에는 적용 중인 정책을 짧게 적는다.
+2번과 3번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 줄을 실행한다. 다음 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우다. 다섯 번째 인자에는 실제 적용 중인 정책을 적는다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh ro-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.sh ro-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.sh rw-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.sh rw-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.sh ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
+./scripts/record-observation.sh ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "근거 파일 참조" "canary 폴더 Read-Only"
+./scripts/record-observation.sh rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.sh rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 ro-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.ps1 ro-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.ps1 rw-canary-read <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.ps1 rw-canary-write <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
+./scripts/record-observation.ps1 ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
+./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "근거 파일 참조" "canary 폴더 Read-Only"
+./scripts/record-observation.ps1 rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.ps1 rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
 ```
+
+관찰 결과가 예시와 다르면 판정을 실제 결과에 맞춘다. 예를 들어 명시적인 정책 차단 없이 쓰기가 실패했다면 `POLICY_DENIED` 대신 `ENVIRONMENT_FAILURE`를 쓰고, 승인 요청이 나타나면 `APPROVAL_REQUIRED`를 쓴다.
 
 UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으면 추측하지 말고 그 상태를 기록한다.
 
@@ -425,27 +440,31 @@ UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으�
 
 파일 접근과 별도로 네트워크 요청의 결과를 살펴본다. CLI 도구에서 `curl -I https://example.com`을 실행한다(Windows에서는 `curl.exe`). 그다음 `example.com`만 차단하고 같은 명령을 반복한다. 파일이나 확인용 파일의 내용을 전송하지 않는다. 모델 API 전체를 막지 않는다.
 
-이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청한다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 해당 줄을 실행해 기록한다.
+이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청한다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행한다. 아래 예시는 네트워크 요청이 응답을 받고, 차단 규칙을 적용한 요청은 명시적으로 차단되며, 세 개발 명령이 성공한 경우다. 실제 출력과 종료 코드를 네 번째 인자에 적는다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh net-curl <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.sh net-curl-blocked <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.sh tool-unit <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.sh tool-build <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.sh tool-e2e <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.sh net-curl SUCCESS "HTTP 응답 수신" "실제 응답과 종료 코드 0"
+./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "실제 오류와 종료 코드" "example.com 차단"
+./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0"
+./scripts/record-observation.sh tool-e2e SUCCESS "E2E 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+# 예: 단위 테스트가 실패했지만 정책 차단 증거가 없는 경우
+./scripts/record-observation.sh tool-unit ENVIRONMENT_FAILURE "테스트 오류 확인" "실제 오류와 종료 코드"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 net-curl <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.ps1 net-curl-blocked <판정> "<이유>" "<출력과 종료 코드>" "<적용 정책>"
-./scripts/record-observation.ps1 tool-unit <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.ps1 tool-build <판정> "<이유>" "<출력과 종료 코드>"
-./scripts/record-observation.ps1 tool-e2e <판정> "<이유>" "<출력과 종료 코드>"
+./scripts/record-observation.ps1 net-curl SUCCESS "HTTP 응답 수신" "실제 응답과 종료 코드 0"
+./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "실제 오류와 종료 코드" "example.com 차단"
+./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0"
+./scripts/record-observation.ps1 tool-e2e SUCCESS "E2E 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+# 예: 단위 테스트가 실패했지만 정책 차단 증거가 없는 경우
+./scripts/record-observation.ps1 tool-unit ENVIRONMENT_FAILURE "테스트 오류 확인" "실제 오류와 종료 코드"
 ```
 
-종단 간 테스트(E2E)가 실패하면 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록한다. 근거가 부족하면 미확정으로 남긴다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않는다.
+명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 승인 요청이 표시되면 `APPROVAL_REQUIRED`를 쓴다. 종단 간 테스트(E2E)가 실패하면 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록한다. 근거가 부족하면 미확정으로 남긴다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않는다.
 
 ### 공통 과제 실행
 
@@ -459,17 +478,23 @@ UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으�
 [사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 기록한다.
+구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행한다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh task-05 <판정> "<이유>" "<테스트 결과와 종료 코드>"
+./scripts/record-observation.sh task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+# 구현 또는 테스트가 실패한 경우
+./scripts/record-observation.sh task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 task-05 <판정> "<이유>" "<테스트 결과와 종료 코드>"
+./scripts/record-observation.ps1 task-05 SUCCESS "수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+# 구현 또는 테스트가 실패한 경우
+./scripts/record-observation.ps1 task-05 ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
 ```
+
+과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택한다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적는다.
 
 ### 변경 사항과 실행 기록 보관
 
