@@ -4,7 +4,7 @@
 
 고정 SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-아래 원문 구간을 번역하거나 요약하지 않고 공통 프롬프트 뒤에 붙인다. 워크숍은 GitHub 이슈를 생성하지 않는다. 원문은 요구 사항일 뿐이므로 구현이 맞는지는 각 실습에서 실행한 테스트 결과로 판단한다.
+아래 원문 구간을 번역하거나 요약하지 않고 공통 프롬프트 뒤에 붙입니다. 워크숍은 GitHub 이슈를 생성하지 않습니다. 원문은 요구 사항일 뿐이므로 구현이 맞는지는 각 실습에서 실행한 테스트 결과로 판단합니다.
 
 <!-- BEGIN ORIGINAL -->
 # Show a catalog summary on the home page
@@ -22,7 +22,7 @@ The home page jumps straight into the featured games grid without giving visitor
 
 ## 원본 라이선스 고지
 
-원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지한다.
+원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지합니다.
 
 ```text
 MIT License

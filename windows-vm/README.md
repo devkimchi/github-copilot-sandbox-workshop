@@ -1,6 +1,6 @@
 # 실습용 Windows VM 준비
 
-개인 PC 대신 사용할 Windows VM을 Azure에 만든다.
+개인 PC 대신 사용할 Windows VM을 Azure에 만듭니다.
 
 ## VM 기본 구성
 
@@ -23,7 +23,7 @@
 
 ## Windows VM 프로비저닝
 
-아래 명령어를 실행시켜 Windows VM을 Azure에 프로비저닝한다.
+아래 명령어를 실행해 Windows VM을 Azure에 프로비저닝합니다.
 
 ```bash
 cd ./windows-vm
@@ -31,29 +31,29 @@ azd auth login
 azd up
 ```
 
-프롬프트를 따라 필요한 정보를 입력한다.
+프롬프트를 따라 필요한 정보를 입력합니다.
 
 ## Windows VM 도구 설치
 
-배포가 끝나면 Azure Portal에서 해당 VM의 **연결 > Bastion**을 선택한다. 기본 관리자 계정은 `workshopuser`이며, 암호는 배포할 때 입력한 값을 사용한다.
+배포가 끝나면 Azure Portal에서 해당 VM의 **연결 > Bastion**을 선택합니다. 기본 관리자 계정은 `workshopuser`이며, 암호는 배포할 때 입력한 값을 사용합니다.
 
-VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 스크립트를 실행한다.
+VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 스크립트를 실행합니다.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1"
 ```
 
-또는 `-Yes` 스위치를 이용해 확인 절차 없이 바로 실행한다.
+또는 `-Yes` 스위치를 이용해 확인 절차 없이 바로 실행합니다.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1" -Yes
 ```
 
-설치 과정에서 Windows VM을 몇차례 재부팅할 수 있다. 화면 지시에 따라 재부팅하고 다시 `install-vm-tools.ps1` 스크립트를 실행한다.
+설치 과정에서 Windows VM을 몇 차례 재부팅할 수 있습니다. 화면 지시에 따라 재부팅하고 다시 `install-vm-tools.ps1` 스크립트를 실행합니다.
 
 ### 설치 도구 목록
 
-스크립트는 다음 도구를 순서대로 설치한다.
+스크립트는 다음 도구를 순서대로 설치합니다.
 
 | 그룹 | 도구 및 구성 요소 |
 | --- | --- |
@@ -63,7 +63,7 @@ VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 �
 | Docker Sandboxes | Windows Hypervisor Platform (`-EnableHypervisorPlatform` 지정 시 활성화), `sbx` (Docker Sandboxes CLI) |
 | Docker Desktop 및 Linux 개발 환경 | WSL2, Ubuntu, Docker Desktop |
 
-설치가 끝난 후 아래 명령어를 실행시켜 설치된 도구를 확인한다.
+설치가 끝난 후 아래 명령어를 실행해 설치된 도구를 확인합니다.
 
 ```powershell
 git --version
