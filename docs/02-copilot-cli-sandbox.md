@@ -100,19 +100,30 @@ HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트
 
 ### 실행 환경 기록
 
-샌드박스 비교를 시작하기 전에 OS와 CLI 버전, 개인 설정과 조직 정책을 확인한다. `record-environment` 스크립트는 OS와 도구 버전을 `evidence/setup/environment.txt`에 저장하고 관찰표의 `환경과 원자료` 행을 채운다. 설정과 정책은 자동으로 확인할 수 없으므로 실제로 확인한 내용을 인자로 넘긴다.
+샌드박스 비교를 시작하기 전에 OS와 CLI 버전, 개인 설정과 조직 정책을 확인한다.
+
+먼저 조직 정책을 확인한다. 조직이나 엔터프라이즈가 관리하는 샌드박스 설정은 `/sandbox` 화면에 `(managed)`로 표시되며 바꿀 수 없다.
+
+1. HOST의 저장소 루트에서 `copilot`을 실행한다.
+2. `/sandbox`를 입력해 설정 화면을 연다.
+3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인한다. 설정은 바꾸지 않는다.
+4. Esc로 화면을 닫고 `/exit`로 Copilot CLI를 종료한다.
+
+이어서 같은 위치에서 다음 스크립트를 실행한다. `record-environment` 스크립트는 OS와 도구 버전을 `evidence/setup/environment.txt`에 저장하고 관찰표의 `환경과 원자료` 행을 채운다.
 
 ```bash
 # zsh/bash
-./scripts/record-environment.sh "개인 샌드박스 설정 기본값, 조직 정책 없음"
+./scripts/record-environment.sh
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-environment.ps1 "개인 샌드박스 설정 기본값, 조직 정책 없음"
+./scripts/record-environment.ps1
 ```
 
-인자의 문장은 예시다. 실제로 확인한 개인 설정과 조직 정책으로 바꾼다. 스크립트를 다시 실행하면 같은 행을 덮어쓴다.
+개인 샌드박스 설정은 스크립트가 `copilot config --list --json`으로 직접 읽는다. 개인 설정 파일(`~/.copilot/settings.json`)에 `sandbox` 항목이 없으면 기본값으로, 있으면 바꾼 설정 이름을 기록한다. 경로나 호스트 같은 설정값은 기록하지 않는다.
+
+조직 정책은 파일로 확인할 수 없으므로 스크립트가 앞에서 확인한 `(managed)` 표시 여부를 묻는다. 번호를 입력하고 Enter를 누른다. 스크립트를 다시 실행하면 같은 행을 덮어쓴다.
 
 ## 샌드박스 상태와 접근 권한 비교
 

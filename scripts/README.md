@@ -132,14 +132,14 @@ HOST 의존성 설치와 단위 테스트는 "HOST에서 의존성 설치와 단
 OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `환경과 원자료` 표에 기록한다.
 
 ```powershell
-./scripts/record-environment.ps1 ["<시작 전 설정과 조직 정책>"]
+./scripts/record-environment.ps1
 ```
 
 ```bash
-./scripts/record-environment.sh ["<시작 전 설정과 조직 정책>"]
+./scripts/record-environment.sh
 ```
 
-스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어쓴다. 설치하지 않은 도구는 "설치 안 됨"으로 기록한다. 시작 전 설정과 조직 정책은 자동으로 확인할 수 없으므로 인자로 받고, 생략하면 "인자로 지정하지 않음"으로 기록한다.
+스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어쓴다. 설치하지 않은 도구는 "설치 안 됨"으로 기록한다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어 기본값인지, 어떤 설정을 바꿨는지 기록한다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남긴다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받는다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록한다.
 
 실습을 정리한 뒤에는 `record-cleanup` 스크립트로 `복구와 정리` 표의 대상 행을 덮어쓴다.
 
