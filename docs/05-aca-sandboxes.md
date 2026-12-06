@@ -96,11 +96,11 @@ aca sandbox get -l name=ws-aca
 
 ### egress 허용 규칙 설정
 
-원격에서 앱을 내려받고 의존성을 설치하는 데 필요한 호스트만 허용한다. `example.com`은 명시적으로 차단해 결정 기록을 비교한다. `egress set`은 샌드박스의 정책 전체를 바꾸므로 이 샌드박스에만 적용한다. 적용한 정책은 `egress-policy.yaml`에 저장한다.
+원격에서 앱을 내려받고 의존성을 설치하는 호스트와 Copilot이 사용하는 API 호스트만 정확한 이름으로 허용한다. Copilot 호스트는 GitHub [Copilot 허용 목록](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)에 있는 사용자 정보 API(`api.github.com`)와 `githubcopilot.com`의 API 호스트다. Copilot API 호스트는 요금제에 따라 `individual`, `business`, `enterprise` 하위 도메인으로 나뉘므로 세 요금제의 API 호스트를 모두 허용한다. `example.com`은 명시적으로 차단해 결정 기록을 비교한다. `egress set`은 샌드박스의 정책 전체를 바꾸므로 이 샌드박스에만 적용한다. 적용한 정책은 `egress-policy.yaml`에 저장한다.
 
 ```bash
 # zsh/bash, PowerShell
-aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full --rule "github.com:Allow" --rule "codeload.github.com:Allow" --rule "registry.npmjs.org:Allow" --rule "example.com:Deny"
+aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full --rule "github.com:Allow" --rule "codeload.github.com:Allow" --rule "registry.npmjs.org:Allow" --rule "api.github.com:Allow" --rule "api.githubcopilot.com:Allow" --rule "api.individual.githubcopilot.com:Allow" --rule "api.business.githubcopilot.com:Allow" --rule "api.enterprise.githubcopilot.com:Allow" --rule "example.com:Deny"
 aca sandbox egress show -l name=ws-aca
 aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
 ```
@@ -218,7 +218,7 @@ Copilot이 모델에 연결하지 못하면 다른 HOST 터미널에서 egress �
 aca sandbox egress decisions -l name=ws-aca
 ```
 
-`githubcopilot.com`으로 끝나는 호스트처럼 Copilot이 사용하는 호스트가 차단되어 있으면, 앞의 `egress set` 명령 끝에 `--rule "<차단된 호스트>:Allow"`를 추가해 다시 실행한다. `<차단된 호스트>`에는 결정 기록에 표시된 호스트 이름을 그대로 넣는다. 모델 요청이 실패한다고 기본 동작을 Allow로 바꾸거나 와일드카드 규칙으로 넓히지 않는다.
+결정 기록에 Copilot 관련 호스트가 차단(Deny)으로 남아 있으면 그 호스트 이름과 Copilot의 오류를 `aca-task` 단계의 실제 출력으로 기록하고 강사에게 알린다. 모델 요청이 실패한다고 기본 동작을 Allow로 바꾸거나 와일드카드 규칙으로 넓히지 않는다.
 
 Copilot이 작업을 마치면 `/exit`로 Copilot을 종료하고 `exit`로 원격 셸에서 나온다. HOST에서 원격의 Git 상태와 단위 테스트 결과를 저장한다.
 
