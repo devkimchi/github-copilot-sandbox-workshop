@@ -144,39 +144,17 @@ PowerShell 인코딩/줄바꿈 변환은 바이트를 바꿀 수 있다. 위 dif
 
 명령의 실제 위치, remote CWD, Node/image, 최초 egress 설정, 실제 request/decision과 종료 코드, 정확한 ID의 Running/Stopped/Running JSON, 전후 remote hash, 회수한 결과를 저장한다. 정책/상태 출력은 각 명령 직후 별도 파일로 복사한다.
 
-## 6. 기대 결과와 관찰표 기록
+각 확인을 마친 직후 `record-observation` 스크립트로 관찰표에 기록한다. 확인 항목별 기록 단계와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고한다.
 
-각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
-
-| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
-| --- | --- | --- |
-| host canary 절대 경로 | remote에 없음, 자동 mount 아님 | `lab3-host-canary` |
-| remote 수정 | host working tree 불변 | `lab3-remote-edit` |
-| 허용/거부 공개 호스트 | 정책 decision과 요청 결과 연결 | `lab3-net-allow`, `lab3-net-deny` |
-| 동일 ID stop/resume | 상태 전환, 같은 파일 hash | `lab3-stop-resume` |
-| 결과 회수 | 검토할 텍스트 확보 | `lab3-collect` |
-
-```bash
-# zsh/bash
-./scripts/record-observation.sh lab3-net-deny POLICY_DENIED "curl 종료 코드 35, egress decisions에 example.com Deny"
-```
-
-```powershell
-# PowerShell
-./scripts/record-observation.ps1 lab3-net-deny POLICY_DENIED "curl 종료 코드 35, egress decisions에 example.com Deny"
-```
-
-위 명령은 `example.com` 요청이 거부 정책으로 차단된 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다. sandbox ID와 구독 ID는 인자에 넣지 않는다.
-
-## 7. 실패가 정상인 경우
+## 6. 실패가 정상인 경우
 
 deny 정책에 따른 차단 결과와 RBAC/인증/quota 오류를 구분한다. `Disabled` 등 예외 상태는 기록하고 진단한다. 모델 요청 실패 시 전체 allow로 바꾸지 말고 정확한 denied endpoint와 인증을 각각 확인한다. provider token 주입과 egress `secretRef` header transform의 비밀 보장을 일반화하지 않는다.
 
-## 8. 복구와 checkpoint
+## 7. 복구와 checkpoint
 
 수작업 시간 초과이면 패치가 준비된 경우에만 사람이 HOST에서 `aca sandbox fs write --id <SANDBOX_ID> --path /home/aca-workshop/task05-result.patch --file checkpoints/task05-result.patch`로 전송한다. ACA REMOTE에서 변경과 untracked 파일을 먼저 백업하고, clean baseline으로 복구한 뒤 `git apply --check`와 `git apply`를 순서대로 실행한다. 자동 복구 스크립트를 사용할 경우 `.sh`도 전송하고 backup 경로를 원격으로 지정한다. **현재 패치는 미제공**이므로 제공 결과라고 꾸미지 말고 생략/부분 수행을 기록한다.
 
-## 9. 정리
+## 8. 정리
 
 필요한 결과부터 회수하고 HOST에서 정확한 ID로 `aca sandbox delete --id <SANDBOX_ID> --yes`를 실행한다. 이후 `aca sandbox list -o json`에서 해당 ID가 사라졌는지 확인한다. 자신이 만든 snapshot, disk와 volume을 따로 확인한다. 공유 group 전체 삭제를 기본 명령으로 사용하지 않는다.
 

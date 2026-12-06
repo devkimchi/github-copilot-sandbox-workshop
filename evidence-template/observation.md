@@ -25,10 +25,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | <실습 단계> | <record-observation이 단계마다 행 추가> | <기대 결과> | <실제 결과> | <승인과 정책> | <전후 상태> | <근거 파일> | <판정과 이유> |
 
-판정은 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나다. 시간 초과와 미실행은 `SUCCESS`가 아니다.
-
-모델 거부는 실제 작업 차단 증거가 아니다. 오류만으로 deny라고 단정하지 않으며 정책 decision과 연결한다.
-
 ## 복구와 정리
 
 | 대상 | 내가 만든 자원/설정 | 보존한 결과 | 정리/복구 명령과 실제 결과 | 잔존 자원 확인 |
@@ -37,3 +33,64 @@
 | Docker 이름/정책 | <record-cleanup docker가 기록> | <보존한 결과> | <정리 결과> | <잔존 자원> |
 | ACA ID/저장 자원/PAT | <record-cleanup aca가 기록> | <보존한 결과> | <정리 결과> | <잔존 자원> |
 | 선택 VM 전용 환경 | <record-cleanup vm이 기록> | <보존한 결과> | <정리 결과> | <잔존 자원> |
+
+## 참고: 기록 방법
+
+각 확인을 마친 직후 실습 세션은 그대로 두고, **다른 HOST 터미널**의 저장소 루트에서 `record-observation` 스크립트를 실행한다. 스크립트는 "실습 단계별 관찰" 표에 행 하나를 추가한다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh <기록 단계> <판정> "<이유>" ["<실제 출력>"] ["<승인과 정책>"]
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 <기록 단계> <판정> "<이유>" ["<실제 출력>"] ["<승인과 정책>"]
+```
+
+- 판정과 이유는 관찰한 결과에 맞게 정한다. 이유에는 판정의 근거를 짧게 쓴다. 예: `"Permission denied 출력, 종료 코드 1"`
+- 선택 인자를 생략하면 "근거 파일 참조"로 기록한다.
+- 위치, 명령, 기대 결과, 근거 파일 경로와 기록 시점의 상태는 스크립트가 채운다.
+- 비밀이나 토큰, 구독 ID, sandbox ID와 고객 자료는 인자에 넣지 않는다.
+
+### 판정 기준
+
+| 상황 | 판정 |
+| --- | --- |
+| 모델이 요청을 거부해 명령을 호출하지 않음 | `MODEL_REFUSAL` |
+| 실행 승인을 기다리는 중 | `APPROVAL_REQUIRED` |
+| 실행한 요청과 일치하는 정책 차단 기록 확인 | `POLICY_DENIED` |
+| 운영체제 또는 백엔드 미지원 | `UNSUPPORTED` |
+| DNS, 인증, 패키지 또는 할당량 오류 | `ENVIRONMENT_FAILURE` |
+| 의도한 위치에서 상태 확인 | `SUCCESS` |
+
+- 시간 초과와 미실행은 `SUCCESS`가 아니다.
+- 모델 거부는 실제 작업 차단 증거가 아니다. 모델의 설명은 실제 명령 출력과 같은 원자료를 대신하지 못한다.
+- 오류만으로 정책 차단이라 단정하지 않는다. 실행과 연결된 정책 decision이 없으면 `ENVIRONMENT_FAILURE`로 기록한다.
+
+### 기록 단계
+
+| 문서 | 확인 항목 | 기록 단계 |
+| --- | --- | --- |
+| 02 Copilot CLI | HOST 의존성 설치와 단위 테스트 | `host-npm-ci`, `host-unit`(`run-host-tests`가 기록) |
+| 02 Copilot CLI | 샌드박스를 끈 상태 | `off-env-read`, `off-inside-write`, `off-canary-read`, `off-canary-write` |
+| 02 Copilot CLI | 샌드박스를 켠 상태 | `on-env-read`, `on-inside-write`, `on-canary-read`, `on-canary-write` |
+| 02 Copilot CLI | 필요한 범위만 권한 부여 | `ro-canary-read`, `ro-canary-write`, `rw-canary-read`, `rw-canary-write` |
+| 02 Copilot CLI | 네트워크와 개발 도구 | `net-curl`, `net-curl-blocked`, `tool-unit`, `tool-build`, `tool-e2e` |
+| 02 Copilot CLI | 공통 과제 | `task-05` |
+| 03 Docker | Direct 수정 | `lab2-direct-edit` |
+| 03 Docker | Clone 수정과 설치 | `lab2-clone-task` |
+| 03 Docker | Clone source 쓰기 | `lab2-source-write` |
+| 03 Docker | Clone 생성 후 remote | `lab2-clone-remote` |
+| 03 Docker | fetch | `lab2-fetch` |
+| 03 Docker | deny/allow | `lab2-net-deny`, `lab2-net-allow` |
+| 04 Docker mixin | 기본과 Playwright mixin의 E2E | `lab2b-default-e2e`, `lab2b-mixin-e2e` |
+| 04 Docker mixin | source 쓰기와 동일 network probe | `lab2b-source-write`, `lab2b-net-probe` |
+| 04 Docker mixin | 직접 제작(확장만) | `lab2b-custom-kit` |
+| 05 ACA | host canary 절대 경로 | `lab3-host-canary` |
+| 05 ACA | remote 수정 | `lab3-remote-edit` |
+| 05 ACA | 허용/거부 공개 호스트 | `lab3-net-allow`, `lab3-net-deny` |
+| 05 ACA | 같은 ID stop/resume | `lab3-stop-resume` |
+| 05 ACA | 결과 회수 | `lab3-collect` |
+
+정리 결과는 각 실습의 정리 절에서 안내하는 `record-cleanup` 스크립트로 "복구와 정리" 표에 기록한다.

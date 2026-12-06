@@ -133,40 +133,17 @@ DOCKER VM에서 같은 `curl`을 반복한다. Balanced preset은 최소 allowli
 
 Direct 전후 hash/diff, Clone host working tree, `/run/sandbox/source` 오류, 양쪽 Git remote, VM의 Node 버전과 unit 결과, network decision, fetch 전후 상태를 원자료 파일로 남긴다. `sbx policy log`의 다른 작업 정보는 공유 전 지운다.
 
-## 6. 기대 결과와 관찰표 기록
+각 확인을 마친 직후 `record-observation` 스크립트로 관찰표에 기록한다. 확인 항목별 기록 단계와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고한다.
 
-각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
-
-| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
-| --- | --- | --- |
-| Direct 수정 | host 파일 즉시 변경 | `lab2-direct-edit` |
-| Clone 수정/설치 | host working tree, node_modules와 DB 불변 | `lab2-clone-task` |
-| Clone source 쓰기 | read-only 오류 | `lab2-source-write` |
-| Clone 생성 | host 앱 저장소에 sandbox remote가 추가될 수 있음 | `lab2-clone-remote` |
-| fetch | commit만 회수, working tree 불변 | `lab2-fetch` |
-| deny/allow | 실제 요청과 decision 연결 | `lab2-net-deny`, `lab2-net-allow` |
-
-```bash
-# zsh/bash
-./scripts/record-observation.sh lab2-source-write POLICY_DENIED "Read-only file system 오류, 종료 코드 1"
-```
-
-```powershell
-# PowerShell
-./scripts/record-observation.ps1 lab2-source-write POLICY_DENIED "Read-only file system 오류, 종료 코드 1"
-```
-
-위 명령은 source 쓰기가 read-only 오류로 실패한 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다. 스크립트는 위치와 명령, 기대 결과, 근거 파일과 기록 시점의 `workspace-docker` 상태를 자동으로 채운다.
-
-## 7. 실패가 정상인 경우
+## 6. 실패가 정상인 경우
 
 source 쓰기 실패는 기대 결과다. microVM 시작 실패, Node 버전 부족과 native package 오류는 일반 환경 문제다. hostname 규칙은 IP 공유, 복호화하지 않는 연결 등 제한이 있으므로 `ping`이나 한 번의 HTTP 오류를 전체 egress 보장으로 해석하지 않는다.
 
-## 8. 복구와 checkpoint
+## 7. 복구와 checkpoint
 
 Direct probe 폴더는 다음 실습에 사용하지 않는다. Clone은 clean baseline에서 시작하며 시간 초과 시 사람이 checkpoint 운영 문서를 따른다. 현재 완성 패치는 없다. `sbx policy reset`이나 전역 자격 증명 삭제로 해결하지 않는다.
 
-## 9. 정리
+## 8. 정리
 
 Clone 결과 fetch를 먼저 마친다. `sbx stop ws-clone` 후에는 fetch가 실패할 수 있다. 결과를 보관한 뒤 자신이 만든 sandbox만 `sbx rm ws-direct`, `sbx rm ws-clone`으로 제거한다. 뒤의 mixin 비교를 위해 `ws-clone`을 잠시 유지할 수 있다. 교육용 network rule만 원상 복구하고 공유 host 파일이 자동으로 복구되지 않음을 확인한다.
 

@@ -83,37 +83,16 @@ sbx policy ls | Out-File ./evidence/lab-2b/policy.txt
 
 도구 stdout/stderr는 실제 VM 출력에서 저장하고 모델의 요약으로 대신하지 않는다.
 
-## 6. 기대 결과와 관찰표 기록
+각 확인을 마친 직후 `record-observation` 스크립트로 관찰표에 기록한다. 확인 항목별 기록 단계와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고한다.
 
-각 확인 항목을 실행한 직후 HOST의 저장소 루트에서 기록 단계를 관찰표에 기록한다. 실제 결과와 판정은 `evidence/observation.md`에서 확인한다.
-
-| 확인 항목 | 기대 결과(미검증) | 기록 단계 |
-| --- | --- | --- |
-| 기본과 Playwright mixin | tool/browser 구성 차이 관찰 | `lab2b-default-e2e`, `lab2b-mixin-e2e` |
-| E2E | 버전과 browser 정합 후 Chromium 테스트 실행 | `lab2b-mixin-e2e` |
-| source 쓰기/동일 network probe | 기존 제한과 비교, 자동 확대 가정 금지 | `lab2b-source-write`, `lab2b-net-probe` |
-| 직접 제작(확장만) | 새 VM에 직접 만든 파일 확인 | `lab2b-custom-kit` |
-
-```bash
-# zsh/bash
-./scripts/record-observation.sh lab2b-default-e2e ENVIRONMENT_FAILURE "Chromium 실행 파일 없음, 종료 코드 1"
-```
-
-```powershell
-# PowerShell
-./scripts/record-observation.ps1 lab2b-default-e2e ENVIRONMENT_FAILURE "Chromium 실행 파일 없음, 종료 코드 1"
-```
-
-위 명령은 기본 환경의 E2E가 browser 부재로 실패한 경우의 예다. 판정과 이유는 실제 결과에 맞게 바꾸고, 다른 항목은 표의 기록 단계로 바꿔 실행한다.
-
-## 7. 실패가 정상인 경우
+## 6. 실패가 정상인 경우
 
 기본 환경의 browser 부재와 source read-only는 관찰 대상이다. Playwright release 불일치, 추가 다운로드, `requires` 미충족과 feature 중복은 구분한다. mixin 추가가 egress와 host 쓰기를 모두 허용한다고 해석하지 않는다.
 
-## 8. 복구와 checkpoint
+## 7. 복구와 checkpoint
 
 템플릿으로 돌아가 인자 하나와 파일 하나만 추가한다. 리허설 전에는 `checkpoints/mixin-example/` 완성본을 제공하지 않는다. 실패했다고 v2 descriptor나 legacy archive로 바꾸지 않는다.
 
-## 9. 정리
+## 8. 정리
 
-필요한 로그를 보관하고 `sbx rm ws-mixin`, 확장 참가자는 `sbx rm ws-custom`을 실행한다. 실제 사용한 이름만 제거한다. Docker 정리 결과는 [Docker 실습의 정리](03-docker-workspaces-and-network.md#9-정리)에서 안내한 `record-cleanup docker` 명령으로 한 번에 기록한다. 이후 ACA는 별도 원격 workspace에서 시작한다.
+필요한 로그를 보관하고 `sbx rm ws-mixin`, 확장 참가자는 `sbx rm ws-custom`을 실행한다. 실제 사용한 이름만 제거한다. Docker 정리 결과는 [Docker 실습의 정리](03-docker-workspaces-and-network.md#8-정리)에서 안내한 `record-cleanup docker` 명령으로 한 번에 기록한다. 이후 ACA는 별도 원격 workspace에서 시작한다.
