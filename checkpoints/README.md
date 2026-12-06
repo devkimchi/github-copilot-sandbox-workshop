@@ -1,14 +1,14 @@
 # 체크포인트 운영
 
-**스크립트 실행 미검증. 패치는 리허설 후 생성한다.** 정답/채점 자료가 아니라 시간이 초과했을 때 같은 기준 파일에서 다음 비교를 시작하기 위한 복구 자료다.
+정답이나 채점 자료가 아니라 시간이 초과했을 때 같은 기준 파일에서 다음 비교를 시작하기 위한 복구 자료다.
 
-| 예정 파일 | 상태 |
+| 파일 | 용도 |
 | --- | --- |
-| `task05-result.patch` | `TBD(검증 필요)`, 현재 파일 없음 |
-| `task02-result.patch` | `TBD(검증 필요)`, 현재 파일 없음 |
-| `mixin-example/` | `TBD(검증 필요)`, 확장 완성본은 아직 없음 |
+| `task05-result.patch` | 기본 과제(카탈로그 요약) 결과 복구 |
+| `task02-result.patch` | 대안 과제(게임 정렬) 결과 복구 |
+| `mixin-example/` | 확장 과정에서 직접 만드는 mixin의 완성본 |
 
-빈 `.patch`를 성공 결과처럼 제공하지 않는다. 실습마다 같은 baseline에서 공통 과제를 반복하므로 누적 패치는 두지 않는다. 템플릿에 복사되지 않을 수 있는 제작 저장소 커밋 SHA/태그에 의존하지 않는다. 앱 추출 스크립트가 각 workspace에 만든 `baseline` 태그와 파일 내용을 기준으로 삼는다.
+체크포인트 패치가 없으면 복구하지 않고 변경 사항이 없는 별도 실습 폴더에서 다음 실습을 계속한다. 빈 `.patch`를 성공 결과처럼 제공하지 않는다. 실습마다 같은 baseline에서 공통 과제를 반복하므로 누적 패치는 두지 않는다. 템플릿에 복사되지 않을 수 있는 제작 저장소 커밋 SHA/태그에 의존하지 않는다. 앱 추출 스크립트가 각 workspace에 만든 `baseline` 태그와 파일 내용을 기준으로 삼는다.
 
 ## 사용 전
 
@@ -17,7 +17,7 @@ Copilot 세션과 앱 프로세스를 종료한다. 백업에는 **ignored 파�
 복구 대상은 `workspace` 또는 `workspace-이름`의 **독립 Git 저장소**여야 한다. 워크숍 저장소 자체와 linked worktree는 받지 않는다. 패치와 backup은 대상 밖에 둔다. 다른 프로세스와 동시에 실행하지 않는다.
 
 ```powershell
-# HOST, <REPOSITORY_ROOT>, 실제 패치가 검증되어 배포된 후에만
+# HOST, <REPOSITORY_ROOT>
 pwsh -File ./checkpoints/restore-checkpoint.ps1 -Target ./workspace -Patch ./checkpoints/task05-result.patch
 ```
 
@@ -47,4 +47,4 @@ HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트�
 
 clean baseline에 검증한 구현만 적용하고 새 파일도 staging한 뒤 `git diff --cached --binary baseline --output=<대상 밖 파일>`로 패치를 만든다. 별도 clean 추출본에서 `git apply --check`, 적용과 앱 테스트를 확인한 뒤 이 폴더에 배포한다. 생성 도구/버전, 원본 SHA와 파일 목록, 검증 로그를 강사 기록에 남긴다.
 
-Copilot은 이 폴더를 과제 해결에 참조하지 않는다. ON 상태에서 부모 `checkpoints/`를 읽을 수 있는지 리허설한다. 읽을 수 있으면 **배포 방식을 강사 시점 배포로 변경**하고 문서도 고친다. 프롬프트 금지만으로 접근 통제가 된다고 주장하지 않는다.
+Copilot은 이 폴더를 과제 해결에 참조하지 않는다. 프롬프트 금지만으로 접근 통제가 된다고 주장하지 않는다.

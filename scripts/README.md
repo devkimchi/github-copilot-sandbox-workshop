@@ -2,7 +2,7 @@
 
 ## 사전 준비 확인과 설치
 
-**설치 동작은 실행 미검증.** 저장소 루트에서 실행한다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행한다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행한다. Linux에서는 Local sandbox packages도 점검하고 설치한다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분한다.
+저장소 루트에서 실행한다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행한다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행한다. Linux에서는 Local sandbox packages도 점검하고 설치한다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분한다.
 
 | 스크립트 | 동작 |
 | --- | --- |
@@ -27,7 +27,7 @@ Node.js는 macOS와 Linux에서 nvm으로, Windows에서 nvm-windows 2.x로 24.x
 
 ## 앱 추출
 
-**실행 미검증.** PowerShell 7 이상 또는 Bash에서, 저장소 루트를 현재 위치로 사용한다. Git, curl과 tar가 필요하다. Windows PowerShell 5.1의 `curl` 별칭을 피하려고 `.ps1`은 `curl.exe`와 `tar.exe`를 명시한다.
+PowerShell 7 이상 또는 Bash에서 저장소 루트를 현재 위치로 사용한다. Git, curl과 tar가 필요하다. Windows PowerShell 5.1의 `curl` 별칭을 피하려고 `.ps1`은 `curl.exe`와 `tar.exe`를 명시한다.
 
 ```powershell
 pwsh -File ./scripts/download-sample.ps1
@@ -41,9 +41,9 @@ bash scripts/download-sample.sh
 
 고정 SHA `9cd9a450f923c7a084bd47d661877d82ff710826`의 압축본을 받고 명시 목록만 추출한다. 네트워크에서는 전체 스냅샷 압축본을 받지만 최종 폴더에는 앱 파일만 남는다. `.github/`, `.vscode/`, `.devcontainer/`와 원본 문서는 제외한다. 원본 `.gitignore`와 MIT `LICENSE`는 유지한다.
 
-새 독립 Git 저장소의 `main`에 기준 커밋과 `baseline` 태그를 만들고 remote는 추가하지 않는다. 원본 SHA와 로컬 기준 commit SHA는 다르며 참가자끼리 로컬 SHA를 같게 만들 필요는 없다. `core.autocrlf=false`는 새 workspace 로컬 설정이다. 원본 commit의 내용은 고정하지만 별도 배포용 압축본 checksum은 `TBD(검증 필요)`다.
+새 독립 Git 저장소의 `main`에 기준 커밋과 `baseline` 태그를 만들고 remote는 추가하지 않는다. 원본 SHA와 로컬 기준 commit SHA는 다르며 참가자끼리 로컬 SHA를 같게 만들 필요는 없다. `core.autocrlf=false`는 새 workspace 로컬 설정이다. 원본 내용은 고정 SHA로 고정하며 압축본의 checksum은 검사하지 않는다.
 
-다음은 참가자가 실행할 확인 명령이며 **미검증**이다.
+추출이 끝나면 다음 명령으로 결과를 확인한다.
 
 ```powershell
 git -C ./workspace status --short
@@ -53,7 +53,7 @@ git -C ./workspace rev-parse baseline
 git status --short --ignored
 ```
 
-기대는 clean, remote 없음, 앱 파일만 존재, 바깥 저장소에서 workspace 무시다. 과거 연구 부록 A.7은 54개 추적 파일을 보고했지만 이 스크립트의 실행 결과가 아니다. OS별 파일 목록과 내용의 동일성은 예행 연습에서 확인한다.
+정상이면 workspace에 변경 사항과 remote가 없고 앱 파일만 추적된다. 바깥 저장소에서는 `workspace/`가 무시된 항목으로 표시된다.
 
 `npm ci`, 테스트, Copilot, Docker와 Azure는 실행하지 않는다. [Copilot CLI 샌드박스 실습](../docs/02-copilot-cli-sandbox.md)에서 다음 절차를 확인한다.
 

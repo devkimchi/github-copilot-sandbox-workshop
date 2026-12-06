@@ -44,7 +44,7 @@
 | Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | region, quota, 비용 |
 | Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 |
 | VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | 버전, checksum, 동작 여부 |
-| checkpoint 패치와 확장 완성본 | 리허설 후 생성 | 생성 여부 |
+| checkpoint 패치와 확장 완성본 | 리허설에서 검증한 결과로 제작 | 생성 여부 |
 | 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | 시간과 크기 |
 | 원격 template URL/public/template 설정/자료 라이선스 | 원격 생성 전 확정 | URL과 설정 |
 
