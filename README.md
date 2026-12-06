@@ -81,11 +81,11 @@ Set-Location "<실습저장소>"
 | --- | --- | ---: | ---: |
 | 1 | [실습 공통 기준](docs/01-workshop-guidelines.md) | 10분 | 10분 |
 | 2 | [Copilot CLI 샌드박스](docs/02-copilot-cli-sandbox.md) | 40분 | 40분 |
-| 3 | [Lab 2: Docker Direct/Clone와 네트워크](docs/03-docker-workspaces-and-network.md) | 30분 | 30분 |
-| 4 | [Lab 2B: published mixin과 직접 만들기](docs/04-docker-mixins.md) | 20분 | 50분 |
+| 3 | [Docker 샌드박스](docs/03-docker-workspaces-and-network.md) | 30분 | 30분 |
+| 4 | [Docker 샌드박스 확장 기능 - Mixins](docs/04-docker-mixins.md) | 20분 | 50분 |
 | - | 휴식 | 5분 | 5분 |
-| 5 | [Lab 3: ACA 원격 격리와 상태](docs/05-aca-sandboxes.md) | 35분 | 35분 |
-| 6 | [비교와 정리](docs/06-review-and-cleanup.md) | 10분 | 10분 |
+| 5 | [Azure Container Apps 샌드박스](docs/05-aca-sandboxes.md) | 35분 | 35분 |
+| 6 | [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md) | 10분 | 10분 |
 | | **합계** | **150분** | **180분** |
 
 모든 단계는 같은 과제로 진행합니다.
@@ -113,7 +113,7 @@ Set-Location "<실습저장소>"
 
 ### 비용과 정리
 
-Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [비교와 정리](docs/06-review-and-cleanup.md)의 체크리스트를 따릅니다.
+Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md)의 정리 절차를 따릅니다.
 
 - 결과를 먼저 회수한 뒤, 자신이 만든 Docker 샌드박스와 ACA 샌드박스를 정확한 이름이나 ID로 삭제합니다.
 - compute를 중지해도 저장소와 네트워크 비용이 남을 수 있습니다. 삭제 후 Azure portal에서 남은 자원을 확인합니다.

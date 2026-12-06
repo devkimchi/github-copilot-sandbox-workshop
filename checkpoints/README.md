@@ -8,7 +8,7 @@
 | `task02-result.patch` | `TBD(검증 필요)`, 현재 파일 없음 |
 | `mixin-example/` | `TBD(검증 필요)`, 확장 완성본은 아직 없음 |
 
-빈 `.patch`를 성공 결과처럼 제공하지 않는다. Lab마다 같은 baseline에서 공통 과제를 반복하므로 누적 Lab 패치는 두지 않는다. 템플릿에 복사되지 않을 수 있는 제작 저장소 커밋 SHA/태그에 의존하지 않는다. 앱 추출 스크립트가 각 workspace에 만든 `baseline` 태그와 파일 내용을 기준으로 삼는다.
+빈 `.patch`를 성공 결과처럼 제공하지 않는다. 실습마다 같은 baseline에서 공통 과제를 반복하므로 누적 패치는 두지 않는다. 템플릿에 복사되지 않을 수 있는 제작 저장소 커밋 SHA/태그에 의존하지 않는다. 앱 추출 스크립트가 각 workspace에 만든 `baseline` 태그와 파일 내용을 기준으로 삼는다.
 
 ## 사용 전
 
@@ -41,7 +41,7 @@ ignored 파일은 백업하되 workspace에서 제거하지 않는다. `node_mod
 
 ## ACA 수동 경로
 
-HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트를 전송한다. [ACA Lab](../docs/05-aca-sandboxes.md)의 절대 경로를 확인한다. ACA REMOTE에서 예컨대 `bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`으로 실행한다. 백업은 원격에 생기므로 필요한 증거를 삭제 전에 회수한다.
+HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트를 전송한다. [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md)의 원격 경로를 확인한다. ACA REMOTE에서 예컨대 `bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`으로 실행한다. 백업은 원격에 생기므로 필요한 증거를 삭제 전에 회수한다.
 
 ## 리허설에서 생성할 때
 

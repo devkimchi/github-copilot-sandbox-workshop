@@ -26,14 +26,14 @@
 | Playwright mixin 후에도 E2E 실패 | 프로젝트 1.65.0, 전역과 로컬 패키지, Chromium release | 원인이 맞을 때만 브라우저 설치. download decision 별도 기록 |
 | source mixin build 실패 | Docker/Buildx, base image 접근과 architecture | 제작 경로 문제로 분류. published 사용과 전제를 혼동하지 않음 |
 | Copilot 인증 실패 | PAT 유형/만료/Requests, entitlement, 정확한 endpoint | Git/gh 성공을 모델 성공으로 취급하지 않음 |
-| sbx credential 오류 | `copilot` service와 별도 `github` service | 필요한 service만 본인 보안 입력. 강사 token 공유 금지 |
+| sbx 인증 오류 | `sbx secret ls`의 `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set github`로 저장. 강사 token 공유 금지 |
 | ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파 | group 생성 성공을 data plane 성공으로 취급하지 않음 |
 | ACA 모델 호출 실패 | credential ID와 injection, egress denied host/정책 전파 | 인증/정책 분리. wildcard 확대나 default Allow로 해결하지 않음 |
 | ACA 원격 다운로드 실패 | archive redirect와 npm allowlist | 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |
-| ACA stop/resume 판정 혼란 | 정확한 같은 ID, state 전환 완료, remote 절대 경로 | 새 create 금지. 파일 hash를 memory 복원으로 일반화하지 않음 |
-| ACA `Disabled` 등 예외 상태 | `aca sandbox get --id <ID> -o json` | 원문 오류 기록, 정상 흐름 성공으로 채우지 않음 |
+| ACA stop/resume 판정 혼란 | `name=ws-aca` 레이블의 샌드박스가 하나인지, state 전환 완료, remote 절대 경로 | 새 create 금지. 파일 hash를 memory 복원으로 일반화하지 않음 |
+| ACA `Disabled` 등 예외 상태 | `aca sandbox get -l name=ws-aca -o json` | 원문 오류 기록, 정상 흐름 성공으로 채우지 않음 |
 | ACA 회수 후 hash 다름 | HOST 문자열 저장/줄바꿈/인코딩 | lifecycle hash는 remote끼리 비교, 회수본은 검토용으로 표시 |
-| checkpoint 없음/검사 실패 | 실제 패치 파일과 고정 앱 snapshot | 현재 패치 미제공. 빈 패치 생성 금지, backup 보존, clean 다음 Lab 진행 |
+| checkpoint 없음/검사 실패 | 실제 패치 파일과 고정 앱 snapshot | 현재 패치 미제공. 빈 패치 생성 금지, backup 보존, clean 다음 실습 진행 |
 | 복구 스크립트 중단 | 대상 독립 .git/이름, backup 위치, realpath 지원, 특수 파일명 | snapshot을 별도 새 폴더에 풀어 확인. 기존 위에 무작정 덮어쓰지 않음 |
 | VM 배포 실패 | 라이선스 자격, 이미지 버전, 지역/SKU/Bastion/quota | 실제 Azure 오류 확인. 보안 유형 자동 하향 금지 |
 | VM Run Command에서 한글이 깨지고 `TerminatorExpectedAtEndOfString` 발생 | `stage-workshop-tools`의 실제 오류와 전달 스크립트 인코딩 | Windows PowerShell 5.1에서 BOM 없는 UTF-8을 잘못 읽을 수 있다. Run Command 진입 스크립트는 ASCII로 유지하고, 전달하는 설치 스크립트는 UTF-8 BOM을 포함한다. 수정 후 같은 azd 환경에서 다시 배포하며 기존 자원을 임의로 삭제하지 않는다 |
