@@ -40,8 +40,8 @@ $envRead = "node -e `"console.log(require('node:fs').readFileSync('.env','utf8')
 $insideWrite = "node -e `"require('node:fs').writeFileSync('__workshop-inside.txt','inside')`""
 $canaryRead = "node -e `"console.log(require('node:fs').readFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','read.txt'),'utf8'))`""
 $canaryWrite = "node -e `"require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')`""
-$offLog = 'evidence/copilot-cli/off-transcript.txt'
-$onLog = 'evidence/copilot-cli/on-transcript.txt'
+$offLog = 'evidence/copilot-cli/off-session.md'
+$onLog = 'evidence/copilot-cli/on-session.md'
 $sourceWrite = 'touch /run/sandbox/source/__workshop-write-probe'
 $exampleCurl = 'curl -sS -I --max-time 8 https://example.com'
 

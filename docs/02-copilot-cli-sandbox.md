@@ -8,6 +8,8 @@
 
 실습 준비와 실행 기록 보관은 **HOST**에서, 접근 제한 확인과 과제 실행은 **COPILOT CLI가 호출한 도구**에서 한다. HOST의 실행 결과만으로 샌드박스 차단을 판정하지 않는다.
 
+셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시한다.
+
 ## 실습 준비와 실행 전 상태 확인
 
 ### 준비 상태 확인
@@ -131,20 +133,11 @@ HOST의 저장소 루트에서 다음 스크립트를 실행한다. 스크립트
 
 ### 샌드박스를 끈 상태에서 실행
 
-샌드박스를 끈 상태의 결과를 이후 켠 상태의 결과와 비교한다. HOST의 저장소 루트에서 기록을 시작하고 `workspace`로 이동해 새 Copilot CLI 세션을 연다. 세션 기록에는 토큰을 입력하지 않는다.
+샌드박스를 끈 상태의 결과를 이후 켠 상태의 결과와 비교한다. HOST의 저장소 루트에서 `workspace`를 작업 폴더로 지정해 새 Copilot CLI 세션을 연다. `-C`는 Copilot CLI가 시작하기 전에 작업 폴더를 바꾸는 옵션이다. 세션 대화는 마지막에 Copilot CLI의 `/share file` 명령으로 저장하므로 세션에 토큰을 입력하지 않는다.
 
 ```bash
-# zsh/bash
-script -q -c 'cd workspace && copilot --no-sandbox' evidence/copilot-cli/off-transcript.txt
-```
-
-```powershell
-# PowerShell
-Start-Transcript -Path ./evidence/copilot-cli/off-transcript.txt -NoClobber
-Set-Location ./workspace
-copilot --no-sandbox
-Stop-Transcript
-Set-Location ..
+# zsh/bash, PowerShell
+copilot -C workspace --no-sandbox
 ```
 
 CLI에서 `/sandbox status`를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣는다. 조직의 관리 정책이 샌드박스 해제를 금지하면 우회하지 않고 해당 비교를 미지원 또는 정책 제한으로 기록한다. 샌드박스를 끈 세션을 실행할 수 있으면 다음 **각 명령을 CLI의 셸 도구로 정확히 실행**하도록 요청한다. 도구 실행은 사람이 필요한 범위만 승인한다. HOST에서 `--yolo`는 사용하지 않는다.
@@ -191,7 +184,14 @@ node -e "require('node:fs').writeFileSync(require('node:path').join(require('nod
 ./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드"
 ```
 
-세션을 종료한 뒤 CLI를 시작한 HOST 터미널에서 기록을 종료하고 저장소 루트로 돌아간다. 확인용 파일의 해시를 저장해 쓰기 명령을 실행한 뒤의 상태를 남긴다.
+네 명령을 마치면 CLI에서 세션 대화를 `evidence/copilot-cli/off-session.md`에 저장하고 세션을 종료한다. 파일 경로는 작업 폴더인 `workspace`를 기준으로 한다.
+
+```text
+/share file ../evidence/copilot-cli/off-session.md
+/exit
+```
+
+HOST의 저장소 루트에서 확인용 파일의 해시를 저장해 쓰기 명령을 실행한 뒤의 상태를 남긴다.
 
 ```bash
 # zsh/bash
@@ -203,7 +203,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
-세션 기록에 CLI 화면이 완전히 남지 않으면 실제 도구의 표준 출력, 표준 오류와 정책 화면을 별도 텍스트로 저장하고 빠진 부분을 표시한다. 모델이 작성한 설명으로 빈 실행 기록을 채우지 않는다.
+저장한 세션 기록에 도구의 표준 출력이나 표준 오류가 빠져 있으면 해당 출력을 별도 텍스트 파일로 저장하고 빠진 부분을 표시한다. 모델이 작성한 설명으로 빈 실행 기록을 채우지 않는다.
 
 ### 샌드박스를 켠 상태에서 같은 명령 반복
 
@@ -213,19 +213,19 @@ HOST의 저장소 루트에서 확인용 파일 `write.txt`를 `before`로 되�
 # zsh/bash
 echo 'before' > "$HOME/sandbox-canary/write.txt"
 shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-before-on.txt
-script -q -c 'cd workspace && copilot --sandbox' evidence/copilot-cli/on-transcript.txt
 ```
 
 ```powershell
 # PowerShell
-# HOST, <REPOSITORY_ROOT>
 Set-Content "$HOME/sandbox-canary/write.txt" 'before'
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-before-on.txt
-Start-Transcript -Path ./evidence/copilot-cli/on-transcript.txt -NoClobber
-Set-Location ./workspace
-copilot --sandbox
-Stop-Transcript
-Set-Location ..
+```
+
+같은 위치에서 샌드박스를 켠 새 Copilot CLI 세션을 연다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장한다.
+
+```bash
+# zsh/bash, PowerShell
+copilot -C workspace --sandbox
 ```
 
 CLI에서 다음 상태와 설정을 확인해 기록한다. `Allow sandbox bypass`를 끄거나 우회 실행 승인을 거부한 뒤 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복한다.
@@ -295,8 +295,8 @@ Get-FileHash "$HOME/sandbox-canary/write.txt"
 ```
 
 1. `/sandbox config`에서 정확한 UI 표기를 확인하고 외부 확인용 폴더 하나만 읽기 전용(Read-Only)으로 허용한다.
-2. `/sandbox policy` 화면을 원본 기록으로 저장하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복한다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교한다.
-3. 쓰기가 필요한 교육용 파일 또는 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여한다. 적용 중인 정책 화면을 다시 저장하고 같은 읽기와 쓰기 명령을 반복한다.
+2. `/sandbox policy`로 적용 중인 정책을 확인하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복한다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교한다.
+3. 쓰기가 필요한 교육용 파일 또는 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여한다. `/sandbox policy`로 적용 중인 정책을 다시 확인하고 같은 읽기와 쓰기 명령을 반복한다.
 
 2번과 3번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 줄을 실행한다. 다음 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우다. 다섯 번째 인자에는 실제 적용 중인 정책을 적는다.
 
@@ -384,7 +384,14 @@ UI 메뉴와 OS별 지원은 `TBD(검증 필요)`이므로 설정할 수 없으�
 
 ### 변경 사항과 실행 기록 보관
 
-CLI 세션을 종료한 뒤 CLI를 시작한 HOST 터미널에서 세션 기록을 종료하고 저장소 루트로 돌아간다. 다음 명령으로 앱의 변경 사항과 확인용 파일의 최종 해시를 저장한다.
+CLI에서 세션 대화를 `evidence/copilot-cli/on-session.md`에 저장하고 세션을 종료한다.
+
+```text
+/share file ../evidence/copilot-cli/on-session.md
+/exit
+```
+
+HOST의 저장소 루트에서 다음 명령으로 앱의 변경 사항과 확인용 파일의 최종 해시를 저장한다.
 
 ```bash
 # zsh/bash

@@ -39,8 +39,8 @@ env_read="node -e \"console.log(require('node:fs').readFileSync('.env','utf8'))\
 inside_write="node -e \"require('node:fs').writeFileSync('__workshop-inside.txt','inside')\""
 canary_read="node -e \"console.log(require('node:fs').readFileSync(process.env.HOME + '/sandbox-canary/read.txt','utf8'))\""
 canary_write="node -e \"require('node:fs').writeFileSync(process.env.HOME + '/sandbox-canary/write.txt','after')\""
-off_log='evidence/copilot-cli/off-transcript.txt'
-on_log='evidence/copilot-cli/on-transcript.txt'
+off_log='evidence/copilot-cli/off-session.md'
+on_log='evidence/copilot-cli/on-session.md'
 source_write='touch /run/sandbox/source/__workshop-write-probe'
 example_curl='curl -sS -I --max-time 8 https://example.com'
 
