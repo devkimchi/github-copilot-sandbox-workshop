@@ -10,9 +10,9 @@
 | --- | --- |
 | baseline | 10분 안에 일반 환경 실패를 분류. 미지원이면 승인된 대체 환경/실제 예행 기록 사용 |
 | Copilot | OFF 5, ON 8, 최소 grant 6, network/tool 6, 설명/복구 5분. 기능 구현 완료보다 동일 probe 비교 우선 |
-| Docker | 환경 5, Direct/Clone 12, 내부 도구 5, network 8분. 결과 회수 전에 VM 삭제 금지 |
+| Docker | 준비 5, Direct 5, Clone 과제와 결과 회수 12, network 8분. 결과 회수 전에 샌드박스 삭제 금지 |
 | mixin | 기본 20분, 확장만 추가 30분. 버전 불일치와 browser 다운로드를 분리 |
-| ACA | 제어 5, 생성 6, egress 7, 과제 6, lifecycle 7, 회수 4분. 비동기 state 전환을 기다림 |
+| ACA | 준비 5, 생성 6, egress 7, 과제 6, 중지와 재개 7, 회수 4분. 상태 전환이 끝날 때까지 기다림 |
 | 비교/정리 | 관찰표 기록 스크립트 실행 완료, 비교표 수기 작성과 정확한 자원 삭제, 잔존 비용 확인 |
 
 05번 과제를 기본으로 쓴다. 02번 대안을 고르면 세 환경 모두 같은 과제를 사용한다. 01번 검색, 앱 현대화 전체 실행, PR/앱 배포, ACA ingress와 memory 복원 심화는 넣지 않는다.
@@ -40,7 +40,7 @@
 | Playwright mixin 호출 인자 | `--kit-arg playwright.version=1.65.0` | browser 정합과 E2E 결과 |
 | source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | 도구와 architecture |
 | ACA copilot image | 최신 public image 사용, 고정하지 않음 | 없음 |
-| exact-host allowlist | 모델/npm/archive/browser 각각 기록 | host 목록 |
+| exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 실제로 필요한 호스트와 차단 기록 |
 | Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | region, quota, 비용 |
 | Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 |
 | VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | 버전, checksum, 동작 여부 |
@@ -69,7 +69,8 @@
 - [ ] clean 앱에서 Direct 즉시 전파와 Clone read-only source, VM/host 양쪽 remote와 fetch/diff 확인
 - [ ] 각 network 요청의 허용/차단 decision과 실제 결과 연결, OS별 한계 기록
 - [ ] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행
-- [ ] ACA 정확한 ID의 Running/Stopped/Running과 remote 같은 파일 hash 확인
+- [ ] ACA `--credential`과 05 문서의 허용 목록만으로 원격 Copilot 인증과 모델 호출이 되는지 확인
+- [ ] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인
 - [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인
