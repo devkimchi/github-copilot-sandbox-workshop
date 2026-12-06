@@ -1,6 +1,6 @@
 # 강사용 운영 가이드
 
-현재는 **작성 단계 초안**이다. 정적 검사와 실습 리허설은 구분한다. [전체 흐름](../README.md), [출처](sources.md).
+수업 운영, 리허설, 자료 배포 기준이다. [전체 흐름](../README.md), [출처](sources.md).
 
 ## 수업 운영
 
@@ -17,7 +17,7 @@
 
 05번 과제를 기본으로 쓴다. 02번 대안을 고르면 세 환경 모두 같은 과제를 사용한다. 01번 검색, 앱 현대화 전체 실행, PR/앱 배포, ACA ingress와 memory 복원 심화는 넣지 않는다.
 
-시간 초과 시 [체크포인트 운영](../checkpoints/README.md)을 사용하되 **현재 패치는 없다**. 리허설에서 생성/검증 전이면 다음 모듈의 clean workspace로 이동하고 미실행을 기록한다. 실제로 수행하지 않은 결과를 성공 증거로 제공하지 않는다.
+시간 초과 시 [체크포인트 운영](../checkpoints/README.md)을 사용한다. 해당 패치가 없으면 다음 모듈의 clean workspace로 이동하고 미실행을 기록한다. 실제로 수행하지 않은 결과를 성공 증거로 제공하지 않는다.
 
 ## 기록과 피드백
 
@@ -25,32 +25,34 @@
 
 모델 거부, 승인 대기, 정책 차단, 미지원, 일반 오류와 성공을 분리한다. `.env`와 ignore 규칙을 접근 통제 수단으로 가르치지 않는다. 결과가 다르면 실행 위치, 실제 도구, 유효 정책과 명령 출력을 먼저 확인한다.
 
-## 설치 정책과 실제 버전 기록(리허설 후 채움)
+## 설치 정책과 실제 버전 기록
 
-| 항목 | 조사 근거/참고값 | 배포본의 확정 값 |
+리허설에서 확인한 값을 오른쪽 열에 기록한다.
+
+| 항목 | 기준 | 리허설 기록 |
 | --- | --- | --- |
-| Tailspin 원본 SHA | `9cd9a450f923c7a084bd47d661877d82ff710826` | 고정, OS별 추출 내용 검증 필요 |
-| Node | nvm으로 24.x 최신 버전 설치 | 실제 버전 기록 |
-| Playwright 프로젝트 lock | 1.65.0 | 원본 고정, browser 정합 검증 필요 |
-| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | 실제 버전 기록 |
-| Copilot의 각 OS/build/backend | 공식 지원 조건 | `TBD(검증 필요)` |
-| workload와 Playwright v3 mixin | `latest` tag 사용 | 고정하거나 기록하지 않음 |
-| Playwright mixin 호출 인자 | `--kit-arg playwright.version=1.65.0` | 실제 browser 정합과 E2E 리허설 필요 |
-| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | `TBD(검증 필요)` |
-| ACA copilot image | 최신 public image 사용 | 고정하거나 기록하지 않음 |
-| exact-host allowlist | 모델/npm/archive/browser 각각 기록 | `TBD(검증 필요)` |
-| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | `TBD(검증 필요)` |
-| Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 `TBD(검증 필요)` |
-| VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | `TBD(검증 필요)` |
-| checkpoint 패치와 확장 완성본 | 리허설 후 생성 | `TBD(검증 필요)` |
-| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | `TBD(검증 필요)` |
-| 원격 template URL/public/template 설정/자료 라이선스 | 원격 생성 전 확정 | `TBD(검증 필요)` |
+| Tailspin 원본 SHA | `9cd9a450f923c7a084bd47d661877d82ff710826` 고정 | OS별 추출 내용 |
+| Node | nvm으로 24.x 최신 버전 설치 | 실제 버전 |
+| Playwright 프로젝트 lock | 1.65.0 원본 고정 | browser 정합 |
+| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | 실제 버전 |
+| Copilot의 각 OS/build/backend | 공식 지원 조건 | 지원 여부 |
+| workload와 Playwright v3 mixin | `latest` tag 사용, 고정하지 않음 | 없음 |
+| Playwright mixin 호출 인자 | `--kit-arg playwright.version=1.65.0` | browser 정합과 E2E 결과 |
+| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | 도구와 architecture |
+| ACA copilot image | 최신 public image 사용, 고정하지 않음 | 없음 |
+| exact-host allowlist | 모델/npm/archive/browser 각각 기록 | host 목록 |
+| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | region, quota, 비용 |
+| Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 |
+| VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | 버전, checksum, 동작 여부 |
+| checkpoint 패치와 확장 완성본 | 리허설 후 생성 | 생성 여부 |
+| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | 시간과 크기 |
+| 원격 template URL/public/template 설정/자료 라이선스 | 원격 생성 전 확정 | URL과 설정 |
 
 계정, 구독 ID와 token은 공개 버전표에 쓰지 않는다.
 
 ## 리허설 필수 통과 조건
 
-다음은 **현재 미통과**이며 실제 실행 전 자원, 권한, 비용과 모델 호출에 대한 별도 승인을 확인한다.
+실제 실행 전 자원, 권한, 비용과 모델 호출에 대한 별도 승인을 확인한다.
 
 - [ ] 각 지원 OS에서 동일 명령의 OFF/ON 결과, 실제 도구와 bypass 없음 확인
 - [ ] 자동 grant 밖의 외부 canary와 Denied 우선순위, 최소 Read-Only/Read-Write 차이 확인
@@ -80,9 +82,9 @@
 
 검증된 앱 결과만 baseline 대비 binary patch로 만든다. [체크포인트 절차](../checkpoints/README.md)를 따라 별도 clean 추출본에 적용하고 테스트한다. 패치는 템플릿의 `checkpoints/` 파일로 배포하며 제작 커밋 SHA를 참가자 복구 기준으로 삼지 않는다.
 
-원격 공개 전에 MIT 초안의 권리자/라이선스와 제3자 고지를 확인한다. public template 플래그 설정 후 **별도 개인 계정의 새 private 저장소**를 만들어 기본 브랜치 파일만으로 안내를 진행할 수 있는지 확인한다. fork를 요구하거나 템플릿 원격에 참가자 push를 요청하지 않는다.
+원격 공개 전에 MIT 라이선스의 권리자/라이선스와 제3자 고지를 확인한다. public template 플래그 설정 후 **별도 개인 계정의 새 private 저장소**를 만들어 기본 브랜치 파일만으로 안내를 진행할 수 있는지 확인한다. fork를 요구하거나 템플릿 원격에 참가자 push를 요청하지 않는다.
 
-## 현재 정적 검사 범위
+## 정적 검사 범위
 
 허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`와 Markdown 상대 링크다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않는다.
 
