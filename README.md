@@ -140,8 +140,3 @@ azd down --environment "<VM_ENV_NAME>"
 
 - Tailspin Toys 과제 원문: 각 과제 파일의 MIT 고지
 - mixin: [mixins/LICENSE-APACHE-2.0](mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](mixins/NOTICE)
-
-<!-- HUMANIZE-SUMMARY -->
-원문 글자 수: 4,749 | 윤문본 글자 수: 4,749 | 변경률: 0.0% | 탐지: S1 0건, S2 0건 | 자체검증: 6/6 | 등급: B
-변경 하이라이트: 룰북에 매핑되는 AI 티 패턴을 찾지 못해 본문을 수정하지 않았습니다.
-<!-- /HUMANIZE-SUMMARY -->
