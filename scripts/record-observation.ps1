@@ -142,20 +142,25 @@ $row = "| $($cells -join ' | ') |"
 
 $lines = [IO.File]::ReadAllLines($observation)
 $result = [Collections.Generic.List[string]]::new()
+$prefix = "| $Step |"
 $table = $false
 $found = $false
 $inserted = $false
+# 같은 단계의 행이 있으면 그 자리에서 바꾸고, 없으면 표 끝에 추가한다.
 foreach ($line in $lines) {
     if ($line -match '^\| 실습 단계 \|') { $table = $true; $found = $true }
     if ($table -and $line -match '^\| <실습 단계> \|') { continue }
+    if ($table -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {
+        if (-not $inserted) { $result.Add($row); $inserted = $true }
+        continue
+    }
     if ($table -and $line -notmatch '^\|') {
-        $result.Add($row)
+        if (-not $inserted) { $result.Add($row); $inserted = $true }
         $table = $false
-        $inserted = $true
     }
     $result.Add($line)
 }
-if ($table) { $result.Add($row); $inserted = $true }
+if ($table -and -not $inserted) { $result.Add($row); $inserted = $true }
 if (-not ($found -and $inserted)) {
     throw '관찰표에서 "실습 단계별 관찰" 표를 찾지 못했습니다.'
 }

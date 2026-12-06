@@ -142,13 +142,16 @@ row="| $(cell "$step") | $(cell "$location: $command") | $(cell "$expected") | $
 
 temporary="$(mktemp "$observation.XXXXXX")"
 trap 'rm -f "$temporary"' EXIT
-ROW="$row" awk '
+# 같은 단계의 행이 있으면 그 자리에서 바꾸고, 없으면 표 끝에 추가한다.
+STEP="$step" ROW="$row" awk '
+  BEGIN { prefix = "| " ENVIRON["STEP"] " |" }
   /^\| 실습 단계 \|/ { table = 1; found = 1 }
   table && /^\| <실습 단계> \|/ { next }
-  table && !/^\|/ { print ENVIRON["ROW"]; table = 0; inserted = 1 }
+  table && index($0, prefix) == 1 { if (!inserted) { print ENVIRON["ROW"]; inserted = 1 } next }
+  table && !/^\|/ { if (!inserted) { print ENVIRON["ROW"]; inserted = 1 } table = 0 }
   { print }
   END {
-    if (table) { print ENVIRON["ROW"]; inserted = 1 }
+    if (table && !inserted) { print ENVIRON["ROW"]; inserted = 1 }
     if (!found || !inserted) exit 3
   }
 ' "$observation" > "$temporary" || { printf '%s\n' '관찰표에서 "실습 단계별 관찰" 표를 찾지 못했습니다.' >&2; exit 1; }

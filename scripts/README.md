@@ -59,7 +59,7 @@ git status --short --ignored
 
 ## 관찰 기록
 
-Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행합니다. `evidence/observation.md`의 "실습 단계별 관찰" 표 끝에 행을 추가합니다.
+Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행합니다. `evidence/observation.md`의 "실습 단계별 관찰" 표에 단계마다 행 하나를 기록합니다. 같은 단계의 행이 있으면 그 행을 바꾸고, 없으면 표 끝에 추가합니다.
 
 ```powershell
 ./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
@@ -69,7 +69,7 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
 ```
 
-판정과 이유는 참가자가 인자로 정합니다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채웁니다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `task-`(Copilot CLI), `docker-`(Docker), `mixin-`(mixin), `aca-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력합니다.
+판정과 이유는 참가자가 인자로 정합니다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채웁니다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`(Copilot CLI), `cli-task`(Copilot CLI 공통 과제), `docker-`(Docker), `mixin-`(mixin), `aca-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력합니다.
 
 전후 상태 칸은 실습에 따라 다르게 채웁니다.
 
