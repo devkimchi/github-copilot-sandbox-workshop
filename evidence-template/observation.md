@@ -1,6 +1,6 @@
 # 관찰 기록
 
-이 파일을 `<REPOSITORY_ROOT>/evidence/observation.md`로 복사한 뒤 **참가자가 직접** 작성한다. 아래 양식은 실행 결과가 아니다. 기대 결과는 모두 **미검증**이다.
+이 파일을 `<REPOSITORY_ROOT>/evidence/observation.md`로 복사한 뒤 **참가자가 직접** 작성한다. 아래 양식은 실행 결과가 아니다. 기대 결과는 실행 전에 예상한 결과이며, 실제 결과와 비교해 판정한다.
 
 원자료는 사람이 명령 출력을 `evidence/setup/`, `evidence/copilot-cli/`, `evidence/lab-2/`, `evidence/lab-2b/`, `evidence/lab-3/`에 저장한다. 정확한 명령과 실행 위치를 함께 쓴다. 토큰, 구독 ID, 실제 credential 내용과 고객 자료를 쓰지 않는다. 앱 내부 `workspace/evidence/summary.md`는 이 관찰 기록과 다르다.
 
@@ -15,9 +15,9 @@
 
 ## 실습 단계별 관찰(행을 복사해 사용)
 
-| 실습 단계 | 위치와 정확한 명령 | 기대 결과(미검증) | 실제 stdout/stderr와 종료 코드 | 실제 승인/도구 호출/정책 | 전후 hash 또는 diff | 근거 파일 | 판정 |
+| 실습 단계 | 위치와 정확한 명령 | 기대 결과 | 실제 stdout/stderr와 종료 코드 | 실제 승인/도구 호출/정책 | 전후 hash 또는 diff | 근거 파일 | 판정 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| <실습 단계> | <HOST 또는 도구와 정확한 명령> | <미검증 기대 결과> | <실제 stdout/stderr와 종료 코드> | <실제 승인, 도구 호출과 정책> | <전후 hash 또는 diff> | <evidence 파일 경로> | <판정과 이유> |
+| <실습 단계> | <HOST 또는 도구와 정확한 명령> | <기대 결과> | <실제 stdout/stderr와 종료 코드> | <실제 승인, 도구 호출과 정책> | <전후 hash 또는 diff> | <evidence 파일 경로> | <판정과 이유> |
 
 판정은 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나를 쓰고 이유를 적는다. 시간 초과/미실행은 실제 결과에 명시하고 성공으로 채우지 않는다.
 

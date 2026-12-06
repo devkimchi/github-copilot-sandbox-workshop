@@ -95,7 +95,7 @@ cell() {
   printf '%s' "${value//|/\\|}"
 }
 
-row="| $(cell "$step") | $(cell "$location: $command") | $(cell "$expected (미검증)") | $(cell "$output") | $(cell "$approval") | $(cell "$state") | $(cell "$evidence") | $(cell "$verdict: $reason") |"
+row="| $(cell "$step") | $(cell "$location: $command") | $(cell "$expected") | $(cell "$output") | $(cell "$approval") | $(cell "$state") | $(cell "$evidence") | $(cell "$verdict: $reason") |"
 
 temporary="$(mktemp "$observation.XXXXXX")"
 trap 'rm -f "$temporary"' EXIT

@@ -90,7 +90,7 @@ if ($Step -like 'host-*') {
     if (-not $PSBoundParameters.ContainsKey('Approval')) { $Approval = '해당 없음(HOST 직접 실행)' }
 }
 $cells = @(
-    $Step, "${location}: $command", "$expected (미검증)", $Output,
+    $Step, "${location}: $command", $expected, $Output,
     $Approval, $state, $evidence, "${Verdict}: $Reason"
 ) | ForEach-Object { ConvertTo-Cell $_ }
 $row = "| $($cells -join ' | ') |"
