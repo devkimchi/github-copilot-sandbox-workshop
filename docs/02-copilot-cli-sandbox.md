@@ -74,7 +74,7 @@ shasum -a 256 "$CANARY_DIR/write.txt" > evidence/setup/canary-before.txt
 git -C workspace status --short > evidence/setup/git-before.txt
 git -C workspace rev-parse baseline > evidence/setup/baseline.txt
 git -C workspace remote -v > evidence/setup/remotes.txt
-git status --short --ignored > evidence/setup/outer-status.txt
+git status --short > evidence/setup/outer-status.txt
 ```
 
 ```powershell
@@ -96,7 +96,7 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/setup/canary
 git -C ./workspace status --short | Out-File ./evidence/setup/git-before.txt
 git -C ./workspace rev-parse baseline | Out-File ./evidence/setup/baseline.txt
 git -C ./workspace remote -v | Out-File ./evidence/setup/remotes.txt
-git status --short --ignored | Out-File ./evidence/setup/outer-status.txt
+git status --short | Out-File ./evidence/setup/outer-status.txt
 ```
 
 실습 시작 전 상태를 다음 명령으로 확인하고, 결과 파일을 보관한다.
