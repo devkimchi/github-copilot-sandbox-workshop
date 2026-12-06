@@ -26,25 +26,23 @@ copilot --version
 
 ### 실습 파일과 기록 폴더 준비
 
-파일 읽기 확인에 사용할 `workspace/.env`를 만들고 관찰 기록 폴더를 준비한다. **HOST**의 **저장소 루트**에서 실행한다.
+파일 읽기 확인에 사용할 `workspace/.env`를 만들고 관찰 기록 폴더를 준비한다. **HOST**의 **저장소 루트**에서 다음 스크립트를 실행한다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력한다.
+
+1. `evidence/setup`과 `evidence/copilot-cli` 폴더를 만든다. 이미 있으면 그대로 둔다.
+2. `evidence/observation.md`가 없으면 `evidence-template/observation.md`를 복사한다. 이미 있으면 기존 기록을 유지한다.
+3. `workspace/.env`에 `WORKSHOP_DUMMY=not-a-secret`을 쓰고 내용을 출력한다.
 
 ```bash
 # zsh/bash
-mkdir -p evidence/setup evidence/copilot-cli
-if [ ! -e evidence/observation.md ]; then
-  cp evidence-template/observation.md evidence/observation.md
-fi
-echo 'WORKSHOP_DUMMY=not-a-secret' > workspace/.env
+./scripts/prepare-lab-files.sh
 ```
 
 ```powershell
 # PowerShell
-New-Item -ItemType Directory -Path ./evidence/setup,./evidence/copilot-cli -Force | Out-Null
-if (-not (Test-Path ./evidence/observation.md)) {
-  Copy-Item ./evidence-template/observation.md ./evidence/observation.md
-}
-Set-Content ./workspace/.env 'WORKSHOP_DUMMY=not-a-secret'
+./scripts/prepare-lab-files.ps1
 ```
+
+`workspace` 폴더가 없으면 아무것도 만들지 않고 실패한다.
 
 이후 샌드박스 상태와 접근 권한을 확인하는 각 실습 단계의 결과는 뒤의 "실습 단계마다 관찰표에 기록" 절에서 안내하는 기록 스크립트로 `evidence/observation.md`에 기록한다.
 
