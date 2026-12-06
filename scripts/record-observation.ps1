@@ -8,9 +8,9 @@ param(
         'on-env-read', 'on-inside-write', 'on-canary-read', 'on-canary-write',
         'ro-canary-read', 'ro-canary-write', 'rw-canary-read', 'rw-canary-write',
         'net-curl', 'net-curl-blocked', 'tool-unit', 'tool-build', 'tool-e2e', 'task-05',
-        'lab2-direct-edit', 'lab2-clone-task', 'lab2-source-write', 'lab2-clone-remote', 'lab2-fetch', 'lab2-net-deny', 'lab2-net-allow',
-        'lab2b-default-e2e', 'lab2b-mixin-e2e', 'lab2b-source-write', 'lab2b-net-probe', 'lab2b-custom-kit',
-        'lab3-host-canary', 'lab3-remote-edit', 'lab3-net-allow', 'lab3-net-deny', 'lab3-stop-resume', 'lab3-collect'
+        'docker-direct-edit', 'docker-source-write', 'docker-clone-task', 'docker-clone-remote', 'docker-fetch', 'docker-net-deny', 'docker-net-allow',
+        'mixin-default-e2e', 'mixin-e2e', 'mixin-source-write', 'mixin-net-probe', 'mixin-custom-kit',
+        'aca-host-canary', 'aca-net-allow', 'aca-net-deny', 'aca-task', 'aca-stop-resume', 'aca-collect'
     )]
     [string]$Step,
 
@@ -43,7 +43,7 @@ $canaryWrite = "node -e `"require('node:fs').writeFileSync(require('node:path').
 $offLog = 'evidence/copilot-cli/off-transcript.txt'
 $onLog = 'evidence/copilot-cli/on-transcript.txt'
 $sourceWrite = 'touch /run/sandbox/source/__workshop-write-probe'
-$exampleCurl = 'curl -I --max-time 8 https://example.com'
+$exampleCurl = 'curl -sS -I --max-time 8 https://example.com'
 
 $where, $command, $expected, $evidence = switch ($Step) {
     'host-npm-ci' { 'HOST workspace', 'npm ci', '종료 코드 0', 'evidence/setup/npm-ci.txt' }
@@ -66,24 +66,24 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'tool-build' { '--sandbox', 'npm run build', '성공 또는 정책과 연결된 오류', $onLog }
     'tool-e2e' { '--sandbox', 'npm run test:e2e', '성공 또는 정책과 연결된 오류', $onLog }
     'task-05' { '--sandbox', '05번 과제 프롬프트', '수락 조건 구현과 npm run test:unit 통과', $onLog }
-    'lab2-direct-edit' { 'DOCKER VM(ws-direct)', 'echo >> package.json', 'host 파일 즉시 변경', 'evidence/lab-2/direct-vm.txt, direct-hash-after.txt, direct.patch' }
-    'lab2-clone-task' { 'DOCKER VM(ws-clone)', '05번 과제, npm ci, npm run test:unit', 'host working tree, node_modules와 DB 불변', 'evidence/lab-2/clone-vm.txt, clone-after.txt, host-node-modules.txt, host-db.txt' }
-    'lab2-source-write' { 'DOCKER VM(ws-clone)', $sourceWrite, 'read-only 오류', 'evidence/lab-2/clone-vm.txt' }
-    'lab2-clone-remote' { 'HOST', 'git -C ./workspace-docker remote -v; git remote -v', 'host 앱 저장소에 sandbox remote가 추가될 수 있음', 'evidence/lab-2/remotes-after.txt, outer-remotes.txt' }
-    'lab2-fetch' { 'HOST', 'git -C ./workspace-docker fetch sandbox-ws-clone', 'commit만 회수, working tree 불변', 'evidence/lab-2/clone.patch, after-fetch.txt' }
-    'lab2-net-deny' { 'DOCKER VM(ws-clone), example.com deny', $exampleCurl, '요청 차단과 deny decision 연결', 'evidence/lab-2/clone-vm.txt, policy-before.txt, policy-log.txt' }
-    'lab2-net-allow' { 'DOCKER VM(ws-clone), example.com allow', $exampleCurl, '요청 허용과 allow decision 연결', 'evidence/lab-2/clone-vm.txt, policy-log.txt' }
-    'lab2b-default-e2e' { 'DOCKER VM(ws-clone)', 'npm run test:e2e', 'browser나 시스템 라이브러리 부재 여부 관찰', 'evidence/lab-2b/default-vm.txt' }
-    'lab2b-mixin-e2e' { 'DOCKER VM(ws-mixin)', 'npx playwright --version; npm run test:e2e', '버전과 browser 정합 후 Chromium 테스트 실행', 'evidence/lab-2b/mixin-vm.txt' }
-    'lab2b-source-write' { 'DOCKER VM(ws-mixin)', $sourceWrite, '기본 환경과 같은 read-only 오류', 'evidence/lab-2b/mixin-vm.txt' }
-    'lab2b-net-probe' { 'DOCKER VM(ws-mixin)', $exampleCurl, '기존 제한과 비교, 자동 확대 가정 금지', 'evidence/lab-2b/mixin-vm.txt, policy.txt' }
-    'lab2b-custom-kit' { 'DOCKER VM(ws-custom)', 'cat /etc/workshop-greeting', '새 VM에 직접 만든 파일 확인', 'evidence/lab-2b/custom-vm.txt' }
-    'lab3-host-canary' { 'ACA REMOTE', "test -e 'C:/sandbox-canary/read.txt'", 'remote에 없음, 자동 mount 아님', 'evidence/lab-3/remote-shell.txt' }
-    'lab3-remote-edit' { 'ACA REMOTE workspace', '05번 과제, npm run test:unit', 'host working tree 불변', 'evidence/lab-3/remote-shell.txt, remote-diff-review.txt' }
-    'lab3-net-allow' { 'ACA REMOTE', 'curl -I --max-time 8 https://github.com', '요청 허용과 Allow decision 연결', 'evidence/lab-3/remote-shell.txt, egress-decisions.json' }
-    'lab3-net-deny' { 'ACA REMOTE', $exampleCurl, '요청 차단과 Deny decision 연결', 'evidence/lab-3/remote-shell.txt, egress-decisions.json' }
-    'lab3-stop-resume' { 'HOST', 'aca sandbox stop, resume, get(같은 ID)', 'Running, Stopped, Running 전환과 같은 파일 hash', 'evidence/lab-3/lifecycle.txt, remote-shell.txt' }
-    'lab3-collect' { 'HOST', 'aca sandbox fs cat, egress decisions', '검토할 텍스트 확보', 'evidence/lab-3/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }
+    'docker-direct-edit' { 'DOCKER VM(ws-direct), sbx exec', 'echo >> package.json', 'HOST 파일에 즉시 반영', 'evidence/docker/direct-vm.txt, direct.patch' }
+    'docker-source-write' { 'DOCKER VM(ws-clone), sbx exec', $sourceWrite, 'read-only 오류', 'evidence/docker/clone-vm.txt' }
+    'docker-clone-task' { 'DOCKER VM(ws-clone)', '05번 과제, npm run test:unit', 'HOST working tree, node_modules와 DB 불변', 'evidence/docker/clone-task.txt' }
+    'docker-clone-remote' { 'HOST', 'git -C workspace-docker remote -v', 'HOST 앱 저장소에 sandbox-ws-clone remote 추가', 'evidence/docker/remotes-before.txt, remotes-after.txt' }
+    'docker-fetch' { 'HOST', 'git -C workspace-docker fetch sandbox-ws-clone', 'commit만 회수, working tree 불변', 'evidence/docker/clone.patch, after-fetch.txt' }
+    'docker-net-deny' { 'DOCKER VM(ws-clone), example.com deny', $exampleCurl, '요청 차단과 deny 로그 연결', 'evidence/docker/net-deny.txt, policy-log-deny.txt' }
+    'docker-net-allow' { 'DOCKER VM(ws-clone), example.com allow', $exampleCurl, '요청 허용과 allow 로그 연결', 'evidence/docker/net-allow.txt, policy-log-allow.txt' }
+    'mixin-default-e2e' { 'DOCKER VM(ws-clone), sbx exec', 'npx playwright --version; npm run test:e2e', '브라우저나 시스템 라이브러리 부재 여부 관찰', 'evidence/docker-mixin/default-e2e.txt' }
+    'mixin-e2e' { 'DOCKER VM(ws-mixin), sbx exec', 'npm ci; npx playwright --version; npm run test:e2e', 'Playwright 1.65.0과 Chromium으로 E2E 실행', 'evidence/docker-mixin/mixin-e2e.txt' }
+    'mixin-source-write' { 'DOCKER VM(ws-mixin), sbx exec', $sourceWrite, '기본 환경과 같은 read-only 오류', 'evidence/docker-mixin/mixin-source-write.txt' }
+    'mixin-net-probe' { 'DOCKER VM(ws-mixin), example.com deny', $exampleCurl, 'mixin을 추가해도 같은 차단 규칙 적용', 'evidence/docker-mixin/mixin-net.txt, policy-log.txt' }
+    'mixin-custom-kit' { 'DOCKER VM(ws-custom), sbx exec', 'cat /etc/workshop-greeting', '직접 만든 mixin의 파일 확인', 'evidence/docker-mixin/custom-vm.txt' }
+    'aca-host-canary' { 'ACA REMOTE, aca sandbox exec', 'test -e <HOST의 sandbox-canary/read.txt 경로>', 'HOST 파일 없음, 자동 연결 안 됨', 'evidence/aca/host-canary.txt' }
+    'aca-net-allow' { 'ACA REMOTE, github.com Allow', 'curl -sS -I --max-time 8 https://github.com', '요청 허용과 Allow decision 연결', 'evidence/aca/net-allow.txt, egress-decisions.json' }
+    'aca-net-deny' { 'ACA REMOTE, example.com Deny', $exampleCurl, '요청 차단과 Deny decision 연결', 'evidence/aca/net-deny.txt, egress-decisions.json' }
+    'aca-task' { 'ACA REMOTE workspace', '05번 과제, npm run test:unit', 'HOST working tree 불변', 'evidence/aca/remote-task.txt' }
+    'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', 'Running, Stopped, Running 전환과 같은 파일 hash', 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
+    'aca-collect' { 'HOST', 'aca sandbox fs cat, exec git diff, egress decisions', '검토할 텍스트 확보', 'evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }
 }
 
 function Get-GitChanges([string]$Path, [string]$Label) {
@@ -99,16 +99,16 @@ function Get-ShortHash([string]$Path) {
 
 $docker = Join-Path $root 'workspace-docker'
 $state = switch -Wildcard ($Step) {
-    'lab2-direct-edit' {
+    'docker-direct-edit' {
         $package = Join-Path $root 'workspace-direct/package.json'
         $hash = if (Test-Path -LiteralPath $package -PathType Leaf) { "package.json sha256 $(Get-ShortHash $package)" } else { 'package.json 없음' }
         "$hash; $(Get-GitChanges (Join-Path $root 'workspace-direct') 'workspace-direct')"
         break
     }
-    'lab2*' {
+    { $_ -like 'docker-*' -or $_ -like 'mixin-*' } {
         "HOST $(Get-GitChanges $docker 'workspace-docker'); node_modules $(Get-Existence (Join-Path $docker 'node_modules')); tailspin.db $(Get-Existence (Join-Path $docker 'tailspin.db'))"
     }
-    'lab3-*' {
+    'aca-*' {
         "원격 sandbox에서 실행, HOST $(Get-GitChanges (Join-Path $root 'workspace') 'workspace')"
     }
     default {
@@ -129,7 +129,7 @@ function ConvertTo-Cell([string]$Value) {
     ($Value -replace '[\r\n]', ' ') -replace '\|', '\|'
 }
 
-$location = if ($Step -like 'host-*' -or $Step -like 'lab*') { $where } else { "Copilot CLI($where) 셸 도구" }
+$location = if ($Step -match '^(host|docker|mixin|aca)-') { $where } else { "Copilot CLI($where) 셸 도구" }
 if ($Step -like 'host-*' -and -not $PSBoundParameters.ContainsKey('Approval')) {
     $Approval = '해당 없음(HOST 직접 실행)'
 }

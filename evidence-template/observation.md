@@ -8,7 +8,7 @@
 | 실습 단계별 관찰 | `record-observation`(`run-host-tests`가 HOST 단계를 호출) |
 | 복구와 정리 | `record-cleanup` |
 
-원자료는 `evidence/setup/`, `evidence/copilot-cli/`, `evidence/lab-2/`, `evidence/lab-2b/`, `evidence/lab-3/`에 저장한다. 앱 내부 `workspace/evidence/summary.md`는 이 관찰 기록과 다르다.
+원자료는 `evidence/setup/`, `evidence/copilot-cli/`, `evidence/docker/`, `evidence/docker-mixin/`, `evidence/aca/`에 저장한다. 앱 내부 `workspace/evidence/summary.md`는 이 관찰 기록과 다르다.
 
 ## 환경과 원자료
 
@@ -78,19 +78,19 @@
 | 02 Copilot CLI | 필요한 범위만 권한 부여 | `ro-canary-read`, `ro-canary-write`, `rw-canary-read`, `rw-canary-write` |
 | 02 Copilot CLI | 네트워크와 개발 도구 | `net-curl`, `net-curl-blocked`, `tool-unit`, `tool-build`, `tool-e2e` |
 | 02 Copilot CLI | 공통 과제 | `task-05` |
-| 03 Docker | Direct 수정 | `lab2-direct-edit` |
-| 03 Docker | Clone 수정과 설치 | `lab2-clone-task` |
-| 03 Docker | Clone source 쓰기 | `lab2-source-write` |
-| 03 Docker | Clone 생성 후 remote | `lab2-clone-remote` |
-| 03 Docker | fetch | `lab2-fetch` |
-| 03 Docker | deny/allow | `lab2-net-deny`, `lab2-net-allow` |
-| 04 Docker mixin | 기본과 Playwright mixin의 E2E | `lab2b-default-e2e`, `lab2b-mixin-e2e` |
-| 04 Docker mixin | source 쓰기와 동일 network probe | `lab2b-source-write`, `lab2b-net-probe` |
-| 04 Docker mixin | 직접 제작(확장만) | `lab2b-custom-kit` |
-| 05 ACA | host canary 절대 경로 | `lab3-host-canary` |
-| 05 ACA | remote 수정 | `lab3-remote-edit` |
-| 05 ACA | 허용/거부 공개 호스트 | `lab3-net-allow`, `lab3-net-deny` |
-| 05 ACA | 같은 ID stop/resume | `lab3-stop-resume` |
-| 05 ACA | 결과 회수 | `lab3-collect` |
+| 03 Docker | Direct 워크스페이스 수정 | `docker-direct-edit` |
+| 03 Docker | Clone source 쓰기 | `docker-source-write` |
+| 03 Docker | Clone에서 공통 과제 실행 | `docker-clone-task` |
+| 03 Docker | Clone 생성 후 HOST remote | `docker-clone-remote` |
+| 03 Docker | 결과 회수(fetch) | `docker-fetch` |
+| 03 Docker | 네트워크 차단과 허용 | `docker-net-deny`, `docker-net-allow` |
+| 04 Docker mixin | 기본 환경과 Playwright mixin의 E2E | `mixin-default-e2e`, `mixin-e2e` |
+| 04 Docker mixin | source 쓰기와 네트워크 차단 | `mixin-source-write`, `mixin-net-probe` |
+| 04 Docker mixin | 직접 만든 mixin(확장 과정) | `mixin-custom-kit` |
+| 05 ACA | HOST 파일 연결 여부 | `aca-host-canary` |
+| 05 ACA | egress 허용과 차단 | `aca-net-allow`, `aca-net-deny` |
+| 05 ACA | 원격에서 공통 과제 실행 | `aca-task` |
+| 05 ACA | 중지 후 재개 | `aca-stop-resume` |
+| 05 ACA | 결과 회수 | `aca-collect` |
 
 정리 결과는 각 실습의 정리 절에서 안내하는 `record-cleanup` 스크립트로 "복구와 정리" 표에 기록한다.

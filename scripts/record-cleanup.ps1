@@ -34,6 +34,17 @@ function Get-FileCount([string]$Name) {
     }
 }
 
+function ConvertFrom-JsonList([string[]]$Text) {
+    $joined = ($Text -join "`n").Trim()
+    if (-not $joined) { return }
+    $value = ConvertFrom-Json -InputObject $joined -NoEnumerate
+    if ($value -is [array]) { return $value }
+    foreach ($name in 'value', 'items') {
+        if ($value.PSObject.Properties[$name]) { return $value.$name }
+    }
+    return $value
+}
+
 $hasRemaining = $PSBoundParameters.ContainsKey('Remaining')
 switch ($Target) {
     'copilot' {
@@ -47,7 +58,7 @@ switch ($Target) {
     }
     'docker' {
         $label = 'Docker 이름/정책'
-        $kept = "$(Get-FileCount 'lab-2'); $(Get-FileCount 'lab-2b')"
+        $kept = "$(Get-FileCount 'docker'); $(Get-FileCount 'docker-mixin')"
         if (-not $hasRemaining) {
             $Remaining = 'sbx ls 확인 불가'
             if (Get-Command sbx -CommandType Application -ErrorAction SilentlyContinue) {
@@ -61,8 +72,25 @@ switch ($Target) {
     }
     'aca' {
         $label = 'ACA ID/저장 자원/PAT'
-        $kept = Get-FileCount 'lab-3'
-        if (-not $hasRemaining) { $Remaining = '인자로 지정하지 않음' }
+        $kept = Get-FileCount 'aca'
+        if (-not $hasRemaining) {
+            $Remaining = 'aca 목록 확인 불가'
+            if (Get-Command aca -CommandType Application -ErrorAction SilentlyContinue) {
+                $sandboxes = & aca sandbox list -l name=ws-aca -o json 2>$null
+                $sandboxesOk = $LASTEXITCODE -eq 0
+                $credentials = & aca sandboxgroup credential list -o json 2>$null
+                if ($sandboxesOk -and $LASTEXITCODE -eq 0) {
+                    try {
+                        $sandboxCount = @(ConvertFrom-JsonList $sandboxes).Count
+                        $credentialCount = @(ConvertFrom-JsonList $credentials | Where-Object { "$($_.type)" -match 'copilot' }).Count
+                        $Remaining = "aca 목록 결과 ws-aca $($sandboxCount)개, GitHub Copilot 자격 증명 $($credentialCount)개"
+                    }
+                    catch {
+                        $Remaining = 'aca 목록 확인 불가'
+                    }
+                }
+            }
+        }
     }
     'vm' {
         $label = '선택 VM 전용 환경'

@@ -37,7 +37,7 @@ case "$target" in
     fi ;;
   docker)
     label='Docker 이름/정책'
-    kept="$(count_files lab-2); $(count_files lab-2b)"
+    kept="$(count_files docker); $(count_files docker-mixin)"
     if [[ $# -ge 4 ]]; then
       remaining="$4"
     elif command -v sbx > /dev/null 2>&1 && names="$(sbx ls -q 2>/dev/null)"; then
@@ -48,8 +48,28 @@ case "$target" in
     fi ;;
   aca)
     label='ACA ID/저장 자원/PAT'
-    kept="$(count_files lab-3)"
-    remaining="${4:-인자로 지정하지 않음}" ;;
+    kept="$(count_files aca)"
+    if [[ $# -ge 4 ]]; then
+      remaining="$4"
+    elif command -v aca > /dev/null 2>&1 && command -v node > /dev/null 2>&1 \
+      && sandboxes="$(aca sandbox list -l name=ws-aca -o json 2>/dev/null)" \
+      && credentials="$(aca sandboxgroup credential list -o json 2>/dev/null)"; then
+      remaining="$(SANDBOXES="$sandboxes" CREDENTIALS="$credentials" node -e '
+        const list = (text) => {
+          const value = JSON.parse(text.trim() || "[]");
+          return Array.isArray(value) ? value : value.value || value.items || [value];
+        };
+        try {
+          const sandboxes = list(process.env.SANDBOXES).length;
+          const credentials = list(process.env.CREDENTIALS).filter((item) => /copilot/i.test(String(item.type))).length;
+          process.stdout.write(`aca 목록 결과 ws-aca ${sandboxes}개, GitHub Copilot 자격 증명 ${credentials}개`);
+        } catch {
+          process.stdout.write("aca 목록 확인 불가");
+        }
+      ')"
+    else
+      remaining='aca 목록 확인 불가'
+    fi ;;
   vm)
     label='선택 VM 전용 환경'
     kept='해당 없음'

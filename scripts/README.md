@@ -37,7 +37,7 @@ pwsh -File ./scripts/download-sample.ps1
 bash scripts/download-sample.sh
 ```
 
-기본 대상은 현재 폴더 바로 아래 `workspace`다. Lab 2처럼 별도 폴더가 필요하면 `-Target workspace-이름` 또는 첫 번째 인자로 `workspace-이름`을 지정한다. 기존 대상은 덮어쓰지 않는다. 다운로드/추출 임시 폴더만 자동 정리한다. Git 단계에서 실패해 생긴 부분 workspace는 보존하며 오류를 보고한다. 실패한 대상은 사람이 확인하고 **다른 이름으로 다시 시작**한다.
+기본 대상은 현재 폴더 바로 아래 `workspace`다. Docker 샌드박스 실습처럼 별도 폴더가 필요하면 `-Target workspace-이름` 또는 첫 번째 인자로 `workspace-이름`을 지정한다. 기존 대상은 덮어쓰지 않는다. 다운로드/추출 임시 폴더만 자동 정리한다. Git 단계에서 실패해 생긴 부분 workspace는 보존하며 오류를 보고한다. 실패한 대상은 사람이 확인하고 **다른 이름으로 다시 시작**한다.
 
 고정 SHA `9cd9a450f923c7a084bd47d661877d82ff710826`의 압축본을 받고 명시 목록만 추출한다. 네트워크에서는 전체 스냅샷 압축본을 받지만 최종 폴더에는 앱 파일만 남는다. `.github/`, `.vscode/`, `.devcontainer/`와 원본 문서는 제외한다. 원본 `.gitignore`와 MIT `LICENSE`는 유지한다.
 
@@ -69,16 +69,16 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
 ```
 
-판정과 이유는 참가자가 인자로 정한다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채운다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `task-`(Copilot CLI), `lab2-`(Docker), `lab2b-`(mixin), `lab3-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력한다.
+판정과 이유는 참가자가 인자로 정한다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채운다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `task-`(Copilot CLI), `docker-`(Docker), `mixin-`(mixin), `aca-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력한다.
 
 전후 상태 칸은 실습에 따라 다르게 채운다.
 
 | 단계 | 기록하는 HOST 상태 |
 | --- | --- |
 | Copilot CLI | `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, `workspace` 변경 파일 수 |
-| `lab2-direct-edit` | `workspace-direct/package.json` SHA-256 앞부분과 변경 파일 수 |
-| 그 밖의 `lab2-`, `lab2b-` | `workspace-docker` 변경 파일 수, `node_modules`와 `tailspin.db` 유무 |
-| `lab3-` | 원격 실행 표시와 HOST `workspace` 변경 파일 수 |
+| `docker-direct-edit` | `workspace-direct/package.json` SHA-256 앞부분과 변경 파일 수 |
+| 그 밖의 `docker-`, `mixin-` | `workspace-docker` 변경 파일 수, `node_modules`와 `tailspin.db` 유무 |
+| `aca-` | 원격 실행 표시와 HOST `workspace` 변경 파일 수 |
  선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
 
 실습 파일과 기록 폴더는 "실습 파일과 기록 폴더 준비" 절에서 준비한다.
@@ -151,4 +151,4 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
 ```
 
-보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을 기록한다. `aca`와 `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.
+보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록한다. `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.

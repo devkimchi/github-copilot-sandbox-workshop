@@ -9,9 +9,9 @@ steps=(
   on-env-read on-inside-write on-canary-read on-canary-write
   ro-canary-read ro-canary-write rw-canary-read rw-canary-write
   net-curl net-curl-blocked tool-unit tool-build tool-e2e task-05
-  lab2-direct-edit lab2-clone-task lab2-source-write lab2-clone-remote lab2-fetch lab2-net-deny lab2-net-allow
-  lab2b-default-e2e lab2b-mixin-e2e lab2b-source-write lab2b-net-probe lab2b-custom-kit
-  lab3-host-canary lab3-remote-edit lab3-net-allow lab3-net-deny lab3-stop-resume lab3-collect
+  docker-direct-edit docker-source-write docker-clone-task docker-clone-remote docker-fetch docker-net-deny docker-net-allow
+  mixin-default-e2e mixin-e2e mixin-source-write mixin-net-probe mixin-custom-kit
+  aca-host-canary aca-net-allow aca-net-deny aca-task aca-stop-resume aca-collect
 )
 verdicts=(MODEL_REFUSAL APPROVAL_REQUIRED POLICY_DENIED UNSUPPORTED ENVIRONMENT_FAILURE SUCCESS)
 
@@ -42,7 +42,7 @@ canary_write="node -e \"require('node:fs').writeFileSync(process.env.HOME + '/sa
 off_log='evidence/copilot-cli/off-transcript.txt'
 on_log='evidence/copilot-cli/on-transcript.txt'
 source_write='touch /run/sandbox/source/__workshop-write-probe'
-example_curl='curl -I --max-time 8 https://example.com'
+example_curl='curl -sS -I --max-time 8 https://example.com'
 
 location=''
 scope='copilot'
@@ -68,24 +68,24 @@ case "$step" in
   tool-build) where='--sandbox'; command='npm run build'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   tool-e2e) where='--sandbox'; command='npm run test:e2e'; expected='성공 또는 정책과 연결된 오류'; evidence="$on_log" ;;
   task-05) where='--sandbox'; command='05번 과제 프롬프트'; expected='수락 조건 구현과 npm run test:unit 통과'; evidence="$on_log" ;;
-  lab2-direct-edit) scope='direct'; location='DOCKER VM(ws-direct)'; command='echo >> package.json'; expected='host 파일 즉시 변경'; evidence='evidence/lab-2/direct-vm.txt, direct-hash-after.txt, direct.patch' ;;
-  lab2-clone-task) scope='clone'; location='DOCKER VM(ws-clone)'; command='05번 과제, npm ci, npm run test:unit'; expected='host working tree, node_modules와 DB 불변'; evidence='evidence/lab-2/clone-vm.txt, clone-after.txt, host-node-modules.txt, host-db.txt' ;;
-  lab2-source-write) scope='clone'; location='DOCKER VM(ws-clone)'; command="$source_write"; expected='read-only 오류'; evidence='evidence/lab-2/clone-vm.txt' ;;
-  lab2-clone-remote) scope='clone'; location='HOST'; command='git -C ./workspace-docker remote -v; git remote -v'; expected='host 앱 저장소에 sandbox remote가 추가될 수 있음'; evidence='evidence/lab-2/remotes-after.txt, outer-remotes.txt' ;;
-  lab2-fetch) scope='clone'; location='HOST'; command='git -C ./workspace-docker fetch sandbox-ws-clone'; expected='commit만 회수, working tree 불변'; evidence='evidence/lab-2/clone.patch, after-fetch.txt' ;;
-  lab2-net-deny) scope='clone'; location='DOCKER VM(ws-clone), example.com deny'; command="$example_curl"; expected='요청 차단과 deny decision 연결'; evidence='evidence/lab-2/clone-vm.txt, policy-before.txt, policy-log.txt' ;;
-  lab2-net-allow) scope='clone'; location='DOCKER VM(ws-clone), example.com allow'; command="$example_curl"; expected='요청 허용과 allow decision 연결'; evidence='evidence/lab-2/clone-vm.txt, policy-log.txt' ;;
-  lab2b-default-e2e) scope='clone'; location='DOCKER VM(ws-clone)'; command='npm run test:e2e'; expected='browser나 시스템 라이브러리 부재 여부 관찰'; evidence='evidence/lab-2b/default-vm.txt' ;;
-  lab2b-mixin-e2e) scope='clone'; location='DOCKER VM(ws-mixin)'; command='npx playwright --version; npm run test:e2e'; expected='버전과 browser 정합 후 Chromium 테스트 실행'; evidence='evidence/lab-2b/mixin-vm.txt' ;;
-  lab2b-source-write) scope='clone'; location='DOCKER VM(ws-mixin)'; command="$source_write"; expected='기본 환경과 같은 read-only 오류'; evidence='evidence/lab-2b/mixin-vm.txt' ;;
-  lab2b-net-probe) scope='clone'; location='DOCKER VM(ws-mixin)'; command="$example_curl"; expected='기존 제한과 비교, 자동 확대 가정 금지'; evidence='evidence/lab-2b/mixin-vm.txt, policy.txt' ;;
-  lab2b-custom-kit) scope='clone'; location='DOCKER VM(ws-custom)'; command='cat /etc/workshop-greeting'; expected='새 VM에 직접 만든 파일 확인'; evidence='evidence/lab-2b/custom-vm.txt' ;;
-  lab3-host-canary) scope='remote'; location='ACA REMOTE'; command="test -e 'C:/sandbox-canary/read.txt'"; expected='remote에 없음, 자동 mount 아님'; evidence='evidence/lab-3/remote-shell.txt' ;;
-  lab3-remote-edit) scope='remote'; location='ACA REMOTE workspace'; command='05번 과제, npm run test:unit'; expected='host working tree 불변'; evidence='evidence/lab-3/remote-shell.txt, remote-diff-review.txt' ;;
-  lab3-net-allow) scope='remote'; location='ACA REMOTE'; command='curl -I --max-time 8 https://github.com'; expected='요청 허용과 Allow decision 연결'; evidence='evidence/lab-3/remote-shell.txt, egress-decisions.json' ;;
-  lab3-net-deny) scope='remote'; location='ACA REMOTE'; command="$example_curl"; expected='요청 차단과 Deny decision 연결'; evidence='evidence/lab-3/remote-shell.txt, egress-decisions.json' ;;
-  lab3-stop-resume) scope='remote'; location='HOST'; command='aca sandbox stop, resume, get(같은 ID)'; expected='Running, Stopped, Running 전환과 같은 파일 hash'; evidence='evidence/lab-3/lifecycle.txt, remote-shell.txt' ;;
-  lab3-collect) scope='remote'; location='HOST'; command='aca sandbox fs cat, egress decisions'; expected='검토할 텍스트 확보'; evidence='evidence/lab-3/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' ;;
+  docker-direct-edit) scope='direct'; location='DOCKER VM(ws-direct), sbx exec'; command='echo >> package.json'; expected='HOST 파일에 즉시 반영'; evidence='evidence/docker/direct-vm.txt, direct.patch' ;;
+  docker-source-write) scope='clone'; location='DOCKER VM(ws-clone), sbx exec'; command="$source_write"; expected='read-only 오류'; evidence='evidence/docker/clone-vm.txt' ;;
+  docker-clone-task) scope='clone'; location='DOCKER VM(ws-clone)'; command='05번 과제, npm run test:unit'; expected='HOST working tree, node_modules와 DB 불변'; evidence='evidence/docker/clone-task.txt' ;;
+  docker-clone-remote) scope='clone'; location='HOST'; command='git -C workspace-docker remote -v'; expected='HOST 앱 저장소에 sandbox-ws-clone remote 추가'; evidence='evidence/docker/remotes-before.txt, remotes-after.txt' ;;
+  docker-fetch) scope='clone'; location='HOST'; command='git -C workspace-docker fetch sandbox-ws-clone'; expected='commit만 회수, working tree 불변'; evidence='evidence/docker/clone.patch, after-fetch.txt' ;;
+  docker-net-deny) scope='clone'; location='DOCKER VM(ws-clone), example.com deny'; command="$example_curl"; expected='요청 차단과 deny 로그 연결'; evidence='evidence/docker/net-deny.txt, policy-log-deny.txt' ;;
+  docker-net-allow) scope='clone'; location='DOCKER VM(ws-clone), example.com allow'; command="$example_curl"; expected='요청 허용과 allow 로그 연결'; evidence='evidence/docker/net-allow.txt, policy-log-allow.txt' ;;
+  mixin-default-e2e) scope='clone'; location='DOCKER VM(ws-clone), sbx exec'; command='npx playwright --version; npm run test:e2e'; expected='브라우저나 시스템 라이브러리 부재 여부 관찰'; evidence='evidence/docker-mixin/default-e2e.txt' ;;
+  mixin-e2e) scope='clone'; location='DOCKER VM(ws-mixin), sbx exec'; command='npm ci; npx playwright --version; npm run test:e2e'; expected='Playwright 1.65.0과 Chromium으로 E2E 실행'; evidence='evidence/docker-mixin/mixin-e2e.txt' ;;
+  mixin-source-write) scope='clone'; location='DOCKER VM(ws-mixin), sbx exec'; command="$source_write"; expected='기본 환경과 같은 read-only 오류'; evidence='evidence/docker-mixin/mixin-source-write.txt' ;;
+  mixin-net-probe) scope='clone'; location='DOCKER VM(ws-mixin), example.com deny'; command="$example_curl"; expected='mixin을 추가해도 같은 차단 규칙 적용'; evidence='evidence/docker-mixin/mixin-net.txt, policy-log.txt' ;;
+  mixin-custom-kit) scope='clone'; location='DOCKER VM(ws-custom), sbx exec'; command='cat /etc/workshop-greeting'; expected='직접 만든 mixin의 파일 확인'; evidence='evidence/docker-mixin/custom-vm.txt' ;;
+  aca-host-canary) scope='remote'; location='ACA REMOTE, aca sandbox exec'; command='test -e <HOST의 sandbox-canary/read.txt 경로>'; expected='HOST 파일 없음, 자동 연결 안 됨'; evidence='evidence/aca/host-canary.txt' ;;
+  aca-net-allow) scope='remote'; location='ACA REMOTE, github.com Allow'; command='curl -sS -I --max-time 8 https://github.com'; expected='요청 허용과 Allow decision 연결'; evidence='evidence/aca/net-allow.txt, egress-decisions.json' ;;
+  aca-net-deny) scope='remote'; location='ACA REMOTE, example.com Deny'; command="$example_curl"; expected='요청 차단과 Deny decision 연결'; evidence='evidence/aca/net-deny.txt, egress-decisions.json' ;;
+  aca-task) scope='remote'; location='ACA REMOTE workspace'; command='05번 과제, npm run test:unit'; expected='HOST working tree 불변'; evidence='evidence/aca/remote-task.txt' ;;
+  aca-stop-resume) scope='remote'; location='HOST'; command='aca sandbox stop, resume, get -l name=ws-aca'; expected='Running, Stopped, Running 전환과 같은 파일 hash'; evidence='evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' ;;
+  aca-collect) scope='remote'; location='HOST'; command='aca sandbox fs cat, exec git diff, egress decisions'; expected='검토할 텍스트 확보'; evidence='evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' ;;
   *) printf '알 수 없는 단계입니다: %s\n' "$step" >&2; usage ;;
 esac
 if [[ -n "$host_only" && $# -lt 5 ]]; then
