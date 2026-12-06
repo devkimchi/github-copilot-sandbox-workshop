@@ -59,7 +59,7 @@ git status --short --ignored
 
 ## 관찰 기록
 
-[Copilot CLI 샌드박스 실습](../docs/02-copilot-cli-sandbox.md)에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행한다. `evidence/observation.md`의 "실습 단계별 관찰" 표 끝에 행을 추가한다.
+Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행한다. `evidence/observation.md`의 "실습 단계별 관찰" 표 끝에 행을 추가한다.
 
 ```powershell
 ./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
@@ -69,7 +69,17 @@ git status --short --ignored
 ./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
 ```
 
-판정과 이유는 참가자가 직접 정한다. 스크립트는 단계에 맞는 명령, 기대 결과와 근거 파일 경로를 채운다. 기록 시점의 `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, workspace 변경 파일 수도 함께 기록한다. 선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
+판정과 이유는 참가자가 인자로 정한다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채운다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `task-`(Copilot CLI), `lab2-`(Docker), `lab2b-`(mixin), `lab3-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력한다.
+
+전후 상태 칸은 실습에 따라 다르게 채운다.
+
+| 단계 | 기록하는 HOST 상태 |
+| --- | --- |
+| Copilot CLI | `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, `workspace` 변경 파일 수 |
+| `lab2-direct-edit` | `workspace-direct/package.json` SHA-256 앞부분과 변경 파일 수 |
+| 그 밖의 `lab2-`, `lab2b-` | `workspace-docker` 변경 파일 수, `node_modules`와 `tailspin.db` 유무 |
+| `lab3-` | 원격 실행 표시와 HOST `workspace` 변경 파일 수 |
+ 선택 인자를 생략하면 "근거 파일 참조"로 기록한다. 표 구분 문자 `|`는 이스케이프한다. 단계나 판정이 목록에 없으면 기록하지 않고 실패한다.
 
 실습 파일과 기록 폴더는 "실습 파일과 기록 폴더 준비" 절에서 준비한다.
 
@@ -118,3 +128,27 @@ HOST 의존성 설치와 단위 테스트는 "HOST에서 의존성 설치와 단
 ```
 
 스크립트는 `workspace`에서 `npm ci`와 `NO_COLOR=1 npm run test:unit`을 차례로 실행하고 출력을 `evidence/setup/npm-ci.txt`, `evidence/setup/unit.txt`에 저장한다. 종료 코드에 따라 `host-npm-ci`, `host-unit` 단계를 `SUCCESS` 또는 `ENVIRONMENT_FAILURE`로 관찰표에 기록한다. `npm ci`가 실패하면 단위 테스트를 건너뛰고 실패한 종료 코드로 끝난다. `workspace/package.json`이나 `evidence/observation.md`가 없으면 실행하지 않고 실패한다.
+
+OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `환경과 원자료` 표에 기록한다.
+
+```powershell
+./scripts/record-environment.ps1 ["<시작 전 설정과 조직 정책>"]
+```
+
+```bash
+./scripts/record-environment.sh ["<시작 전 설정과 조직 정책>"]
+```
+
+스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어쓴다. 설치하지 않은 도구는 "설치 안 됨"으로 기록한다. 시작 전 설정과 조직 정책은 자동으로 확인할 수 없으므로 인자로 받고, 생략하면 "인자로 지정하지 않음"으로 기록한다.
+
+실습을 정리한 뒤에는 `record-cleanup` 스크립트로 `복구와 정리` 표의 대상 행을 덮어쓴다.
+
+```powershell
+./scripts/record-cleanup.ps1 <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
+```
+
+```bash
+./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
+```
+
+보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록한다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을 기록한다. `aca`와 `vm`은 자동으로 확인하지 않으므로 인자로 넘긴다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않는다.
