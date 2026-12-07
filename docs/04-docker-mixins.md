@@ -308,6 +308,8 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    sbx rm --force ws-custom
    ```
 
+   `--clone`으로 만든 샌드박스를 지울 때는 그 안에서 만든 커밋을 회수하지 않으면 사라진다는 경고(`... are lost on removal unless fetched first`)가 출력됩니다. `ws-clone`의 커밋은 [Docker 샌드박스](03-docker-workspaces-and-network.md#clone-결과-회수) 실습에서 이미 회수했고 `ws-mixin`과 `ws-custom`에서는 커밋을 만들지 않았으므로 그대로 진행합니다.
+
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다.
 
    ```bash
