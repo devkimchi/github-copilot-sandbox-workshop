@@ -43,7 +43,7 @@
 | ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파, 이전 설정의 group을 찾을 수 없다는(`not found`) 메시지 | group 생성 성공을 data plane 성공으로 취급하지 않음. 이전 group 이름이 든 수정 명령을 그대로 실행하지 않고 교육 전용 group을 만듭니다 |
 | ACA 리소스 그룹 이름 파일 오류 | `evidence/aca/resource-group.txt`에 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나만 있는지, `aca config show`의 리소스 그룹과 같은지 | 리소스 그룹을 만들지 않았다면 파일이 없는 것이 정상입니다. 파일을 지운 뒤 스크립트를 다시 실행하면 새 이름의 리소스 그룹이 하나 더 생기므로 지우지 않습니다. `aca config show`에서 ACA 실습 준비 때 설정한 리소스 그룹 이름을 확인해 그 이름 하나만 파일에 남깁니다. 본인이 만들었는지 확인하지 못한 리소스 그룹은 지우지 않습니다 |
 | ACA 모델 호출 실패 | credential ID와 injection, egress denied host/정책 전파, `matchedRule`이 `Copilot`인 요청이 `연결 실패(curl 92)`(HTTP/2 `INTERNAL_ERROR`)로 끝나는지 | 인증/정책 분리. wildcard 확대나 default Allow로 해결하지 않음. `Copilot` 규칙으로 허용된 요청이 curl 92로 끝나면 [ACA 실습의 2단계](05-aca-sandboxes.md#2단계-모든-요청을-차단한-샌드박스) 절차로 자격 증명을 다시 만듭니다 |
-| ACA egress 결정 기록에 방금 보낸 요청이 일부만 있음 | 요청 직후 조회했는지 | 결정 기록은 늦게 반영될 수 있습니다. 잠시 뒤 같은 레이블로 `aca sandbox egress decisions`를 다시 실행합니다 |
+| ACA egress 결정 기록에 방금 보낸 요청이 일부만 있음 | 요청 직후 조회했는지, 저장한 `evidence/aca/egress-decisions-<단계>.json`에도 일부만 있는지 | 결정 기록은 늦게 반영될 수 있습니다. 잠시 뒤 같은 레이블로 `aca sandbox egress decisions -o json`을 다시 실행해 저장 파일을 덮어씁니다. 리허설에서는 20초쯤 뒤에 모든 요청이 보였습니다 |
 | ACA 원격 다운로드 실패 | archive redirect(`codeload.github.com`의 404)와 npm allowlist, egress 결정의 `matchedRule` | 자격 증명이 연결된 샌드박스에서는 아카이브 다운로드가 실패할 수 있으며 스크립트가 `git clone`으로 다시 시도합니다. 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |
 | ACA 자격 증명 삭제 후에도 목록에 남음 | 삭제 명령에 `--yes`를 붙였는지, 출력의 `Aborted` | `--yes`로 다시 실행하고 `aca sandboxgroup credential list`로 확인합니다 |
 | ACA stop/resume 판정 혼란 | `name=ws-aca` 레이블의 샌드박스가 하나인지, state 전환 완료, remote 절대 경로 | 새 create 금지. 파일 hash를 memory 복원으로 일반화하지 않음 |

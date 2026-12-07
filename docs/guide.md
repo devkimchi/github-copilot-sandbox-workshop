@@ -1809,7 +1809,7 @@ egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 `aca sandbox egress decisions`를 다시 실행해 확인합니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20초쯤 뒤에 다시 조회하자 모든 요청이 보였습니다.
 
 결과는 다음 egress 해석 기준 표로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -2042,7 +2042,7 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
 
 Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 원격 셸의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
 
@@ -2382,7 +2382,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
-   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.
+   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [37단계](#37단계-준비-상태-확인)의 명령이 새 값으로 바꿉니다.
 
 4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
 
