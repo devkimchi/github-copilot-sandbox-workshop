@@ -154,7 +154,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 
 ### GitHub Copilot 앱 설치와 로그인
 
-1. [GitHub Copilot 앱 다운로드 페이지](https://github.com/features/ai/github-app)에서 운영체제에 맞는 앱을 설치합니다. 앱은 macOS, Linux, Windows를 지원하며, Git이 설치되어 있어야 합니다. Windows VM을 HOST로 사용하면 VM 도구 설치 스크립트(`install-vm-tools.ps1`)가 앱을 설치하므로 이 단계를 건너뜁니다.
+1. [GitHub Copilot 앱 다운로드 페이지](https://github.com/features/ai/github-app)에서 운영체제에 맞는 앱을 설치합니다. 앱은 macOS, Linux, Windows를 지원하며, Git이 설치되어 있어야 합니다.
 2. 앱을 열고 **Sign in to GitHub**를 클릭해 개인 GitHub 계정으로 로그인합니다.
 3. 조직에서 받은 Copilot Business나 Copilot Enterprise 라이선스를 사용한다면, 조직의 GitHub Copilot 앱 정책이 켜져 있어야 앱을 쓸 수 있습니다. 이 정책은 기본으로 켜져 있으며 Copilot CLI 정책과 별개입니다. 정책이 꺼져 있으면 [여기서 시작하기](#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 VS Code 대안을 사용합니다.
 
