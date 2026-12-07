@@ -266,6 +266,13 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 추가한 호스트가 남습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy inspect <POLICY>
+```
+
 mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
 ## 실패 원인 확인
