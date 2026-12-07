@@ -50,7 +50,7 @@ aca doctor
 
 스크립트가 실패하면 출력된 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 기록 파일로 저장하거나 공유하지 않습니다. `evidence/aca/resource-group.txt`의 이름은 아래의 `aca` 설정과 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 사용하므로 지우거나 고치지 않습니다.
 
-아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
+아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. `aca config show`와 아래 명령의 출력에는 구독 ID와 로그인한 계정의 개체 ID가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
 
 ```bash
 # zsh/bash
@@ -65,6 +65,8 @@ aca config set --subscription (az account show --query id -o tsv) --resource-gro
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
+
+이전 설정이 남아 있으면 `aca config set`이 이전 샌드박스 그룹을 새 리소스 그룹에서 찾지 못해 `Warning: could not auto-detect region` 경고를 출력할 수 있습니다. 이어지는 `aca sandboxgroup create --set-config`가 새 샌드박스 그룹으로 설정을 바꾸므로 그대로 진행하고, 마지막 `aca doctor` 결과로 확인합니다.
 
 ### 기록 폴더와 자격 증명 준비
 
@@ -318,7 +320,7 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
 
 Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 아래 프롬프트 뒤에 그대로 붙여 요청합니다.
 
