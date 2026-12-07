@@ -858,18 +858,18 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 ```bash
 # zsh/bash
 git -C workspace status --short > evidence/copilot-cli/git-after.txt
-git -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-after.txt
 ```
 
 ```powershell
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
-git -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
+`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "변경 사항과 실행 기록 보관"](02-copilot-cli-sandbox.md#변경-사항과-실행-기록-보관)
 
@@ -1047,7 +1047,7 @@ HOST에서 앱 폴더의 변경을 확인하고 차이를 `evidence/docker/direc
 ```bash
 # zsh/bash, PowerShell
 git -C workspace-direct status --short
-git -C workspace-direct diff --output=../evidence/docker/direct.patch
+git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
 `git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다.
@@ -1190,8 +1190,8 @@ Clone 샌드박스를 만들면 **HOST**의 `workspace-docker`에 `sandbox-ws-cl
 # zsh/bash
 git -C workspace-docker remote -v | tee evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 ```
 
@@ -1199,8 +1199,8 @@ git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 # PowerShell
 git -C workspace-docker remote -v | Tee-Object ./evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.txt
 Get-Content ./evidence/docker/after-fetch.txt
 ```
@@ -2284,8 +2284,8 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/c
 
 ```bash
 # zsh/bash, PowerShell
-git -C workspace diff --stat baseline
-git -C workspace-direct diff --stat
+git --no-pager -C workspace diff --stat baseline
+git --no-pager -C workspace-direct diff --stat
 git apply --stat evidence/docker/clone.patch
 ```
 

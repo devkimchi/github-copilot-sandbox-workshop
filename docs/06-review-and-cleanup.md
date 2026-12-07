@@ -48,12 +48,12 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/c
 
 ```bash
 # zsh/bash, PowerShell
-git -C workspace diff --stat baseline
-git -C workspace-direct diff --stat
+git --no-pager -C workspace diff --stat baseline
+git --no-pager -C workspace-direct diff --stat
 git apply --stat evidence/docker/clone.patch
 ```
 
-각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. `--no-pager`는 출력을 페이저로 열지 않고 터미널에 바로 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
 
 - 새로 만든 파일과 변경된 파일
 - `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일

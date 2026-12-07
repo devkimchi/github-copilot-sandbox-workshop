@@ -98,12 +98,12 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 
 출력에서 `node --version`이 `node: not found`로 실패하는 것을 확인합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 이 실습은 파일이 HOST에 반영되는지만 확인하므로 Node 없이 계속 진행합니다. Node가 필요한 공통 과제는 다음 Clone 워크스페이스에서 Node를 설치한 뒤 실행합니다.
 
-HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다.
+HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다. `git diff`에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수에 따라 출력이 없어도 페이저 화면(`(END)`)에서 멈출 수 있기 때문입니다.
 
 ```bash
 # zsh/bash, PowerShell
 git -C workspace-direct status --short
-git -C workspace-direct diff --output=../evidence/docker/direct.patch
+git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
 `git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 다음 명령으로 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다. HOST에 변경이 없거나 명령이 실패했다면 `SUCCESS` 대신 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
@@ -235,8 +235,8 @@ Clone 샌드박스를 만들면 HOST의 `workspace-docker`에 `sandbox-ws-clone`
 # zsh/bash
 git -C workspace-docker remote -v | tee evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 ```
 
@@ -244,8 +244,8 @@ git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 # PowerShell
 git -C workspace-docker remote -v | Tee-Object ./evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.txt
 Get-Content ./evidence/docker/after-fetch.txt
 ```

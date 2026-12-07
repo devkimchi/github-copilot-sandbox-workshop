@@ -445,18 +445,18 @@ HOST의 저장소 루트에서 다음 명령으로 앱의 변경 사항과 확�
 ```bash
 # zsh/bash
 git -C workspace status --short > evidence/copilot-cli/git-after.txt
-git -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-after.txt
 ```
 
 ```powershell
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
-git -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서도 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고 실행 기록에 비밀이 없는지 사람이 검토합니다.
+`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서도 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고 실행 기록에 비밀이 없는지 사람이 검토합니다.
 
 ## 결과 비교 및 검토
 
