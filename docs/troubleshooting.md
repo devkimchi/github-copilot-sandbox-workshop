@@ -27,6 +27,8 @@
 | CLI 정리 중 설정을 편집할 수 없음("Sandboxing is off") | 샌드박스를 끈 세션인지 | **General** 탭에서 **Enable sandbox for this session**을 켠 뒤 편집합니다. 이 항목은 개인 설정에 저장되지 않습니다 |
 | E2E 실패 | browser 설치, cache 경로, localhost, 샌드박스 proxy 환경 변수(`Host in options.headers` 오류), 일반 build 오류 | 원인별 최소 허용. 무조건 모든 network 허용하지 않음 |
 | Docker 시작 실패 | 지원 OS/CPU, hypervisor/KVM, VM이면 중첩 가상화 | Docker Desktop 성공으로 대체 판정하지 않음 |
+| `sbx run`이 `global network policy has not been initialized`로 실패 | `sbx policy ls`가 실패하는지 | 전역 네트워크 정책을 초기화하지 않은 상태입니다. `sbx policy init balanced`로 한 번 초기화한 뒤 다시 실행합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다 |
+| Docker VM의 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 표시 | `sbx exec ws-clone sh -c 'gh api user --jq .login'`이 본인의 GitHub 사용자 이름을 출력하는지 | 저장한 비밀 값이 인증되지 않은 것입니다. [Docker 샌드박스](03-docker-workspaces-and-network.md#clone-워크스페이스에서-공통-과제-실행)의 명령으로 `copilot`과 `github` 비밀 값을 `-f`로 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다 |
 | Direct native package 오류 | Windows/macOS host의 node_modules 공유 여부 | clean `workspace-docker`와 Clone에서 VM 내부 `npm ci` 사용 |
 | Docker VM에서 `node: not found`, `npm: not found` | 어느 샌드박스인지(`ws-direct`에서는 기대 결과), `ws-clone`을 `--kit sbx/mise:latest`로 만들었는지, `mise use -g node@24`를 실행했는지, `sh -c`로 실행했는지 | `sbx/copilot`에는 Node가 없습니다. `ws-clone`에서는 mise로 설치한 Node를 `bash -c`로 실행합니다 |
 | Docker 차단 규칙인데 `curl -I`가 `exit=0` | 출력의 `403 Forbidden`, `sbx policy check`의 `Denied`, 정책 로그의 `denied` | 프록시의 403 응답은 차단 결과입니다. 종료 코드가 아니라 정책 확인 결과와 로그로 판정합니다 |

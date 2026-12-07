@@ -152,11 +152,11 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 ### 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `policy-before.txt`를 만들 때와 같은 `sbx policy ls` 명령으로 현재 규칙을 저장해 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙만 있고, 새로 저장한 결과에는 Playwright mixin을 추가한 `ws-mixin`의 kit 규칙이 함께 표시됩니다. `SOURCE`가 `kit`인 줄에서 `APPLIES TO`의 샌드박스 이름과 `SUMMARY`의 허용 규칙 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
 
 ```bash
 # zsh/bash
-sbx policy ls ws-mixin | tee evidence/docker-mixin/mixin-net.txt
+sbx policy ls | tee evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | tee -a evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-net.txt
@@ -165,7 +165,7 @@ sbx policy log ws-mixin | tee evidence/docker-mixin/policy-log.txt
 
 ```powershell
 # PowerShell
-sbx policy ls ws-mixin | Tee-Object ./evidence/docker-mixin/mixin-net.txt
+sbx policy ls | Tee-Object ./evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt

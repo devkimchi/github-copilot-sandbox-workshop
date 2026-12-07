@@ -938,15 +938,23 @@ Docker Sandboxes의 Direct 워크스페이스와 Clone 워크스페이스에서 
 
 #### 20단계. 준비 상태 확인
 
-Docker Sandboxes CLI의 버전과 로그인 상태를 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
+Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx version
 sbx ls
+sbx policy ls
 ```
 
 `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+
+`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy init balanced
+```
 
 샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 없는 이름만 `sbx secret set copilot`, `sbx secret set github` 명령으로 저장합니다.
 
@@ -960,7 +968,7 @@ sbx secret set copilot
 sbx secret set github
 ```
 
-`sbx version`과 `sbx ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
+`sbx version`, `sbx ls`, `sbx policy ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
 
 자세한 설명: [Docker 샌드박스의 "준비 상태 확인"](03-docker-workspaces-and-network.md#준비-상태-확인)
 
@@ -1096,6 +1104,30 @@ sbx run --name ws-clone
 
 Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
 
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+
+```bash
+# zsh/bash
+sbx secret set copilot -f
+sbx secret set github -f
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot -f
+$token | sbx secret set github -f
+Remove-Variable token, pat
+```
+
+다음 명령이 본인의 GitHub 사용자 이름을 출력하면 `github` 비밀 값이 인증된 것입니다. 확인한 뒤 `sbx run --name ws-clone`으로 세션을 다시 엽니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx exec ws-clone sh -c 'gh api user --jq .login'
+```
+
 Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 `ws-clone`의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
 
 ```text
@@ -1157,10 +1189,11 @@ git -C workspace-docker remote -v | Tee-Object ./evidence/docker/remotes-after.t
 git -C workspace-docker fetch sandbox-ws-clone
 git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker status --short | Tee-Object ./evidence/docker/after-fetch.txt
+git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.txt
+Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. 확인하는 즉시 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. PowerShell의 `Tee-Object`는 출력이 없으면 파일을 만들지 않으므로 `after-fetch.txt`는 `Out-File`로 저장합니다. 확인하는 즉시 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
@@ -1452,11 +1485,11 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 #### 33단계. 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `policy-before.txt`를 만들 때와 같은 `sbx policy ls` 명령으로 현재 규칙을 저장해 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙만 있고, 새로 저장한 결과에는 Playwright mixin을 추가한 `ws-mixin`의 kit 규칙이 함께 표시됩니다. `SOURCE`가 `kit`인 줄에서 `APPLIES TO`의 샌드박스 이름과 `SUMMARY`의 허용 규칙 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
 
 ```bash
 # zsh/bash
-sbx policy ls ws-mixin | tee evidence/docker-mixin/mixin-net.txt
+sbx policy ls | tee evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | tee -a evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-net.txt
@@ -1465,7 +1498,7 @@ sbx policy log ws-mixin | tee evidence/docker-mixin/policy-log.txt
 
 ```powershell
 # PowerShell
-sbx policy ls ws-mixin | Tee-Object ./evidence/docker-mixin/mixin-net.txt
+sbx policy ls | Tee-Object ./evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
@@ -2308,7 +2341,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
    [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2409,6 +2442,8 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox"나 "This command will re-run inside the sandbox ... recording instead of blocking" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
 | Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
 | Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |
+| `sbx run`이 `global network policy has not been initialized`로 실패 | 전역 네트워크 정책을 초기화하지 않은 상태입니다. [20단계](#20단계-준비-상태-확인)의 `sbx policy init balanced`로 한 번 초기화한 뒤 다시 실행합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다. |
+| Docker VM의 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 표시 | 저장한 비밀 값이 인증되지 않은 것입니다. [24단계](#24단계-clone-워크스페이스에서-공통-과제-실행)의 명령으로 `copilot`과 `github` 비밀 값을 덮어써 다시 저장하고, `sbx exec ws-clone sh -c 'gh api user --jq .login'`이 본인의 GitHub 사용자 이름을 출력하는지 확인합니다. |
 | Docker Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치를 확인합니다. fetch는 VM을 자동으로 시작하지 않으므로 해당 샌드박스의 상태부터 확인합니다. |
 | Playwright mixin을 추가한 뒤에도 E2E 실패 | 프로젝트의 Playwright 1.65.0, 전역과 로컬 패키지, Chromium 릴리스(`Executable doesn't exist`의 경로)를 확인합니다. mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저를 설치하고, 브라우저 다운로드에 대한 정책 결정은 따로 기록합니다. |
 | ACA doctor 또는 RBAC 실패 | 본인의 구독과 그룹, Data Owner 역할, 권한 전파를 확인합니다. 이전에 설정한 그룹을 찾을 수 없다고(`not found`) 나오면 [37단계](#37단계-준비-상태-확인)의 명령으로 교육 전용 그룹을 만듭니다. 그룹 생성 성공을 데이터 플레인 작업의 성공으로 취급하지 않습니다. |
