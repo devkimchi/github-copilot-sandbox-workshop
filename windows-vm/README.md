@@ -59,11 +59,12 @@ VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 �
 | --- | --- |
 | 공통 개발 환경 | Git, GitHub CLI, nvm-windows, PowerShell, Node.js 24.x |
 | Copilot CLI | Copilot CLI |
+| GitHub Copilot 앱 | GitHub Copilot 앱(현재 사용자 범위로 설치) |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI |
 | Docker Sandboxes | Windows Hypervisor Platform (`-EnableHypervisorPlatform` 지정 시 활성화), `sbx` (Docker Sandboxes CLI) |
 | Docker Desktop 및 Linux 개발 환경 | WSL2, Ubuntu, Docker Desktop |
 
-설치가 끝난 후 아래 명령어를 실행해 설치된 도구를 확인합니다.
+설치가 끝난 후 아래 명령어를 실행해 설치된 도구를 확인합니다. GitHub Copilot 앱은 데스크톱 앱이므로 WinGet 설치 목록에서 확인합니다.
 
 ```powershell
 git --version
@@ -73,6 +74,7 @@ nvm --version
 node --version
 npm --version
 copilot --version
+winget list --id GitHub.CopilotApp --exact --source winget
 az --version
 aca --version
 sbx --version

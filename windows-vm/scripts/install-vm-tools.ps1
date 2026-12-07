@@ -65,6 +65,13 @@ $toolGroups = @(
         )
     },
     @{
+        Name = 'GitHub Copilot 앱'
+        Steps = @(
+            # Match the per-user installer that the official Windows download link uses.
+            @{ Kind = 'winget'; Id = 'GitHub.CopilotApp'; Scope = 'user' }
+        )
+    },
+    @{
         Name = 'Azure Container Apps Sandboxes'
         Steps = @(
             @{ Kind = 'winget'; Id = 'Microsoft.AzureCLI'; Command = 'az.cmd' },
@@ -92,7 +99,8 @@ foreach ($group in $toolGroups) {
     Write-Status -Level INFO -Message "[$($group.Name)]"
     foreach ($step in $group.Steps) {
         $description = if ($step.Kind -eq 'winget') {
-            "$($step.Id): WinGet에서 제공하는 최신 버전"
+            $scope = if ($step.Scope) { ", 설치 범위 $($step.Scope)" } else { '' }
+            "$($step.Id): WinGet에서 제공하는 최신 버전$scope"
         }
         else {
             $step.Description
@@ -197,14 +205,31 @@ function Write-UbuntuFirstLaunchRequired {
     Write-Status -Level WARNING -Message 'Ubuntu 패키지는 설치됐지만 WSL 배포판으로 등록되지 않았습니다. 시작 메뉴에서 Ubuntu를 열거나 새 PowerShell 창에서 ubuntu.exe를 실행해 Linux 사용자 이름과 암호를 만드세요. exit로 Ubuntu를 닫은 뒤 이 스크립트를 다시 실행하세요. Docker Desktop 설치는 아직 진행하지 않았습니다.'
 }
 
+function Test-WingetPackageInstalled {
+    param([string]$Id)
+    $output = @(& winget.exe list --id $Id --exact --source winget --accept-source-agreements | ForEach-Object { "$_" })
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -eq 0) { return $true }
+    # APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND (0x8A150014)
+    if ($exitCode -eq -1978335212) { return $false }
+    throw "패키지 설치 여부 확인 실패: $Id, exit=$exitCode`n$($output -join [Environment]::NewLine)"
+}
+
 function Install-WingetPackage {
     param([hashtable]$Package)
-    if (Get-Command $package.Command -ErrorAction SilentlyContinue) {
+    if ($package.Command -and (Get-Command $package.Command -ErrorAction SilentlyContinue)) {
         Write-Status -Level WARNING -Message "$($package.Command)이 이미 있습니다. 변경하지 않습니다. 최신 버전이 필요한 경우 원래 설치 경로로 직접 업데이트하세요."
         return
     }
+    # Steps without a command, such as desktop apps, are checked in the WinGet install list.
+    if (-not $package.Command -and (Test-WingetPackageInstalled -Id $package.Id)) {
+        Write-Status -Level WARNING -Message "$($package.Id) 패키지가 이미 설치되어 있습니다. 변경하지 않습니다. 최신 버전이 필요한 경우 원래 설치 경로로 직접 업데이트하세요."
+        return
+    }
     Write-Status -Level INFO -Message "$($package.Id) 설치를 시작합니다."
-    & winget.exe install --id $package.Id --exact --source winget --accept-package-agreements --accept-source-agreements
+    $arguments = @('install', '--id', $package.Id, '--exact', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements')
+    if ($package.Scope) { $arguments += @('--scope', $package.Scope) }
+    & winget.exe @arguments
     if ($LASTEXITCODE -ne 0) { throw "패키지 설치 실패: $($package.Id), exit=$LASTEXITCODE" }
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
         [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -366,4 +391,4 @@ foreach ($group in $toolGroups) {
 }
 Write-Status -Level PASS -Message '설치 명령 처리를 마쳤습니다. 재부팅 후 다시 로그인하고, Ubuntu와 Docker Desktop 첫 실행을 마친 뒤 버전과 모듈별 preflight를 확인하세요.'
 Write-Status -Level INFO -Message 'Docker Desktop을 처음 실행해 약관을 확인하고 초기 설정을 마치세요.'
-Write-Status -Level INFO -Message 'GitHub, Copilot CLI, Azure, Docker 샌드박스 인증은 각 도구에서 직접 진행하세요.'
+Write-Status -Level INFO -Message 'GitHub, Copilot CLI, GitHub Copilot 앱, Azure, Docker 샌드박스 인증은 각 도구에서 직접 진행하세요.'
