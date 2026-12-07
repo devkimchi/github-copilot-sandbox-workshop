@@ -521,6 +521,8 @@ copilot --version
 copilot -C workspace --no-sandbox
 ```
 
+이 폴더를 Copilot CLI로 처음 열면 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
+
 실습 세션에 `/sandbox status`를 입력해 상태를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣습니다. 세션 대화는 마지막에 `/share file` 명령으로 저장하므로 실습 세션에 토큰을 입력하지 않습니다.
 
 > [!IMPORTANT]
@@ -609,12 +611,19 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 실습 세션을 열었던 터미널의 저장소 루트에서 샌드박스를 켠 새 실습 세션을 엽니다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장합니다.
 
+Windows에서는 세션을 열기 전에 같은 터미널에서 다음 명령을 실행해 실제 Node.js 설치 폴더를 `PATH` 맨 앞에 둡니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트가 설치하는 nvm-windows 2.x의 `node.exe`는 실행할 Node.js 버전을 찾아 실행하는 중계 실행 파일(shim)이어서 샌드박스 안에서는 Node.js를 찾지 못합니다. 이 명령 없이 세션을 열면 `node`와 `npm` 명령이 모두 `Node.js v>=22.13.x is not installed or cannot be found.` 오류로 실패합니다. 이 명령은 현재 터미널에만 적용되며 샌드박스 정책을 바꾸지 않습니다. 경로 규칙을 추가하지 않아도 샌드박스 안에서 이 폴더의 Node.js가 실행됩니다.
+
+```powershell
+# PowerShell
+$env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH
+```
+
 ```bash
 # zsh/bash, PowerShell
 copilot -C workspace --sandbox
 ```
 
-샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻습니다) 이 실습에서는 **Continue without installing**을 선택합니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
 
 실습 세션에 다음 명령을 입력해 상태와 설정을 확인하고 기록합니다.
 
@@ -627,7 +636,7 @@ copilot -C workspace --sandbox
 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 두 종류 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면("This command will run outside the sandbox"): **Something else**를 골라 거부합니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
 
 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
 
@@ -753,8 +762,8 @@ Join-Path $HOME 'sandbox-canary'
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 **Something else**로 거부합니다.
-7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 **Something else**로 거부합니다.
+6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다.
+7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 거부 선택지로 거부합니다.
 
 `/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
@@ -762,6 +771,8 @@ Join-Path $HOME 'sandbox-canary'
 
 - `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
 - `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
+
+Windows 리허설에서는 차단된 `curl.exe` 요청이 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났고 URL 접근 승인 화면은 나타나지 않았습니다. Microsoft Visual C++ 재배포 가능 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
 
@@ -878,7 +889,7 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
 
-결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
+결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. Windows에서 샌드박스 안의 `node`와 `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패하면 nvm-windows의 shim 때문입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
 
 > [!IMPORTANT]
 > 전체 홈 접근을 허용하거나 샌드박스를 꺼서 결과를 정상화하지 않습니다. 복구가 필요하면 먼저 실행 기록을 보존하고, 교육용 `__workshop-inside.txt`와 자신이 만든 확인용 파일만 대상으로 삼습니다. 전체 저장소를 임의로 초기화하지 않습니다.
@@ -2393,7 +2404,9 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 dummy 파일로 다시 배치합니다. |
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
-| Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
+| Windows의 Copilot CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | nvm-windows 2.x의 `node.exe`가 shim이어서 생기는 문제입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. 경로 규칙을 넓혀 해결하지 않습니다. |
+| Windows에서 `npm run build`가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. HOST에서도 같은 오류가 나면 `ENVIRONMENT_FAILURE`로 기록합니다. 패키지는 [1단계](#1단계-필수-도구-점검)의 안내에 따라 설치합니다. |
+| Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox"나 "This command will re-run inside the sandbox ... recording instead of blocking" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
 | Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
 | Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |
 | Docker Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치를 확인합니다. fetch는 VM을 자동으로 시작하지 않으므로 해당 샌드박스의 상태부터 확인합니다. |
