@@ -16,12 +16,20 @@ Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령�
 
 ### 준비 상태 확인
 
-Docker Sandboxes CLI의 버전과 로그인 상태를 확인합니다. `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인합니다. `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx version
 sbx ls
+sbx policy ls
+```
+
+`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy init balanced
 ```
 
 샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. `sbx secret ls`의 결과에 두 이름이 없으면 없는 것만 저장합니다. `sbx secret set`이 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣습니다.
@@ -90,12 +98,12 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 
 출력에서 `node --version`이 `node: not found`로 실패하는 것을 확인합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 이 실습은 파일이 HOST에 반영되는지만 확인하므로 Node 없이 계속 진행합니다. Node가 필요한 공통 과제는 다음 Clone 워크스페이스에서 Node를 설치한 뒤 실행합니다.
 
-HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다.
+HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다. `git diff`에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수에 따라 출력이 없어도 페이저 화면(`(END)`)에서 멈출 수 있기 때문입니다.
 
 ```bash
 # zsh/bash, PowerShell
 git -C workspace-direct status --short
-git -C workspace-direct diff --output=../evidence/docker/direct.patch
+git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
 `git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 다음 명령으로 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다. HOST에 변경이 없거나 명령이 실패했다면 `SUCCESS` 대신 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
@@ -158,6 +166,30 @@ HOST에서 `ws-clone`의 Copilot 세션을 엽니다.
 sbx run --name ws-clone
 ```
 
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+
+```bash
+# zsh/bash
+sbx secret set copilot -f
+sbx secret set github -f
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot -f
+$token | sbx secret set github -f
+Remove-Variable token, pat
+```
+
+다음 명령이 본인의 GitHub 사용자 이름을 출력하면 `github` 비밀 값이 인증된 것입니다. 확인한 뒤 `sbx run --name ws-clone`으로 세션을 다시 엽니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx exec ws-clone sh -c 'gh api user --jq .login'
+```
+
 Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 아래 프롬프트 뒤에 그대로 붙여 요청합니다.
 
 ```text
@@ -203,8 +235,8 @@ Clone 샌드박스를 만들면 HOST의 `workspace-docker`에 `sandbox-ws-clone`
 # zsh/bash
 git -C workspace-docker remote -v | tee evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 ```
 
@@ -212,12 +244,13 @@ git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 # PowerShell
 git -C workspace-docker remote -v | Tee-Object ./evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker status --short | Tee-Object ./evidence/docker/after-fetch.txt
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.txt
+Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. 확인하는 즉시 기록합니다.
+`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. PowerShell의 `Tee-Object`는 출력이 없으면 파일을 만들지 않으므로 `after-fetch.txt`는 `Out-File`로 저장합니다. 확인하는 즉시 기록합니다.
 
 ```bash
 # zsh/bash
@@ -310,7 +343,7 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
 
 ## 실패 원인 확인
 
-source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다. fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다. 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다.
+source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다. fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다. 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다. `sbx run`이 `global network policy has not been initialized` 오류로 실패하면 [준비 상태 확인](#준비-상태-확인)의 `sbx policy init balanced`로 전역 정책을 초기화합니다. 샌드박스 안의 Copilot이 `Bad credentials` 같은 인증 오류를 표시하면 [Clone 워크스페이스에서 공통 과제 실행](#clone-워크스페이스에서-공통-과제-실행)의 절차로 비밀 값을 다시 저장합니다.
 
 ## 복구와 체크포인트
 
@@ -332,5 +365,7 @@ Direct에서 수정한 `workspace-direct`는 다음 실습에 사용하지 않�
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-clone --resource example.com --force
-   sbx policy ls ws-clone
+   sbx policy ls
    ```
+
+`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.

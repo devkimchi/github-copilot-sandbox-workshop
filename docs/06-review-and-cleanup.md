@@ -4,6 +4,8 @@
 
 Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드를 HOST에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다.
 
+[Azure Container Apps 샌드박스](05-aca-sandboxes.md) 실습을 건너뛰었다면 관찰표에 `aca-` 행이 없고 `evidence/aca` 폴더가 없는 것이 정상입니다. ACA의 변경 사항 검토와 ACA 자원 정리는 하지 않고, 비교표의 ACA 열과 여섯 번째 문장, "한계와 다음 선택"에 실행하지 않았다고 적습니다. ACA 실습을 시작했다가 중단했다면 만든 자원이 있을 수 있으므로 정리 절차는 그대로 따릅니다.
+
 ## 실행 위치
 
 모든 명령은 **HOST**의 저장소 루트에서 실행합니다. Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다.
@@ -48,12 +50,12 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/c
 
 ```bash
 # zsh/bash, PowerShell
-git -C workspace diff --stat baseline
-git -C workspace-direct diff --stat
+git --no-pager -C workspace diff --stat baseline
+git --no-pager -C workspace-direct diff --stat
 git apply --stat evidence/docker/clone.patch
 ```
 
-각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. `--no-pager`는 출력을 페이저로 열지 않고 터미널에 바로 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
 
 - 새로 만든 파일과 변경된 파일
 - `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
@@ -100,6 +102,8 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    sbx policy ls
    ```
 
+   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+
 2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)의 정리 절차를 따릅니다.
 
    ```bash
@@ -109,18 +113,37 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 두 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [ACA 실습의 준비 상태 확인](05-aca-sandboxes.md#준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
 
    ```bash
-   # zsh/bash, PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
-   az group delete --name rg-sandbox-workshop --yes
-   az group exists --name rg-sandbox-workshop
+   # zsh/bash
+   cat evidence/aca/resource-group.txt
    ```
 
-   ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.
+   ```powershell
+   # PowerShell
+   Get-Content ./evidence/aca/resource-group.txt
+   ```
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
+   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+
+   ```bash
+   # zsh/bash
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
+   az group exists --name "$(cat evidence/aca/resource-group.txt)"
+   ```
+
+   ```powershell
+   # PowerShell
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
+   az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
+   ```
+
+   ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [ACA 실습 준비](05-aca-sandboxes.md#준비-상태-확인)의 명령이 새 값으로 바꿉니다.
+
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
 
    ```bash
    # zsh/bash, PowerShell

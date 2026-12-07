@@ -152,11 +152,11 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 ### 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `policy-before.txt`를 만들 때와 같은 `sbx policy ls` 명령으로 현재 규칙을 저장해 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙만 있고, 새로 저장한 결과에는 Playwright mixin을 추가한 `ws-mixin`의 kit 규칙이 함께 표시됩니다. `SOURCE`가 `kit`인 줄에서 `APPLIES TO`의 샌드박스 이름과 `SUMMARY`의 허용 규칙 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
 
 ```bash
 # zsh/bash
-sbx policy ls ws-mixin | tee evidence/docker-mixin/mixin-net.txt
+sbx policy ls | tee evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | tee -a evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-net.txt
@@ -165,7 +165,7 @@ sbx policy log ws-mixin | tee evidence/docker-mixin/policy-log.txt
 
 ```powershell
 # PowerShell
-sbx policy ls ws-mixin | Tee-Object ./evidence/docker-mixin/mixin-net.txt
+sbx policy ls | Tee-Object ./evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
@@ -266,6 +266,13 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 추가한 호스트가 남습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy inspect <POLICY>
+```
+
 mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
 ## 실패 원인 확인
@@ -300,6 +307,8 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    # zsh/bash, PowerShell
    sbx rm --force ws-custom
    ```
+
+   `--clone`으로 만든 샌드박스를 지울 때는 그 안에서 만든 커밋을 회수하지 않으면 사라진다는 경고(`... are lost on removal unless fetched first`)가 출력됩니다. `ws-clone`의 커밋은 [Docker 샌드박스](03-docker-workspaces-and-network.md#clone-결과-회수) 실습에서 이미 회수했고 `ws-mixin`과 `ws-custom`에서는 커밋을 만들지 않았으므로 그대로 진행합니다.
 
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다.
 

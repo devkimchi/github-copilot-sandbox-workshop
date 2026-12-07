@@ -4,7 +4,7 @@
 
 ## 수업 운영
 
-설치와 Azure 준비는 사전 과제입니다. 150분은 승인/접근 범위 10, baseline 10, Copilot 30, Docker 30, mixin 20, 휴식 5, ACA 35, 비교/정리 10분입니다. 180분은 mixin 직접 제작 30분만 추가합니다.
+설치와 Azure 준비는 사전 과제입니다. 150분은 승인/접근 범위 10, baseline 10, Copilot 30, Docker 30, mixin 20, 휴식 5, ACA 35, 비교/정리 10분입니다. 180분은 mixin 직접 제작 30분만 추가합니다. 시간이 부족하면 참가자가 시작 프롬프트에서 ACA 실습(35분)을 건너뛰도록 안내할 수 있습니다. 이때 기본 과정은 115분, 확장 과정은 145분이며, 6장에서 ACA에 관한 확인과 정리는 하지 않고 비교표에 실행하지 않았다고 적습니다.
 
 | 구간 | 시간 제한과 다음 이동 |
 | --- | --- |
@@ -32,21 +32,21 @@
 | 항목 | 기준 | 리허설 기록 |
 | --- | --- | --- |
 | Tailspin 원본 SHA | `9cd9a450f923c7a084bd47d661877d82ff710826` 고정 | 2026-12-07 macOS: clean 추출, `baseline` 태그, remote 없음. ACA: 아카이브 다운로드 404 뒤 `git clone` 대체 경로로 같은 트리 |
-| Node | nvm으로 24.x 최신 버전 설치 | macOS HOST v24.22.3, ACA `copilot` 이미지 v24.22.3, Docker의 mise와 Playwright mixin v24.23.0 |
-| Playwright 프로젝트 lock | 1.65.0 원본 고정 | mixin은 Playwright 1.65.2용 Chromium(1255)을 설치. 프로젝트에 필요한 1254는 `npm run test:e2e:install`로 설치한 뒤 21 passed |
-| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | Git 2.54.0(Apple), Azure CLI 2.94.0, Copilot CLI 1.0.121(리허설 중 1.0.119에서 자동 업데이트), sbx v0.55.0, aca 1.0.0-preview.4, PowerShell 7.7.0 |
-| Copilot의 각 OS/build/backend | 공식 지원 조건 | macOS 27.2.1(26B131) arm64에서 샌드박스 동작. Windows, Linux는 별도 리허설 |
+| Node | nvm으로 24.x 최신 버전 설치 | macOS HOST v24.22.3, ACA `copilot` 이미지 v24.22.3, Docker의 mise와 Playwright mixin v24.23.0. Windows HOST v24.23.0(nvm-windows 2.0.1의 shim 방식) |
+| Playwright 프로젝트 lock | 1.65.0 원본 고정 | mixin은 Playwright 1.65.2용 Chromium(1255)을 설치. 프로젝트에 필요한 1254는 `npm run test:e2e:install`로 설치한 뒤 21 passed. Windows에서도 같은 결과 |
+| Git, Azure CLI, Copilot CLI, sbx CLI, aca CLI | 설치 경로에서 제공하는 최신 버전, 기존 설치는 자동 업데이트하지 않음 | Git 2.54.0(Apple), Azure CLI 2.94.0, Copilot CLI 1.0.121(리허설 중 1.0.119에서 자동 업데이트), sbx v0.55.0, aca 1.0.0-preview.4, PowerShell 7.7.0. Windows: Git 2.56.1.windows.2, Azure CLI 2.94.0, Copilot CLI 1.0.121, sbx v0.55.0, aca 1.0.0-preview.5, PowerShell 7.7.0 |
+| Copilot의 각 OS/build/backend | 공식 지원 조건 | macOS 27.2.1(26B131) arm64에서 샌드박스 동작. Windows 11 Enterprise 26300 x64에서 샌드박스 동작(nvm-windows의 `node.exe` shim 대신 실제 Node.js 폴더를 `PATH` 앞에 두어야 함). Linux는 별도 리허설 |
 | workload와 v3 mixin(Playwright, mise) | `latest` tag 사용, 고정하지 않음 | 없음 |
-| Docker Clone의 Node | `sbx/copilot`에 Node가 없으므로 `sbx/mise` mixin을 추가하고 `mise use -g node@24`로 설치, Node를 쓰는 `sbx exec`는 `bash -c` | 시험용 샌드박스에서 v24.23.0 설치(4초), `npm ci`와 단위 테스트 39개 통과 |
-| Playwright mixin 호출 인자 | 인자 없음(선언 인자는 `nodeVersion`뿐). mixin의 browser가 프로젝트 1.65.0과 맞지 않으면 `npm run test:e2e:install` | `--kit-arg playwright.version` 거부 확인. 인자 없이 생성(1분 53초), 첫 E2E 21 failed, 설치 뒤 21 passed |
-| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | Buildx v0.39.0, arm64, `ws-custom` 생성 14초 |
-| ACA copilot image | 최신 public image 사용, 고정하지 않음 | 없음 |
-| exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 자격 증명의 `Copilot` 규칙이 Deny에서도 GitHub, Copilot API와 Copilot telemetry 호스트를 허용. 명시 규칙으로 원격 `npm ci` 성공. 차단 기록: `example.com`, `raw.githubusercontent.com`, `telemetry.astro.build` |
-| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | Korea Central, Visual Studio 구독(지출 한도 사용). 샌드박스 그룹 생성 8초, 삭제 16초, 리소스 그룹 삭제 16초. 비용 금액은 기록하지 않음 |
+| Docker Clone의 Node | `sbx/copilot`에 Node가 없으므로 `sbx/mise` mixin을 추가하고 `mise use -g node@24`로 설치, Node를 쓰는 `sbx exec`는 `bash -c` | 시험용 샌드박스에서 v24.23.0 설치(4초), `npm ci`와 단위 테스트 39개 통과. Windows: `ws-clone`의 Copilot 세션에서 공통 과제를 구현하고 `bash -c` 단위 테스트 재실행 통과. macOS 두 번째: `ws-clone`의 Copilot 세션에서 `npm ci`와 단위 테스트 43개 통과, `bash -c` 재실행 통과 |
+| Playwright mixin 호출 인자 | 인자 없음(선언 인자는 `nodeVersion`뿐). mixin의 browser가 프로젝트 1.65.0과 맞지 않으면 `npm run test:e2e:install` | `--kit-arg playwright.version` 거부 확인. 인자 없이 생성(1분 53초), 첫 E2E 21 failed, 설치 뒤 21 passed. Windows: 생성 2분 11초, 같은 E2E 결과. Windows 두 번째: 생성 2분 6초. macOS 세 번째: 생성 1분 38초, 같은 E2E 결과 |
+| source mixin build 도구/architecture | Docker/Buildx와 busybox 참고 | Buildx v0.39.0, arm64, `ws-custom` 생성 14초. Windows: Buildx 0.39.0, x64, `ws-custom` 생성 36초. Windows 두 번째: `ws-custom` 생성 19초. macOS 세 번째: `ws-custom` 생성 13초 |
+| ACA copilot image | 최신 public image 사용, 고정하지 않음 | 2026-12-07 macOS 세 번째: 원격 Copilot CLI 1.0.105, Node v24.22.3 |
+| exact-host allowlist | `github.com`, `codeload.github.com`, `registry.npmjs.org`, `api.github.com`, 요금제별 Copilot API 호스트 | 자격 증명의 `Copilot` 규칙이 Deny에서도 GitHub, Copilot API와 Copilot telemetry 호스트를 허용. 명시 규칙으로 원격 `npm ci` 성공. 차단 기록: `example.com`, `raw.githubusercontent.com`, `telemetry.astro.build`. Windows: 자격 증명을 다시 만든 뒤 같은 결과. Windows 두 번째: 숨김 입력으로 처음 만든 자격 증명으로 같은 결과. macOS 세 번째: PAT를 표준 입력으로 전달해 만든 자격 증명으로 같은 결과 |
+| Azure region/quota/예상 비용 | Korea Central 후보, 개인 구독별 확인 | Korea Central, Visual Studio 구독(지출 한도 사용). 샌드박스 그룹 생성 8초, 삭제 16초, 리소스 그룹 삭제 16초. Windows: 리소스 그룹 생성 5초, 샌드박스 그룹 삭제 18초, 리소스 그룹 삭제 17초. macOS 두 번째: 리소스 그룹 생성 5초, `aca config set`과 샌드박스 그룹 생성 7초, 샌드박스 그룹 삭제 16초, 리소스 그룹 삭제 18초. Windows 두 번째: 리소스 그룹 생성 5초, 샌드박스 그룹 생성 7초, 샌드박스 그룹 삭제 17초, 리소스 그룹 삭제 17초. macOS 세 번째: 리소스 그룹 생성 4초, 샌드박스 그룹 생성 4초, 샌드박스 그룹 삭제 16초, 리소스 그룹 삭제 16초. 비용 금액은 기록하지 않음 |
 | Windows VM 이미지/SKU | 기본 이미지 버전 `latest`, appmod-box 참고 SKU, Trusted Launch 유지 | 실제 버전과 가용성 |
 | VM 도구 버전/설치 checksum/중첩 가상화 | 선택 경로 | 버전, checksum, 동작 여부 |
 | checkpoint 패치와 확장 완성본 | 리허설에서 검증한 결과로 제작 | 생성 여부 |
-| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | macOS: `ws-direct` 시작 44초(이미지 받기 포함), `ws-mixin` 1분 53초, ACA 중지 14초와 재개 1초, Copilot CLI 13~17단계 세션 1시간 46분(리허설 도구의 화면 지연 포함) |
+| 실제 모듈 소요 시간/다운로드/cache | 현장과 같은 network에서 확인 | macOS: `ws-direct` 시작 44초(이미지 받기 포함), `ws-mixin` 1분 53초, ACA 중지 14초와 재개 1초, Copilot CLI 13~17단계 세션 1시간 46분(리허설 도구의 화면 지연 포함). Windows: 샌드박스 생성 `ws-direct` 49초, `ws-clone` 31초, `ws-mixin` 2분 11초, `ws-custom` 36초, ACA 중지 14초와 재개 2초. macOS 두 번째(kit 이미지 캐시 사용): 샌드박스 생성 `ws-direct` 6초, `ws-clone` 9초, `ws-mixin` 1분 57초, `ws-custom` 8초, ACA 중지 14초와 재개 1초, Copilot CLI 13~17단계 세션 1시간 14분(재개와 리허설 도구의 화면 지연 포함). Windows 두 번째: 샌드박스 생성 `ws-direct` 9초, `ws-clone` 23초, `ws-mixin` 2분 6초, `ws-custom` 19초, ACA 중지 14초와 재개 1초 미만, 원격 앱 준비 1분 3초(`git clone` 대체 경로 포함), 1~53단계 약 1시간 20분(리허설 도구 자동화). macOS 세 번째(kit 이미지 캐시 사용): 샌드박스 생성 `ws-direct` 5초, `ws-clone` 7초, `ws-mixin` 1분 38초, `ws-custom` 13초, ACA 중지 14초와 재개 1초, 원격 앱 준비 58초(`git clone` 대체 경로 포함), Copilot CLI 13~17단계 세션 53분, 1~53단계 약 2시간 23분(리허설 도구의 화면 지연 포함) |
 | 원격 template URL/public/template 설정/자료 라이선스 | 원격 생성 전 확정 | URL과 설정 |
 
 계정, 구독 ID와 token은 공개 버전표에 쓰지 않습니다.
@@ -61,21 +61,101 @@
   - ACA: 자격 증명이 더한 `Copilot` 규칙이 Deny에서도 GitHub와 Copilot 호스트를 허용합니다. 원격 `COPILOT_GITHUB_TOKEN`은 PAT가 아닌 자리표시자였습니다. 앱 아카이브 다운로드는 실패하고 `git clone`은 성공했습니다. 자격 증명 삭제에는 `--yes`가 필요합니다. 이전 설정이 남아 있으면 `aca doctor`가 `not found`를 표시합니다.
 - 리허설에서 확인하지 못한 항목: Windows와 Linux 실행, Windows의 **Allow local network**와 Host rules, Windows에서의 `download-sample.ps1`과 `check-prerequisites.ps1`(macOS의 PowerShell에서는 각각 `curl.exe`, Windows 전용 검사 때문에 멈춤), 안내 세션의 두 번째 턴 이후와 Ask every time 설정, Docker Clone에서 mise로 설치한 Node를 쓰는 공통 과제, 리허설 뒤 고친 명령을 처음부터 다시 실행하는 리허설입니다.
 
+### 2026-12-07 리허설(Windows)
+
+- 범위: [참가자 가이드](guide.md)의 1~53단계를 Windows 11 Enterprise 26300 x64와 PowerShell 7.7.0에서 실행했습니다. 확장 과정(34단계)과 `create-aca-resource-group.ps1`을 포함해 Azure 자원(Korea Central)을 만들고 지웠습니다. 리허설 PC는 `windows-vm` 템플릿으로 배포한 Azure VM(`win11-26h2-ent`, Standard_D8s_v5)이며, `install-vm-tools.ps1`이 배치되어 있고 도구가 설치된 상태에서 시작했습니다. 52단계의 비교표 작성, 53단계의 PAT 삭제와 VM 삭제(7번)는 실행하지 않았습니다. 대화형 단계는 리허설 도구가 클래식 콘솔(conhost) 창을 자동화해 진행했습니다.
+- AI 크레딧: Copilot CLI 실습 세션 7.29(12단계)와 29.52(13~17단계), Node를 찾지 못해 중단한 13단계 세션 약 6.6, Docker 공통 과제 세션 30.14, ACA 원격 공통 과제 세션 20.98입니다.
+- 문서에 반영한 주요 발견
+  - 사전 점검: Microsoft Visual C++ 재배포 가능 패키지(`vcruntime140.dll`)가 없어 `npm run build`와 `typecheck:astro`가 Astro 네이티브 모듈의 `ERR_DLOPEN_FAILED`로 HOST와 샌드박스 모두에서 실패했습니다. `check-prerequisites.ps1`에 `vc-runtime` 경고 항목을 추가했습니다. 리허설 뒤 `install-prerequisites.ps1`과 `install-vm-tools.ps1`이 `vcruntime140.dll`이 없을 때 WinGet의 `Microsoft.VCRedist.2015+.x64`를 설치하도록 고쳤습니다. 같은 VM에서 `install-vm-tools.ps1`의 이 단계를 Windows PowerShell 5.1로 실행해 14.52.37029.0을 설치(설치 파일 해시 확인)했고, 다시 실행하면 건너뛰었습니다. 설치 뒤 HOST에서 `npm run build`(24페이지)와 `typecheck:astro`가 통과했습니다.
+  - Copilot CLI: nvm-windows 2.x의 `node.exe` shim은 샌드박스 안에서 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패하고, nvm 폴더를 Read-Only로 허용해도 해결되지 않았습니다. 세션을 열기 전에 실제 Node.js 폴더를 `PATH` 앞에 두자 실행됐습니다. 처음 여는 폴더에서 "Confirm folder trust" 화면이 나타났고, CA 설치 화면은 설치가 기본 선택이며 Windows에서는 관리자 승인을 요구합니다. 파일 차단 뒤 우회 승인 화면은 "re-run inside the sandbox ... recording instead of blocking"으로 시작하고, 네트워크 차단 뒤에는 "run outside the sandbox" 화면에 **Something else** 대신 **No, and tell Copilot what to do differently**가 있습니다. URL 접근 승인 화면은 나타나지 않았고 차단된 `curl.exe`는 종료 코드 7로 끝났습니다. 샌드박스 안의 `git status`는 "dubious ownership"으로 실패했습니다.
+  - Docker: 전역 네트워크 정책을 초기화하지 않아 첫 `sbx run`이 `global network policy has not been initialized`로 실패했고, `sbx policy init balanced`(기본 차단과 허용 규칙 195개) 뒤 진행했습니다. 대화형 숨김 입력으로 저장한 비밀 값으로는 VM의 Copilot이 `Bad credentials`를 표시했고, 같은 PAT를 `Read-Host -AsSecureString`과 `Trim()`을 거쳐 표준 입력으로 `-f` 재저장하자 실행 중인 샌드박스에도 적용되어 해결됐습니다. PowerShell의 `Tee-Object`는 빈 출력에서 `after-fetch.txt`를 만들지 않았습니다. 전역 `sbx policy ls`의 kit 규칙은 `ws-clone` 14개, `ws-mixin` 13개였습니다. `sbx secret rm`은 `y/N` 확인을 묻습니다.
+  - ACA: 준비 스크립트의 숨김 입력으로 만든 자격 증명에서는 `Copilot` 규칙으로 허용된 `api.github.com/user`와 Copilot API가 `curl: (92)`(HTTP/2 `INTERNAL_ERROR`)로 실패했습니다. 같은 PAT를 표준 입력으로 전달해 자격 증명을 다시 만들자 `example.com` 403, `github.com`과 `api.github.com/user` 200, Copilot API 400으로 macOS와 같아졌습니다. `check-aca-egress`가 저장한 결정 JSON에는 1건만 있었고 약 20초 뒤 전체 기록이 조회됐습니다. 원격 Copilot의 "Allow path access" 화면은 세션 동안 기억하는 선택지가 기본이며, 거부하면 진행 중인 작업 전체가 취소됐습니다. 관찰표의 HOST `workspace` 변경 파일 수(6개)는 Copilot CLI 실습의 `git-after.txt`와 같았습니다.
+  - ACA 리소스 그룹: `create-aca-resource-group.ps1`이 `rg-sandbox-workshop-<6자리 숫자>`를 만들어 저장했고, 다시 실행하면 저장한 이름을 재사용했습니다. 접미사 없음, 두 줄, 다섯 자리, 뒤 공백이 있는 이름 파일은 `az` 호출 전에 멈췄습니다. 53단계 정리 뒤 `az group exists`는 `false`였습니다.
+- macOS 리허설에서 확인하지 못한 항목 중 Windows 실행, Windows의 **Allow local network**와 Host rules, Windows에서의 `download-sample.ps1`과 `check-prerequisites.ps1`, Docker Clone에서 mise로 설치한 Node를 쓰는 공통 과제를 확인했습니다.
+- 리허설에서 확인하지 못한 항목: Windows Terminal에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력이 올바른 값을 저장하는지(클래식 콘솔에서만 실패를 확인했고 원인은 확정하지 못함), Visual C++ 재배포 가능 패키지를 설치한 뒤 Copilot CLI 샌드박스 안의 `npm run build`, `install-prerequisites.ps1`의 대화형 Visual C++ 설치(설치 여부 판단만 확인), 새로 배포한 VM에서 `install-vm-tools.ps1` 전체 실행, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차, `create-aca-resource-group.sh`, 고친 문서로 처음부터 다시 실행하는 리허설, Linux 실행입니다.
+
+### 2026-12-07 리허설(macOS, 두 번째)
+
+- 범위: Windows 리허설 커밋을 반영하기 전의 PR 헤드(`c7aebea`)로 [참가자 가이드](guide.md)의 1~53단계를 macOS 27.2.1 arm64와 zsh에서 처음부터 다시 실행했습니다. 스크립트는 macOS 기본 bash 3.2.57로 실행됐습니다. 확장 과정(34단계)과 Azure 자원(Korea Central)을 포함하며, 정리 뒤 `az group exists`는 `false`였습니다. 2단계는 누락된 도구가 없어 건너뛰었습니다. 53단계에서 워크숍 전부터 있던 `sbx` 비밀 값은 지우지 않았고, PAT 삭제(5번)와 VM 삭제(7번)는 실행하지 않았습니다. 대화형 단계는 리허설 도구가 터미널을 조작해 진행했습니다.
+- AI 크레딧: Copilot CLI 실습 세션 9.67(12단계)과 47.59(13~17단계, 재개 포함), Docker 공통 과제 세션 21.68, ACA 원격 공통 과제 세션 18.7입니다.
+- ACA 리소스 그룹 변경 확인
+  - zsh에서 `create-aca-resource-group.sh`가 이름을 만들어 저장하고 리소스 그룹을 만들었습니다(5초). 이름 파일은 LF로 끝나는 한 줄이었고 출력에 구독 ID는 없었습니다. 같은 파일로 PowerShell 7.7.0의 `create-aca-resource-group.ps1`을 실행하면 저장한 이름을 재사용했습니다.
+  - 실제 Azure 대신 가짜 `az`로 두 스크립트를 시험했습니다. 이름 충돌 뒤 재시도, 10번 충돌 시 실패, `az` 실패 시 첫 호출 뒤 중단, 잘못된 이름 파일 거부, 생성 실패 뒤 같은 이름 재사용, 앞자리 0 유지, 두 셸이 저장한 파일의 상호 읽기가 예상대로 동작했습니다.
+  - 시험용 리소스 그룹에 같은 이름의 `sbxg-sandbox-workshop`을 만들 수 있었습니다. 53단계의 `aca sandboxgroup delete`는 `aca` 설정의 리소스 그룹에 있는 그룹만 지웠고, 시험용 그룹은 남아 따로 지웠습니다. 정리 뒤 샌드박스 그룹에 대한 역할 할당은 남지 않았습니다.
+- 문서에 반영한 주요 발견
+  - Copilot CLI: `example.com` 차단 규칙을 추가한 뒤 `curl`을 반복하면 실행 전에도 URL 접근 승인 화면이 나타났습니다. 이번만 허용해야 명령이 실행되어 `curl: (56)`과 403을 확인할 수 있었고, 차단 뒤 다시 나타난 화면은 거부했습니다. `/sandbox config`에서 한 번 저장하면 `~/.copilot/settings.json`에 시작 전과 같은 값의 `sandbox` 항목이 생기고 19단계 정리 뒤에도 남습니다. `record-environment`는 이 항목이 있으면 "개인 샌드박스 설정 변경"으로 기록합니다.
+  - Docker: 전역 `sbx policy ls`의 kit 규칙은 `ws-clone` 14개, `ws-mixin` 13개로 Windows와 같았습니다. `sbx policy inspect`로 본 두 kit의 허용 호스트에서 공통 항목을 빼면 35단계 표와 같았습니다.
+  - ACA: 이전 `aca` 설정이 남아 있으면 `aca config set`이 `Warning: could not auto-detect region`(HTTP 404)을 출력했지만, `aca sandboxgroup create --set-config` 뒤 `aca doctor`가 9/9로 통과했습니다. `aca config set`의 출력에는 구독 ID가, `aca sandboxgroup create`의 출력에는 로그인한 계정의 개체 ID가 있었습니다. 원격 Copilot의 상태 표시줄은 `Manual Approval`이었지만 셸 명령은 승인 없이 실행됐습니다.
+- 그 밖의 관찰
+  - `sbx policy log`에는 앞서 지운 같은 이름 샌드박스의 기록도 남고, 같은 항목은 시각만 갱신되고 횟수가 누적됐습니다. 26단계 안내대로 시각을 보고 마지막 요청의 결정을 구분했습니다.
+  - `ws-clone`의 Copilot 세션은 mise로 설치한 Node로 `npm ci`와 단위 테스트를 통과했습니다. 이 세션의 Playwright 브라우저 다운로드는 HTTP 403으로 막혔습니다(mise mixin의 허용 호스트에는 Playwright 다운로드 호스트가 없음).
+  - 원격 Copilot은 작업 폴더 밖의 `/AGENTS.md`를 읽으려 했고, 거부하자 진행 중인 작업 전체가 취소되어 작업 폴더 안에서 계속하도록 다시 요청했습니다. 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리 항목에 투표했습니다.
+  - HOST의 Copilot CLI 실습 세션(`workspace`)은 시작할 때 "No Copilot instructions found for this repository"를 표시했습니다.
+  - 자격 증명을 만든 출력에 `"deletable": false`가 있었지만 48단계의 `--yes` 삭제는 성공했습니다.
+- 앞선 리허설에서 확인하지 못한 항목 중 `create-aca-resource-group.sh`(macOS의 BSD `od`와 zsh 포함), 같은 이름의 샌드박스 그룹과 삭제 범위, 리허설 뒤 고친 문서(`c7aebea`)를 처음부터 다시 실행하는 리허설을 확인했습니다.
+- 리허설에서 확인하지 못한 항목: Windows 리허설 커밋과 이 리허설의 문서 수정을 반영한 문서로 처음부터 다시 실행하는 리허설, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차, 안내 세션, Linux 실행입니다.
+
+### 2026-12-07 리허설(Windows, 두 번째)
+
+- 범위: 첫 Windows 리허설의 문서 수정과 Visual C++ 런타임 설치 변경을 반영하고, macOS 두 번째 리허설의 문서 수정은 반영하기 전인 PR 헤드(`2bff521`)로 [참가자 가이드](guide.md)의 1~53단계를 같은 Windows VM과 PowerShell 7.7.0에서 처음부터 다시 실행했습니다(약 1시간 20분). 시작 전에 첫 리허설의 `workspace*`, `evidence`, `~/.copilot/settings.json`과 `~/.aca/config.json`을 다른 폴더로 옮기고 `sbx policy reset --force`로 전역 정책을 초기화했습니다. 확장 과정(34단계)과 Azure 자원(Korea Central)을 포함하며, 정리 뒤 `az group exists`는 `false`였습니다. 2단계는 누락된 도구가 없어 건너뛰었고, 로그인 명령은 다시 실행하지 않고 상태만 확인했습니다. 52단계의 비교표 작성, 53단계의 PAT 삭제(5번)와 VM 삭제(7번)는 실행하지 않았습니다. 대화형 단계는 리허설 도구가 클래식 콘솔(conhost) 창을 자동화해 진행했고, 숨김 입력에는 PAT를 키 입력으로 넣었습니다.
+- AI 크레딧: Copilot CLI 실습 세션 7.28(12단계)과 37.62(13~17단계), Docker 공통 과제 세션 31.87, ACA 원격 공통 과제 세션 18.52입니다.
+- 첫 Windows 리허설 뒤 고친 안내 확인
+  - 13단계의 `PATH` 명령으로 샌드박스 안의 `node`가 실제 Node.js 폴더에서 실행됐습니다. 두 Copilot CLI 세션 모두 "Confirm folder trust" 화면이 나타났습니다. 우회 승인 화면의 문구와 거부 선택지, 차단된 `curl.exe`의 종료 코드 7이 문서와 같았습니다.
+  - 초기화한 전역 정책에서 `sbx policy ls`가 실패해 `sbx policy init balanced`(허용 규칙 195개) 뒤 진행했습니다. `Out-File`은 빈 `after-fetch.txt`를 만들었고, 전역 `sbx policy ls`의 kit 규칙은 `ws-clone` 14개, `ws-mixin` 13개였습니다. `sbx secret rm`은 `y/N` 확인을 물었습니다.
+  - 관찰표의 HOST `workspace` 변경 파일 수(8개)는 `git-after.txt`와 같았습니다. `check-prerequisites.ps1`의 `vc-runtime`은 PASS였습니다. `create-aca-resource-group.ps1`은 앞자리가 0인 6자리 숫자 이름을 만들었고 53단계까지 같은 이름을 썼습니다.
+  - 클래식 콘솔에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력에 PAT를 키 입력으로 넣자 둘 다 인증됐습니다. `gh api user`는 로그인 이름을 출력했고, ACA `deny` 단계에서 `api.github.com/user`는 200, Copilot API는 400이었습니다. 첫 리허설의 `Bad credentials`와 `curl: (92)`는 재현되지 않아 복구 절차는 실행하지 않았습니다. 첫 리허설에서는 값을 붙여 넣었으므로 붙여 넣은 값이 원인일 수 있지만 확정하지 못했습니다.
+- 문서에 반영한 주요 발견
+  - Copilot CLI: 16단계 공통 과제에서 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 하자 "Allow path access" 화면이 나타났고, 이번만 허용하는 **1. Yes**가 기본 선택이었습니다. 리허설 도구가 한 번 허용했습니다. Visual C++ 런타임이 있으면 샌드박스 안의 `npm run build`가 `~/AppData/Roaming/astro/Config/config.json` 쓰기에서 `EPERM`으로 막혔고, `ASTRO_TELEMETRY_DISABLED=1`로 다시 빌드하면 24페이지를 만들었습니다. 허용된 `curl.exe`는 `HTTP/1.1 200 OK`를 두 번 출력했습니다. 경로 규칙의 **Permission** 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate**였습니다.
+  - Docker: `sbx rm --force`가 `--clone`으로 만든 샌드박스에 대해 회수하지 않은 커밋이 사라진다는 경고를 출력했습니다.
+  - ACA: `check-aca-egress`가 저장한 `deny` 단계 결정 JSON에는 2건만 있었고 20초쯤 뒤 6건이 조회됐습니다. 원격 Copilot은 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 "Allow path access" 화면을 띄웠고, **3. No**로 거부하자 작업 전체가 취소되어 다시 요청했습니다. 37단계 전에 `aca` 설정이 없었으므로 정리 뒤 남은 설정은 지운 그룹을 가리켰습니다.
+- 그 밖의 관찰
+  - Copilot CLI 실습 세션에서 CA 설치 화면은 나타나지 않았습니다.
+  - Copilot CLI 과제에서 모델이 `TEMP`를 작업 폴더로 바꿔 `node-compile-cache/`와 `playwright-transform-cache/`가 생겼고 `git-after.txt`가 8줄이 되었습니다.
+  - Docker 공통 과제 세션의 Copilot은 Playwright 테스트 16개가 통과했다고 보고했지만, 30단계의 기본 환경 E2E는 `Executable doesn't exist`로 실패했습니다. Copilot의 보고가 아니라 출력으로 판정하는 사례입니다.
+  - 원격 앱 준비는 아카이브 다운로드 실패 뒤 `git clone` 대체 경로로 성공했습니다(Node v24.22.3).
+  - 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리를 불러와 투표했고, 자격 증명을 만든 출력의 `"deletable": false`와 달리 `--yes` 삭제는 성공했습니다. macOS 두 번째 리허설과 같습니다.
+- 앞선 리허설에서 확인하지 못한 항목 중 Windows 리허설 커밋을 반영한 문서로 처음부터 다시 실행하는 리허설(Windows)과 Visual C++ 재배포 가능 패키지를 설치한 뒤 Copilot CLI 샌드박스 안의 `npm run build`를 확인했습니다.
+- 리허설에서 확인하지 못한 항목: Windows Terminal에서 숨김 입력에 PAT를 붙여 넣었을 때의 인증, macOS 두 번째 리허설과 이 리허설의 문서 수정을 반영한 문서로 처음부터 다시 실행하는 리허설, `install-prerequisites.ps1`의 대화형 Visual C++ 설치, 새로 배포한 VM에서 `install-vm-tools.ps1` 전체 실행, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차, 안내 세션, Linux 실행입니다.
+
+### 2026-12-07 리허설(macOS, 세 번째)
+
+- 범위: macOS 두 번째 리허설의 문서 수정을 반영하고 Windows 두 번째 리허설의 수정은 반영하기 전인 PR 헤드(`737efc7`)로 [참가자 가이드](guide.md)의 1~53단계를 같은 macOS PC(macOS 27.2.1 arm64, zsh 5.9)에서 처음부터 다시 실행했습니다(약 2시간 23분, 리허설 도구의 화면 지연 포함). 시작 전에 두 번째 리허설의 `workspace*`와 `evidence`를 다른 폴더로 옮기고, `~/.copilot/settings.json`의 `sandbox` 항목을 리허설 전 상태로 되돌렸습니다. 확장 과정(34단계)과 Azure 자원(Korea Central)을 포함하며, 정리 뒤 `az group exists`는 `false`였습니다. 2단계는 누락된 도구가 없어 건너뛰었고, 로그인 명령은 다시 실행하지 않고 상태만 확인했습니다. 52단계의 비교표는 작성했습니다. 53단계에서 워크숍 전부터 있던 `sbx` 비밀 값은 지우지 않았고 PAT 삭제(5번)는 실행하지 않았습니다. 38단계에서는 PAT를 입력 프롬프트에 붙여 넣는 대신 `.env`에서 읽은 셸 변수를 준비 스크립트의 표준 입력으로 전달했습니다. 대화형 단계는 리허설 도구가 터미널을 조작해 진행했습니다.
+- AI 크레딧: Copilot CLI 실습 세션 9.64(12단계)와 35(13~17단계), Docker 공통 과제 세션 23.07, ACA 원격 공통 과제 세션 20.9입니다.
+- macOS 두 번째 리허설 뒤 고친 안내 확인
+  - 11단계: `sandbox` 항목을 되돌린 뒤에는 개인 샌드박스 설정이 기본값으로 기록됐고, 19단계 정리 뒤에는 시작 전 값의 `sandbox` 항목이 다시 남았습니다.
+  - 15단계 6번: 차단 규칙을 추가한 뒤 반복한 `curl`은 실행 전 URL 접근 승인 화면(1번 선택)과 차단 뒤 URL 접근 승인 화면(5번으로 거부)을 거쳐 `curl: (56)`과 403으로 끝났습니다.
+  - 35단계: `sbx policy inspect`로 본 두 kit의 허용 호스트에서 공통 항목 10개를 빼자 mise mixin 4개, Playwright mixin 3개가 남아 표와 같았습니다.
+  - 37단계: 이전 설정이 남아 `aca config set`이 `Warning: could not auto-detect region`을 출력했고, 샌드박스 그룹을 만든 뒤 `aca doctor`가 9/9로 통과했습니다. `create-aca-resource-group.sh`를 다시 실행하면 저장한 이름을 그대로 썼습니다.
+  - 44단계: 원격 Copilot이 과제를 시작하자마자 `/AGENTS.md` 경로 승인 화면(2번이 기본 선택)을 띄웠고, **3. No**로 거부하자 작업 전체가 취소되어 다시 요청했습니다.
+- 문서에 반영한 주요 발견
+  - Copilot CLI: 16단계 공통 과제에서 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 하자 "Allow path access" 화면이 나타났습니다(1번이 기본 선택). **3. No**로 거부하자 `Operation cancelled by user`로 작업 전체가 취소되었고, 작업 폴더 안에서 계속하도록 다시 요청하자 과제를 마쳤습니다.
+  - Git: `LESS` 환경 변수가 `-R`인 zsh에서 17, 22, 25, 51단계의 `git -C ... diff`가 출력이 없어도 페이저 화면(`(END)`)에서 멈춰 `q`를 눌러야 진행됐습니다. `git --no-pager`를 붙이면 zsh와 macOS의 PowerShell 7.7.0 모두 페이저 없이 끝났습니다.
+  - Docker: `sbx policy ls ws-clone`은 `allow 205 hosts`처럼 허용 호스트 수만 요약해 `example.com` 규칙이 남았는지 알 수 없었습니다. 임시 샌드박스로 확인하자 샌드박스에 추가한 규칙은 전역 `sbx policy ls`에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:<이름>`인 줄(`network: 1 allow`)로 나타났고, 규칙을 지우거나 샌드박스를 지우면 이 줄이 사라졌습니다.
+- 그 밖의 관찰
+  - 폴더 신뢰 화면과 CA 설치 화면은 나타나지 않았고, **Allow local network**는 켜져 있었습니다. 샌드박스를 켠 세션에서는 리허설 PC에 설정된 개인 MCP 서버가 연결에 실패했다는 경고가 샌드박스를 끈 세션보다 많았습니다(실습 결과에는 영향 없음).
+  - 14단계의 Read-Only 규칙에서 쓰기는 우회 승인 화면 없이 `EPERM`으로 끝났습니다.
+  - 34단계에서 리허설 도구가 YAML 편집과 샌드박스 생성을 동시에 실행하자 처음 만든 `ws-custom`은 수정 전 문구를 출력했습니다. 안내대로 다른 이름의 새 샌드박스로 확인하자 수정한 문구가 출력됐습니다.
+  - 38~41단계: 표준 입력으로 만든 자격 증명에서 `api.github.com/user`는 200, Copilot API는 400이었고 `curl: (92)`는 나타나지 않았습니다. `deny` 단계에서 저장한 결정 기록에는 요청 일부만 있었고, `allow` 단계의 기록에서 나머지가 보였습니다.
+  - 44단계: 원격 Copilot(1.0.105)은 자격 증명의 GitHub 계정에 있는 Copilot 메모리 항목에 투표했고, 시작할 때 "Connected Connectors could not be loaded" 경고를 표시했습니다. 관찰표의 HOST `workspace` 변경 파일 수(6개)는 `git-after.txt`와 같았습니다.
+- 앞선 리허설에서 확인하지 못한 항목 중 macOS 두 번째 리허설의 문서 수정(`737efc7`)을 반영한 문서로 처음부터 다시 실행하는 리허설(macOS)을 확인했습니다.
+- 리허설에서 확인하지 못한 항목: Windows 두 번째 리허설과 이 리허설의 문서 수정을 모두 반영한 문서로 처음부터 다시 실행하는 리허설, Windows에서 `git --no-pager` 명령과 28단계의 확인 방법, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차, 안내 세션, Linux 실행입니다.
+
 ## 리허설 필수 통과 조건
 
 실제 실행 전 자원, 권한, 비용과 모델 호출에 대한 별도 승인을 확인합니다.
 
 - [ ] 각 지원 OS에서 동일 명령의 OFF/ON 결과, 실제 도구와 bypass 없음 확인
 - [ ] 자동 grant 밖의 외부 canary와 Denied 우선순위, 최소 Read-Only/Read-Write 차이 확인
-- [ ] Copilot CLI `/sandbox config`에서 추가한 경로 규칙과 Host rules가 실행 중인 실습 세션에 바로 적용되는지, Windows에서 **Allow local network**를 켠 뒤 `example.com` 차단이 동작하는지 확인
+- [x] Copilot CLI `/sandbox config`에서 추가한 경로 규칙과 Host rules가 실행 중인 실습 세션에 바로 적용되는지, Windows에서 **Allow local network**를 켠 뒤 `example.com` 차단이 동작하는지 확인 (2026-12-07 Windows)
 - [ ] host ON, Docker v3 기본, Playwright 조합, ACA에서 `npm ci`, unit, build와 E2E 각각 기록
 - [x] Playwright mixin이 설치한 browser와 프로젝트 Playwright 1.65.0의 정합, 추가 다운로드 필요 여부 확인 (2026-12-07: 1.65.2용 Chromium 설치, `npm run test:e2e:install` 필요)
-- [ ] Docker Clone에서 Copilot 세션이 mise로 설치한 Node를 사용하는지, 공통 과제와 `bash -c` 단위 테스트 재실행 결과 확인
+- [x] Docker Clone에서 Copilot 세션이 mise로 설치한 Node를 사용하는지, 공통 과제와 `bash -c` 단위 테스트 재실행 결과 확인 (2026-12-07 Windows)
 - [ ] 각 OS와 ACA에서 앱 추출 파일 목록/내용 동일성, clean 기준 commit, baseline 태그와 remote 없음 확인
 - [ ] 추출 앱에서 원본 agent 설정과 MCP가 로드되지 않음 확인
 - [ ] 템플릿의 `AGENTS.md` 로드 여부와 실습 결과에 미치는 영향을 각 환경에서 확인하고 기록
 - [ ] [참가자 가이드](guide.md)의 시작 프롬프트로 GitHub Copilot 앱 안내 세션(This computer, Current checkout, Interactive, Ask every time)이 한 번에 한 단계씩 안내하고 명령을 직접 실행하지 않는지 확인
 - [ ] 안내 세션과 Copilot CLI 실습의 `/sandbox` 개인 설정이 서로 영향을 주는지 확인하고 기록
+- [ ] 시작 프롬프트에서 ACA 실습을 건너뛰도록 고른 안내 세션이 37~48단계를 건너뛰고, 6장의 ACA 항목(관찰표, 회수한 코드 검토, 비교표, 53단계 2번과 3번)을 안내대로 처리하는지 확인
 - [ ] 조직 정책으로 앱을 쓸 수 없을 때 VS Code 에이전트 모드에서 같은 시작 프롬프트로 안내하고, 명령 실행 제안을 거부해도 진행되는지 확인
 - [ ] 템플릿에 `.github/copilot-instructions.md`, MCP 설정, custom agent와 승인된 구문 검사 외의 workflow가 없음 확인
 - [ ] sandbox ON에서 부모 실습 문서와 `checkpoints/` 접근 확인. 패치가 읽히면 **강사 시점 배포로 운영 변경**
@@ -87,6 +167,10 @@
 - [x] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행 (2026-12-07 macOS)
 - [x] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인 (2026-12-07)
 - [x] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인 (2026-12-07)
+- [x] ACA `create-aca-resource-group` 스크립트(Bash, PowerShell)가 `rg-sandbox-workshop-`과 0으로 채운 6자리 숫자로 된 이름을 만들어 `evidence/aca/resource-group.txt`에 저장하고, [참가자 가이드](guide.md) 37단계의 `aca config set`부터 53단계의 `az group delete`, `az group exists`까지 같은 이름을 쓰는지 확인 (2026-12-07: Windows의 PowerShell 스크립트, macOS의 Bash 스크립트(zsh, bash 3.2)와 PowerShell 7.7.0 스크립트 통과)
+- [x] 같은 구독의 서로 다른 리소스 그룹에 같은 이름의 샌드박스 그룹 `sbxg-sandbox-workshop`을 만들 수 있는지, `aca sandboxgroup delete`가 `aca` 설정의 리소스 그룹에 있는 샌드박스 그룹만 지우는지 확인 (2026-12-07 macOS: 시험용 리소스 그룹의 같은 이름 그룹은 남음)
+- [ ] Windows Terminal에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력으로 저장한 PAT가 인증되는지 확인. 실패하면 표준 입력 저장을 기본 절차로 바꿈 (2026-12-07 Windows 두 번째: 클래식 콘솔에서 키 입력한 PAT는 둘 다 인증됨. Windows Terminal에서 붙여 넣는 경우는 확인하지 못함)
+- [ ] zsh/bash에서 `sbx secret set ... -f`로 비밀 값을 다시 저장하고, ACA 자격 증명을 지운 뒤 `prepare-aca-lab.sh`로 다시 만드는 복구 절차 확인
 - [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인

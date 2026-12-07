@@ -11,11 +11,12 @@ GitHub Copilot 앱의 세션에 이 가이드를 한 단계씩 안내해 달라�
 1. 앱 사이드바에서 **Sessions** 옆의 + 버튼을 클릭합니다. "Start session in"에서 **Open local folder**를 선택하고, 복제한 저장소 루트 폴더를 연결합니다.
 2. "Start session in"에서 연결한 폴더를 선택합니다. 프롬프트 입력란 아래에서 Environment는 **This computer**, Workspace는 **Current checkout**, 세션 모드는 **Interactive**를 선택합니다.
 3. 세션 모드 메뉴의 **Tool permissions**에서 **Ask every time**을 선택합니다.
-4. 아래 프롬프트의 `<...>`를 자신의 환경에 맞게 고쳐 붙여 넣습니다.
+4. 아래 프롬프트의 `<...>`를 자신의 환경에 맞게 고쳐 붙여 넣습니다. ACA 샌드박스 실습은 기본으로 진행하며, 시간이 부족하면 `건너뜁니다`를 고릅니다.
 
 ```text
 docs/guide.md를 "1단계"부터 한 단계씩 안내해 주세요.
 저는 <macOS | Linux | Windows>에서 <zsh/bash | PowerShell 7>로 명령을 실행하고, <기본 과정 | 확장 과정>으로 진행합니다.
+ACA 샌드박스 실습(37~48단계)은 <진행합니다 | 건너뜁니다>.
 단계마다 다음과 같이 해 주세요.
 1. 이 단계가 무엇을 하는지, 실행 환경의 접근 범위를 비교하는 데 왜 필요한지 두세 문장으로 알려 주세요.
 2. 명령을 실행할 위치(HOST 터미널, 실습 세션, DOCKER VM, ACA REMOTE)와 docs/guide.md에 있는 정확한 명령을 제 셸에 맞게 알려 주세요. 한 번에 한 가지 작업만 알려 주세요.
@@ -68,6 +69,8 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 5. 만든 자원을 정리합니다.
 
 공통 과제는 기본으로 [05. 카탈로그 요약](../tasks/05-catalog-summary.md)을 사용합니다. 강사가 대안 과제를 고르면 세 환경 모두 [02. 게임 정렬](../tasks/02-sort-games.md)을 사용합니다. 기본 과정과 확장 과정의 단계는 같고, 확장 과정에서만 mixin을 직접 만드는 [34단계](#34단계선택-확장-과정-mixin-직접-만들기)를 추가로 진행합니다.
+
+ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-container-apps-샌드박스))은 두 과정 모두 기본으로 진행합니다. 시간이 부족하면 시작 프롬프트에서 건너뛰기로 정하거나, 37단계를 시작하기 전에 남은 시간을 보고 건너뛸 수 있습니다. 건너뛰면 37~48단계를 진행하지 않고 ACA 자원도 만들지 않습니다. 6장에서 ACA에 관한 부분은 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)의 안내대로 진행합니다.
 
 ### 핵심 아이디어: 판정은 실제 출력으로 합니다
 
@@ -127,7 +130,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
 | Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
 | 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스). 폴더는 지우지 않음 |
-| ACA 리소스 그룹 `rg-sandbox-workshop`, 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
+| ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
 | ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
 | ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |
 | ACA 샌드박스 `ws-aca` | 40단계 | 48단계 |
@@ -216,7 +219,7 @@ cd "<저장소-이름>"
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
+마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
 
 필요하면 도구별 버전을 다음 명령으로 직접 확인합니다.
 
@@ -239,7 +242,7 @@ pwsh --version    # Windows
 
 #### 2단계. 누락된 도구 설치
 
-점검에서 `FAIL`로 표시된 누락 도구를 스크립트로 설치합니다. 스크립트는 대화형 터미널에서 항목마다 승인을 받고 PATH에 없는 도구만 설치하며, 이미 설치된 도구는 자동으로 업데이트하지 않습니다. 비대화형 환경에서는 아무것도 설치하지 않고 실패합니다. **HOST**의 저장소 루트에서 실행하고, 누락된 도구가 없으면 이 단계를 건너뜁니다.
+점검에서 `FAIL`로 표시된 누락 도구와 `WARN`으로 표시된 `vc-runtime` 항목을 스크립트로 설치합니다. 스크립트는 대화형 터미널에서 항목마다 승인을 받고 PATH에 없는 도구만 설치하며, 이미 설치된 도구는 자동으로 업데이트하지 않습니다. 비대화형 환경에서는 아무것도 설치하지 않고 실패합니다. **HOST**의 저장소 루트에서 실행하고, 누락된 도구가 없으면 이 단계를 건너뜁니다.
 
 > [!IMPORTANT]
 > 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인합니다. 항목마다 `Continue? [y/N]` 질문이 나오면 내용을 읽고 설치할 항목에만 `y`를 입력합니다.
@@ -254,7 +257,7 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
+스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
 
 설치가 끝나면 스크립트가 점검 스크립트를 다시 실행합니다. `FAIL` 항목이 남아 있으면 해당 도구나 설정을 보완한 뒤 앞의 "필수 도구 점검" 단계를 다시 실행합니다.
 
@@ -504,7 +507,7 @@ copilot --version
 ./scripts/record-environment.ps1
 ```
 
-스크립트가 "Copilot CLI의 /sandbox 화면에 (managed) 표시가 있었나요?"라고 물으면 앞에서 확인한 결과에 맞는 번호를 입력하고 Enter를 누릅니다. 조직 정책은 파일로 확인할 수 없으므로 이렇게 직접 답합니다. 개인 샌드박스 설정은 스크립트가 `copilot config --list --json`으로 직접 읽어, 개인 설정 파일(`~/.copilot/settings.json`)에 `sandbox` 항목이 없으면 기본값으로, 있으면 바꾼 설정 이름을 기록합니다. 경로나 호스트 같은 설정값은 기록하지 않습니다. `관찰표의 환경과 원자료에 기록했습니다.`가 출력되면 됩니다. 스크립트를 다시 실행하면 같은 행을 덮어씁니다.
+스크립트가 "Copilot CLI의 /sandbox 화면에 (managed) 표시가 있었나요?"라고 물으면 앞에서 확인한 결과에 맞는 번호를 입력하고 Enter를 누릅니다. 조직 정책은 파일로 확인할 수 없으므로 이렇게 직접 답합니다. 개인 샌드박스 설정은 스크립트가 `copilot config --list --json`으로 직접 읽어, 개인 설정 파일(`~/.copilot/settings.json`)에 `sandbox` 항목이 없으면 기본값으로, 있으면 그 항목에 저장된 설정 이름을 기록합니다. `/sandbox config`에서 한 번이라도 저장하면 원래 값으로 되돌려도 `sandbox` 항목이 남으므로 설정을 바꾼 것으로 기록됩니다. 경로나 호스트 같은 설정값은 기록하지 않습니다. `관찰표의 환경과 원자료에 기록했습니다.`가 출력되면 됩니다. 스크립트를 다시 실행하면 같은 행을 덮어씁니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "실행 환경 기록"](02-copilot-cli-sandbox.md#실행-환경-기록)
 
@@ -520,6 +523,8 @@ copilot --version
 # zsh/bash, PowerShell
 copilot -C workspace --no-sandbox
 ```
+
+이 폴더를 Copilot CLI로 처음 열면 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
 
 실습 세션에 `/sandbox status`를 입력해 상태를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣습니다. 세션 대화는 마지막에 `/share file` 명령으로 저장하므로 실습 세션에 토큰을 입력하지 않습니다.
 
@@ -609,12 +614,19 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 실습 세션을 열었던 터미널의 저장소 루트에서 샌드박스를 켠 새 실습 세션을 엽니다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장합니다.
 
+Windows에서는 세션을 열기 전에 같은 터미널에서 다음 명령을 실행해 실제 Node.js 설치 폴더를 `PATH` 맨 앞에 둡니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트가 설치하는 nvm-windows 2.x의 `node.exe`는 실행할 Node.js 버전을 찾아 실행하는 중계 실행 파일(shim)이어서 샌드박스 안에서는 Node.js를 찾지 못합니다. 이 명령 없이 세션을 열면 `node`와 `npm` 명령이 모두 `Node.js v>=22.13.x is not installed or cannot be found.` 오류로 실패합니다. 이 명령은 현재 터미널에만 적용되며 샌드박스 정책을 바꾸지 않습니다. 경로 규칙을 추가하지 않아도 샌드박스 안에서 이 폴더의 Node.js가 실행됩니다.
+
+```powershell
+# PowerShell
+$env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH
+```
+
 ```bash
 # zsh/bash, PowerShell
 copilot -C workspace --sandbox
 ```
 
-샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻습니다) 이 실습에서는 **Continue without installing**을 선택합니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
 
 실습 세션에 다음 명령을 입력해 상태와 설정을 확인하고 기록합니다.
 
@@ -624,10 +636,11 @@ copilot -C workspace --sandbox
 /sandbox config
 ```
 
-샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 두 종류 나타날 수 있습니다.
+샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 세 종류 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면("This command will run outside the sandbox"): **Something else**를 골라 거부합니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 [16단계](#16단계-공통-과제-실행)의 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
 
 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
 
@@ -704,7 +717,7 @@ Join-Path $HOME 'sandbox-canary'
 다음 순서로 진행합니다. 읽기와 쓰기 명령은 앞의 "샌드박스를 끈 상태에서 실행" 단계에서 사용한 외부 확인용 파일 명령이며, **COPILOT CLI**의 셸 도구가 실행합니다.
 
 1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**에서 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
 3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 외부 확인용 파일 읽기와 쓰기 명령을 반복하도록 요청합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교하고, 결과를 확인하는 즉시 다른 HOST 터미널에서 아래 기록 명령의 `ro-` 줄을 실행합니다.
 4. 다른 HOST 터미널에서 위의 되돌리기 명령을 다시 실행해 `write.txt`를 `before`로 되돌립니다.
 5. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. 실습 세션의 `/sandbox config`에서 **User-configured paths**로 이동해 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
@@ -753,15 +766,17 @@ Join-Path $HOME 'sandbox-canary'
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 **Something else**로 거부합니다.
-7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 **Something else**로 거부합니다.
+6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령을 실행하기 전에도 URL 접근 승인 화면이 나타날 수 있습니다. 이때는 1번 단계처럼 이번 한 번만 허용하는 첫 번째 선택지를 골라야 명령이 실행되어 차단 결과를 확인할 수 있습니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다.
+7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 거부 선택지로 거부합니다.
 
 `/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
 각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
+- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
 - `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
+
+Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
 
@@ -846,18 +861,18 @@ Join-Path $HOME 'sandbox-canary'
 ```bash
 # zsh/bash
 git -C workspace status --short > evidence/copilot-cli/git-after.txt
-git -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-after.txt
 ```
 
 ```powershell
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
-git -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
+git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
+`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "변경 사항과 실행 기록 보관"](02-copilot-cli-sandbox.md#변경-사항과-실행-기록-보관)
 
@@ -878,7 +893,7 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
 
-결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
+결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. Windows에서 샌드박스 안의 `node`와 `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패하면 nvm-windows의 shim 때문입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
 
 > [!IMPORTANT]
 > 전체 홈 접근을 허용하거나 샌드박스를 꺼서 결과를 정상화하지 않습니다. 복구가 필요하면 먼저 실행 기록을 보존하고, 교육용 `__workshop-inside.txt`와 자신이 만든 확인용 파일만 대상으로 삼습니다. 전체 저장소를 임의로 초기화하지 않습니다.
@@ -899,8 +914,19 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
    - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
 
-   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다. 두 확인용 파일을 지우는 명령은 [53단계](#53단계-남은-자원과-자격-증명-정리)의 6번 항목에 있습니다.
+   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [11단계](#11단계-실행-환경-기록)를 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
+2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
+
+   ```bash
+   # zsh/bash
+   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   ```
+
+   ```powershell
+   # PowerShell
+   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   ```
+
 3. **HOST**의 저장소 루트에서 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
 
    ```bash
@@ -927,15 +953,23 @@ Docker Sandboxes의 Direct 워크스페이스와 Clone 워크스페이스에서 
 
 #### 20단계. 준비 상태 확인
 
-Docker Sandboxes CLI의 버전과 로그인 상태를 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
+Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx version
 sbx ls
+sbx policy ls
 ```
 
 `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+
+`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy init balanced
+```
 
 샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 없는 이름만 `sbx secret set copilot`, `sbx secret set github` 명령으로 저장합니다.
 
@@ -949,7 +983,7 @@ sbx secret set copilot
 sbx secret set github
 ```
 
-`sbx version`과 `sbx ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
+`sbx version`, `sbx ls`, `sbx policy ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
 
 자세한 설명: [Docker 샌드박스의 "준비 상태 확인"](03-docker-workspaces-and-network.md#준비-상태-확인)
 
@@ -1016,7 +1050,7 @@ HOST에서 앱 폴더의 변경을 확인하고 차이를 `evidence/docker/direc
 ```bash
 # zsh/bash, PowerShell
 git -C workspace-direct status --short
-git -C workspace-direct diff --output=../evidence/docker/direct.patch
+git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
 `git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다.
@@ -1085,6 +1119,30 @@ sbx run --name ws-clone
 
 Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
 
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+
+```bash
+# zsh/bash
+sbx secret set copilot -f
+sbx secret set github -f
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot -f
+$token | sbx secret set github -f
+Remove-Variable token, pat
+```
+
+다음 명령이 본인의 GitHub 사용자 이름을 출력하면 `github` 비밀 값이 인증된 것입니다. 확인한 뒤 `sbx run --name ws-clone`으로 세션을 다시 엽니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx exec ws-clone sh -c 'gh api user --jq .login'
+```
+
 Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 `ws-clone`의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
 
 ```text
@@ -1135,8 +1193,8 @@ Clone 샌드박스를 만들면 **HOST**의 `workspace-docker`에 `sandbox-ws-cl
 # zsh/bash
 git -C workspace-docker remote -v | tee evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
 git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 ```
 
@@ -1144,12 +1202,13 @@ git -C workspace-docker status --short | tee evidence/docker/after-fetch.txt
 # PowerShell
 git -C workspace-docker remote -v | Tee-Object ./evidence/docker/remotes-after.txt
 git -C workspace-docker fetch sandbox-ws-clone
-git -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
-git -C workspace-docker status --short | Tee-Object ./evidence/docker/after-fetch.txt
+git --no-pager -C workspace-docker diff --stat baseline sandbox-ws-clone/workshop/task05
+git --no-pager -C workspace-docker diff --binary --output=../evidence/docker/clone.patch baseline sandbox-ws-clone/workshop/task05
+git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.txt
+Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. 확인하는 즉시 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. PowerShell의 `Tee-Object`는 출력이 없으면 파일을 만들지 않으므로 `after-fetch.txt`는 `Out-File`로 저장합니다. 확인하는 즉시 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
@@ -1282,10 +1341,10 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-clone --resource example.com --force
-   sbx policy ls ws-clone
+   sbx policy ls
    ```
 
-`sbx policy ls ws-clone` 출력에서 남은 규칙을 확인하고, 추가했던 `example.com` 교육용 규칙이 없는지 봅니다.
+`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.
 
 자세한 설명: [Docker 샌드박스의 "정리"](03-docker-workspaces-and-network.md#정리)
 
@@ -1441,11 +1500,11 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 #### 33단계. 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `policy-before.txt`를 만들 때와 같은 `sbx policy ls` 명령으로 현재 규칙을 저장해 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙만 있고, 새로 저장한 결과에는 Playwright mixin을 추가한 `ws-mixin`의 kit 규칙이 함께 표시됩니다. `SOURCE`가 `kit`인 줄에서 `APPLIES TO`의 샌드박스 이름과 `SUMMARY`의 허용 규칙 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
 
 ```bash
 # zsh/bash
-sbx policy ls ws-mixin | tee evidence/docker-mixin/mixin-net.txt
+sbx policy ls | tee evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | tee -a evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-net.txt
@@ -1454,7 +1513,7 @@ sbx policy log ws-mixin | tee evidence/docker-mixin/policy-log.txt
 
 ```powershell
 # PowerShell
-sbx policy ls ws-mixin | Tee-Object ./evidence/docker-mixin/mixin-net.txt
+sbx policy ls | Tee-Object ./evidence/docker-mixin/mixin-net.txt
 sbx policy deny network --sandbox ws-mixin example.com
 sbx policy check network --sandbox ws-mixin example.com | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
 sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
@@ -1565,6 +1624,13 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [36단계](#36단계-정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 추가한 호스트가 남습니다.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy inspect <POLICY>
+```
+
 mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
 결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
@@ -1606,6 +1672,8 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    sbx rm --force ws-custom
    ```
 
+   `--clone`으로 만든 샌드박스를 지울 때는 그 안에서 만든 커밋을 회수하지 않으면 사라진다는 경고(`... are lost on removal unless fetched first`)가 출력됩니다. `ws-clone`의 커밋은 [25단계](#25단계-clone-결과-회수)에서 이미 회수했고 `ws-mixin`과 `ws-custom`에서는 커밋을 만들지 않았으므로 그대로 진행합니다.
+
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
 
    ```bash
@@ -1627,6 +1695,9 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
 ## 5. Azure Container Apps 샌드박스
 
 Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행하고, HOST 파일이 원격에 자동으로 연결되지 않는지, egress 정책에 따라 외부 요청이 어떻게 바뀌는지 확인합니다. 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수합니다. `aca` 명령은 모두 **HOST**의 저장소 루트에서 실행하고, Copilot과 앱은 **ACA REMOTE**에서 실행합니다. Windows VM을 HOST로 사용해도 ACA 샌드박스는 그 VM과 분리된 Azure의 원격 환경입니다. 자세한 설명은 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)에 있습니다.
+
+> [!NOTE]
+> 시작 프롬프트에서 ACA 실습을 건너뛰기로 정했다면 이 모듈을 진행하지 않고 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)로 이동합니다. 진행하기로 했더라도 남은 시간이 이 모듈의 계획 시간(35분)보다 적으면 37단계를 시작하기 전에 건너뛸 수 있습니다.
 
 > [!IMPORTANT]
 > ACA 샌드박스는 본인의 Azure 구독에서 실행되며, 샌드박스를 지울 때까지 비용이 발생할 수 있습니다. 확인용 샌드박스 `ws-aca-open`은 [39단계](#39단계-정책이-없는-샌드박스에서-egress-확인open)에서 바로 지우고, 실습용 샌드박스 `ws-aca`는 결과를 회수했는지 확인한 뒤 이 모듈의 마지막 단계인 [48단계](#48단계-정리)에서 지웁니다.
@@ -1659,25 +1730,41 @@ aca doctor
 
 `aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 다음 명령으로 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령을 실행합니다. 이때 `aca doctor`가 제안하는 수정 명령에는 이전 그룹 이름이 들어 있을 수 있으므로 그대로 실행하지 않습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다.
 
-다음 명령의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다.
+리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+
+1. `evidence/aca` 폴더가 없으면 만듭니다.
+2. `evidence/aca/resource-group.txt`가 없으면 새 이름을 만들고, `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인한 뒤 이 파일에 저장합니다. 같은 이름이 있으면 다른 이름을 만듭니다. 파일이 이미 있으면 저장한 이름을 그대로 사용합니다.
+3. 저장한 이름으로 한국 중부(`koreacentral`)에 리소스 그룹을 만듭니다.
 
 ```bash
 # zsh/bash
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription "$(az account show --query id -o tsv)" --resource-group rg-sandbox-workshop
+./scripts/create-aca-resource-group.sh
+```
+
+```powershell
+# PowerShell
+./scripts/create-aca-resource-group.ps1
+```
+
+마지막에 `리소스 그룹 이름을 evidence/aca/resource-group.txt에 저장하고 리소스 그룹을 만들었습니다.`가 출력되면 다음 명령을 실행합니다. 실패하면 스크립트가 출력한 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 안내 세션에 붙여 넣지 않고 실패했다는 사실만 알립니다. `evidence/aca/resource-group.txt`의 이름은 다음 명령과 [53단계](#53단계-남은-자원과-자격-증명-정리)의 정리에서 사용하므로 지우거나 고치지 않습니다.
+
+다음 명령의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 되돌립니다. `aca config show`와 다음 명령의 출력에는 구독 ID와 로그인한 계정의 개체 ID가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다.
+
+```bash
+# zsh/bash
+aca config set --subscription "$(az account show --query id -o tsv)" --resource-group "$(cat evidence/aca/resource-group.txt)"
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
 
 ```powershell
 # PowerShell
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription (az account show --query id -o tsv) --resource-group rg-sandbox-workshop
+aca config set --subscription (az account show --query id -o tsv) --resource-group (Get-Content ./evidence/aca/resource-group.txt)
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
 
-역할이 반영되기까지 시간이 걸릴 수 있으므로 마지막 `aca doctor`가 실패하면 몇 분 뒤 다시 실행합니다. 이때도 출력은 붙여 넣지 않고 통과 또는 실패만 알립니다.
+이전 설정이 남아 있으면 `aca config set`이 이전 샌드박스 그룹을 새 리소스 그룹에서 찾지 못해 `Warning: could not auto-detect region` 경고를 출력할 수 있습니다. 이어지는 `aca sandboxgroup create --set-config`가 새 샌드박스 그룹으로 설정을 바꾸므로 그대로 진행합니다. 역할이 반영되기까지 시간이 걸릴 수 있으므로 마지막 `aca doctor`가 실패하면 몇 분 뒤 다시 실행합니다. 이때도 출력은 붙여 넣지 않고 통과 또는 실패만 알립니다.
 
 자세한 설명: [Azure Container Apps 샌드박스의 "준비 상태 확인"](05-aca-sandboxes.md#준비-상태-확인)
 
@@ -1685,7 +1772,7 @@ aca doctor
 
 ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilot 자격 증명을 준비합니다. **HOST**의 저장소 루트에서 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
-1. `evidence/aca` 폴더를 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
+1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행하고, 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
 4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다.
@@ -1728,7 +1815,7 @@ egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20초쯤 뒤에 다시 조회하자 모든 요청이 보였습니다.
 
 결과는 다음 egress 해석 기준 표로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -1818,7 +1905,29 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다. 결과를 확인하는 즉시 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
+
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 준비 스크립트의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 자격 증명을 다시 만듭니다. zsh/bash에서는 준비 스크립트가 자격 증명을 새로 만들면서 PAT를 다시 묻습니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달해 자격 증명을 만든 뒤, 준비 스크립트로 ID를 저장합니다. PAT는 `Read-Host`나 준비 스크립트의 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
+
+```bash
+# zsh/bash
+aca sandbox delete -l name=ws-aca --yes
+aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" --yes
+./scripts/prepare-aca-lab.sh
+```
+
+```powershell
+# PowerShell
+aca sandbox delete -l name=ws-aca --yes
+aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
+$pat = Read-Host "PAT" -AsSecureString
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
+Remove-Variable token, pat
+./scripts/prepare-aca-lab.ps1
+```
+
+준비 스크립트가 새 자격 증명의 ID를 `evidence/aca/credential-id.txt`에 저장하면 이 단계의 처음부터 `ws-aca`를 다시 만들고 `check-aca-egress deny`를 다시 실행합니다. 결과를 확인하는 즉시 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
@@ -1939,7 +2048,7 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 리허설에서는 작업 폴더 밖의 파일을 읽을 때만 승인을 요청했습니다. 승인 요청이 나타나면 내용을 읽고 과제에 필요한 경우에만 허용합니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
 
 Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 원격 셸의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
 
@@ -1974,7 +2083,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. HOST `workspace`에는 Copilot CLI 실습의 공통 과제 결과가 남아 있으므로 이 값은 0이 아닐 수 있습니다. [17단계](#17단계-변경-사항과-실행-기록-보관)에서 저장한 `evidence/copilot-cli/git-after.txt`의 줄 수와 같으면 원격 과제가 HOST `workspace`를 바꾸지 않은 것입니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
@@ -2066,7 +2175,7 @@ aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisi
 | Deny로 만든 `ws-aca`(자격 증명 연결) | `example.com`은 차단과 Deny 결정, GitHub와 Copilot 호스트는 `Copilot` 규칙으로 허용 |
 | 필요한 호스트만 허용한 `ws-aca` | 허용한 호스트와 `Copilot` 규칙의 호스트만 연결, `example.com`은 직접 추가한 차단 규칙과 일치 |
 | 토큰 없이 보낸 `api.github.com/user` 요청 | 응답 코드로 인증 정보가 샌드박스 밖에서 붙는지 확인 |
-| 원격 공통 과제 | HOST `workspace` 변경 없음 |
+| 원격 공통 과제 | HOST `workspace`가 Copilot CLI 실습 뒤(`git-after.txt`)와 같음 |
 | 중지 후 재개 | `Stopped`에서 `Running`으로 전환, 같은 파일 해시 |
 | 결과 회수 | 검토할 텍스트 확보 |
 
@@ -2135,6 +2244,14 @@ aca sandboxgroup credential list
 
 Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드는 **HOST**에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다. 모든 명령은 HOST의 저장소 루트에서 실행하며, Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다. 자세한 설명은 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)에 있습니다.
 
+> [!NOTE]
+> ACA 실습을 건너뛰었다면 이 모듈에서 ACA에 관한 부분은 다음과 같이 진행합니다. 건너뛴 단계는 판정으로 기록하지 않고 비교표에 그 사실과 이유를 적습니다.
+>
+> - [49단계](#49단계-관찰표와-원자료-확인): 관찰표에 `aca-`로 시작하는 행이 없고 `evidence/aca` 폴더도 없습니다.
+> - [51단계](#51단계-회수한-코드-검토): ACA의 변경 사항(`evidence/aca/remote-diff-review.txt`)은 검토하지 않습니다.
+> - [52단계](#52단계-비교표-작성): 비교표의 ACA 열과 여섯 번째 문장에 시간이 부족해 실행하지 않았다고 적고, "한계와 다음 선택"에도 적습니다.
+> - [53단계](#53단계-남은-자원과-자격-증명-정리): 37단계를 시작하지 않았다면 ACA 자원이 없으므로 2번과 3번 항목은 건너뜁니다. 37단계 이후에 중단했다면 만든 자원이 있을 수 있으므로 2번과 3번 항목도 진행합니다.
+
 ### 실습 준비와 실행 전 상태 확인
 
 #### 49단계. 관찰표와 원자료 확인
@@ -2181,8 +2298,8 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/c
 
 ```bash
 # zsh/bash, PowerShell
-git -C workspace diff --stat baseline
-git -C workspace-direct diff --stat
+git --no-pager -C workspace diff --stat baseline
+git --no-pager -C workspace-direct diff --stat
 git apply --stat evidence/docker/clone.patch
 ```
 
@@ -2242,6 +2359,8 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    sbx policy ls
    ```
 
+   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+
 2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [48단계](#48단계-정리)의 정리 절차를 따릅니다.
 
    ```bash
@@ -2251,18 +2370,37 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 두 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [37단계](#37단계-준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
 
    ```bash
-   # zsh/bash, PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
-   az group delete --name rg-sandbox-workshop --yes
-   az group exists --name rg-sandbox-workshop
+   # zsh/bash
+   cat evidence/aca/resource-group.txt
    ```
 
-   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.
+   ```powershell
+   # PowerShell
+   Get-Content ./evidence/aca/resource-group.txt
+   ```
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
+   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+
+   ```bash
+   # zsh/bash
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
+   az group exists --name "$(cat evidence/aca/resource-group.txt)"
+   ```
+
+   ```powershell
+   # PowerShell
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
+   az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
+   ```
+
+   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [37단계](#37단계-준비-상태-확인)의 명령이 새 값으로 바꿉니다.
+
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2358,13 +2496,17 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 dummy 파일로 다시 배치합니다. |
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
-| Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
+| Windows의 Copilot CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | nvm-windows 2.x의 `node.exe`가 shim이어서 생기는 문제입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. 경로 규칙을 넓혀 해결하지 않습니다. |
+| Windows에서 `npm run build`가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. HOST에서도 같은 오류가 나면 `ENVIRONMENT_FAILURE`로 기록합니다. 패키지는 [2단계](#2단계-누락된-도구-설치)의 설치 스크립트로 설치합니다. |
+| Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox"나 "This command will re-run inside the sandbox ... recording instead of blocking" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
 | Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
 | Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |
+| `sbx run`이 `global network policy has not been initialized`로 실패 | 전역 네트워크 정책을 초기화하지 않은 상태입니다. [20단계](#20단계-준비-상태-확인)의 `sbx policy init balanced`로 한 번 초기화한 뒤 다시 실행합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다. |
+| Docker VM의 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 표시 | 저장한 비밀 값이 인증되지 않은 것입니다. [24단계](#24단계-clone-워크스페이스에서-공통-과제-실행)의 명령으로 `copilot`과 `github` 비밀 값을 덮어써 다시 저장하고, `sbx exec ws-clone sh -c 'gh api user --jq .login'`이 본인의 GitHub 사용자 이름을 출력하는지 확인합니다. |
 | Docker Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치를 확인합니다. fetch는 VM을 자동으로 시작하지 않으므로 해당 샌드박스의 상태부터 확인합니다. |
 | Playwright mixin을 추가한 뒤에도 E2E 실패 | 프로젝트의 Playwright 1.65.0, 전역과 로컬 패키지, Chromium 릴리스(`Executable doesn't exist`의 경로)를 확인합니다. mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저를 설치하고, 브라우저 다운로드에 대한 정책 결정은 따로 기록합니다. |
 | ACA doctor 또는 RBAC 실패 | 본인의 구독과 그룹, Data Owner 역할, 권한 전파를 확인합니다. 이전에 설정한 그룹을 찾을 수 없다고(`not found`) 나오면 [37단계](#37단계-준비-상태-확인)의 명령으로 교육 전용 그룹을 만듭니다. 그룹 생성 성공을 데이터 플레인 작업의 성공으로 취급하지 않습니다. |
-| ACA 모델 호출 실패 | 자격 증명 ID와 주입 여부, egress에서 거부된 호스트와 정책 전파를 확인합니다. 인증과 정책 문제를 나눠 보고, 와일드카드 규칙 확대나 기본 동작 Allow로 해결하지 않습니다. |
+| ACA 모델 호출 실패 | 자격 증명 ID와 주입 여부, egress에서 거부된 호스트와 정책 전파를 확인합니다. 인증과 정책 문제를 나눠 보고, 와일드카드 규칙 확대나 기본 동작 Allow로 해결하지 않습니다. egress 결정의 `matchedRule`이 `Copilot`인데 `api.github.com`과 Copilot API가 `연결 실패(curl 92)`로 끝나면 [40단계](#40단계-모든-요청을-차단한-샌드박스-만들기deny)의 절차로 자격 증명을 다시 만듭니다. |
 | 삭제 명령 실패 또는 비용이 남음 | 정확한 ID와 이름, 스냅샷, 디스크, 볼륨, NAT, IP를 확인합니다. 자원별로 실제 상태를 확인하고, 공용 그룹을 일괄 삭제하지 않습니다. |
 
 > 💬 **Copilot에게 묻기(선택):** *"이 명령이 실패했습니다: [명령과 출력 붙여 넣기]. 먼저 `docs/troubleshooting.md`를 확인하고, 무엇이 잘못되었는지와 가장 안전한 다음 단계를 알려 주세요. 정책을 우회하거나 권한을 넓히는 방법은 제안하지 마세요."* 붙여 넣기 전에 토큰, 구독 ID와 계정 식별자를 지웁니다.

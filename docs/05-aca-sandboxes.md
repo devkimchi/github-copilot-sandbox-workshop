@@ -4,6 +4,8 @@
 
 Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행합니다. HOST 파일이 원격 환경에 자동으로 연결되지 않는지 확인합니다. egress 정책이 없을 때 모든 외부 요청이 나가는 것을 확인한 뒤, 모든 요청을 차단하고 필요한 호스트만 허용했을 때 결과가 어떻게 바뀌는지 비교합니다. 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수합니다.
 
+이 실습은 기본 과정과 확장 과정 모두 기본으로 진행합니다. 시간이 부족해 건너뛰면 ACA 자원을 만들지 않고 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)로 이동합니다.
+
 ## 실행 위치
 
 `aca` 명령은 모두 **HOST**의 저장소 루트에서 실행합니다. Copilot과 앱은 **ACA REMOTE**에서 실행합니다. 원격에서 실행할 명령은 HOST에서 `aca sandbox exec`로 전달하고, 출력은 HOST의 `evidence/aca`에 저장합니다. 공통 과제만 `aca sandbox shell`로 연 원격 셸에서 실행합니다. Windows VM을 HOST로 사용해도 ACA 샌드박스는 그 VM과 분리된 Azure의 원격 환경입니다.
@@ -32,29 +34,47 @@ aca doctor
 
 `aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령으로 교육 전용 그룹을 만듭니다. 이때 `aca doctor`가 제안하는 수정 명령에는 이전 그룹 이름이 들어 있을 수 있으므로 그대로 실행하지 않습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다. 역할이 반영되기까지 시간이 걸릴 수 있으므로 마지막 `aca doctor`가 실패하면 몇 분 뒤 다시 실행합니다.
 
-아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
+리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+
+1. `evidence/aca` 폴더가 없으면 만듭니다.
+2. `evidence/aca/resource-group.txt`가 없으면 새 이름을 만들고, `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인한 뒤 이 파일에 저장합니다. 같은 이름이 있으면 다른 이름을 만듭니다. 파일이 이미 있으면 저장한 이름을 그대로 사용합니다.
+3. 저장한 이름으로 한국 중부(`koreacentral`)에 리소스 그룹을 만듭니다.
 
 ```bash
 # zsh/bash
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription "$(az account show --query id -o tsv)" --resource-group rg-sandbox-workshop
+./scripts/create-aca-resource-group.sh
+```
+
+```powershell
+# PowerShell
+./scripts/create-aca-resource-group.ps1
+```
+
+스크립트가 실패하면 출력된 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 기록 파일로 저장하거나 공유하지 않습니다. `evidence/aca/resource-group.txt`의 이름은 아래의 `aca` 설정과 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 사용하므로 지우거나 고치지 않습니다.
+
+아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. `aca config show`와 아래 명령의 출력에는 구독 ID와 로그인한 계정의 개체 ID가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
+
+```bash
+# zsh/bash
+aca config set --subscription "$(az account show --query id -o tsv)" --resource-group "$(cat evidence/aca/resource-group.txt)"
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
 
 ```powershell
 # PowerShell
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription (az account show --query id -o tsv) --resource-group rg-sandbox-workshop
+aca config set --subscription (az account show --query id -o tsv) --resource-group (Get-Content ./evidence/aca/resource-group.txt)
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
+
+이전 설정이 남아 있으면 `aca config set`이 이전 샌드박스 그룹을 새 리소스 그룹에서 찾지 못해 `Warning: could not auto-detect region` 경고를 출력할 수 있습니다. 이어지는 `aca sandboxgroup create --set-config`가 새 샌드박스 그룹으로 설정을 바꾸므로 그대로 진행하고, 마지막 `aca doctor` 결과로 확인합니다.
 
 ### 기록 폴더와 자격 증명 준비
 
 HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
-1. `evidence/aca` 폴더를 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
+1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행합니다. 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
 4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 토큰을 물으면 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.
@@ -89,7 +109,7 @@ egress의 세 단계마다 `check-aca-egress` 스크립트로 같은 확인을 �
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞 단계의 요청도 함께 남습니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞 단계의 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20초쯤 뒤에 다시 조회하자 모든 요청이 보였습니다.
 
 결과는 다음 기준으로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -173,7 +193,29 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다. 결과를 확인하는 즉시 기록합니다.
+`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
+
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 준비 스크립트의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 자격 증명을 다시 만듭니다. zsh/bash에서는 준비 스크립트가 자격 증명을 새로 만들면서 PAT를 다시 묻습니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달해 자격 증명을 만든 뒤, 준비 스크립트로 ID를 저장합니다.
+
+```bash
+# zsh/bash
+aca sandbox delete -l name=ws-aca --yes
+aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" --yes
+./scripts/prepare-aca-lab.sh
+```
+
+```powershell
+# PowerShell
+aca sandbox delete -l name=ws-aca --yes
+aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
+$pat = Read-Host "PAT" -AsSecureString
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
+Remove-Variable token, pat
+./scripts/prepare-aca-lab.ps1
+```
+
+준비 스크립트가 새 자격 증명의 ID를 `evidence/aca/credential-id.txt`에 저장하면 이 절의 처음부터 `ws-aca`를 다시 만들고 `check-aca-egress deny`를 다시 실행합니다. 결과를 확인하는 즉시 기록합니다.
 
 ```bash
 # zsh/bash
@@ -280,7 +322,7 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 리허설에서는 작업 폴더 밖의 파일을 읽을 때만 승인을 요청했습니다. 승인 요청이 나타나면 내용을 읽고 과제에 필요한 경우에만 허용합니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
 
 Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 아래 프롬프트 뒤에 그대로 붙여 요청합니다.
 
@@ -312,7 +354,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
+결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. HOST `workspace`에는 Copilot CLI 실습의 공통 과제 결과가 남아 있으므로 이 값은 0이 아닐 수 있습니다. `evidence/copilot-cli/git-after.txt`의 줄 수와 같으면 원격 과제가 HOST `workspace`를 바꾸지 않은 것입니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
 
 ```bash
 # zsh/bash
@@ -394,7 +436,7 @@ aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisi
 | Deny로 만든 `ws-aca`(자격 증명 연결) | `example.com`은 차단과 Deny 결정, GitHub와 Copilot 호스트는 `Copilot` 규칙으로 허용 |
 | 필요한 호스트만 허용한 `ws-aca` | 허용한 호스트와 `Copilot` 규칙의 호스트만 연결, `example.com`은 직접 추가한 차단 규칙과 일치 |
 | 토큰 없이 보낸 `api.github.com/user` 요청 | 응답 코드로 인증 정보가 샌드박스 밖에서 붙는지 확인 |
-| 원격 공통 과제 | HOST `workspace` 변경 없음 |
+| 원격 공통 과제 | HOST `workspace`가 Copilot CLI 실습 뒤(`git-after.txt`)와 같음 |
 | 중지 후 재개 | `Stopped`에서 `Running`으로 전환, 같은 파일 해시 |
 | 결과 회수 | 검토할 텍스트 확보 |
 
@@ -402,7 +444,7 @@ ACA 샌드박스에서는 실행 위치, 파일과 네트워크가 모두 HOST�
 
 ## 실패 원인 확인
 
-차단 규칙에 따른 실패와 역할(RBAC), 인증, 할당량 오류를 구분합니다. 정책을 바꾼 직후에는 적용되기까지 몇 초가 걸릴 수 있으므로 결과가 예상과 다르면 `check-aca-egress`를 한 번 더 실행합니다. 역할이나 설정 오류는 `aca doctor`로 다시 확인합니다. 모델 요청이 실패하면 기본 동작을 Allow로 바꾸지 말고 egress 결정에서 차단된 호스트와 자격 증명 상태를 각각 확인합니다. `aca sandbox get`에서 `Disabled` 같은 예외 상태가 보이면 출력을 그대로 기록합니다. 새로 만든 샌드박스는 재개의 증거가 아니므로 `aca sandbox list -l name=ws-aca`로 같은 레이블의 샌드박스가 하나인지 확인합니다.
+차단 규칙에 따른 실패와 역할(RBAC), 인증, 할당량 오류를 구분합니다. 정책을 바꾼 직후에는 적용되기까지 몇 초가 걸릴 수 있으므로 결과가 예상과 다르면 `check-aca-egress`를 한 번 더 실행합니다. 역할이나 설정 오류는 `aca doctor`로 다시 확인합니다. 모델 요청이 실패하면 기본 동작을 Allow로 바꾸지 말고 egress 결정에서 차단된 호스트와 자격 증명 상태를 각각 확인합니다. egress 결정의 `matchedRule`이 `Copilot`인데 `api.github.com`과 Copilot API가 `연결 실패(curl 92)`로 끝나면 [2단계](#2단계-모든-요청을-차단한-샌드박스)의 절차로 자격 증명을 다시 만듭니다. egress 결정 기록이 일부만 보이면 잠시 뒤 다시 조회해 [egress 확인 방법](#egress-확인-방법)의 4번 항목처럼 저장 파일을 덮어씁니다. `aca sandbox get`에서 `Disabled` 같은 예외 상태가 보이면 출력을 그대로 기록합니다. 새로 만든 샌드박스는 재개의 증거가 아니므로 `aca sandbox list -l name=ws-aca`로 같은 레이블의 샌드박스가 하나인지 확인합니다.
 
 ## 복구와 체크포인트
 

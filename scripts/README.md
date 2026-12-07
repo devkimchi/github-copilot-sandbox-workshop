@@ -6,8 +6,8 @@
 
 | 스크립트 | 동작 |
 | --- | --- |
-| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS와 Windows PowerShell 7, Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 `bubblewrap`, `slirp4netns`, KVM 접근도 확인합니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
-| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하며, Linux에서는 로컬 샌드박스 패키지를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
+| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS와 Windows PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 `bubblewrap`, `slirp4netns`, KVM 접근도 확인합니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
+| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
 
 ```powershell
 # Windows, PowerShell 7
@@ -140,7 +140,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-environment.sh
 ```
 
-스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어씁니다. 설치하지 않은 도구는 "설치 안 됨"으로 기록합니다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어 기본값인지, 어떤 설정을 바꿨는지 기록합니다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남깁니다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받습니다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록합니다.
+스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어씁니다. 설치하지 않은 도구는 "설치 안 됨"으로 기록합니다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어, 항목이 없으면 기본값으로, 있으면 항목에 저장된 설정 이름을 기록합니다. 원래 값으로 되돌려도 항목이 남아 있으면 설정을 바꾼 것으로 기록합니다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남깁니다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받습니다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록합니다.
 
 실습을 정리한 뒤에는 `record-cleanup` 스크립트로 `복구와 정리` 표의 대상 행을 덮어씁니다.
 
@@ -175,6 +175,18 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/prepare-mixin-lab.sh
 ./scripts/prepare-aca-lab.sh
 ```
+
+ACA 실습의 [준비 상태 확인](../docs/05-aca-sandboxes.md#준비-상태-확인)에서 교육 전용 리소스 그룹을 만들 때는 `create-aca-resource-group` 스크립트를 실행합니다. 이 스크립트는 `prepare-aca-lab`보다 먼저 실행하며, `evidence/observation.md`가 없어도 실행됩니다.
+
+```powershell
+./scripts/create-aca-resource-group.ps1
+```
+
+```bash
+./scripts/create-aca-resource-group.sh
+```
+
+스크립트는 `evidence/aca` 폴더가 없으면 만들고, `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙여 리소스 그룹 이름을 만듭니다(예: `rg-sandbox-workshop-042517`). 숫자는 Bash에서 `/dev/urandom`, PowerShell에서 `Get-Random`으로 만듭니다. `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인하고, 있으면 최대 10번까지 다른 이름을 만듭니다. 이름을 `evidence/aca/resource-group.txt`에 저장한 뒤 `az group create`로 한국 중부(`koreacentral`)에 리소스 그룹을 만들며, 구독 ID가 든 `az group create` 결과는 출력하지 않습니다. 파일이 이미 있으면 새 이름을 만들지 않고 저장한 이름을 다시 사용하므로, 리소스 그룹을 만들지 못해 다시 실행해도 같은 이름을 씁니다. 파일에 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나만 있지 않거나, `az group exists`로 이름을 확인하지 못했거나, 10번 모두 이름이 겹치면 실패합니다. 이후 `aca config set --resource-group`과 정리 명령은 이 파일에서 이름을 읽습니다.
 
 ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복합니다. 인자는 `open`(자격 증명과 egress 정책 없이 만든 `ws-aca-open`), `deny`(Deny 정책으로 만든 `ws-aca`), `allow`(필요한 호스트만 허용한 `ws-aca`) 중 하나입니다.
 
