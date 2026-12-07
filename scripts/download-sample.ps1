@@ -28,7 +28,15 @@ try {
     $staging = Join-Path $temp 'app'
     New-Item -ItemType Directory -Path $staging | Out-Null
     & curl.exe -fsSL --output $archive "https://github.com/github-samples/tailspin-toys/archive/$sha.tar.gz"
-    if ($LASTEXITCODE -ne 0) { throw '고정 스냅샷 다운로드 실패' }
+    if ($LASTEXITCODE -ne 0) {
+        # 아카이브 다운로드가 막힌 곳에서는 같은 커밋을 git clone으로 가져온다.
+        Write-Warning '아카이브를 내려받지 못해 git clone으로 다시 시도합니다.'
+        $source = Join-Path $temp 'source'
+        & git clone --quiet https://github.com/github-samples/tailspin-toys.git $source
+        if ($LASTEXITCODE -ne 0) { throw '고정 스냅샷 다운로드 실패' }
+        & git -C $source archive --format=tar.gz --prefix="tailspin-toys-$sha/" --output=$archive $sha
+        if ($LASTEXITCODE -ne 0) { throw '고정 스냅샷 다운로드 실패' }
+    }
     $members = $paths | ForEach-Object { "tailspin-toys-$sha/$_" }
     & tar.exe -xzf $archive -C $staging --strip-components=1 @members
     if ($LASTEXITCODE -ne 0) { throw '앱 파일 추출 실패' }

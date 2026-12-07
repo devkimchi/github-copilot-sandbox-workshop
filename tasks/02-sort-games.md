@@ -4,7 +4,7 @@
 
 고정 SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-강사가 대안 과제를 선택한 경우 세 환경 모두 이 원문을 사용한다. 검색 과제로 바꾸지 않는다. 아래 원문 구간을 그대로 프롬프트에 붙인다. 원격 push와 이슈/PR 생성은 하지 않는다. 구현 결과는 **미검증**이다.
+강사가 대안 과제를 선택한 경우 세 환경 모두 이 원문을 사용합니다. 검색 과제로 바꾸지 않습니다. 아래 원문 구간을 그대로 프롬프트에 붙입니다. 원격 push와 이슈/PR 생성은 하지 않습니다. 구현이 맞는지는 각 실습에서 실행한 테스트 결과로 판단합니다.
 
 <!-- BEGIN ORIGINAL -->
 # Allow users to sort the game list
@@ -22,7 +22,7 @@ Different players browse in different ways — some want the highest-rated title
 
 ## 원본 라이선스 고지
 
-원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지한다.
+원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지합니다.
 
 ```text
 MIT License

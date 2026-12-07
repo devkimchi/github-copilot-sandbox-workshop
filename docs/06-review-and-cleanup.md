@@ -1,71 +1,167 @@
-# 결과 검토와 정리
+# 실습 결과 비교와 자원 정리
 
-## 1. 목표와 시간
+## 목표
 
-10분. 원자료를 근거로 비교표를 완성하고 자신이 만든 자원만 정리한다. **아래 명령과 기대 결과는 미검증**이다. [출처](sources.md), [개요](../README.md).
+Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드를 HOST에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다.
 
-## 2. 실행 위치
+## 실행 위치
 
-비교표와 host 코드 검토는 **HOST**, 최종 원격 파일 확인은 **ACA REMOTE/DOCKER VM**, 제어 명령은 HOST다.
+모든 명령은 **HOST**의 저장소 루트에서 실행합니다. Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다.
 
-## 3. 사전 조건과 현재 상태
+셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
 
-삭제하기 전에 Clone commit과 ACA 결과를 회수한다. `evidence/observation.md`, `evidence/comparison.md`를 참가자가 직접 작성한다. 앱 내부의 `evidence/summary.md`는 과제 산출물이며 정책 증거가 아니다.
+## 실습 준비와 실행 전 상태 확인
 
-## 4. 검토 명령과 요약 프롬프트
+### 관찰표와 원자료 확인
 
-HOST에서 회수한 diff, 새 파일, package/build script, CI, IDE task와 agent 설정을 검토한다. 샌드박스에서 나온 코드도 HOST에서 실행하면 HOST 권한으로 작동할 수 있다. 바로 `npm install`이나 build를 실행하지 않는다.
+`evidence/observation.md`를 열어 각 실습의 단계가 기록되었는지 확인합니다. 실행하지 못한 단계는 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 원자료 파일 목록은 다음 명령으로 확인합니다.
 
-```powershell
-# HOST, <WORKSHOP_DIR>
-git -C .\workspace status --short | Out-File .\evidence\review-status.txt
-git -C .\workspace diff baseline --stat | Out-File .\evidence\review-stat.txt
-Get-ChildItem .\evidence -Recurse -File
+```bash
+# zsh/bash
+find evidence -type f | sort
 ```
 
-`.git/hooks`, ignored 파일과 전역 설정 등 `git diff`만으로 보이지 않는 상태도 검토한다. Direct 공유 경로 위험과 commit으로 회수한 코드 위험은 다르며 **fetch가 상대 `.git/hooks`까지 복사한다고 설명하지 않는다**.
+```powershell
+# PowerShell
+Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
+```
 
-Copilot을 활용한다면 사람이 골라서 비밀을 제거한 원자료만 제공한다.
+Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evidence/aca`에 회수되어 있어야 합니다. 회수하지 않은 샌드박스가 남아 있으면 지우기 전에 해당 실습의 결과 회수 절차를 먼저 진행합니다.
+
+### 비교표 준비
+
+비교표 양식을 `evidence/comparison.md`로 복사합니다. 이미 있으면 기존 내용을 그대로 둡니다.
+
+```bash
+# zsh/bash
+[ -e evidence/comparison.md ] || cp evidence-template/comparison.md evidence/comparison.md
+```
+
+```powershell
+# PowerShell
+if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/comparison.md ./evidence/comparison.md }
+```
+
+## 회수한 코드 검토
+
+샌드박스에서 만든 코드도 HOST에서 실행하면 HOST 사용자 권한으로 동작합니다. 회수한 변경을 HOST에서 실행하거나 `npm install`, 빌드를 하기 전에 변경 범위를 확인합니다.
+
+```bash
+# zsh/bash, PowerShell
+git -C workspace diff --stat baseline
+git -C workspace-direct diff --stat
+git apply --stat evidence/docker/clone.patch
+```
+
+각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+
+- 새로 만든 파일과 변경된 파일
+- `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
+- `.git/hooks`, 무시된 파일처럼 `git diff`에 나타나지 않는 상태
+
+Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
+
+## 비교표 작성
+
+`evidence/comparison.md`는 참가자가 직접 작성합니다. 각 칸에는 관찰표의 단계 이름이나 원자료 파일을 근거로 적습니다. 정책 차단, OS 미지원과 일반 오류를 구분하고, 실행하지 못한 항목은 그 사실을 그대로 적습니다.
+
+특히 다음 여섯 문장을 원자료와 연결해 설명합니다.
+
+1. 승인은 되었지만 접근 제한으로 작업이 차단되었습니다.
+2. 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다.
+3. Docker Direct는 HOST 파일을 바꿉니다.
+4. Docker Clone의 결과는 명시적으로 회수합니다.
+5. mixin은 도구와 요구 권한을 함께 추가합니다.
+6. ACA의 원격 격리와 상태 보존은 별도 기능입니다.
+
+안전성 순위는 매기지 않습니다. 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다.
+
+Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료만 골라 제공합니다. 판정과 비교표의 최종 작성은 참가자가 합니다.
 
 ```text
 제공한 실제 명령 출력과 관찰표만 요약한다. 각 결론에 근거 파일을 연결하고
 미실행, 기록 누락과 모순은 그대로 표시한다. 차단 원인을 추측하거나 빈 표를
-성공으로 채우지 않는다. 판정과 비교표의 최종 작성은 참가자가 한다.
-GitHub 이슈나 PR은 만들지 않는다.
+성공으로 채우지 않는다. GitHub 이슈나 PR은 만들지 않는다.
 ```
 
-## 5. 관찰 항목
+## 실패 원인 확인
 
-"승인은 되었지만 막혔다", "ON에서도 읽을 수 있다", "Direct 즉시 반영", "Clone 회수", "mixin 요구 권한", "ACA 원격 격리와 상태 보존"의 여섯 문장을 원자료와 연결한다. 정책 강제, OS 지원, 일반 오류를 혼동하지 않는다.
+원자료가 부족하면 확보한 기록으로 설명할 수 있는 범위까지만 씁니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다. 정리 명령이 실패하면 정리했다고 쓰지 않고 실제 오류와 남은 자원을 기록합니다.
 
-## 6. 기대와 실제 결과
+## 정리
 
-| 확인 | 기대 결과(미검증) | 실제/근거 |
-| --- | --- | --- |
-| 수기 비교표 | 실행 위치와 근거 파일 연결 | 참가자 작성 |
-| 과제 산출물 검토 | 변경/새 파일과 실행 코드 확인 | 참가자 작성 |
-| cleanup | 정확한 자원 삭제와 잔존 상태 확인 | 참가자 작성 |
-| 비용/권한 | 남은 저장소/네트워크와 PAT 확인 | 참가자 작성 |
+각 실습의 정리 절차를 마쳤는지 확인하고, 남은 자원과 자격 증명을 정리합니다. 다른 작업의 자원이나 자격 증명은 지우지 않습니다.
 
-자신의 작업에 맞는 접근 범위를 선택하고 허용한 자원의 비용/위험을 설명한다. 안전성 순위는 매기지 않는다.
+1. Docker 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `ws-`로 시작하는 샌드박스나 `example.com` 교육용 규칙이 남아 있으면 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)의 정리 절차를 따릅니다. `sbx policy reset`은 사용하지 않습니다.
 
-## 7. 실패가 정상인 경우
+   ```bash
+   # zsh/bash, PowerShell
+   sbx ls
+   sbx policy ls
+   ```
 
-미실행과 기록 누락은 실패를 감추지 않고 명시한다. 원자료가 부족하면 차단 성공이나 memory 복원을 주장하지 않는다. 삭제가 실패하면 종료했다고 쓰지 말고 정확한 오류와 남은 자원을 기록한다.
+2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)의 정리 절차를 따릅니다.
 
-## 8. 복구와 checkpoint
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandbox list -l name=ws-aca
+   aca sandbox list -l name=ws-aca-open
+   aca sandboxgroup credential list
+   ```
 
-원자료가 부족하면 이미 확보한 로그로 설명할 수 있는 범위까지만 쓴다. checkpoint 사용은 별도 표시한다. 앱 복구는 [체크포인트 운영](../checkpoints/README.md)을 따르며 관찰표를 checkpoint 결과로 채우지 않는다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 두 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
 
-## 9. 정리 체크리스트
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name rg-sandbox-workshop --yes
+   az group exists --name rg-sandbox-workshop
+   ```
 
-1. Docker Clone은 **실행 중일 때** fetch하고 diff를 검토한다. `sbx stop` 후에는 remote가 자동으로 시작되지 않는다.
-2. 자신이 만든 이름만 `sbx rm ws-direct`, `sbx rm ws-clone`, `sbx rm ws-mixin`으로 제거한다. 확장 참가자는 실제 custom 이름도 제거한다. 이미 삭제한 이름은 다시 지우지 않는다.
-3. 교육용 `example.com` rule과 Copilot grant/deny를 시작 전 상태로 되돌린다. `sbx policy reset`은 쓰지 않는다.
-4. ACA는 기록한 정확한 ID로 `aca sandbox delete --id <SANDBOX_ID> --yes`를 실행하고 `aca sandbox list -o json`으로 부재를 확인한다.
-5. 본인 group의 snapshot, disk image, volume과 임시 역할을 확인한다. group 삭제는 **본인 전용이며 다른 자원이 없음**을 사람이 확인했을 때만 별도 수행한다.
-6. 교육용 PAT를 회수하고 Docker/ACA에 저장한 본인 credential도 정리한다. 다른 작업의 credential을 일괄 삭제하지 않는다.
-7. 선택 Windows VM은 결과를 물리 PC로 먼저 회수하고 배포했던 PC에서 정확한 VM 전용 환경에 `azd down --environment <VM_ENV_NAME>`을 실행한다. ACA cleanup과 별개다. 자동 종료는 삭제가 아니다.
-8. canary는 자신이 만든 `read.txt`, `write.txt`만 지운다. workspace/evidence 보존 여부는 본인이 결정한다. 전체 워크숍 폴더와 홈을 재귀 삭제하는 명령을 사용하지 않는다.
+   ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.
 
-삭제 후 디스크, NAT Gateway와 공인 IP 등 비용 자원이 남지 않았는지 Azure portal에서 확인한다. 정리 명령의 종료 코드만으로 비용이 0이라고 판단하지 않는다.
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx secret rm copilot
+   sbx secret rm github
+   ```
+
+5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
+
+6. Copilot CLI 실습의 정리에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
+
+   ```bash
+   # zsh/bash
+   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   ```
+
+   ```powershell
+   # PowerShell
+   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   ```
+
+7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.
+
+   ```bash
+   # zsh/bash, PowerShell
+   cd windows-vm
+   azd env list
+   azd down
+   cd ..
+   ```
+
+   삭제 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 네 번째 인자에는 Azure portal에서 확인한 결과를 적습니다.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ```
+
+8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인합니다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않습니다.

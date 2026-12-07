@@ -10,7 +10,7 @@
 .
 ├── .github/            # 저장소 설정과 구문 검사 워크플로
 ├── checkpoints/        # 복구 자료
-├── docs/               # 실습 문서와 강사용 가이드
+├── docs/               # 참가자 가이드, 실습 문서와 강사용 가이드
 ├── evidence-template/  # 관찰 기록 양식
 ├── mixins/             # 확장 실습
 ├── scripts/            # 앱 추출 스크립트
@@ -21,9 +21,12 @@
 ## 작업 원칙
 
 - 문서는 한국어로 작성하고 명령, 경로, 제품 이름은 정확히 유지한다.
+- 문서의 디렉터리 구분자는 PowerShell(pwsh)과 zsh/bash 예시 모두 `/`로 통일한다.
 - 한국어 문서 작성과 수정에는 `/korean-technical-writing` 스킬을 사용한다. 스킬을 사용할 수 없으면 기존 문서의 표현과 형식을 따른다.
+- 참가자가 읽는 한국어 문서(`README.md`, `docs/`, `scripts/README.md`, `checkpoints/README.md`, `evidence-template/`, `mixins/README.md`, `tasks/`의 안내문, `windows-vm/README.md`)는 '합니다'체로 쓴다. 코드, 명령, Copilot에 붙여 넣는 프롬프트 블록과 원문 인용은 바꾸지 않는다.
+- `docs/guide.md`는 `docs/00-setup.md`~`docs/06-review-and-cleanup.md`의 명령을 그대로 담는다. 실습 문서의 명령이나 절차를 바꾸면 `docs/guide.md`의 같은 단계도 함께 고친다.
 - 요청한 범위에서 작업하고 기존 실습 흐름과 참가자 기록을 보존한다.
-- 검증하지 않은 명령과 기대 결과는 미검증으로 표시한다. 실제 실행 결과나 성공 여부를 추측하지 않는다.
+- 실습 문서에 작성 중이거나 확인하지 않았다는 표시를 남기지 않는다. 리허설로 확인하지 않은 값은 실습 문서에 확정된 것처럼 쓰지 않고 `docs/instructor-guide.md`의 리허설 항목에 기록한다. 실제 실행 결과나 성공 여부를 추측하지 않는다.
 - 고정된 출처와 제3자 라이선스 고지를 유지한다.
 
 ## 검증
@@ -44,9 +47,7 @@
   git ls-files -- '*.ps1' | ForEach-Object {
     $tokens = $null
     $errors = $null
-    [System.Management.Automation.Language.Parser]::ParseFile(
-      (Join-Path $PWD $_), [ref]$tokens, [ref]$errors
-    ) | Out-Null
+    [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $_), [ref]$tokens, [ref]$errors) | Out-Null
     if ($errors) { throw ($errors | Out-String) }
   }
   ```
@@ -66,7 +67,7 @@
 
 - 워크숍 자료를 개발할 때는 논리적으로 독립된 변경마다 원자적(atomic) 커밋을 만들고 Conventional Commits 형식을 따른다.
 - 개발 변경 사항은 원격 작업 브랜치에 푸시하는 것을 기본으로 한다. 사용자가 푸시를 금지하거나 다른 제한을 지정한 경우에는 그 지시를 따른다.
-- 풀 리퀘스트를 만들기 전에 최신 기준 브랜치를 반영하고 변경 내용, 검증 결과, 미검증 사항을 기록한다.
+- 풀 리퀘스트를 만들기 전에 최신 기준 브랜치를 반영하고 변경 내용, 검증 결과, 검증하지 못한 사항을 기록한다.
 - 참가자 실습에서는 원격 푸시와 풀 리퀘스트를 수행하지 않는다. 공개 배포와 기본 브랜치 반영은 별도 승인을 받는다.
 
 ## 배포 준비

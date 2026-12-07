@@ -22,7 +22,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 
 ```text
 .
-├── docs/               # 순서대로 읽는 실습 문서
+├── docs/               # 참가자 가이드와 순서대로 읽는 실습 문서
 ├── tasks/              # 고정 SHA 기준의 과제 원문
 ├── scripts/            # Tailspin 앱 추출 스크립트
 ├── checkpoints/        # 복구 스크립트와 단계별 패치
@@ -36,18 +36,19 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 - `workspace*/`: 과제를 수행하는 앱의 독립 Git 저장소입니다.
 - `evidence/`: 참가자가 확인 명령의 출력과 관찰표를 저장하는 폴더입니다.
 
-앱 안의 `workspace/evidence/summary.md`는 Copilot이 작성하는 과제 산출물입니다. `evidence/` 관찰 기록은 참가자가 직접 작성합니다.
+앱 안의 `workspace/evidence/summary.md`는 Copilot이 작성하는 과제 산출물입니다. `evidence/` 관찰표는 참가자가 정한 판정을 인자로 받아 기록 스크립트가 채우고, 비교표는 참가자가 직접 작성합니다.
 
 ## 시작하기 전에
 
-설치와 계정 준비는 실습 시간에 포함되지 않습니다. 워크숍 전에 [사전 준비](docs/00-prerequisites.md)를 마칩니다.
+설치와 계정 준비는 실습 시간에 포함되지 않습니다. 워크숍 전에 [사전 준비](docs/00-setup.md)를 마칩니다.
 
 - 개인 PC와 개인 GitHub 계정
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
 - 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
+- 단계별 안내를 받을 GitHub Copilot 앱(조직 정책으로 쓸 수 없으면 VS Code의 에이전트 모드)
 
-로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](docs/00-windows-vm.md)을 사용할 수 있습니다. 이 VM은 샌드박스 실습 환경을 준비하는 데 사용합니다.
+로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](windows-vm/README.md)을 사용할 수 있습니다. 이 VM은 샌드박스 실습 환경을 준비하는 데 사용합니다.
 
 ## 개인 실습 저장소 만들기
 
@@ -55,7 +56,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 
 1. 이 저장소에서 **Use this template > Create a new repository**를 선택합니다.
 2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다.
-3. 만든 저장소를 클론합니다. 클론한 폴더의 루트를 실습 문서의 `<WORKSHOP_DIR>`로 사용합니다.
+3. 만든 저장소를 클론합니다. 클론한 폴더가 저장소 루트이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다.
 
 GitHub CLI를 사용한다면 다음 명령의 플레이스홀더를 바꿔 실행합니다.
 
@@ -75,17 +76,19 @@ Set-Location "<실습저장소>"
 
 ## 실습 진행
 
+[참가자 가이드](docs/guide.md)에서 시작합니다. 가이드의 시작 프롬프트를 GitHub Copilot 앱에 붙여 넣으면 Copilot이 아래 실습 문서를 한 단계씩 안내합니다. 실행할 명령은 모두 가이드에 있습니다.
+
 기본 과정은 150분, 확장 과정은 180분입니다. 확장 과정에서 늘어난 30분은 mixin을 직접 만드는 데 씁니다.
 
 | 순서 | 실습 문서 | 기본 | 확장 |
 | --- | --- | ---: | ---: |
-| 1 | [승인과 접근 범위](docs/01-approval-and-boundaries.md) | 10분 | 10분 |
-| 2 | [Lab 0/1: baseline과 Copilot OFF/ON](docs/02-copilot-local-sandbox.md) | 40분 | 40분 |
-| 3 | [Lab 2: Docker Direct/Clone와 네트워크](docs/03-docker-workspaces-and-network.md) | 30분 | 30분 |
-| 4 | [Lab 2B: published mixin과 직접 만들기](docs/04-docker-mixins.md) | 20분 | 50분 |
+| 1 | [실습 공통 기준](docs/01-workshop-guidelines.md) | 10분 | 10분 |
+| 2 | [Copilot CLI 샌드박스](docs/02-copilot-cli-sandbox.md) | 40분 | 40분 |
+| 3 | [Docker 샌드박스](docs/03-docker-workspaces-and-network.md) | 30분 | 30분 |
+| 4 | [Docker 샌드박스 확장 기능 - Mixins](docs/04-docker-mixins.md) | 20분 | 50분 |
 | - | 휴식 | 5분 | 5분 |
-| 5 | [Lab 3: ACA 원격 격리와 상태](docs/05-aca-sandboxes.md) | 35분 | 35분 |
-| 6 | [비교와 정리](docs/06-review-and-cleanup.md) | 10분 | 10분 |
+| 5 | [Azure Container Apps 샌드박스](docs/05-aca-sandboxes.md) | 35분 | 35분 |
+| 6 | [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md) | 10분 | 10분 |
 | | **합계** | **150분** | **180분** |
 
 모든 단계는 같은 과제로 진행합니다.
@@ -99,7 +102,7 @@ Set-Location "<실습저장소>"
 
 ### 관찰 기록
 
-[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 표는 직접 작성합니다. Copilot은 마지막 비교 단계에서 원자료 요약만 돕습니다.
+[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 관찰표는 [기록 스크립트](scripts/README.md)로 채우고 비교표는 직접 작성합니다. 안내 세션의 Copilot은 단계를 안내하고 출력과 판정 기준을 대조해 근거를 설명합니다. 관찰표의 판정과 비교표 작성은 참가자가 합니다.
 
 ### 안전 수칙
 
@@ -113,7 +116,7 @@ Set-Location "<실습저장소>"
 
 ### 비용과 정리
 
-Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [비교와 정리](docs/06-review-and-cleanup.md)의 체크리스트를 따릅니다.
+Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md)의 정리 절차를 따릅니다.
 
 - 결과를 먼저 회수한 뒤, 자신이 만든 Docker 샌드박스와 ACA 샌드박스를 정확한 이름이나 ID로 삭제합니다.
 - compute를 중지해도 저장소와 네트워크 비용이 남을 수 있습니다. 삭제 후 Azure portal에서 남은 자원을 확인합니다.
@@ -140,9 +143,3 @@ azd down --environment "<VM_ENV_NAME>"
 
 - Tailspin Toys 과제 원문: 각 과제 파일의 MIT 고지
 - mixin: [mixins/LICENSE-APACHE-2.0](mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](mixins/NOTICE)
-- Windows VM 템플릿: [windows-vm/LICENSE-UPSTREAM](windows-vm/LICENSE-UPSTREAM)
-
-<!-- HUMANIZE-SUMMARY -->
-원문 글자 수: 4,749 | 윤문본 글자 수: 4,749 | 변경률: 0.0% | 탐지: S1 0건, S2 0건 | 자체검증: 6/6 | 등급: B
-변경 하이라이트: 룰북에 매핑되는 AI 티 패턴을 찾지 못해 본문을 수정하지 않았습니다.
-<!-- /HUMANIZE-SUMMARY -->

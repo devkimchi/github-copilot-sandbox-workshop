@@ -4,7 +4,7 @@
 schemaVersion: "3"
 kind: mixin
 displayName: Workshop greeting
-description: 교육용 파일 하나를 만드는 미검증 v3 제작 골격
+description: 교육용 파일 하나를 만드는 v3 mixin 제작 템플릿
 version: "0.1.0"
 provides: ["workshop-greeting"]
 args:
