@@ -35,6 +35,7 @@
 | Copilot 인증 실패 | PAT 유형/만료/Requests, entitlement, 정확한 endpoint | Git/gh 성공을 모델 성공으로 취급하지 않음 |
 | sbx 인증 오류 | `sbx secret ls`의 `copilot`, `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set copilot`(Copilot)과 `sbx secret set github`(git, gh)로 저장. 강사 token 공유 금지 |
 | ACA doctor/RBAC 실패 | 본인 구독/group과 Data Owner, 권한 전파, 이전 설정의 group을 찾을 수 없다는(`not found`) 메시지 | group 생성 성공을 data plane 성공으로 취급하지 않음. 이전 group 이름이 든 수정 명령을 그대로 실행하지 않고 교육 전용 group을 만듭니다 |
+| ACA 리소스 그룹 이름 파일 오류 | `evidence/aca/resource-group.txt`에 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나만 있는지, `aca config show`의 리소스 그룹과 같은지 | 리소스 그룹을 만들지 않았다면 파일이 없는 것이 정상입니다. 파일을 지운 뒤 스크립트를 다시 실행하면 새 이름의 리소스 그룹이 하나 더 생기므로 지우지 않습니다. `aca config show`에서 ACA 실습 준비 때 설정한 리소스 그룹 이름을 확인해 그 이름 하나만 파일에 남깁니다. 본인이 만들었는지 확인하지 못한 리소스 그룹은 지우지 않습니다 |
 | ACA 모델 호출 실패 | credential ID와 injection, egress denied host/정책 전파 | 인증/정책 분리. wildcard 확대나 default Allow로 해결하지 않음 |
 | ACA 원격 다운로드 실패 | archive redirect(`codeload.github.com`의 404)와 npm allowlist, egress 결정의 `matchedRule` | 자격 증명이 연결된 샌드박스에서는 아카이브 다운로드가 실패할 수 있으며 스크립트가 `git clone`으로 다시 시도합니다. 확인된 호스트만 좁게 추가. 다른 실행 위치인지도 확인 |
 | ACA 자격 증명 삭제 후에도 목록에 남음 | 삭제 명령에 `--yes`를 붙였는지, 출력의 `Aborted` | `--yes`로 다시 실행하고 `aca sandboxgroup credential list`로 확인합니다 |
@@ -47,7 +48,7 @@
 | VM Run Command에서 한글이 깨지고 `TerminatorExpectedAtEndOfString` 발생 | `stage-workshop-tools`의 실제 오류와 전달 스크립트 인코딩 | Windows PowerShell 5.1에서 BOM 없는 UTF-8을 잘못 읽을 수 있습니다. Run Command 진입 스크립트는 ASCII로 유지하고, 전달하는 설치 스크립트는 UTF-8 BOM을 포함합니다. 수정 후 같은 azd 환경에서 다시 배포하며 기존 자원을 임의로 삭제하지 않습니다 |
 | VM 설치 스크립트 실패 | 실제 사용자 관리자 세션, WinGet, 버전 가용성과 checksum | SYSTEM 실행 금지. 기존 도구 경고와 부분 설치를 기록 |
 | VM Docker만 실패 | 승인된 중첩 가상화/보안 조합에서 sbx microVM 실제 실행 | 실행을 확인하지 못하면 개인 PC에서 해당 모듈 진행 |
-| 삭제 명령 실패/비용 남음 | 정확한 ID/이름과 snapshot/disk/volume/NAT/IP | 자원별 실제 상태 확인. 공용 group 일괄 삭제 금지 |
+| 삭제 명령 실패/비용 남음 | 정확한 ID/이름(ACA 리소스 그룹은 `evidence/aca/resource-group.txt`의 이름)과 snapshot/disk/volume/NAT/IP | 자원별 실제 상태 확인. 공용 group 일괄 삭제 금지 |
 
 ## 복구 전에 반드시 보존할 것
 

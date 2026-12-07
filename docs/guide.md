@@ -127,7 +127,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
 | Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
 | 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스). 폴더는 지우지 않음 |
-| ACA 리소스 그룹 `rg-sandbox-workshop`, 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
+| ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
 | ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
 | ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |
 | ACA 샌드박스 `ws-aca` | 40단계 | 48단계 |
@@ -1659,20 +1659,36 @@ aca doctor
 
 `aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 다음 명령으로 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령을 실행합니다. 이때 `aca doctor`가 제안하는 수정 명령에는 이전 그룹 이름이 들어 있을 수 있으므로 그대로 실행하지 않습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다.
 
-다음 명령의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다.
+리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+
+1. `evidence/aca` 폴더가 없으면 만듭니다.
+2. `evidence/aca/resource-group.txt`가 없으면 새 이름을 만들고, `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인한 뒤 이 파일에 저장합니다. 같은 이름이 있으면 다른 이름을 만듭니다. 파일이 이미 있으면 저장한 이름을 그대로 사용합니다.
+3. 저장한 이름으로 한국 중부(`koreacentral`)에 리소스 그룹을 만듭니다.
 
 ```bash
 # zsh/bash
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription "$(az account show --query id -o tsv)" --resource-group rg-sandbox-workshop
+./scripts/create-aca-resource-group.sh
+```
+
+```powershell
+# PowerShell
+./scripts/create-aca-resource-group.ps1
+```
+
+마지막에 `리소스 그룹 이름을 evidence/aca/resource-group.txt에 저장하고 리소스 그룹을 만들었습니다.`가 출력되면 다음 명령을 실행합니다. 실패하면 스크립트가 출력한 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 안내 세션에 붙여 넣지 않고 실패했다는 사실만 알립니다. `evidence/aca/resource-group.txt`의 이름은 다음 명령과 [53단계](#53단계-남은-자원과-자격-증명-정리)의 정리에서 사용하므로 지우거나 고치지 않습니다.
+
+다음 명령의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다.
+
+```bash
+# zsh/bash
+aca config set --subscription "$(az account show --query id -o tsv)" --resource-group "$(cat evidence/aca/resource-group.txt)"
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
 
 ```powershell
 # PowerShell
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription (az account show --query id -o tsv) --resource-group rg-sandbox-workshop
+aca config set --subscription (az account show --query id -o tsv) --resource-group (Get-Content ./evidence/aca/resource-group.txt)
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
@@ -1685,7 +1701,7 @@ aca doctor
 
 ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilot 자격 증명을 준비합니다. **HOST**의 저장소 루트에서 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
-1. `evidence/aca` 폴더를 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
+1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행하고, 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
 4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다.
@@ -2251,13 +2267,32 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 두 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [37단계](#37단계-준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
 
    ```bash
-   # zsh/bash, PowerShell
+   # zsh/bash
+   cat evidence/aca/resource-group.txt
+   ```
+
+   ```powershell
+   # PowerShell
+   Get-Content ./evidence/aca/resource-group.txt
+   ```
+
+   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+
+   ```bash
+   # zsh/bash
    aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
-   az group delete --name rg-sandbox-workshop --yes
-   az group exists --name rg-sandbox-workshop
+   az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
+   az group exists --name "$(cat evidence/aca/resource-group.txt)"
+   ```
+
+   ```powershell
+   # PowerShell
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
+   az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
    [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.

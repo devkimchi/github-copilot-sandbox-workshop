@@ -109,13 +109,32 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 두 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [ACA 실습의 준비 상태 확인](05-aca-sandboxes.md#준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
 
    ```bash
-   # zsh/bash, PowerShell
+   # zsh/bash
+   cat evidence/aca/resource-group.txt
+   ```
+
+   ```powershell
+   # PowerShell
+   Get-Content ./evidence/aca/resource-group.txt
+   ```
+
+   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+
+   ```bash
+   # zsh/bash
    aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
-   az group delete --name rg-sandbox-workshop --yes
-   az group exists --name rg-sandbox-workshop
+   az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
+   az group exists --name "$(cat evidence/aca/resource-group.txt)"
+   ```
+
+   ```powershell
+   # PowerShell
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
+   az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
    ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다.

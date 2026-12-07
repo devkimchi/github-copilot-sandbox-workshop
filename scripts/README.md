@@ -176,6 +176,18 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/prepare-aca-lab.sh
 ```
 
+ACA 실습의 [준비 상태 확인](../docs/05-aca-sandboxes.md#준비-상태-확인)에서 교육 전용 리소스 그룹을 만들 때는 `create-aca-resource-group` 스크립트를 실행합니다. 이 스크립트는 `prepare-aca-lab`보다 먼저 실행하며, `evidence/observation.md`가 없어도 실행됩니다.
+
+```powershell
+./scripts/create-aca-resource-group.ps1
+```
+
+```bash
+./scripts/create-aca-resource-group.sh
+```
+
+스크립트는 `evidence/aca` 폴더가 없으면 만들고, `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙여 리소스 그룹 이름을 만듭니다(예: `rg-sandbox-workshop-042517`). 숫자는 Bash에서 `/dev/urandom`, PowerShell에서 `Get-Random`으로 만듭니다. `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인하고, 있으면 최대 10번까지 다른 이름을 만듭니다. 이름을 `evidence/aca/resource-group.txt`에 저장한 뒤 `az group create`로 한국 중부(`koreacentral`)에 리소스 그룹을 만들며, 구독 ID가 든 `az group create` 결과는 출력하지 않습니다. 파일이 이미 있으면 새 이름을 만들지 않고 저장한 이름을 다시 사용하므로, 리소스 그룹을 만들지 못해 다시 실행해도 같은 이름을 씁니다. 파일에 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나만 있지 않거나, `az group exists`로 이름을 확인하지 못했거나, 10번 모두 이름이 겹치면 실패합니다. 이후 `aca config set --resource-group`과 정리 명령은 이 파일에서 이름을 읽습니다.
+
 ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복합니다. 인자는 `open`(자격 증명과 egress 정책 없이 만든 `ws-aca-open`), `deny`(Deny 정책으로 만든 `ws-aca`), `allow`(필요한 호스트만 허용한 `ws-aca`) 중 하나입니다.
 
 ```powershell

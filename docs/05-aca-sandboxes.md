@@ -32,20 +32,36 @@ aca doctor
 
 `aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령으로 교육 전용 그룹을 만듭니다. 이때 `aca doctor`가 제안하는 수정 명령에는 이전 그룹 이름이 들어 있을 수 있으므로 그대로 실행하지 않습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다. 역할이 반영되기까지 시간이 걸릴 수 있으므로 마지막 `aca doctor`가 실패하면 몇 분 뒤 다시 실행합니다.
 
-아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
+리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+
+1. `evidence/aca` 폴더가 없으면 만듭니다.
+2. `evidence/aca/resource-group.txt`가 없으면 새 이름을 만들고, `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인한 뒤 이 파일에 저장합니다. 같은 이름이 있으면 다른 이름을 만듭니다. 파일이 이미 있으면 저장한 이름을 그대로 사용합니다.
+3. 저장한 이름으로 한국 중부(`koreacentral`)에 리소스 그룹을 만듭니다.
 
 ```bash
 # zsh/bash
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription "$(az account show --query id -o tsv)" --resource-group rg-sandbox-workshop
+./scripts/create-aca-resource-group.sh
+```
+
+```powershell
+# PowerShell
+./scripts/create-aca-resource-group.ps1
+```
+
+스크립트가 실패하면 출력된 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 기록 파일로 저장하거나 공유하지 않습니다. `evidence/aca/resource-group.txt`의 이름은 아래의 `aca` 설정과 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 사용하므로 지우거나 고치지 않습니다.
+
+아래의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, 실습을 마친 뒤 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)에서 되돌립니다. 이 출력에도 구독 정보가 들어 있으므로 기록 파일로 저장하거나 공유하지 않습니다.
+
+```bash
+# zsh/bash
+aca config set --subscription "$(az account show --query id -o tsv)" --resource-group "$(cat evidence/aca/resource-group.txt)"
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
 
 ```powershell
 # PowerShell
-az group create --name rg-sandbox-workshop --location koreacentral
-aca config set --subscription (az account show --query id -o tsv) --resource-group rg-sandbox-workshop
+aca config set --subscription (az account show --query id -o tsv) --resource-group (Get-Content ./evidence/aca/resource-group.txt)
 aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --set-config
 aca doctor
 ```
@@ -54,7 +70,7 @@ aca doctor
 
 HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
-1. `evidence/aca` 폴더를 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
+1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행합니다. 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
 4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 토큰을 물으면 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.

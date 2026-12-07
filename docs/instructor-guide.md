@@ -87,6 +87,8 @@
 - [x] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행 (2026-12-07 macOS)
 - [x] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인 (2026-12-07)
 - [x] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인 (2026-12-07)
+- [ ] ACA `create-aca-resource-group` 스크립트(Bash, PowerShell)가 `rg-sandbox-workshop-`과 0으로 채운 6자리 숫자로 된 이름을 만들어 `evidence/aca/resource-group.txt`에 저장하고, [참가자 가이드](guide.md) 37단계의 `aca config set`부터 53단계의 `az group delete`, `az group exists`까지 같은 이름을 쓰는지 확인
+- [ ] 같은 구독의 서로 다른 리소스 그룹에 같은 이름의 샌드박스 그룹 `sbxg-sandbox-workshop`을 만들 수 있는지, `aca sandboxgroup delete`가 `aca` 설정의 리소스 그룹에 있는 샌드박스 그룹만 지우는지 확인
 - [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인
