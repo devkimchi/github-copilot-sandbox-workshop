@@ -2,7 +2,7 @@
 
 ## 목표
 
-Docker 샌드박스에 Playwright mixin을 추가해 기본 환경과 E2E 테스트 결과를 비교합니다. mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다.
+[Docker 샌드박스](03-docker-workspaces-and-network.md) 실습에서 Node를 설치하려고 `sbx/mise` mixin을 한 번 사용했습니다. 이 실습에서는 mixin이 무엇을 추가하는지 자세히 살펴봅니다. mise mixin만 추가한 `ws-clone`(기본 환경)과 Playwright mixin을 추가한 새 샌드박스에서 도구, 허용 호스트와 E2E 테스트 결과를 비교합니다. mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다.
 
 ## 실행 위치
 
@@ -22,6 +22,8 @@ sbx ls
 ```
 
 mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit입니다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만듭니다.
+
+Docker 샌드박스 실습에서 `ws-clone`에 추가한 `sbx/mise` mixin이 첫 번째 예입니다. 이 mixin은 mise CLI를 설치하고, bash 셸에서 mise로 설치한 도구를 찾을 수 있게 연결하며, GitHub 허용 호스트 4개(`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`)를 추가합니다. Node 같은 도구 자체는 미리 설치하지 않으므로 앞 실습에서 `mise use -g node@24`로 직접 설치했습니다. 이 실습에서 추가할 Playwright mixin은 Playwright와 브라우저를 설치하고 Node가 없으면 Node도 설치합니다. 브라우저 다운로드에 필요한 호스트도 함께 허용합니다.
 
 ### 기록 폴더와 시작 상태 준비
 
@@ -49,11 +51,11 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 ## 기본 환경과 mixin 환경 비교
 
-기본 환경인 `ws-clone`에서 E2E 테스트를 실행한 뒤, Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
+mise mixin만 추가한 `ws-clone`을 기본 환경으로 삼아 E2E 테스트를 실행한 뒤, Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
 
 ### 기본 환경에서 E2E 실행
 
-`ws-clone`에는 mise로 설치한 Node만 있고 Playwright 브라우저는 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
+`ws-clone`에는 앞 실습에서 mise로 설치한 Node만 있고 Playwright 브라우저는 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
@@ -150,7 +152,7 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 ### 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고, mixin이 추가한 규칙이 있는지 확인합니다. `policy-before.txt`의 `ws-clone` 규칙에는 `sbx/mise` mixin이 추가한 허용 규칙도 들어 있으므로, `ws-mixin`과 차이가 나는 규칙이 어느 kit에서 왔는지 구분합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다.
 
 ```bash
 # zsh/bash
@@ -253,6 +255,16 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
+
+두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 허용 호스트는 강사 리허설에서 확인한 값이며 mixin 버전에 따라 달라질 수 있습니다.
+
+| 비교 항목 | `ws-clone`(mise mixin) | `ws-mixin`(Playwright mixin) |
+| --- | --- | --- |
+| 추가하는 도구 | mise CLI | Playwright와 Chromium |
+| Node | mixin이 설치하지 않음. `mise use -g node@24`로 직접 설치 | Node가 없으면 mixin이 설치(기본 24) |
+| Node를 찾을 수 있는 셸 | bash(`bash -c`) | `sh -c`에서도 찾음 |
+| 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
 mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 

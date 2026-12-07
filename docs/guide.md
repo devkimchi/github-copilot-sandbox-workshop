@@ -997,17 +997,19 @@ Direct 워크스페이스는 **HOST** 폴더를 샌드박스에 그대로 연결
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에서 위치, 운영체제와 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없으므로 이 단계에서는 Node를 쓰지 않습니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
+`sbx exec` 명령으로 **DOCKER VM** 안에서 위치, 운영체제, Node 버전과 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
 
 ```bash
 # zsh/bash
-sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | tee evidence/docker/direct-vm.txt
 ```
 
 ```powershell
 # PowerShell
-sbx exec ws-direct sh -c 'pwd; uname -a; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
+sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
+
+출력에서 `node --version`이 `node: not found`로 실패하는 것을 확인합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 이 단계는 파일이 HOST에 반영되는지만 확인하므로 Node 없이 계속 진행합니다. Node가 필요한 공통 과제는 다음 Clone 워크스페이스에서 Node를 설치한 뒤 실행합니다.
 
 HOST에서 앱 폴더의 변경을 확인하고 차이를 `evidence/docker/direct.patch`에 저장합니다.
 
@@ -1035,14 +1037,18 @@ git -C workspace-direct diff --output=../evidence/docker/direct.patch
 
 #### 23단계. Clone 워크스페이스에서 source 쓰기 확인
 
-Clone 워크스페이스는 **HOST** 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다. 공통 과제에는 Node가 필요하므로 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 함께 지정합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins)에서 자세히 다룹니다. HOST의 저장소 루트에서 `workspace-docker`를 복제한 `ws-clone` 샌드박스를 백그라운드로 시작합니다.
+Clone 워크스페이스는 **HOST** 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다.
+
+이 샌드박스에서 실행할 공통 과제는 `npm ci`와 단위 테스트를 실행하므로 Node가 필요합니다. 앞 단계에서 본 것처럼 Copilot 이미지에는 Node가 없습니다. Docker Sandboxes에서는 mixin이라는 확장 기능으로 샌드박스에 도구와 그 도구가 쓰는 네트워크 권한을 함께 추가합니다. mixin은 샌드박스를 만들 때만 지정할 수 있습니다. 그래서 `ws-clone`을 만들 때 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 지정하고, 샌드박스 안에서 mise로 Node 24를 설치합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins)에서 자세히 다루므로 여기서는 설치하고 진행합니다.
+
+HOST의 저장소 루트에서 `workspace-docker`를 복제한 `ws-clone` 샌드박스를 백그라운드로 시작합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다.
+`sbx exec` 명령으로 **DOCKER VM** 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 이 샌드박스에서 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
@@ -1238,6 +1244,7 @@ sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 
 | 확인 항목 | 기대 결과 |
 | --- | --- |
+| Direct의 `node --version` | `node: not found`(Copilot 이미지에는 Node가 없음) |
 | Direct에서 수정한 `package.json` | HOST 파일에 바로 반영 |
 | Clone의 `/run/sandbox/source` 쓰기 | read-only 오류 |
 | Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
@@ -1250,7 +1257,7 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
 
 결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
 
-- source 쓰기 실패는 기대 결과입니다. microVM 시작 실패, VM에 Node가 없거나 `sh -c`로 실행해 mise로 설치한 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
+- source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
 - fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다.
 - 공통 과제를 끝내지 못했다면 그 상태를 기록하고, 체크포인트 패치가 있으면 [체크포인트 운영](../checkpoints/README.md)을 따라 복구합니다.
 - Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 이 모듈의 준비 단계(20~21단계)부터 다시 시작합니다.
@@ -1286,7 +1293,7 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
 
 ## 4. Docker 샌드박스 확장 기능 - Mixins
 
-Docker 샌드박스에 Playwright mixin을 추가해 기본 환경과 E2E 테스트 결과를 비교하고, mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다. 모든 명령은 **HOST**의 저장소 루트에서 실행하며, 샌드박스 안에서 실행할 명령은 `sbx exec` 명령으로 **DOCKER VM**에 전달하고 출력은 HOST의 `evidence/docker-mixin`에 저장합니다. 자세한 설명은 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에 있습니다.
+앞의 [Docker 샌드박스](#3-docker-샌드박스) 모듈에서 Node를 설치하려고 `sbx/mise` mixin을 한 번 사용했습니다. 이 모듈에서는 mixin이 무엇을 추가하는지 자세히 살펴봅니다. mise mixin만 추가한 `ws-clone`(기본 환경)과 Playwright mixin을 추가한 새 샌드박스에서 도구, 허용 호스트와 E2E 테스트 결과를 비교하고, mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다. 모든 명령은 **HOST**의 저장소 루트에서 실행하며, 샌드박스 안에서 실행할 명령은 `sbx exec` 명령으로 **DOCKER VM**에 전달하고 출력은 HOST의 `evidence/docker-mixin`에 저장합니다. 자세한 설명은 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에 있습니다.
 
 ### 실습 준비와 실행 전 상태 확인
 
@@ -1300,6 +1307,8 @@ sbx ls
 ```
 
 mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit입니다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만듭니다.
+
+앞 모듈에서 `ws-clone`에 추가한 `sbx/mise` mixin이 첫 번째 예입니다. 이 mixin은 mise CLI를 설치하고, bash 셸에서 mise로 설치한 도구를 찾을 수 있게 연결하며, GitHub 허용 호스트 4개(`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`)를 추가합니다. Node 같은 도구 자체는 미리 설치하지 않으므로 앞 모듈에서 `mise use -g node@24`로 직접 설치했습니다. 이 실습에서 추가할 Playwright mixin은 Playwright와 브라우저를 설치하고 Node가 없으면 Node도 설치합니다. 브라우저 다운로드에 필요한 호스트도 함께 허용합니다.
 
 이어서 같은 위치에서 기록 폴더와 시작 상태를 준비합니다.
 
@@ -1321,11 +1330,11 @@ mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한�
 
 ### 기본 환경과 mixin 환경 비교
 
-기본 환경인 `ws-clone`에서 E2E 테스트를 실행한 뒤 Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
+mise mixin만 추가한 `ws-clone`을 기본 환경으로 삼아 E2E 테스트를 실행한 뒤 Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
 
 #### 30단계. 기본 환경에서 E2E 실행
 
-`ws-clone`에는 mise로 설치한 Node만 있고 Playwright 브라우저는 따로 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. **HOST**의 저장소 루트에서 실행하며, `sbx exec` 명령이 테스트를 **DOCKER VM**에 전달합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
+`ws-clone`에는 앞 모듈에서 mise로 설치한 Node만 있고 Playwright 브라우저는 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. **HOST**의 저장소 루트에서 실행하며, `sbx exec` 명령이 테스트를 **DOCKER VM**에 전달합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
@@ -1432,7 +1441,7 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 
 #### 33단계. 네트워크 규칙 비교
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교하고 mixin이 추가한 규칙이 있는지 확인합니다. `policy-before.txt`의 `ws-clone` 규칙에는 `sbx/mise` mixin이 추가한 허용 규칙도 들어 있으므로, `ws-mixin`과 차이가 나는 규칙이 어느 kit에서 왔는지 구분합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
+정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `ws-mixin`의 규칙을 저장해 `policy-before.txt`와 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙이 들어 있으므로, 두 샌드박스의 kit 규칙과 허용 호스트 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
 
 ```bash
 # zsh/bash
@@ -1545,6 +1554,16 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
+
+두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 허용 호스트는 강사 리허설에서 확인한 값이며 mixin 버전에 따라 달라질 수 있습니다.
+
+| 비교 항목 | `ws-clone`(mise mixin) | `ws-mixin`(Playwright mixin) |
+| --- | --- | --- |
+| 추가하는 도구 | mise CLI | Playwright와 Chromium |
+| Node | mixin이 설치하지 않음. `mise use -g node@24`로 직접 설치 | Node가 없으면 mixin이 설치(기본 24) |
+| Node를 찾을 수 있는 셸 | bash(`bash -c`) | `sh -c`에서도 찾음 |
+| 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
 mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
@@ -2340,7 +2359,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
 | Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
-| Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없습니다. 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
+| Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
 | Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |
 | Docker Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치를 확인합니다. fetch는 VM을 자동으로 시작하지 않으므로 해당 샌드박스의 상태부터 확인합니다. |
 | Playwright mixin을 추가한 뒤에도 E2E 실패 | 프로젝트의 Playwright 1.65.0, 전역과 로컬 패키지, Chromium 릴리스(`Executable doesn't exist`의 경로)를 확인합니다. mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저를 설치하고, 브라우저 다운로드에 대한 정책 결정은 따로 기록합니다. |
