@@ -140,7 +140,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-environment.sh
 ```
 
-스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어씁니다. 설치하지 않은 도구는 "설치 안 됨"으로 기록합니다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어 기본값인지, 어떤 설정을 바꿨는지 기록합니다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남깁니다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받습니다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록합니다.
+스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어씁니다. 설치하지 않은 도구는 "설치 안 됨"으로 기록합니다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어, 항목이 없으면 기본값으로, 있으면 항목에 저장된 설정 이름을 기록합니다. 원래 값으로 되돌려도 항목이 남아 있으면 설정을 바꾼 것으로 기록합니다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남깁니다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받습니다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록합니다.
 
 실습을 정리한 뒤에는 `record-cleanup` 스크립트로 `복구와 정리` 표의 대상 행을 덮어씁니다.
 
