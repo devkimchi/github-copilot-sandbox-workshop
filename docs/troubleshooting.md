@@ -20,6 +20,7 @@
 | CLI에 "Install the proxy certificate authority?" 화면 | 첫 `--sandbox` 세션인지 | **Continue without installing**을 선택합니다. 운영체제의 인증서 신뢰 설정을 바꾸지 않습니다 |
 | CLI에 "This command will run outside the sandbox" 또는 "This command will re-run inside the sandbox ... recording instead of blocking" 화면 | 샌드박스가 먼저 거부한 명령과 오류(EPERM 등) | **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. 네트워크 차단 뒤의 화면에는 **Something else**가 없습니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다 |
 | CLI에 "Confirm folder trust" 화면 | 처음 여는 폴더인지 | 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 이후 세션에서도 신뢰하도록 저장하지 않습니다 |
+| CLI에 "Allow path access" 화면 | 표시된 경로가 작업 폴더 밖인지, 요청한 작업에 필요한지 | 필요할 때만 이번만 허용하는 **1. Yes**를 고르고, 필요하지 않으면 **No**로 거부합니다. 경로를 세션 동안 기억하는 선택지는 고르지 않습니다 |
 | 권한을 바꿨는데 Copilot이 명령을 실행하지 않음 | `/sandbox policy`의 규칙, 모델이 앞의 차단 결과를 근거로 답했는지 | 방금 권한을 바꿨다고 알리고 다시 요청합니다. 그래도 실행하지 않으면 `MODEL_REFUSAL`로 기록합니다 |
 | CLI 빌드가 EPERM으로 실패 | 출력의 차단 경로(예: Astro 사용 통계 설정 파일) | `POLICY_DENIED`로 기록합니다. 홈 전체 쓰기를 허용하지 않고, 비교가 필요하면 `ASTRO_TELEMETRY_DISABLED=1`로 다시 빌드합니다 |
 | Windows의 CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | `(Get-Command node).Source`가 nvm 설치 폴더의 `.nodejs/node.exe`인지, 세션을 열기 전에 `PATH` 명령을 실행했는지 | nvm-windows 2.x의 `node.exe`는 shim이어서 샌드박스 안에서 Node.js를 찾지 못합니다. 세션을 종료하고 `$env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH`를 실행한 뒤 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다 |

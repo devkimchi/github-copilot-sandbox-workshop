@@ -633,10 +633,11 @@ copilot -C workspace --sandbox
 /sandbox config
 ```
 
-샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 두 종류 나타날 수 있습니다.
+샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 세 종류 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
 - 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. Windows 리허설에서는 [16단계](#16단계-공통-과제-실행)의 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때 이 화면이 나타났습니다.
 
 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
 
@@ -713,7 +714,7 @@ Join-Path $HOME 'sandbox-canary'
 다음 순서로 진행합니다. 읽기와 쓰기 명령은 앞의 "샌드박스를 끈 상태에서 실행" 단계에서 사용한 외부 확인용 파일 명령이며, **COPILOT CLI**의 셸 도구가 실행합니다.
 
 1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**에서 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
 3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 외부 확인용 파일 읽기와 쓰기 명령을 반복하도록 요청합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교하고, 결과를 확인하는 즉시 다른 HOST 터미널에서 아래 기록 명령의 `ro-` 줄을 실행합니다.
 4. 다른 HOST 터미널에서 위의 되돌리기 명령을 다시 실행해 `write.txt`를 `before`로 되돌립니다.
 5. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. 실습 세션의 `/sandbox config`에서 **User-configured paths**로 이동해 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
@@ -769,10 +770,10 @@ Join-Path $HOME 'sandbox-canary'
 
 각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
+- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
 - `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
 
-Windows 리허설에서는 차단된 `curl.exe` 요청이 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났고 URL 접근 승인 화면은 나타나지 않았습니다. Microsoft Visual C++ 재배포 가능 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
+Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
 
@@ -911,7 +912,18 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
 
    `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [11단계](#11단계-실행-환경-기록)를 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다. 두 확인용 파일을 지우는 명령은 [53단계](#53단계-남은-자원과-자격-증명-정리)의 6번 항목에 있습니다.
+2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
+
+   ```bash
+   # zsh/bash
+   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   ```
+
+   ```powershell
+   # PowerShell
+   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   ```
+
 3. **HOST**의 저장소 루트에서 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
 
    ```bash
