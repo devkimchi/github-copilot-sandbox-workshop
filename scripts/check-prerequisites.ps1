@@ -67,6 +67,9 @@ function Test-WorkshopHost {
     else { Add-Check FAIL architecture "$arch (requires 64-bit Intel or AMD)" }
     if ($PSVersionTable.PSVersion.Major -ge 7) { Add-Check PASS powershell7 "$($PSVersionTable.PSVersion)" }
     else { Add-Check FAIL powershell7 "$($PSVersionTable.PSVersion) (requires PowerShell 7)" }
+    $vcRuntime = Join-Path ([Environment]::SystemDirectory) 'vcruntime140.dll'
+    if (Test-Path -LiteralPath $vcRuntime -PathType Leaf) { Add-Check PASS vc-runtime 'Microsoft Visual C++ Redistributable (vcruntime140.dll)' }
+    else { Add-Check WARN vc-runtime 'vcruntime140.dll not found. npm run build fails with ERR_DLOPEN_FAILED. Install the Microsoft Visual C++ Redistributable (x64): https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist' }
     try {
         $feature = Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -ErrorAction Stop
         if ($feature.State -eq 'Enabled') { Add-Check PASS hypervisor-platform 'Enabled' }

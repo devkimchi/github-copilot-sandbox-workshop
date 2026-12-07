@@ -216,7 +216,7 @@ cd "<저장소-이름>"
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
+마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로, Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받아 설치합니다. 설치 스크립트는 이 패키지를 설치하지 않습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
 
 필요하면 도구별 버전을 다음 명령으로 직접 확인합니다.
 
