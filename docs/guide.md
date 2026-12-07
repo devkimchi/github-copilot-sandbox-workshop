@@ -216,7 +216,7 @@ cd "<저장소-이름>"
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로, Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받아 설치합니다. 설치 스크립트는 이 패키지를 설치하지 않습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
+마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
 
 필요하면 도구별 버전을 다음 명령으로 직접 확인합니다.
 
@@ -239,7 +239,7 @@ pwsh --version    # Windows
 
 #### 2단계. 누락된 도구 설치
 
-점검에서 `FAIL`로 표시된 누락 도구를 스크립트로 설치합니다. 스크립트는 대화형 터미널에서 항목마다 승인을 받고 PATH에 없는 도구만 설치하며, 이미 설치된 도구는 자동으로 업데이트하지 않습니다. 비대화형 환경에서는 아무것도 설치하지 않고 실패합니다. **HOST**의 저장소 루트에서 실행하고, 누락된 도구가 없으면 이 단계를 건너뜁니다.
+점검에서 `FAIL`로 표시된 누락 도구와 `WARN`으로 표시된 `vc-runtime` 항목을 스크립트로 설치합니다. 스크립트는 대화형 터미널에서 항목마다 승인을 받고 PATH에 없는 도구만 설치하며, 이미 설치된 도구는 자동으로 업데이트하지 않습니다. 비대화형 환경에서는 아무것도 설치하지 않고 실패합니다. **HOST**의 저장소 루트에서 실행하고, 누락된 도구가 없으면 이 단계를 건너뜁니다.
 
 > [!IMPORTANT]
 > 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인합니다. 항목마다 `Continue? [y/N]` 질문이 나오면 내용을 읽고 설치할 항목에만 `y`를 입력합니다.
@@ -254,7 +254,7 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
+스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
 
 설치가 끝나면 스크립트가 점검 스크립트를 다시 실행합니다. `FAIL` 항목이 남아 있으면 해당 도구나 설정을 보완한 뒤 앞의 "필수 도구 점검" 단계를 다시 실행합니다.
 
@@ -2460,7 +2460,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
 | Windows의 Copilot CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | nvm-windows 2.x의 `node.exe`가 shim이어서 생기는 문제입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. 경로 규칙을 넓혀 해결하지 않습니다. |
-| Windows에서 `npm run build`가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. HOST에서도 같은 오류가 나면 `ENVIRONMENT_FAILURE`로 기록합니다. 패키지는 [1단계](#1단계-필수-도구-점검)의 안내에 따라 설치합니다. |
+| Windows에서 `npm run build`가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. HOST에서도 같은 오류가 나면 `ENVIRONMENT_FAILURE`로 기록합니다. 패키지는 [2단계](#2단계-누락된-도구-설치)의 설치 스크립트로 설치합니다. |
 | Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox"나 "This command will re-run inside the sandbox ... recording instead of blocking" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
 | Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
 | Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |

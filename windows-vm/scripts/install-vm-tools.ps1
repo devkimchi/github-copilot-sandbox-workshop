@@ -55,6 +55,7 @@ $toolGroups = @(
             @{ Kind = 'winget'; Id = 'GitHub.cli'; Command = 'gh.exe' },
             @{ Kind = 'winget'; Id = 'AuthorSoftware.NVMWindows'; Command = 'nvm.exe' },
             @{ Kind = 'winget'; Id = 'Microsoft.PowerShell'; Command = 'pwsh.exe' },
+            @{ Kind = 'winget'; Id = 'Microsoft.VCRedist.2015+.x64'; Path = (Join-Path ([Environment]::SystemDirectory) 'vcruntime140.dll') },
             @{ Kind = 'node'; Description = 'Node.js: nvm-windows 2.x를 통해 24.x 최신 버전 설치' }
         )
     },
@@ -221,8 +222,13 @@ function Install-WingetPackage {
         Write-Status -Level WARNING -Message "$($package.Command)이 이미 있습니다. 변경하지 않습니다. 최신 버전이 필요한 경우 원래 설치 경로로 직접 업데이트하세요."
         return
     }
-    # Steps without a command, such as desktop apps, are checked in the WinGet install list.
-    if (-not $package.Command -and (Test-WingetPackageInstalled -Id $package.Id)) {
+    # Runtime packages without a command are checked by the file they install.
+    if ($package.Path -and (Test-Path -LiteralPath $package.Path -PathType Leaf)) {
+        Write-Status -Level WARNING -Message "$($package.Path) 파일이 이미 있습니다. 변경하지 않습니다. 최신 버전이 필요한 경우 원래 설치 경로로 직접 업데이트하세요."
+        return
+    }
+    # Steps without a command or file, such as desktop apps, are checked in the WinGet install list.
+    if (-not $package.Command -and -not $package.Path -and (Test-WingetPackageInstalled -Id $package.Id)) {
         Write-Status -Level WARNING -Message "$($package.Id) 패키지가 이미 설치되어 있습니다. 변경하지 않습니다. 최신 버전이 필요한 경우 원래 설치 경로로 직접 업데이트하세요."
         return
     }

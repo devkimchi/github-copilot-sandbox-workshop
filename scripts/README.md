@@ -7,7 +7,7 @@
 | 스크립트 | 동작 |
 | --- | --- |
 | `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS와 Windows PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 `bubblewrap`, `slirp4netns`, KVM 접근도 확인합니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
-| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하며, Linux에서는 로컬 샌드박스 패키지를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
+| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
 
 ```powershell
 # Windows, PowerShell 7

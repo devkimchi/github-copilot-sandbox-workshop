@@ -23,7 +23,7 @@
 | 권한을 바꿨는데 Copilot이 명령을 실행하지 않음 | `/sandbox policy`의 규칙, 모델이 앞의 차단 결과를 근거로 답했는지 | 방금 권한을 바꿨다고 알리고 다시 요청합니다. 그래도 실행하지 않으면 `MODEL_REFUSAL`로 기록합니다 |
 | CLI 빌드가 EPERM으로 실패 | 출력의 차단 경로(예: Astro 사용 통계 설정 파일) | `POLICY_DENIED`로 기록합니다. 홈 전체 쓰기를 허용하지 않고, 비교가 필요하면 `ASTRO_TELEMETRY_DISABLED=1`로 다시 빌드합니다 |
 | Windows의 CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | `(Get-Command node).Source`가 nvm 설치 폴더의 `.nodejs/node.exe`인지, 세션을 열기 전에 `PATH` 명령을 실행했는지 | nvm-windows 2.x의 `node.exe`는 shim이어서 샌드박스 안에서 Node.js를 찾지 못합니다. 세션을 종료하고 `$env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH`를 실행한 뒤 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다 |
-| Windows에서 빌드가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | `Test-Path $env:WINDIR/System32/vcruntime140.dll`의 결과, HOST에서도 같은 오류인지 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. 정책 차단이 아니므로 `ENVIRONMENT_FAILURE`로 기록하고, [사전 준비](00-setup.md#설치-여부-점검)의 안내에 따라 설치합니다 |
+| Windows에서 빌드가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | `Test-Path $env:WINDIR/System32/vcruntime140.dll`의 결과, HOST에서도 같은 오류인지 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. 정책 차단이 아니므로 `ENVIRONMENT_FAILURE`로 기록하고, [사전 준비](00-setup.md#누락된-도구-설치)의 설치 스크립트로 설치합니다 |
 | CLI 정리 중 설정을 편집할 수 없음("Sandboxing is off") | 샌드박스를 끈 세션인지 | **General** 탭에서 **Enable sandbox for this session**을 켠 뒤 편집합니다. 이 항목은 개인 설정에 저장되지 않습니다 |
 | E2E 실패 | browser 설치, cache 경로, localhost, 샌드박스 proxy 환경 변수(`Host in options.headers` 오류), 일반 build 오류 | 원인별 최소 허용. 무조건 모든 network 허용하지 않음 |
 | Docker 시작 실패 | 지원 OS/CPU, hypervisor/KVM, VM이면 중첩 가상화 | Docker Desktop 성공으로 대체 판정하지 않음 |

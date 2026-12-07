@@ -148,6 +148,7 @@ function Install-WindowsTools {
             Tools = @(
                 @{ Name = 'git'; Command = 'git'; Package = 'Git.Git' },
                 @{ Name = 'gh'; Command = 'gh'; Package = 'GitHub.cli' },
+                @{ Name = 'vc-runtime'; Path = (Join-Path ([Environment]::SystemDirectory) 'vcruntime140.dll'); Package = 'Microsoft.VCRedist.2015+.x64' },
                 @{ Name = 'node'; Command = $null }
             )
         },
@@ -178,10 +179,18 @@ function Install-WindowsTools {
                 if (-not (Install-WorkshopNode)) { $failed = $true }
                 continue
             }
-            $existing = Get-Command $tool.Command -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($existing) {
-                Write-WorkshopMessage "[INFO] $($tool.Name): Found on PATH ($($existing.Source)). It will not be installed or updated."
-                continue
+            if ($tool.Path) {
+                if (Test-Path -LiteralPath $tool.Path -PathType Leaf) {
+                    Write-WorkshopMessage "[INFO] $($tool.Name): Found $($tool.Path). It will not be installed or updated."
+                    continue
+                }
+            }
+            else {
+                $existing = Get-Command $tool.Command -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($existing) {
+                    Write-WorkshopMessage "[INFO] $($tool.Name): Found on PATH ($($existing.Source)). It will not be installed or updated."
+                    continue
+                }
             }
             $ok = if ($tool.Package) { Install-WingetPackage $tool.Name $tool.Package } else { Install-AcaCli }
             if (-not $ok) { $failed = $true }
