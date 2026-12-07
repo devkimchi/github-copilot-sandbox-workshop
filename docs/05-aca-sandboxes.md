@@ -4,6 +4,8 @@
 
 Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행합니다. HOST 파일이 원격 환경에 자동으로 연결되지 않는지 확인합니다. egress 정책이 없을 때 모든 외부 요청이 나가는 것을 확인한 뒤, 모든 요청을 차단하고 필요한 호스트만 허용했을 때 결과가 어떻게 바뀌는지 비교합니다. 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수합니다.
 
+이 실습은 기본 과정과 확장 과정 모두 기본으로 진행합니다. 시간이 부족해 건너뛰면 ACA 자원을 만들지 않고 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)로 이동합니다.
+
 ## 실행 위치
 
 `aca` 명령은 모두 **HOST**의 저장소 루트에서 실행합니다. Copilot과 앱은 **ACA REMOTE**에서 실행합니다. 원격에서 실행할 명령은 HOST에서 `aca sandbox exec`로 전달하고, 출력은 HOST의 `evidence/aca`에 저장합니다. 공통 과제만 `aca sandbox shell`로 연 원격 셸에서 실행합니다. Windows VM을 HOST로 사용해도 ACA 샌드박스는 그 VM과 분리된 Azure의 원격 환경입니다.
