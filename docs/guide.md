@@ -1338,10 +1338,10 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-clone --resource example.com --force
-   sbx policy ls ws-clone
+   sbx policy ls
    ```
 
-`sbx policy ls ws-clone` 출력에서 남은 규칙을 확인하고, 추가했던 `example.com` 교육용 규칙이 없는지 봅니다.
+`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.
 
 자세한 설명: [Docker 샌드박스의 "정리"](03-docker-workspaces-and-network.md#정리)
 
@@ -2344,6 +2344,8 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    sbx ls
    sbx policy ls
    ```
+
+   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
 
 2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [48단계](#48단계-정리)의 정리 절차를 따릅니다.
 
