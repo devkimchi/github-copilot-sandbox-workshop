@@ -176,3 +176,53 @@ Common inline labels: `자세한 설명:` becomes `Details:`, `**팁:**` becomes
 | 잔존 자원 | remaining resources | |
 | 리허설 | rehearsal | |
 | 교육용 | workshop | 교육용 PAT becomes "workshop PAT", 교육용 데이터 "workshop data", and 교육용 폴더 "workshop folder". Avoid "training", which readers can mistake for model training |
+
+## Additional terms
+
+These terms came up while translating the lab docs, the instructor guide and the demo docs. Where translators chose different renderings, the first column records the decision.
+
+| Korean | English | Notes |
+| --- | --- | --- |
+| 셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다. | When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block. | Use this sentence in every lab doc |
+| 기본 환경 | default environment | Docker sandbox without extra mixins |
+| 기록 폴더 | evidence folder | `evidence/` |
+| 실습용 폴더 | lab folder | |
+| 작업 폴더, 작업 디렉터리, 작업 트리 | working folder, working directory, working tree | |
+| source 쓰기 | writes to source | |
+| 읽기 전용으로 연결 | mounted read-only | Not "connected read-only" |
+| HOST 파일, 폴더 연결 | mount | |
+| 직접 만든 mixin, 직접 제작 mixin | custom mixin | |
+| mixin 직접 만들기 | Build your own mixin | |
+| 허용 호스트 | allowed hosts | |
+| 허용 목록 | allowlist | |
+| 기본 동작 | default action | |
+| egress 결정 | egress decisions | |
+| 결정 기록 | decision log | Not "decision records" |
+| 확인용 샌드박스 | test sandbox | `ws-aca-open`; not "comparison sandbox" |
+| 실습용 샌드박스, 데모용 샌드박스 | lab sandbox, demo sandbox | |
+| 준비 스크립트 | preparation script | |
+| 승인 화면 | approval prompt | Tool, bypass, URL access, path, and folder trust prompts; not "screen" |
+| 우회 승인 | bypass approval | |
+| 거부 선택지 | decline option | |
+| 개인 설정 | personal settings | |
+| 사용 통계 | telemetry | |
+| 인증 정보 | authentication information | Distinct from credentials (자격 증명) |
+| 확인 항목 | Check | Table header |
+| 체크포인트 운영 | Checkpoint operations | `checkpoints/README.md` title |
+| 공통 진단 순서 | Common diagnostic order | `docs/troubleshooting.md` |
+| 환경과 원자료 | Environment and raw evidence | Observation log table |
+| 복구와 정리 | Recovery and cleanup | Observation log table |
+| 참고: 기록 방법 | Note: How to record | Observation log section |
+| 한계와 다음 선택 | Limitations and next choices | Comparison table section |
+| 설치 스크립트 | installation script | |
+| 기준 커밋 | baseline commit | |
+| 영어 원본 전환 | source flip | |
+| 언어 전환, 언어별 검색 | language switcher, per-language search | |
+| 번역 검사 | localization check | `check-localization.py` |
+| 말할 것, 전환 지점 | Talking points, Fallback points | Demo runbooks |
+| 종료 코드 N | exit code N | |
+| 명령 1회 승인 | command approved once | Recording-script arguments |
+| N단계 M번 | Step N, item M | |
+| 6자리 숫자 | six digits | Placeholder `<six-digit-number>` |
+
+Placeholders: `<subscription-id>`, `<resource-group>`, `<sandbox-group>`, `<step>`, `<name>`, `<timestamp>`, `<command>`, `<lowercase-letters>`, `<language>`.
