@@ -51,10 +51,10 @@ Korean technical writing omits subjects, places long modifiers before nouns, end
 
 ### Source and layout
 
-- Until the source flip, the Korean files at the repository root are the source. English drafts live in `localizations/en/` at the same relative path (`docs/guide.md` becomes `localizations/en/docs/guide.md`). After the flip, the English text moves to the root as the source, and the Korean text moves to `localizations/ko/`.
-- Record each finished draft in `localizations/en/.localization-state.json` with `python3 .github/scripts/check-localization.py --update <path>`.
+- The source flip is complete. The English documents at the repository root are the source, and the Korean localization is in `localizations/ko/` at the same relative paths. These rules record how the English text was translated from the Korean documents. They stay here until they move into the `localizations` skill. Use them to review English text, and use the `localizations` skill's Korean rules and `AGENTS.md` to update the Korean localization.
+- Before the flip, English drafts lived in `localizations/en/` and their baselines in `localizations/en/.localization-state.json`. The Korean baselines are now in `localizations/ko/.localization-state.json`.
 - Do not translate `docs/release-checklist.md`, and do not link to it from any document.
-- The English `AGENTS.md` states the policy that applies after the source flip, so it is exempt from structural parity checks. Keep its intent in sync with the Korean file.
+- `AGENTS.md` is English only after the source flip, so it has no Korean counterpart.
 
 ### Markdown and structure
 
@@ -67,9 +67,9 @@ Korean technical writing omits subjects, places long modifiers before nouns, end
 
 ### Links and anchors
 
-- Write each link as a real relative path from the draft's location. Links to files outside `localizations/en/` go up to the repository root; for example, `LICENSE` becomes `../../LICENSE` in `localizations/en/README.md`. At the source flip, a script recomputes the paths.
-- Link to the English draft when it exists. Until a target is translated, link to the Korean source (for example, `../../docs/00-setup.md`) with English link text, and repoint the link after the target's draft exists. The checker lists links to repoint.
-- Translate heading anchors with their headings, and update every in-page and cross-document anchor to the English slug. Slugs follow GitHub: lowercase, punctuation other than hyphens and underscores removed, spaces replaced with hyphens, and `-1`, `-2` appended to repeated headings. A temporary link to a Korean source keeps its Korean anchor.
+- Write each link as a real relative path from the document's location. In a localized document, links to files outside `localizations/<language>/` go up to the repository root; for example, `LICENSE` is `../../LICENSE` in `localizations/ko/README.md`.
+- Link to the counterpart in the same language. Before the flip, a draft could link to a source document temporarily until its target was translated. The checker lists such links, and `--require-complete` fails on them.
+- Translate heading anchors with their headings, and update every in-page and cross-document anchor to the English slug. Slugs follow GitHub: lowercase, punctuation other than hyphens and underscores removed, spaces replaced with hyphens, and `-1`, `-2` appended to repeated headings. A link to a document in another language keeps that document's anchor.
 - Keep external URLs unchanged. Translate link text and image alt text.
 - Never link to `docs/release-checklist.md`.
 
@@ -88,7 +88,7 @@ Korean technical writing omits subjects, places long modifiers before nouns, end
 
 ### Allowed differences
 
-English drafts differ from their sources only by translation. After the source flip, the Korean localization adds its own differences, which `AGENTS.md` lists: the language setup command, `WORKSHOP_LANG=ko` in ACA remote and VM commands, and Korean document paths in prompts.
+English drafts differ from their sources only by translation. After the source flip, the Korean localization adds its own differences, which `AGENTS.md` lists and the `<!-- l10n: added -->` and `<!-- l10n: adapted -->` markers identify: the language setup command, `WORKSHOP_LANG=ko` in ACA remote commands and on the lab Windows VM, and Korean document and template paths in prompts and commands.
 
 ### Repository constraints
 

@@ -7,7 +7,7 @@ This folder is the Astro project that publishes the workshop docs as a bilingual
 One setting, `SOURCE_LANGUAGE` in [`src/site-config.mjs`](src/site-config.mjs), decides which language is the source.
 
 - The source language is read from the repository root and published at the root URLs, for example `/docs/guide/`.
-- The other language is read from `localizations/<code>/` at the same relative paths and published under `/<code>/`, for example `/en/docs/guide/`. Its home page is `/<code>/`.
+- The other language is read from `localizations/<code>/` at the same relative paths and published under `/<code>/`, for example `/ko/docs/guide/`. Its home page is `/<code>/`.
 - A translation is published only when `localizations/<code>/.localization-state.json` has an entry for it. `python3 .github/scripts/check-localization.py --update <path>` records the entry after a translation is reviewed, so unreviewed drafts never reach the site and the build stays stable while translations are in progress.
 
 | `SOURCE_LANGUAGE` | Root URLs | `/<code>/` URLs |
@@ -15,7 +15,7 @@ One setting, `SOURCE_LANGUAGE` in [`src/site-config.mjs`](src/site-config.mjs), 
 | `'ko'` (before the source flip) | Korean from the repository root | English from `localizations/en/`, entries in `localizations/en/.localization-state.json` only |
 | `'en'` (after the source flip) | English from the repository root | Korean from `localizations/ko/`, entries in `localizations/ko/.localization-state.json` only |
 
-At the source flip, change `SOURCE_LANGUAGE` to `'en'`. The URL prefixes, the content folders, the order of the languages on the 404 page, the `x-default` alternate, and the sitemap's default locale all follow this setting.
+The source flip changed `SOURCE_LANGUAGE` to `'en'`. The URL prefixes, the content folders, the order of the languages on the 404 page, the `x-default` alternate, and the sitemap's default locale all follow this setting.
 
 Every page is built in one language:
 
@@ -37,7 +37,7 @@ Each entry sets the site path, the menu group, and the table of contents depth, 
 
 The site turns repository-relative links into these addresses:
 
-- A link to a published page becomes the site address of that page. A temporary link from a translation to a source document, such as `../../docs/00-setup.md` in `localizations/en/README.md`, opens the source-language page.
+- A link to a published page becomes the site address of that page. A link from a translation to a source document, such as `../../docs/00-setup.md` in `localizations/ko/README.md`, opens the source-language page.
 - A link to any other repository file or folder, including a translation that isn't published, becomes its GitHub address on the default branch.
 - A link to a target that doesn't exist in the repository fails the build.
 

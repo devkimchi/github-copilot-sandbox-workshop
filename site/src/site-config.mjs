@@ -219,7 +219,7 @@ const asLanguage = (lang) => (typeof lang === 'string' ? languageFor(lang) : lan
 
 /**
  * Language whose content folder holds a repository-relative path.
- * @param {string} source for example docs/guide.md or localizations/en/docs/guide.md
+ * @param {string} source for example docs/guide.md or localizations/ko/docs/guide.md
  */
 export function languageOfSource(source) {
   return LANGUAGES.find((language) => language.contentDir && source.startsWith(`${language.contentDir}/`)) ?? LANGUAGES[0];
@@ -227,7 +227,7 @@ export function languageOfSource(source) {
 
 /**
  * Content collection ID of a repository-relative Markdown path. Other languages get their URL prefix.
- * Examples: docs/guide.md → docs/guide, README.md → readme, localizations/en/docs/guide.md → en/docs/guide
+ * Examples: docs/guide.md → docs/guide, README.md → readme, localizations/ko/docs/guide.md → ko/docs/guide
  * @param {string} source
  */
 export function idForSource(source) {
@@ -286,7 +286,7 @@ const PAGE_BY_SOURCE = new Map(PAGES.map((page) => [page.source, page]));
 
 /**
  * Published document and its language for a repository-relative Markdown path in any language.
- * @param {string} source for example docs/guide.md or localizations/en/docs/guide.md
+ * @param {string} source for example docs/guide.md or localizations/ko/docs/guide.md
  * @returns {SitePage | undefined}
  */
 export const docBySource = (source) => PAGE_BY_SOURCE.get(source);
