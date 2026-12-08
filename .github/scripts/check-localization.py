@@ -48,6 +48,9 @@ CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.IGNORECASE)
 ADMONITION = re.compile(r"^\s*>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]")
 TABLE_ROW = re.compile(r"^\s*\|")
+# A localized document marks a code block that differs from the source on purpose.
+# "added": the block exists only in the localized document. "adapted": its commands differ.
+L10N_MARKER = re.compile(r"^\s*<!--\s*l10n:\s*(added|adapted)\s*-->\s*$")
 SHELL_TOKEN = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'[^']*'|\[[^\]]*\]|<[^>]*>\S*|\S+")
 COMMENT_START = re.compile(r"(?:^|\s)#")
 # Lines of these blocks are prose, such as prompts pasted into Copilot.
@@ -150,24 +153,29 @@ class Document:
 
     def _parse(self):
         fence = None
+        pending = None
         for number, line in enumerate(self.lines, start=1):
             if fence:
-                marker, start, info, body = fence
+                marker, start, info, body, l10n = fence
                 stripped = line.strip()
                 if stripped and set(stripped) == {marker[0]} and len(stripped) >= len(marker):
-                    self.blocks.append((start, info, body))
+                    self.blocks.append((start, info, body, l10n))
                     fence = None
                 else:
                     body.append((number, line))
                 continue
             match = FENCE.match(line)
             if match and not (match.group(2)[0] == "`" and "`" in match.group(3)):
-                fence = (match.group(2), number, match.group(3).strip(), [])
+                fence = (match.group(2), number, match.group(3).strip(), [], pending)
+                pending = None
                 continue
             self.prose.append((number, line))
+            if line.strip():
+                marker_match = L10N_MARKER.match(line)
+                pending = marker_match.group(1) if marker_match else None
         if fence:
-            marker, start, info, body = fence
-            self.blocks.append((start, info, body))
+            marker, start, info, body, l10n = fence
+            self.blocks.append((start, info, body, l10n))
 
         occurrences = {}
         for number, line in self.prose:
@@ -286,6 +294,11 @@ def load_state(directory, report):
     return state
 
 
+def compared_blocks(document):
+    """Return the code blocks that must correspond to the other language, skipping added blocks."""
+    return [block for block in document.blocks if block[3] != "added"]
+
+
 def korean_side(language, source, localized):
     """Return (Korean document, English document) for a localized pair."""
     return (source, localized) if language == "en" else (localized, source)
@@ -335,16 +348,22 @@ def check_parity(repo, language, source_path, localized_path, report):
             report.error(localized_path, 0, "heading count differs: {} in source, {} here".format(
                 len(source.headings), len(localized.headings)))
 
-    if len(source.blocks) != len(localized.blocks):
+    source_blocks = compared_blocks(source)
+    localized_blocks = compared_blocks(localized)
+    if len(source_blocks) != len(localized_blocks):
         report.error(localized_path, 0, "code block count differs: {} in source, {} here".format(
-            len(source.blocks), len(localized.blocks)))
+            len(source_blocks), len(localized_blocks)))
     else:
-        korean_blocks = korean.blocks
-        english_blocks = english.blocks
-        for index, (source_block, localized_block) in enumerate(zip(source.blocks, localized.blocks)):
+        korean_blocks, english_blocks = korean_side(language, source_blocks, localized_blocks)
+        for index, (source_block, localized_block) in enumerate(zip(source_blocks, localized_blocks)):
             if source_block[1] != localized_block[1]:
                 report.error(localized_path, localized_block[0], "code block info string differs from {}:{}".format(
                     source_path, source_block[0]))
+            if "adapted" in (source_block[3], localized_block[3]):
+                for english_line in english_blocks[index][2]:
+                    if HANGUL.search(english_line[1]):
+                        report.error(english.path, english_line[0], "Hangul left in code block")
+                continue
             if len(source_block[2]) != len(localized_block[2]):
                 report.error(localized_path, localized_block[0], "code block line count differs from {}:{}".format(
                     source_path, source_block[0]))
@@ -416,14 +435,14 @@ def check_guide_parity(repo, directory, report):
         localized_lab = posixpath.join(directory, lab)
         if not LAB_DOC.match(lab) or not exists(localized_lab):
             continue
-        source_blocks = repo.document(lab).blocks
-        localized_blocks = repo.document(localized_lab).blocks
+        source_blocks = compared_blocks(repo.document(lab))
+        localized_blocks = compared_blocks(repo.document(localized_lab))
         if len(source_blocks) != len(localized_blocks):
             continue
         for source_block, localized_block in zip(source_blocks, localized_blocks):
             copies.setdefault(block_key(source_block), []).append((lab, source_block[0], block_key(localized_block)))
-    source_blocks = repo.document(GUIDE).blocks
-    localized_blocks = repo.document(localized_guide).blocks
+    source_blocks = compared_blocks(repo.document(GUIDE))
+    localized_blocks = compared_blocks(repo.document(localized_guide))
     if len(source_blocks) != len(localized_blocks):
         return
     for source_block, localized_block in zip(source_blocks, localized_blocks):
