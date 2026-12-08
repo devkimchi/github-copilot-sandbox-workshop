@@ -40,6 +40,7 @@ The site turns repository-relative links into these addresses:
 - A link to a published page becomes the site address of that page. A link from a translation to a source document, such as `../../docs/00-setup.md` in `localizations/ko/README.md`, opens the source-language page.
 - A link to any other repository file or folder, including a translation that isn't published, becomes its GitHub address on the default branch.
 - A link to a target that doesn't exist in the repository fails the build.
+- A top-level paragraph that holds only a link to the same page in the other language, such as the language switcher line at the top of `README.md` and `docs/guide.md`, is removed, because the site header has its own language switcher.
 
 The site styles these document elements in both languages:
 

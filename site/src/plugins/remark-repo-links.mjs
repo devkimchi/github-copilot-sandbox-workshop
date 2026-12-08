@@ -4,6 +4,8 @@
 //   therefore opens the source-language page.
 // - Other repository files and folders, including unpublished translations: GitHub blob/tree URL (keeps the anchor)
 // - Targets that don't exist in the repository: the build fails
+// - A top-level paragraph that holds only a link to the same page in another language (the switcher line in
+//   README.md and docs/guide.md for GitHub readers) is removed, because the site header has a language switcher.
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_BRANCH, REPOSITORY_URL, REPO_ROOT, docBySource, hrefFor, sourceOfFile } from '../site-config.mjs';
@@ -17,12 +19,28 @@ function walk(node, visit) {
 }
 
 /**
+ * Repository path of a relative link target, or undefined for external and in-page links.
+ * @param {string} source @param {string} url
+ */
+function targetOf(source, url) {
+  if (!url || url.startsWith('#') || EXTERNAL.test(url)) return undefined;
+  return path.posix.normalize(path.posix.join(path.posix.dirname(source), decodeURI(url.split('#')[0])));
+}
+
+/**
  * @param {{ base: string }} options
  */
 export default function remarkRepoLinks({ base }) {
   return (tree, file) => {
     const source = sourceOfFile(file);
-    if (!docBySource(source)) return;
+    const page = docBySource(source);
+    if (!page) return;
+
+    tree.children = tree.children.filter((node) => {
+      if (node.type !== 'paragraph' || node.children.length !== 1 || node.children[0].type !== 'link') return true;
+      const target = docBySource(targetOf(source, node.children[0].url) ?? '');
+      return !(target && target.doc === page.doc && target.lang !== page.lang);
+    });
 
     const missing = [];
     walk(tree, (node) => {
