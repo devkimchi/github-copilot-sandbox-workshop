@@ -31,3 +31,10 @@ jobs:
             }
           }
           if ($failed) { exit 1 }
+
+  localization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check Markdown links and localization
+        run: python3 .github/scripts/check-localization.py
