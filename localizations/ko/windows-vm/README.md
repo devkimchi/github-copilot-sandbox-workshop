@@ -39,6 +39,14 @@ azd up
 
 VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 스크립트를 실행합니다.
 
+설치 스크립트는 기본적으로 영어로 출력합니다. 한국어로 출력하려면 설치 스크립트보다 먼저 다음 명령을 실행합니다. 첫 줄은 `WORKSHOP_LANG` 사용자 환경 변수를 저장해 재부팅한 뒤에도 한국어로 출력하게 하고, 둘째 줄은 지금 연 PowerShell 창에 바로 적용합니다.
+
+<!-- l10n: added -->
+```powershell
+[Environment]::SetEnvironmentVariable('WORKSHOP_LANG', 'ko', 'User')
+$env:WORKSHOP_LANG = 'ko'
+```
+
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1"
 ```

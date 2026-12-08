@@ -1,5 +1,7 @@
 # GitHub Copilot 샌드박싱 워크숍
 
+[English](../../../docs/guide.md)
+
 **참가자 가이드**
 
 이 가이드는 [사전 준비](00-setup.md)부터 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)까지 실습 문서를 순서대로 따라 하도록 돕습니다. 같은 Tailspin Toys 과제를 Copilot CLI 샌드박스, Docker 샌드박스, Azure Container Apps(ACA) 샌드박스에서 차례로 실행하고, 파일, 네트워크와 자격 증명에 접근할 수 있는 범위가 어떻게 달라지는지 직접 확인합니다. 실행할 명령은 모두 이 가이드에 있으며, 단계마다 자세한 설명이 있는 실습 문서의 절로 연결합니다. 그룹을 대상으로 워크숍을 진행한다면 [강사용 운영 가이드](instructor-guide.md)도 함께 읽어 둡니다.
@@ -14,22 +16,22 @@ GitHub Copilot 앱의 세션에 이 가이드를 한 단계씩 안내해 달라�
 4. 아래 프롬프트의 `<...>`를 자신의 환경에 맞게 고쳐 붙여 넣습니다. ACA 샌드박스 실습은 기본으로 진행하며, 시간이 부족하면 `건너뜁니다`를 고릅니다.
 
 ```text
-docs/guide.md를 "1단계"부터 한 단계씩 안내해 주세요.
+localizations/ko/docs/guide.md를 "1단계"부터 한 단계씩 안내해 주세요.
 저는 <macOS | Linux | Windows>에서 <zsh/bash | PowerShell 7>로 명령을 실행하고, <기본 과정 | 확장 과정>으로 진행합니다.
 ACA 샌드박스 실습(37~48단계)은 <진행합니다 | 건너뜁니다>.
 단계마다 다음과 같이 해 주세요.
 1. 이 단계가 무엇을 하는지, 실행 환경의 접근 범위를 비교하는 데 왜 필요한지 두세 문장으로 알려 주세요.
-2. 명령을 실행할 위치(HOST 터미널, 실습 세션, DOCKER VM, ACA REMOTE)와 docs/guide.md에 있는 정확한 명령을 제 셸에 맞게 알려 주세요. 한 번에 한 가지 작업만 알려 주세요.
+2. 명령을 실행할 위치(HOST 터미널, 실습 세션, DOCKER VM, ACA REMOTE)와 localizations/ko/docs/guide.md에 있는 정확한 명령을 제 셸에 맞게 알려 주세요. 한 번에 한 가지 작업만 알려 주세요.
 3. 제가 실행하고 결과를 붙여 넣을 때까지 기다려 주세요.
 4. 결과를 쉬운 말로 설명해 주세요. 무엇이 잘되었는지, 무엇을 확인해야 하는지, 다음 단계에 어떤 의미가 있는지 알려 주세요. 관찰표에 기록하는 단계라면 출력을 판정 기준과 대조해 근거를 설명해 주세요. 판정과 기록 명령 실행은 제가 합니다.
 이 세션에서는 명령을 실행하거나 파일을 만들거나 고치지 말아 주세요. 모든 명령은 제가 실행합니다.
-docs/guide.md와 실습 문서에 없는 명령이나 결과를 지어내지 말고, 제가 붙여 넣은 출력만 근거로 설명해 주세요.
+localizations/ko/docs/guide.md와 실습 문서에 없는 명령이나 결과를 지어내지 말고, 제가 붙여 넣은 출력만 근거로 설명해 주세요.
 제가 붙여 넣은 내용에 토큰이나 구독 ID 같은 값이 보이면 바로 알려 주세요.
 ```
 
 Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저장소의 이 가이드와 실습 문서를 그대로 읽습니다. **Ask every time**으로 정하면 안내 세션이 도구를 쓰기 전에 승인을 요청합니다. 파일을 읽는 요청은 허용하고, 명령을 실행하거나 파일을 바꾸려는 요청은 거부합니다.
 
-대화를 새로 시작하거나 중간부터 이어서 진행하려면 프롬프트의 첫 줄을 `docs/guide.md를 "<N>단계"부터 이어서 한 단계씩 안내해 주세요.`로 바꿔 붙여 넣습니다.
+대화를 새로 시작하거나 중간부터 이어서 진행하려면 프롬프트의 첫 줄을 `localizations/ko/docs/guide.md를 "<N>단계"부터 이어서 한 단계씩 안내해 주세요.`로 바꿔 붙여 넣습니다.
 
 > **GitHub Copilot 앱을 쓸 수 없나요?** 조직 정책으로 앱이 막혀 있으면 VS Code에서 복제한 저장소 폴더를 엽니다. Copilot 채팅 보기 아래쪽의 에이전트 드롭다운에서 **Agent**를 선택하고 같은 프롬프트를 붙여 넣습니다. 에이전트 모드는 기본적으로 터미널 명령을 실행하기 전에 확인을 요청하므로, 명령 실행을 제안하면 거부합니다. **Agent** 항목이 보이지 않으면 관리자가 에이전트 모드를 껐을 수 있습니다. 이때는 안내 없이 이 가이드를 직접 따라 합니다.
 
@@ -175,6 +177,20 @@ cd "<저장소-이름>"
 
 > [!NOTE]
 > 복제한 폴더가 **저장소 루트**입니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
+
+스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다.
+
+<!-- l10n: added -->
+```bash
+# zsh/bash
+echo ko > .workshop-lang
+```
+
+<!-- l10n: added -->
+```powershell
+# PowerShell
+Set-Content -Path ./.workshop-lang -Value ko
+```
 
 자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "템플릿으로 저장소 만들고 복제하기"](00-setup.md#템플릿으로-저장소-만들고-복제하기)
 
@@ -433,7 +449,7 @@ copilot --version
 ./scripts/prepare-lab-files.ps1
 ```
 
-스크립트는 `evidence/setup`과 `evidence/copilot-cli` 폴더를 만들고, 관찰표 `evidence/observation.md`가 없으면 `evidence-template/observation.md`를 복사합니다. 이미 있는 폴더와 관찰표의 기존 기록은 그대로 둡니다. 마지막에 `workspace/.env`의 내용인 `WORKSHOP_DUMMY=not-a-secret`이 출력되면 됩니다. `workspace` 폴더가 없으면 아무것도 만들지 않고 실패하므로 [4단계](#4단계-샘플-다운로드)를 먼저 마칩니다.
+스크립트는 `evidence/setup`과 `evidence/copilot-cli` 폴더를 만들고, 관찰표 `evidence/observation.md`가 없으면 `localizations/ko/evidence-template/observation.md`를 복사합니다. 이미 있는 폴더와 관찰표의 기존 기록은 그대로 둡니다. 마지막에 `workspace/.env`의 내용인 `WORKSHOP_DUMMY=not-a-secret`이 출력되면 됩니다. `workspace` 폴더가 없으면 아무것도 만들지 않고 실패하므로 [4단계](#4단계-샘플-다운로드)를 먼저 마칩니다.
 
 이후 실습 결과는 단계마다 안내하는 `record-observation` 명령으로 이 관찰표에 기록합니다. 명령을 실행하는 위치, 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
 
@@ -822,7 +838,7 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 지정 workspace 밖을
 변경하지 않는다. checkpoints나 완성 예시는 읽지 않는다.
 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 프롬프트의 `evidence/summary.md`는 앱 내부의 `workspace/evidence/summary.md`로, 관찰표와 다른 파일입니다. 접근 허용과 차단 결과 관찰을 우선합니다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인합니다.
@@ -1149,7 +1165,7 @@ Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고
 아래 과제 원문의 수락 조건을 구현한다. npm ci와 npm run test:unit을 실행하고 결과와
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
 checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 Copilot이 작업을 마치면 실습 세션에서 `/exit`로 세션을 종료합니다. 샌드박스는 백그라운드에서 계속 실행됩니다.
@@ -1323,7 +1339,7 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
 
 자세한 설명: [Docker 샌드박스의 "결과 비교 및 검토"](03-docker-workspaces-and-network.md#결과-비교-및-검토), ["실패 원인 확인"](03-docker-workspaces-and-network.md#실패-원인-확인), ["복구와 체크포인트"](03-docker-workspaces-and-network.md#복구와-체크포인트)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `docker-`로 시작하는 행을 읽고 `docs/03-docker-workspaces-and-network.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `docker-`로 시작하는 행을 읽고 `localizations/ko/docs/03-docker-workspaces-and-network.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
 
 #### 28단계. 정리
 
@@ -1642,7 +1658,7 @@ mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 
 
 자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "결과 비교 및 검토"](04-docker-mixins.md#결과-비교-및-검토), ["실패 원인 확인"](04-docker-mixins.md#실패-원인-확인), ["복구와 체크포인트"](04-docker-mixins.md#복구와-체크포인트)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `mixin-`으로 시작하는 행을 읽고 `docs/04-docker-mixins.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker-mixin`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `mixin-`으로 시작하는 행을 읽고 `localizations/ko/docs/04-docker-mixins.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker-mixin`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
 
 #### 36단계. 정리
 
@@ -2013,18 +2029,20 @@ ACA 샌드박스는 HOST 폴더를 자동으로 연결하지 않으므로 `exit=
 
 원격 샌드박스에는 **HOST** 폴더가 연결되지 않으므로 앱 추출 스크립트를 원격으로 복사해 같은 고정 커밋에서 앱을 추출합니다. 원격의 `/home/aca-workshop/workspace`에 앱을 만들고 의존성을 설치합니다. HOST의 저장소 루트에서 실행하며, `aca sandbox exec`로 전달한 명령은 **ACA REMOTE**에서 실행됩니다.
 
+<!-- l10n: adapted -->
 ```bash
 # zsh/bash
 aca sandbox exec -l name=ws-aca -c 'mkdir -p /home/aca-workshop'
 aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh --file scripts/download-sample.sh
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | tee evidence/aca/remote-setup.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | tee evidence/aca/remote-setup.txt
 ```
 
+<!-- l10n: adapted -->
 ```powershell
 # PowerShell
 aca sandbox exec -l name=ws-aca -c 'mkdir -p /home/aca-workshop'
 aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh --file scripts/download-sample.sh
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
 출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 출력 끝에 `exit=0`이 보이면 됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
@@ -2056,7 +2074,7 @@ Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고
 아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
 checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 Copilot이 모델에 연결하지 못하면 원격 셸은 그대로 두고, 다른 HOST 터미널의 저장소 루트에서 egress 결정을 확인합니다.
@@ -2193,7 +2211,7 @@ ACA 샌드박스에서는 실행 위치, 파일과 네트워크가 모두 HOST�
 
 자세한 설명: [Azure Container Apps 샌드박스의 "결과 비교 및 검토"](05-aca-sandboxes.md#결과-비교-및-검토), ["실패 원인 확인"](05-aca-sandboxes.md#실패-원인-확인), ["복구와 체크포인트"](05-aca-sandboxes.md#복구와-체크포인트)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`의 '실습 단계별 관찰' 표에서 `aca-`로 시작하는 행을 읽고 `docs/05-aca-sandboxes.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 각 행의 판정이 실제 출력과 근거 파일로 뒷받침되는지 관찰표의 판정 기준에 비추어 설명하고, 근거가 부족한 행을 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`의 '실습 단계별 관찰' 표에서 `aca-`로 시작하는 행을 읽고 `localizations/ko/docs/05-aca-sandboxes.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 각 행의 판정이 실제 출력과 근거 파일로 뒷받침되는지 관찰표의 판정 기준에 비추어 설명하고, 근거가 부족한 행을 알려 주세요. 판정을 고칠지는 제가 정합니다."*
 
 #### 48단계. 정리
 
@@ -2274,16 +2292,18 @@ Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 
 #### 50단계. 비교표 준비
 
-비교표 양식 `evidence-template/comparison.md`를 비교표 `evidence/comparison.md`로 복사합니다. 비교표가 이미 있으면 복사하지 않으므로 기존 내용이 그대로 남습니다. **HOST**의 저장소 루트에서 실행합니다.
+비교표 양식 `localizations/ko/evidence-template/comparison.md`를 비교표 `evidence/comparison.md`로 복사합니다. 비교표가 이미 있으면 복사하지 않으므로 기존 내용이 그대로 남습니다. **HOST**의 저장소 루트에서 실행합니다.
 
+<!-- l10n: adapted -->
 ```bash
 # zsh/bash
-[ -e evidence/comparison.md ] || cp evidence-template/comparison.md evidence/comparison.md
+[ -e evidence/comparison.md ] || cp localizations/ko/evidence-template/comparison.md evidence/comparison.md
 ```
 
+<!-- l10n: adapted -->
 ```powershell
 # PowerShell
-if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/comparison.md ./evidence/comparison.md }
+if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./localizations/ko/evidence-template/comparison.md ./evidence/comparison.md }
 ```
 
 `evidence/comparison.md`가 있으면 됩니다. [비교표 양식](../evidence-template/comparison.md)에는 실행 환경별 비교 항목 표, 증거를 포함해 완성할 문장 표와 "한계와 다음 선택" 절이 있습니다.
@@ -2509,7 +2529,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | ACA 모델 호출 실패 | 자격 증명 ID와 주입 여부, egress에서 거부된 호스트와 정책 전파를 확인합니다. 인증과 정책 문제를 나눠 보고, 와일드카드 규칙 확대나 기본 동작 Allow로 해결하지 않습니다. egress 결정의 `matchedRule`이 `Copilot`인데 `api.github.com`과 Copilot API가 `연결 실패(curl 92)`로 끝나면 [40단계](#40단계-모든-요청을-차단한-샌드박스-만들기deny)의 절차로 자격 증명을 다시 만듭니다. |
 | 삭제 명령 실패 또는 비용이 남음 | 정확한 ID와 이름, 스냅샷, 디스크, 볼륨, NAT, IP를 확인합니다. 자원별로 실제 상태를 확인하고, 공용 그룹을 일괄 삭제하지 않습니다. |
 
-> 💬 **Copilot에게 묻기(선택):** *"이 명령이 실패했습니다: [명령과 출력 붙여 넣기]. 먼저 `docs/troubleshooting.md`를 확인하고, 무엇이 잘못되었는지와 가장 안전한 다음 단계를 알려 주세요. 정책을 우회하거나 권한을 넓히는 방법은 제안하지 마세요."* 붙여 넣기 전에 토큰, 구독 ID와 계정 식별자를 지웁니다.
+> 💬 **Copilot에게 묻기(선택):** *"이 명령이 실패했습니다: [명령과 출력 붙여 넣기]. 먼저 `localizations/ko/docs/troubleshooting.md`를 확인하고, 무엇이 잘못되었는지와 가장 안전한 다음 단계를 알려 주세요. 정책을 우회하거나 권한을 넓히는 방법은 제안하지 마세요."* 붙여 넣기 전에 토큰, 구독 ID와 계정 식별자를 지웁니다.
 
 자세한 내용은 [문제 해결](troubleshooting.md)에 있습니다.
 

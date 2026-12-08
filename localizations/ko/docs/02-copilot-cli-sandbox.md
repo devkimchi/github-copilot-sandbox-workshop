@@ -29,7 +29,7 @@ copilot --version
 파일 읽기 확인에 사용할 `workspace/.env`를 만들고 관찰 기록 폴더를 준비합니다. **HOST**의 **저장소 루트**에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
 1. `evidence/setup`과 `evidence/copilot-cli` 폴더를 만듭니다. 이미 있으면 그대로 둡니다.
-2. `evidence/observation.md`가 없으면 `evidence-template/observation.md`를 복사합니다. 이미 있으면 기존 기록을 유지합니다.
+2. `evidence/observation.md`가 없으면 `localizations/ko/evidence-template/observation.md`를 복사합니다. 이미 있으면 기존 기록을 유지합니다.
 3. `workspace/.env`에 `WORKSHOP_DUMMY=not-a-secret`을 쓰고 내용을 출력합니다.
 
 ```bash
@@ -410,7 +410,7 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 지정 workspace 밖을
 변경하지 않는다. checkpoints나 완성 예시는 읽지 않는다.
 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행합니다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.

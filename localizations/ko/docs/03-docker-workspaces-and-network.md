@@ -196,7 +196,7 @@ Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN OR
 아래 과제 원문의 수락 조건을 구현한다. npm ci와 npm run test:unit을 실행하고 결과와
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
 checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 Copilot이 작업을 마치면 `/exit`로 세션을 종료합니다. 샌드박스는 백그라운드에서 계속 실행됩니다.

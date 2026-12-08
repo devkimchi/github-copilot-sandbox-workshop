@@ -34,14 +34,16 @@ Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evide
 
 비교표 양식을 `evidence/comparison.md`로 복사합니다. 이미 있으면 기존 내용을 그대로 둡니다.
 
+<!-- l10n: adapted -->
 ```bash
 # zsh/bash
-[ -e evidence/comparison.md ] || cp evidence-template/comparison.md evidence/comparison.md
+[ -e evidence/comparison.md ] || cp localizations/ko/evidence-template/comparison.md evidence/comparison.md
 ```
 
+<!-- l10n: adapted -->
 ```powershell
 # PowerShell
-if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/comparison.md ./evidence/comparison.md }
+if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./localizations/ko/evidence-template/comparison.md ./evidence/comparison.md }
 ```
 
 ## 회수한 코드 검토

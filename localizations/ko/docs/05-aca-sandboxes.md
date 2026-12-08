@@ -289,18 +289,20 @@ aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; ech
 
 원격 샌드박스에는 HOST 폴더가 연결되지 않으므로 앱 추출 스크립트를 원격으로 복사해 같은 고정 커밋에서 앱을 추출합니다. 원격의 `/home/aca-workshop/workspace`에 앱을 만들고 의존성을 설치합니다.
 
+<!-- l10n: adapted -->
 ```bash
 # zsh/bash
 aca sandbox exec -l name=ws-aca -c 'mkdir -p /home/aca-workshop'
 aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh --file scripts/download-sample.sh
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | tee evidence/aca/remote-setup.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | tee evidence/aca/remote-setup.txt
 ```
 
+<!-- l10n: adapted -->
 ```powershell
 # PowerShell
 aca sandbox exec -l name=ws-aca -c 'mkdir -p /home/aca-workshop'
 aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh --file scripts/download-sample.sh
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
@@ -330,7 +332,7 @@ Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN OR
 아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
 checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+[사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
 Copilot이 모델에 연결하지 못하면 다른 HOST 터미널에서 egress 결정을 확인합니다.

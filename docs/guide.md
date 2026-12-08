@@ -1,5 +1,7 @@
 # GitHub Copilot sandboxing workshop
 
+[한국어](../localizations/ko/docs/guide.md)
+
 **Participant guide**
 
 This guide helps you work through the lab docs in order, from [setup](00-setup.md) to [Compare lab results and clean up resources](06-review-and-cleanup.md). You run the same Tailspin Toys task in the Copilot CLI sandbox, the Docker sandbox, and the Azure Container Apps (ACA) sandbox in turn. You see for yourself how the access scope for files, the network, and credentials differs between them. Every command you run is in this guide, and each step links to the lab doc section that explains it in detail. If you run the workshop for a group, also read the [Instructor guide](instructor-guide.md).

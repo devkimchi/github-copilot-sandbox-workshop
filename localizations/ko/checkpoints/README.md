@@ -41,7 +41,7 @@ ignored 파일은 백업하되 workspace에서 제거하지 않습니다. `node_
 
 ## ACA 수동 경로
 
-HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트를 전송합니다. [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md)의 원격 경로를 확인합니다. ACA REMOTE에서 예컨대 `bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`으로 실행합니다. 백업은 원격에 생기므로 필요한 증거를 삭제 전에 회수합니다.
+HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트를 전송합니다. [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md)의 원격 경로를 확인합니다. ACA REMOTE에서 예컨대 `WORKSHOP_LANG=ko bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`으로 실행합니다. 백업은 원격에 생기므로 필요한 증거를 삭제 전에 회수합니다.
 
 ## 리허설에서 생성할 때
 

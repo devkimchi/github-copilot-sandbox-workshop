@@ -1,5 +1,7 @@
 # GitHub Copilot 샌드박싱 워크숍
 
+[English](../../README.md)
+
 AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에서는 같은 Tailspin Toys 과제를 세 가지 실행 환경에서 차례로 수행하고, 파일, 네트워크와 자격 증명에 접근할 수 있는 범위, 결과를 회수하는 방법이 어떻게 달라지는지 직접 확인합니다.
 
 1. **Copilot CLI 자체 샌드박스**: 로컬에서 승인과 최소 권한(grant)을 다룹니다.
@@ -28,6 +30,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 ├── checkpoints/        # 복구 스크립트와 단계별 패치
 ├── mixins/             # 180분 확장용 mixin 템플릿
 ├── evidence-template/  # 관찰표와 비교표 양식
+├── localizations/      # 한국어 번역(localizations/ko/)
 ├── slide-decks/        # 샌드박스 발표 자료와 데모 진행 문서
 ├── site/               # 워크숍 문서를 발행하는 웹사이트(Astro)
 └── windows-vm/         # 선택 사항인 Windows VM azd 템플릿
@@ -75,6 +78,20 @@ Set-Location "<실습저장소>"
 ```
 
 템플릿으로 만든 저장소에는 기본 브랜치의 파일만 복사되며, 원본의 커밋 이력, 태그와 브랜치는 복사되지 않습니다. 과제는 `tasks/`, 복구 자료는 `checkpoints/`의 파일을 사용합니다.
+
+스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다.
+
+<!-- l10n: added -->
+```bash
+# zsh/bash
+echo ko > .workshop-lang
+```
+
+<!-- l10n: added -->
+```powershell
+# PowerShell
+Set-Content -Path ./.workshop-lang -Value ko
+```
 
 ## 실습 진행
 

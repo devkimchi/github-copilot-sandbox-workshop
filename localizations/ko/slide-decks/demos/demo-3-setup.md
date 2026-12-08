@@ -89,8 +89,9 @@ aca sandbox exec -l name=ws-aca -c 'mkdir -p /home/aca-workshop'
 aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh --file scripts/download-sample.sh
 ```
 
+<!-- l10n: adapted -->
 ```bash
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && npm ci; echo exit=$?'
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && npm ci; echo exit=$?'
 ```
 
 예상 결과: `exit=0`. 아카이브 다운로드가 실패하면 스크립트가 `git clone`으로 다시 시도합니다. 워크숍 리허설에서 이 경로로 같은 앱을 만들었습니다.

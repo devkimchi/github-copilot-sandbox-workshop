@@ -1,5 +1,7 @@
 # GitHub Copilot sandboxing workshop
 
+[한국어](localizations/ko/README.md)
+
 How much can you entrust to an AI coding agent? In this workshop, you run the same Tailspin Toys task in three execution environments, one after another. You see for yourself how the environments differ in file, network, and credential access, and in how you retrieve the results.
 
 1. **Copilot CLI's built-in sandbox**: approvals and least privilege (grants) on your local machine.
@@ -28,6 +30,7 @@ This workshop is for intermediate and advanced developers who use AI coding tool
 ├── checkpoints/        # Recovery scripts and per-step patches
 ├── mixins/             # Mixin template for the 180-minute extended track
 ├── evidence-template/  # Observation log and comparison table templates
+├── localizations/      # Korean localization (localizations/ko/)
 ├── slide-decks/        # Sandbox presentation and demo runbooks
 ├── site/               # Website that publishes the workshop docs (Astro)
 └── windows-vm/         # Optional Windows VM azd template
