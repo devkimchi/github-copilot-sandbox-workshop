@@ -32,6 +32,17 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Smoke test recording scripts with Bash
+        shell: bash
+        run: bash .github/scripts/smoke-record-scripts.sh
+      - name: Smoke test recording scripts with PowerShell
+        shell: pwsh
+        run: ./.github/scripts/smoke-record-scripts.ps1
+
   localization:
     runs-on: ubuntu-latest
     steps:
