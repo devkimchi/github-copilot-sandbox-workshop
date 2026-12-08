@@ -1,0 +1,9 @@
+# Template for authoring a mixin in the extended track
+
+You use this template in the "Build your own mixin" section of [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md). Participants copy this file to a lab folder and edit the text of the generated file themselves. The standard track uses only the published Playwright mixin.
+
+`workshop-greeting.yaml` shows `schemaVersion: "3"`, `kind: mixin`, `provides`, an argument with a buildArg, and an inline build. The greeting accepts only lowercase English letters. The mixin writes the content to `/etc/workshop-greeting` and doesn't replace the startup command. It doesn't add credentials or runtime network capabilities. The build requires downloading a base image.
+
+This is a derived example based on Docker's [official MOTD example](https://github.com/docker/sandbox-kit-spec/blob/f852d816048374eb0fae706836e236ff3416c23f/examples/motd/motd.yaml), with a different name, file path, and generated content. The original is Copyright 2026 Docker, Inc., licensed under Apache-2.0, and this folder keeps the [original license](../../../mixins/LICENSE-APACHE-2.0) and [NOTICE](../../../mixins/NOTICE). The MIT license of the workshop materials doesn't replace the original license.
+
+To build from the source file, you need Docker and Buildx on HOST. Pass the argument with `--kit-arg greeting=<lowercase-letters>` in `sbx run`. OCI publishing isn't required.
