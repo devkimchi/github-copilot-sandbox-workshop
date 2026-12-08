@@ -2,12 +2,13 @@
 set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+source "$root/scripts/workshop-language.sh"
 setup="$root/evidence/setup"
 workspace="$root/workspace"
 canary_dir="$HOME/sandbox-canary"
 
-[[ -d "$workspace/.git" ]] || { printf 'workspace 저장소가 없습니다. 실습 준비 단계를 먼저 실행하세요: %s\n' "$workspace" >&2; exit 1; }
-git -C "$workspace" rev-parse --verify --quiet baseline > /dev/null || { printf '%s\n' 'workspace에 baseline 태그가 없습니다. 실습 준비 단계를 먼저 실행하세요.' >&2; exit 1; }
+[[ -d "$workspace/.git" ]] || { printf "$(workshop_text 'workspace 저장소가 없습니다. 실습 준비 단계를 먼저 실행하세요: %s\n' 'The workspace repository is missing. Run the lab preparation step first: %s\n')" "$workspace" >&2; exit 1; }
+git -C "$workspace" rev-parse --verify --quiet baseline > /dev/null || { printf '%s\n' "$(workshop_text 'workspace에 baseline 태그가 없습니다. 실습 준비 단계를 먼저 실행하세요.' 'The workspace has no baseline tag. Run the lab preparation step first.')" >&2; exit 1; }
 mkdir -p "$setup"
 
 if [[ -e "$canary_dir" || -L "$canary_dir" ]]; then

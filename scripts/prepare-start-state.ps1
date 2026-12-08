@@ -4,16 +4,17 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'workshop-language.ps1')
 $setup = Join-Path $root 'evidence/setup'
 $workspace = Join-Path $root 'workspace'
 $canaryDir = Join-Path $HOME 'sandbox-canary'
 
 if (-not (Test-Path -LiteralPath (Join-Path $workspace '.git'))) {
-    throw "workspace 저장소가 없습니다. 실습 준비 단계를 먼저 실행하세요: $workspace"
+    throw (Get-WorkshopText -Ko "workspace 저장소가 없습니다. 실습 준비 단계를 먼저 실행하세요: $workspace" -En "The workspace repository is missing. Run the lab preparation step first: $workspace")
 }
 git -C $workspace rev-parse --verify --quiet baseline | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    throw 'workspace에 baseline 태그가 없습니다. 실습 준비 단계를 먼저 실행하세요.'
+    throw (Get-WorkshopText -Ko 'workspace에 baseline 태그가 없습니다. 실습 준비 단계를 먼저 실행하세요.' -En 'The workspace has no baseline tag. Run the lab preparation step first.')
 }
 New-Item -ItemType Directory -Path $setup -Force | Out-Null
 

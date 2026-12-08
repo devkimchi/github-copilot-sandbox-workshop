@@ -18,19 +18,19 @@ param adminUsername string = 'workshopuser'
 @secure()
 @minLength(12)
 @maxLength(123)
-@description('VM 관리자 암호. azd의 보안 입력을 사용하고 파일이나 로그에 저장하지 않는다.')
+@description('VM administrator password. Enter it through the secure azd prompt, and do not save it in files or logs.')
 param adminPassword string
 
 @allowed([
   true
 ])
-@description('Windows 클라이언트 Azure 라이선스 자격을 본인이 확인한 경우에만 true로 지정한다.')
+@description('Set to true only after you confirm your own eligibility for Windows client licensing on Azure.')
 param confirmWindowsClientLicense bool
 
 param vmSize string = 'Standard_D8s_v5'
 param imageSku string = 'win11-26h2-ent'
 
-@description('Windows VM 이미지 버전. 기본값은 latest이며 고정 숫자 버전도 지정할 수 있다.')
+@description('Windows VM image version. The default is latest; you can also specify a pinned numeric version.')
 param imageVersion string = 'latest'
 
 var token = uniqueString(subscription().id, environmentName, location)

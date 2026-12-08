@@ -1,10 +1,10 @@
 # syntax=docker/sandbox-kit:3
-# Copyright 2026 Docker, Inc. Apache-2.0. LICENSE-APACHE-2.0와 NOTICE 참조.
-# 원본 MOTD 예제를 수정했다: 이름, 생성 경로와 내용을 워크숍용으로 변경.
+# Copyright 2026 Docker, Inc. Apache-2.0. See LICENSE-APACHE-2.0 and NOTICE.
+# Modified from the original MOTD example: the name, output path, and content were changed for the workshop.
 schemaVersion: "3"
 kind: mixin
 displayName: Workshop greeting
-description: 교육용 파일 하나를 만드는 v3 mixin 제작 템플릿
+description: Template for building a v3 mixin that creates one workshop file
 version: "0.1.0"
 provides: ["workshop-greeting"]
 args:

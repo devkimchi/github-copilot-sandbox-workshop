@@ -2,15 +2,16 @@
 set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+source "$root/scripts/workshop-language.sh"
 evidence="$root/evidence/aca"
 credential_file="$evidence/credential-id.txt"
 
-[[ -f "$root/evidence/observation.md" ]] || { printf '%s\n' 'evidence/observation.md가 없습니다. Copilot CLI 샌드박스 실습의 실습 파일과 기록 폴더 준비 단계를 먼저 실행하세요.' >&2; exit 1; }
+[[ -f "$root/evidence/observation.md" ]] || { printf '%s\n' "$(workshop_text 'evidence/observation.md가 없습니다. Copilot CLI 샌드박스 실습의 실습 파일과 기록 폴더 준비 단계를 먼저 실행하세요.' 'evidence/observation.md is missing. Run the "Prepare the lab files and evidence folders" step of the Copilot CLI sandbox lab first.')" >&2; exit 1; }
 for tool in aca node; do
-  command -v "$tool" > /dev/null 2>&1 || { printf '%s 명령을 찾을 수 없습니다. 사전 준비를 먼저 마치세요.\n' "$tool" >&2; exit 1; }
+  command -v "$tool" > /dev/null 2>&1 || { printf "$(workshop_text '%s 명령을 찾을 수 없습니다. 사전 준비를 먼저 마치세요.\n' 'The %s command was not found. Complete the setup first.\n')" "$tool" >&2; exit 1; }
 done
 
-# aca 자격 증명 목록에서 type에 copilot이 들어간 항목을 "id<TAB>name<TAB>state" 형식으로 출력한다.
+# Prints the aca credentials whose type contains "copilot" as "id<TAB>name<TAB>state" lines.
 copilot_credentials() {
   aca sandboxgroup credential list -o json | node -e '
     let text = "";
@@ -25,39 +26,39 @@ copilot_credentials() {
 }
 
 if [[ -d "$evidence" ]]; then
-  printf '%s\n' '기존 폴더 유지: evidence/aca'
+  printf '%s\n' "$(workshop_text '기존 폴더 유지: evidence/aca' 'Kept the existing folder: evidence/aca')"
 else
   mkdir -p "$evidence"
-  printf '%s\n' '폴더 생성: evidence/aca'
+  printf '%s\n' "$(workshop_text '폴더 생성: evidence/aca' 'Created the folder: evidence/aca')"
 fi
 
 printf -- '--- %s ---\n' 'aca --version'
 aca --version | tee "$evidence/aca-version.txt"
 
 printf -- '--- %s ---\n' 'aca doctor'
-aca doctor || { printf '%s\n' 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.' >&2; exit 1; }
+aca doctor || { printf '%s\n' "$(workshop_text 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.' 'Fix the items that failed in aca doctor, and run the script again.')" >&2; exit 1; }
 
 for name in ws-aca ws-aca-open; do
-  sandboxes="$(aca sandbox list -l "name=$name" -o json)" || { printf '%s\n' '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' >&2; exit 1; }
+  sandboxes="$(aca sandbox list -l "name=$name" -o json)" || { printf '%s\n' "$(workshop_text '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' 'Could not list the sandboxes. Check the aca doctor results.')" >&2; exit 1; }
   if printf '%s' "$sandboxes" | grep -q '"id"'; then
-    printf 'name=%s 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=%s --yes 명령으로 지우고 다시 실행하세요.\n' "$name" "$name" >&2
+    printf "$(workshop_text 'name=%s 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=%s --yes 명령으로 지우고 다시 실행하세요.\n' 'A sandbox with the name=%s label already exists. Retrieve the results you need, delete it with aca sandbox delete -l name=%s --yes, and run the script again.\n')" "$name" "$name" >&2
     exit 1
   fi
 done
 
-credentials="$(copilot_credentials)" || { printf '%s\n' '자격 증명 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' >&2; exit 1; }
+credentials="$(copilot_credentials)" || { printf '%s\n' "$(workshop_text '자격 증명 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' 'Could not list the credentials. Check the aca doctor results.')" >&2; exit 1; }
 if [[ -z "$credentials" ]]; then
-  printf '%s\n' 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다.'
+  printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다.' 'No GitHub Copilot credential exists, so the script creates one. When prompted for a token, paste the fine-grained PAT that you created during setup and press Enter.')"
   aca sandboxgroup credential create --type github-copilot
   credentials="$(copilot_credentials)"
 fi
 count="$(printf '%s\n' "$credentials" | grep -c . || true)"
 if [[ "$count" -ne 1 ]]; then
-  printf '%s\n' 'GitHub Copilot 자격 증명이 하나가 아닙니다. 이 실습에 사용할 자격 증명 하나만 남기고 다시 실행하세요.' >&2
+  printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 하나가 아닙니다. 이 실습에 사용할 자격 증명 하나만 남기고 다시 실행하세요.' "There isn't exactly one GitHub Copilot credential. Keep only the credential for this lab, and run the script again.")" >&2
   printf '%s\n' "$credentials" | cut -f2,3 >&2
   exit 1
 fi
 
 printf '%s\n' "$credentials" | cut -f1 > "$credential_file"
-printf '사용할 자격 증명: %s (%s)\n' "$(printf '%s' "$credentials" | cut -f2)" "$(printf '%s' "$credentials" | cut -f3)"
-printf '%s\n' '자격 증명 ID를 evidence/aca/credential-id.txt에 저장했습니다. 샌드박스를 만들고 정리할 때 이 파일을 사용합니다.'
+printf "$(workshop_text '사용할 자격 증명: %s (%s)\n' 'Credential to use: %s (%s)\n')" "$(printf '%s' "$credentials" | cut -f2)" "$(printf '%s' "$credentials" | cut -f3)"
+printf '%s\n' "$(workshop_text '자격 증명 ID를 evidence/aca/credential-id.txt에 저장했습니다. 샌드박스를 만들고 정리할 때 이 파일을 사용합니다.' 'Saved the credential ID to evidence/aca/credential-id.txt. The steps that create and clean up sandboxes use this file.')"

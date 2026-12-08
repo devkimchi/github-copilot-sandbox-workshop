@@ -1,4 +1,4 @@
-// appmod-box의 구성을 참고해 워크숍용으로 수정했다. 고지: ../LICENSE-UPSTREAM
+// Adapted for the workshop from the appmod-box configuration. Notice: ../LICENSE-UPSTREAM
 targetScope = 'resourceGroup'
 
 param location string
