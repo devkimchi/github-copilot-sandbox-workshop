@@ -1,5 +1,23 @@
 # 스크립트
 
+## 출력 언어
+
+`check-prerequisites`와 `install-prerequisites`는 영어로만 출력합니다. 나머지 스크립트는 메시지를 한국어(`ko`)나 영어(`en`)로 출력하며, 기본 언어는 한국어입니다. 저장소 루트의 `.workshop-lang` 파일에 언어를 저장하면 이후에 실행하는 스크립트가 그 언어를 사용합니다. 영어로 출력하려면 다음 명령의 `<언어>`를 `en`으로 바꿔 실행합니다. `.workshop-lang` 파일은 Git에서 추적하지 않습니다.
+
+```powershell
+Set-Content -Path ./.workshop-lang -Value <언어>
+```
+
+```bash
+echo <언어> > .workshop-lang
+```
+
+현재 터미널에서만 언어를 바꾸려면 `WORKSHOP_LANG` 환경 변수를 지정합니다. 예를 들어 zsh/bash에서는 `export WORKSHOP_LANG=en`, PowerShell에서는 `$env:WORKSHOP_LANG = 'en'`을 실행합니다. 환경 변수는 `.workshop-lang` 파일보다 우선합니다. `ko`나 `en`이 아닌 값을 지정하면 스크립트는 두 언어로 경고를 출력하고 기본 언어를 사용합니다. 언어 선택은 `workshop-language.sh`와 `workshop-language.ps1`이 처리합니다.
+
+`prepare-lab-files` 스크립트는 언어에 맞는 관찰표 양식을 복사합니다. 한국어는 `evidence-template/observation.md`, 영어는 `localizations/en/evidence-template/observation.md`입니다. 기록 스크립트는 `evidence/observation.md`의 표 머리글로 관찰표의 언어를 판단해 그 언어로 행을 기록하고, 콘솔 메시지는 스크립트 언어로 출력합니다.
+
+ACA 샌드박스에서 단독으로 실행하는 `download-sample.sh`와 `checkpoints/restore-checkpoint.sh`, 실습용 Windows VM에서 실행하는 `windows-vm/scripts/install-vm-tools.ps1`과 `update-vm-tools.ps1`은 `.workshop-lang` 파일을 읽지 않고 `WORKSHOP_LANG` 환경 변수만 확인합니다.
+
 ## 사전 준비 확인과 설치
 
 저장소 루트에서 실행합니다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. Linux에서는 Local sandbox packages도 점검하고 설치합니다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분합니다.
