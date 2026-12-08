@@ -45,6 +45,42 @@ Do not translate, respell, or change the capitalization of these items in either
 | 선택, 선택 사항 | optional | `(선택)` becomes `(optional)` |
 | 확장 실습 | extended-track lab | The extended-track part of the mixin lab; its template is in `mixins/` |
 
+## Titles and recurring headings
+
+Use these exact headings so that documents translated in parallel produce the same anchors. Headings not listed here follow the rules in `en-us.md`.
+
+| Korean | English | Where |
+| --- | --- | --- |
+| GitHub Copilot 샌드박싱 워크숍 | GitHub Copilot sandboxing workshop | `README.md` and `docs/guide.md` titles |
+| 참가자 가이드 | Participant guide | `docs/guide.md` subtitle |
+| 준비: 저장소 생성부터 샘플 다운로드까지 | Setup: from creating the repository to downloading the sample | `docs/00-setup.md` title |
+| 1. 실습 공통 기준 | 1. Workshop guidelines | `docs/01-workshop-guidelines.md` title, guide chapter |
+| Copilot CLI 샌드박스 | Copilot CLI sandbox | `docs/02-copilot-cli-sandbox.md` title; guide chapter `2. Copilot CLI sandbox` |
+| Docker 샌드박스 | Docker sandbox | `docs/03-docker-workspaces-and-network.md` title; guide chapter `3. Docker sandbox` |
+| Docker 샌드박스 확장 기능 - Mixins | Docker sandbox extensions - Mixins | `docs/04-docker-mixins.md` title; guide chapter `4. Docker sandbox extensions - Mixins` |
+| Azure Container Apps 샌드박스 | Azure Container Apps sandbox | `docs/05-aca-sandboxes.md` title; guide chapter `5. Azure Container Apps sandbox` |
+| 실습 결과 비교와 자원 정리 | Compare lab results and clean up resources | `docs/06-review-and-cleanup.md` title; guide chapter `6. Compare lab results and clean up resources` |
+| 0. 준비: 도구 점검부터 샘플 다운로드까지 | 0. Setup: from checking tools to downloading the sample | Guide chapter |
+| 문제 해결 | Troubleshooting | `docs/troubleshooting.md` title |
+| 강사용 운영 가이드 | Instructor guide | `docs/instructor-guide.md` title |
+| 출처 | Sources | `docs/sources.md` title |
+| 목표 | Goals | Lab docs |
+| 실행 위치 | Where to run | Lab docs |
+| 실습 준비와 실행 전 상태 확인 | Prepare the lab and record the starting state | Lab docs and guide |
+| 준비 상태 확인 | Check readiness | Lab docs |
+| 공통 과제 실행 | Run the common task | Lab docs |
+| 결과 비교 및 검토 | Compare and review results | Lab docs |
+| 결과 검토와 정리 | Review results and clean up | Guide |
+| 실패 원인 확인 | Diagnose failures | Lab docs |
+| 복구와 체크포인트 | Recovery and checkpoints | Lab docs |
+| 정리 | Clean up | Lab docs and guide |
+| 필수 도구 점검과 설치 | Check and install required tools | `docs/00-setup.md` and guide |
+| 템플릿으로 저장소 만들고 복제하기 | Create and clone a repository from the template | `docs/00-setup.md` |
+| 샘플 다운로드하기 | Download the sample | `docs/00-setup.md` |
+| 원본 라이선스 고지 | Original license notice | `tasks/` |
+
+Common inline labels: `자세한 설명:` becomes `Details:`, `**팁:**` becomes `**Tip:**`, `예:` in code comments becomes `Example:`, and `참고` becomes `Note`.
+
 ## Tasks and sessions
 
 | Korean | English | Notes |
