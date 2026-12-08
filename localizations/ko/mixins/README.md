@@ -4,6 +4,6 @@
 
 `workshop-greeting.yaml`은 `schemaVersion: "3"`, `kind: mixin`, `provides`, argument/buildArg와 inline build를 보여 줍니다. greeting은 영문 소문자만 받습니다. 내용은 `/etc/workshop-greeting`에 만들며 시작 명령을 교체하지 않습니다. credential과 runtime network capability는 추가하지 않습니다. build에는 base image 다운로드가 필요합니다.
 
-Docker의 [MOTD 공식 예제](https://github.com/docker/sandbox-kit-spec/blob/f852d816048374eb0fae706836e236ff3416c23f/examples/motd/motd.yaml)를 참고해 이름과 파일 경로, 생성 내용을 바꾼 파생 예시입니다. 원본은 Copyright 2026 Docker, Inc., Apache-2.0이며 [원본 라이선스](LICENSE-APACHE-2.0)와 [NOTICE](NOTICE)를 유지합니다. 워크숍 자료의 MIT 라이선스로 원본 라이선스를 대체하지 않습니다.
+Docker의 [MOTD 공식 예제](https://github.com/docker/sandbox-kit-spec/blob/f852d816048374eb0fae706836e236ff3416c23f/examples/motd/motd.yaml)를 참고해 이름과 파일 경로, 생성 내용을 바꾼 파생 예시입니다. 원본은 Copyright 2026 Docker, Inc., Apache-2.0이며 [원본 라이선스](../../../mixins/LICENSE-APACHE-2.0)와 [NOTICE](../../../mixins/NOTICE)를 유지합니다. 워크숍 자료의 MIT 라이선스로 원본 라이선스를 대체하지 않습니다.
 
 원본에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 인자는 `sbx run`의 `--kit-arg greeting=<영문 소문자>`로 넘깁니다. OCI publish는 필수가 아닙니다.

@@ -1,6 +1,6 @@
 # Demo runbooks
 
-These documents describe how to prepare and run the three demos in the [presentation](../../../../slide-decks/presentation.en.pptx) (AI coding agents: Three ways to limit the blast radius with sandboxes). Every command is a single line. Copy one code block at a time, and paste it as is.
+These documents describe how to prepare and run the three demos in the [presentation](../presentation.en.pptx) (AI coding agents: Three ways to limit the blast radius with sandboxes). Every command is a single line. Copy one code block at a time, and paste it as is.
 
 ## Documents
 

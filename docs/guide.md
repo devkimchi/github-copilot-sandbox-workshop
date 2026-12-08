@@ -1540,7 +1540,7 @@ Details: ["Compare network rules" in Docker sandbox extensions - Mixins](04-dock
 
 This step is for the extended track only. In the standard track, skip this step and go to the next step, "Review results".
 
-[`mixins/workshop-greeting.yaml`](../../../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
+[`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
 
 To build a mixin from its source file, you need Docker and Buildx on HOST. Check whether they're installed with the following command.
 

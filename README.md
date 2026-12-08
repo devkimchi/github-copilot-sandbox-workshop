@@ -140,7 +140,7 @@ azd down --environment "<VM_ENV_NAME>"
 
 See [sources](docs/sources.md) for the official sources and pinned revisions.
 
-The [LICENSE](../../LICENSE) file applies to the workshop materials. The following materials keep their original notices separately.
+The [LICENSE](LICENSE) file applies to the workshop materials. The following materials keep their original notices separately.
 
 - Tailspin Toys original task text: the MIT notice in each task file
-- mixin: [mixins/LICENSE-APACHE-2.0](../../mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](../../mixins/NOTICE)
+- mixin: [mixins/LICENSE-APACHE-2.0](mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](mixins/NOTICE)

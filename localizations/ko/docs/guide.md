@@ -1540,7 +1540,7 @@ sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 
 이 단계는 확장 과정에서만 실습합니다. 기본 과정에서는 이 단계를 건너뛰고 다음 "결과 검토" 단계로 이동합니다.
 
-[`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml)은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿입니다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않습니다. 모든 명령은 **HOST**의 저장소 루트에서 실행합니다.
+[`mixins/workshop-greeting.yaml`](../../../mixins/workshop-greeting.yaml)은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿입니다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않습니다. 모든 명령은 **HOST**의 저장소 루트에서 실행합니다.
 
 mixin을 원본 파일에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 다음 명령으로 설치 여부를 확인합니다.
 

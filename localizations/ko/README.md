@@ -114,7 +114,7 @@ Set-Location "<실습저장소>"
 - 조직 정책과 보안 기준을 낮추거나 우회하지 않습니다.
 - GitHub cloud sandbox와 Docker cloud는 설명으로만 비교합니다.
 
-템플릿에는 저장소 작업 지침인 [AGENTS.md](AGENTS.md)가 포함되어 있습니다. 자신의 Copilot 전역 설정과 조직 정책은 관찰 기록에 따로 적습니다.
+템플릿에는 저장소 작업 지침인 [AGENTS.md](../../AGENTS.md)가 포함되어 있습니다. 자신의 Copilot 전역 설정과 조직 정책은 관찰 기록에 따로 적습니다.
 
 ### 비용과 정리
 
@@ -140,7 +140,7 @@ azd down --environment "<VM_ENV_NAME>"
 
 공식 출처와 고정 revision은 [출처](docs/sources.md)에서 확인합니다.
 
-워크숍 자료는 [LICENSE](LICENSE)를 따릅니다. 다음 자료는 원본 고지를 따로 유지합니다.
+워크숍 자료는 [LICENSE](../../LICENSE)를 따릅니다. 다음 자료는 원본 고지를 따로 유지합니다.
 
 - Tailspin Toys 과제 원문: 각 과제 파일의 MIT 고지
-- mixin: [mixins/LICENSE-APACHE-2.0](mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](mixins/NOTICE)
+- mixin: [mixins/LICENSE-APACHE-2.0](../../mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](../../mixins/NOTICE)
