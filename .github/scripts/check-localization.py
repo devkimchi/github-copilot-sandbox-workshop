@@ -32,6 +32,7 @@ import posixpath
 import re
 import subprocess
 import sys
+import textwrap
 import unicodedata
 from urllib.parse import unquote
 
@@ -55,6 +56,8 @@ FREE_TEXT_BLOCKS = {"", "text", "plaintext", "markdown", "md"}
 LOCALIZATIONS = "localizations"
 STATE_FILE = ".localization-state.json"
 RELEASE_CHECKLIST = "docs/release-checklist.md"
+GUIDE = "docs/guide.md"
+LAB_DOC = re.compile(r"^docs/0\d-[^/]+\.md$")
 # AGENTS.md is rewritten for the policy after the source flip, so only its fingerprints are tracked.
 PARITY_EXEMPT = {"AGENTS.md"}
 # The language switcher is the only Hangul allowed in English text.
@@ -398,6 +401,38 @@ def localization_directories():
     return sorted(name for name in os.listdir(base) if os.path.isdir(os.path.join(base, name)))
 
 
+def block_key(block):
+    """Return a code block's info string and dedented lines for comparison."""
+    return block[1], tuple(textwrap.dedent("\n".join(line for _, line in block[2])).split("\n"))
+
+
+def check_guide_parity(repo, directory, report):
+    """The guide copies lab doc commands verbatim; the localized guide must copy the localized lab docs too."""
+    localized_guide = posixpath.join(directory, GUIDE)
+    if not exists(GUIDE) or not exists(localized_guide):
+        return
+    copies = {}
+    for lab in repo.files:
+        localized_lab = posixpath.join(directory, lab)
+        if not LAB_DOC.match(lab) or not exists(localized_lab):
+            continue
+        source_blocks = repo.document(lab).blocks
+        localized_blocks = repo.document(localized_lab).blocks
+        if len(source_blocks) != len(localized_blocks):
+            continue
+        for source_block, localized_block in zip(source_blocks, localized_blocks):
+            copies.setdefault(block_key(source_block), []).append((lab, source_block[0], block_key(localized_block)))
+    source_blocks = repo.document(GUIDE).blocks
+    localized_blocks = repo.document(localized_guide).blocks
+    if len(source_blocks) != len(localized_blocks):
+        return
+    for source_block, localized_block in zip(source_blocks, localized_blocks):
+        matches = copies.get(block_key(source_block))
+        if matches and all(match[2] != block_key(localized_block) for match in matches):
+            lab, line = matches[0][0], matches[0][1]
+            report.error(localized_guide, localized_block[0], "code block must match the localized copy of {}:{}".format(lab, line))
+
+
 def check_localizations(repo, require_complete, report):
     pairs = 0
     for language in localization_directories():
@@ -432,6 +467,7 @@ def check_localizations(repo, require_complete, report):
             for source_path in repo.files:
                 if in_scope(source_path) and not exists(posixpath.join(directory, source_path)):
                     report.error(source_path, 0, "no {} localization".format(language))
+        check_guide_parity(repo, directory, report)
     return pairs
 
 
