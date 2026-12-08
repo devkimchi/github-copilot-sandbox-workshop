@@ -1,0 +1,61 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/layout.css';
+import '../styles/content.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { SITE_TITLE } from '../site-config.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const pageTitle = title === SITE_TITLE ? SITE_TITLE : `${title} | ${SITE_TITLE}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="ko" data-base={base}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef1f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0e27" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+        const theme = read('theme');
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        const shell = read('shell');
+        if (shell === 'posix' || shell === 'pwsh') root.dataset.shell = shell;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <SiteHeader />
+    <slot />
+    <SiteFooter />
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+    <script>
+      import '../scripts/site.js';
+    </script>
+  </body>
+</html>

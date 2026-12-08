@@ -1,0 +1,25 @@
+---
+import { DOCS, GROUPS, hrefFor } from '../site-config.mjs';
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<nav class="doc-nav" aria-label="문서 메뉴">
+  <details open data-nav-details>
+    <summary>문서 메뉴</summary>
+    {GROUPS.map((group, index) => (
+      <Fragment>
+        <p class="nav-group" id={`nav-group-${index}`}>{group}</p>
+        <ul aria-labelledby={`nav-group-${index}`}>
+          {DOCS.filter((doc) => doc.group === group).map((doc) => (
+            <li><a href={hrefFor(base, doc)} aria-current={doc.source === current ? 'page' : undefined}>{doc.label}</a></li>
+          ))}
+        </ul>
+      </Fragment>
+    ))}
+  </details>
+</nav>

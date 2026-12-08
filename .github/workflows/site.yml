@@ -1,0 +1,59 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - docs/**
+      - site/**
+      - .github/workflows/site.yml
+  pull_request:
+    paths:
+      - README.md
+      - docs/**
+      - site/**
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # 템플릿으로 만든 참가자 저장소에서는 실행하지 않는다.
+    if: github.repository == 'devkimchi/github-copilot-sandbox-workshop'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: site-build-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 페이지의 마지막 수정일을 Git 기록에서 읽는다.
+          fetch-depth: 0
+      # 설치, 빌드(Astro, Pagefind 색인, 링크와 앵커 검사)와 Pages 아티팩트 업로드
+      - uses: withastro/action@v6
+        with:
+          path: ./site
+          node-version: 24
+          cache: false
+
+  deploy:
+    if: github.repository == 'devkimchi/github-copilot-sandbox-workshop' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

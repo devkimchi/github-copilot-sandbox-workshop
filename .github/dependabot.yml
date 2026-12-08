@@ -1,9 +1,21 @@
 version: 2
 updates:
+  # 워크숍 문서를 발행하는 Astro 사이트
   - package-ecosystem: npm
-    directory: /
+    directory: /site
     schedule:
       interval: weekly
+    groups:
+      # Astro 관련 패키지는 한 풀 리퀘스트로 함께 올린다.
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+    ignore:
+      # 현재 Astro와 호환되지 않아 TypeScript 7.x로는 올리지 않는다.
+      - dependency-name: typescript
+        versions:
+          - "7.x"
   - package-ecosystem: github-actions
     directory: /
     schedule:

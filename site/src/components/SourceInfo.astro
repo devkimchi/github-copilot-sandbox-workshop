@@ -1,0 +1,27 @@
+---
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { DEFAULT_BRANCH, REPOSITORY_URL } from '../site-config.mjs';
+
+interface Props {
+  source: string;
+}
+
+const { source } = Astro.props;
+// 빌드는 site/에서 실행하므로 상위 폴더가 저장소 루트다.
+const repoRoot = path.resolve(process.cwd(), '..');
+let stamp = '';
+let updated = '';
+try {
+  stamp = execFileSync('git', ['log', '-1', '--format=%cI', '--', source], { cwd: repoRoot, encoding: 'utf8' }).trim();
+  if (stamp) {
+    updated = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'Asia/Seoul' }).format(new Date(stamp));
+  }
+} catch {
+  // Git 기록을 읽지 못하면 수정일을 표시하지 않는다.
+}
+---
+<p class="source-info">
+  <span>원본: <a href={`${REPOSITORY_URL}/blob/${DEFAULT_BRANCH}/${source}`}>{source}<span class="ext" aria-hidden="true">↗</span><span class="sr-only">(GitHub 원본)</span></a></span>
+  {updated && <span>마지막 수정: <time datetime={stamp}>{updated}</time></span>}
+</p>

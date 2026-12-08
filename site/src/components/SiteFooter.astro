@@ -1,0 +1,16 @@
+---
+import { DEFAULT_BRANCH, REPOSITORY_URL } from '../site-config.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<footer class="site-footer">
+  <p>
+    워크숍 자료는 <a href={`${REPOSITORY_URL}/blob/${DEFAULT_BRANCH}/LICENSE`}>MIT 라이선스</a>를 따릅니다.
+    제3자 자료의 고지는 <a href={`${base}#출처와-라이선스`}>출처와 라이선스</a>에서 확인합니다.
+  </p>
+  <p>
+    디자인 참고: UI Style Guide의 <a href="https://www.uistyleguide.com/style/minimalism-swiss-style">Minimalism &amp; Swiss Style</a>,
+    <a href="https://www.uistyleguide.com/style/dark-mode-oled">Dark Mode (OLED)</a>(스타일 정의 출처: UI UX Pro Max, MIT).
+    글꼴: Pretendard, JetBrains Mono(SIL Open Font License 1.1).
+  </p>
+</footer>

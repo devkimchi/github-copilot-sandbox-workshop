@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from 'astro:content';
+import DocLayout from '../layouts/DocLayout.astro';
+import { DOCS, idForSource, type SiteDoc } from '../site-config.mjs';
+
+export function getStaticPaths() {
+  return DOCS.filter((doc) => doc.slug).map((doc) => ({ params: { slug: doc.slug }, props: { doc } }));
+}
+
+const { doc } = Astro.props as { doc: SiteDoc };
+const entry = await getEntry('docs', idForSource(doc.source));
+if (!entry) throw new Error(`${doc.source}를 읽지 못했습니다.`);
+const { Content, headings } = await render(entry);
+---
+<DocLayout doc={doc} headings={headings}>
+  <Content />
+</DocLayout>

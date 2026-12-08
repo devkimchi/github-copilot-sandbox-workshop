@@ -21,6 +21,7 @@ dist/
 build/
 coverage/
 .nyc_output/
+.astro/
 
 # Local environment variables
 .env

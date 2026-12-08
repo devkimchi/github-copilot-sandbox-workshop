@@ -157,7 +157,7 @@
 - [ ] 안내 세션과 Copilot CLI 실습의 `/sandbox` 개인 설정이 서로 영향을 주는지 확인하고 기록
 - [ ] 시작 프롬프트에서 ACA 실습을 건너뛰도록 고른 안내 세션이 37~48단계를 건너뛰고, 6장의 ACA 항목(관찰표, 회수한 코드 검토, 비교표, 53단계 2번과 3번)을 안내대로 처리하는지 확인
 - [ ] 조직 정책으로 앱을 쓸 수 없을 때 VS Code 에이전트 모드에서 같은 시작 프롬프트로 안내하고, 명령 실행 제안을 거부해도 진행되는지 확인
-- [ ] 템플릿에 `.github/copilot-instructions.md`, MCP 설정, custom agent와 승인된 구문 검사 외의 workflow가 없음 확인
+- [ ] 템플릿에 `.github/copilot-instructions.md`, MCP 설정, custom agent가 없고 승인된 구문 검사와 사이트 발행 외의 workflow가 없음 확인. 사이트 발행 workflow는 템플릿으로 만든 저장소에서 job을 건너뛰는지 확인
 - [ ] sandbox ON에서 부모 실습 문서와 `checkpoints/` 접근 확인. 패치가 읽히면 **강사 시점 배포로 운영 변경**
 - [ ] 바깥 저장소의 `workspace*/`와 `evidence/` 추적 제외, 참가자 전역 설정 영향 기록
 - [ ] Copilot 모델 인증과 Git/gh 인증을 분리하고 필요한 service만 설정
@@ -185,8 +185,10 @@
 
 원격 공개 전에 MIT 라이선스의 권리자/라이선스와 제3자 고지를 확인합니다. public template 플래그 설정 후 **별도 개인 계정의 새 private 저장소**를 만들어 기본 브랜치 파일만으로 안내를 진행할 수 있는지 확인합니다. fork를 요구하거나 템플릿 원격에 참가자 push를 요청하지 않습니다.
 
+웹사이트는 기본 브랜치의 `README.md`, `docs/guide.md`, 실습 문서(`docs/00-setup.md`~`docs/06-review-and-cleanup.md`), `docs/troubleshooting.md`와 이 가이드를 `site/`의 Astro 사이트로 빌드해 GitHub Pages에 발행합니다. 기본 브랜치에 반영하면 `.github/workflows/site.yml`이 빌드와 배포를 실행하므로 기본 브랜치 반영이 곧 공개 배포입니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다. 템플릿으로 만든 저장소에서는 이 workflow의 job을 건너뜁니다.
+
 ## 정적 검사 범위
 
-허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`와 Markdown 상대 링크입니다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
+허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`, Markdown 상대 링크와 사이트 빌드(`npm --prefix site run build`)입니다. 사이트 빌드는 발행 문서의 사이트 안 링크와 앵커도 검사하며, npm 패키지를 내려받으므로 먼저 승인을 받습니다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
 
 정적 검사의 실제 결과는 최종 인계에 기록합니다. 이 절의 체크박스는 정적 검사 성공만으로 체크하지 않습니다.

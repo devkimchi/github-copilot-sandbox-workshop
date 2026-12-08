@@ -1,0 +1,25 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  items: MarkdownHeading[];
+  variant: 'aside' | 'inline';
+}
+
+const { items, variant } = Astro.props;
+---
+{variant === 'aside' ? (
+  <aside class="toc" aria-labelledby="toc-title">
+    <p class="toc-title" id="toc-title">이 페이지의 내용</p>
+    <ol data-toc-list>
+      {items.map((item) => <li data-depth={item.depth}><a href={`#${item.slug}`}>{item.text}</a></li>)}
+    </ol>
+  </aside>
+) : (
+  <details class="toc-inline">
+    <summary>이 페이지의 내용</summary>
+    <ol>
+      {items.map((item) => <li data-depth={item.depth}><a href={`#${item.slug}`}>{item.text}</a></li>)}
+    </ol>
+  </details>
+)}
