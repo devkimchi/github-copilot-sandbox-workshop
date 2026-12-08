@@ -43,7 +43,7 @@ Astro 7의 기본 Markdown 처리기(Sätteri) 대신 unified 처리기를 써�
 
 [UI Style Guide](https://www.uistyleguide.com/)의 [Minimalism & Swiss Style](https://www.uistyleguide.com/style/minimalism-swiss-style) 구조에 [Dark Mode (OLED)](https://www.uistyleguide.com/style/dark-mode-oled)의 색을 입혔습니다. 참고 사이트의 스타일 정의는 UI UX Pro Max(MIT)에서 가져온 것이며, 이 사이트의 CSS는 직접 작성했습니다.
 
-- 테마는 처음에 기기의 다크, 라이트 설정을 따르고 머리글에서 바꾼 값을 기억합니다.
+- 테마는 처음에 기기의 다크, 라이트 설정을 따르고 머리글에서 바꾼 값을 기억합니다. 머리글의 테마 버튼에는 지금 테마가 아니라 누르면 바뀔 테마(밝은 테마, 다크 테마)를 표시합니다.
 - 강조색은 쓰임을 정해 둡니다. 그린은 현재 위치, 단계, 기본 버튼에, 파랑은 링크, 참고 알림, HOST에, 골드는 중요 알림에, 보라는 Copilot에게 묻기 상자에 씁니다.
 - 글자와 배경의 대비는 WCAG 2.2 AA(4.5:1) 이상을 유지합니다. 토큰을 바꾸면 대비를 다시 확인합니다.
 - 글꼴은 Pretendard와 JetBrains Mono(SIL Open Font License 1.1)를 npm 패키지로 자체 호스팅합니다.
