@@ -1,9 +1,11 @@
-# 기여 안내
+# Contributing
 
-워크숍 자료와 스크립트에 대한 수정은 이슈 또는 풀 리퀘스트로 제안할 수 있습니다. 참여자는 [행동 강령](CODE_OF_CONDUCT.md)을 따릅니다.
+You can propose changes to the workshop materials and scripts through an issue or a pull request. All contributors follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-1. 변경 목적과 재현 방법을 설명합니다. 보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)에 따라 신고합니다.
-2. 관련 문서와 스크립트를 함께 수정하고, 가능한 범위에서 구문 검사와 변경 사항을 확인합니다.
-3. 풀 리퀘스트에 변경 내용과 검증 결과, 수행하지 못한 검증을 기록합니다.
+1. Explain the purpose of the change and how to reproduce the problem. Report security problems by following the [security policy](SECURITY.md) instead of opening a public issue.
+2. Update the related documents and scripts together. Where possible, run syntax checks and verify your changes.
+3. In the pull request, record the changes, the validation results, and any validation you couldn't perform.
 
-커밋 메시지는 Conventional Commits 형식을 사용합니다. 참가자 워크숍은 저장소를 fork하는 대신 템플릿으로 별도 저장소를 만드는 절차를 따릅니다.
+Documentation is written in English, and when you change an English document, you must also update its Korean translation in `localizations/ko/` in the same pull request (see [AGENTS.md](AGENTS.md)).
+
+Use the Conventional Commits format for commit messages. In the workshop, participants create a separate repository from the template instead of forking this repository.

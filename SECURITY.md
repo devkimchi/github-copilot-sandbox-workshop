@@ -1,7 +1,7 @@
-# 보안 정책
+# Security policy
 
-취약점은 공개 이슈에 올리지 말고 아래 연락처로 신고해 주세요.
+Don't report vulnerabilities in public issues. Report them to the following address instead.
 
 **security (at) devkimchi (dot) com**
 
-가능하면 영향, 재현 절차와 관련 환경을 포함하고, 토큰이나 개인 데이터는 제외해 주세요.
+If possible, include the impact, the steps to reproduce, and the relevant environment. Leave out tokens and personal data.

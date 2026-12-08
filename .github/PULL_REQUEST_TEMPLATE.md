@@ -1,5 +1,5 @@
-## 변경 내용
+## Changes
 
-## 검증
+## Validation
 
-## 검증하지 못한 사항
+## Not validated
