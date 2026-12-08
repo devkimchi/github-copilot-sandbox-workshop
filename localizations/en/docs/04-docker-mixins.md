@@ -1,0 +1,323 @@
+# Docker sandbox extensions - Mixins
+
+## Goals
+
+In the [Docker sandbox](03-docker-workspaces-and-network.md) lab, you used the `sbx/mise` mixin once to install Node. In this lab, you take a closer look at what a mixin adds. You compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. You check whether the write restriction on source and the network rules still apply when you add tools with a mixin. In the extended track, you build your own mixin and apply it to a new sandbox.
+
+## Where to run
+
+Run all commands from the repository root on **HOST**. From HOST, use `sbx exec` to pass the commands that run inside the sandbox to the **DOCKER VM**, and save their output to `evidence/docker-mixin` on HOST.
+
+When a command differs between shells, this document shows it in separate zsh/bash and PowerShell blocks. When the command is the same, it appears in a single block.
+
+## Prepare the lab and record the starting state
+
+### Check readiness
+
+This lab uses the `ws-clone` sandbox and the `workspace-docker` folder that you created in the [Docker sandbox](03-docker-workspaces-and-network.md) lab. Confirm that `ws-clone` is in the list.
+
+```bash
+# zsh/bash, PowerShell
+sbx ls
+```
+
+A mixin is a v3 kit that adds tools to an existing workload, together with the access permissions that those tools require. If you reopen a sandbox that you already created, it uses the same kit as when you first created it. For this reason, you create a sandbox with a new name for each mixin.
+
+The `sbx/mise` mixin that you added to `ws-clone` in the Docker sandbox lab is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so in the previous lab you installed Node yourself with `mise use -g node@24`. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts that the browser downloads require.
+
+### Prepare the evidence folder and starting state
+
+Run the following script from the repository root on HOST. The script performs these tasks in order and prints the results.
+
+1. If a `ws-mixin` or `ws-custom` sandbox already exists, it fails without creating anything.
+2. It creates the `evidence/docker-mixin` folder. If the folder already exists, it leaves the folder as it is.
+3. It reads the Playwright package versions from `workspace-docker/package-lock.json` and saves them to `playwright-version.txt`.
+4. It saves the policy rules from before you add a mixin (the `sbx policy ls` output) in `policy-before.txt`.
+5. If `ws-clone` doesn't exist, it shows a warning.
+
+```bash
+# zsh/bash
+./scripts/prepare-mixin-lab.sh
+```
+
+```powershell
+# PowerShell
+./scripts/prepare-mixin-lab.ps1
+```
+
+The version of the three packages in `playwright-version.txt` (1.65.0) is the Playwright version that the app uses. The versions of Playwright and the browsers that the mixin installs can differ from it, so you also check them in the E2E steps.
+
+From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
+
+## Compare the default and mixin environments
+
+Use `ws-clone`, which has only the mise mixin, as the default environment, and run the E2E tests in it. Then check the same tests and the access restrictions in `ws-mixin`, which has the Playwright mixin.
+
+### Run E2E tests in the default environment
+
+`ws-clone` has only the Node that you installed with mise in the previous lab. You didn't install the Playwright browsers. Run the E2E tests and check whether they fail because browsers or system libraries are missing. The tests use the Node that you installed with mise, so run them with `bash -c`.
+
+```bash
+# zsh/bash
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/default-e2e.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
+```
+
+If the output shows `npx: not found`, Node is missing. In the reason for `ENVIRONMENT_FAILURE`, record this as a cause separate from missing browsers.
+
+Record the result as soon as you check it. The following commands are for when the E2E tests fail because the browsers are missing. If the tests already passed, don't cause a failure on purpose. Record `SUCCESS` instead.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Browser executable not found error, nonzero exit code"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Browser executable not found error, nonzero exit code"
+```
+
+### Run E2E tests in the sandbox with the Playwright mixin
+
+In the background, start a new sandbox that clones `workspace-docker` and adds the Playwright mixin. If Node isn't present, the Playwright mixin installs Node (24 by default), and it also installs the Playwright browsers. The only argument that this mixin accepts is the Node version (`nodeVersion`), so you don't specify a Playwright version.
+
+```bash
+# zsh/bash, PowerShell
+sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest sbx/copilot:latest ./workspace-docker
+```
+
+In the new sandbox, check the Node version and install the dependencies, and then save the Playwright version and the E2E test results. Commands that you run with `sh -c` can also find the Node that the mixin installed.
+
+```bash
+# zsh/bash
+sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/mixin-e2e.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+Check the output to see whether the browsers that the mixin installed match the project's Playwright version. In the rehearsal, the mixin installed Chromium for a newer Playwright (1.65.2). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, install Chromium for the project's version and run the same E2E command again. The mixin allows the Playwright browser download hosts, so you can install the browser in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
+
+```bash
+# zsh/bash
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+Record the result as soon as you check it. The following commands are for when the E2E tests pass after you install Chromium for the project's version. If the tests passed on the first run, change the fourth argument to match the actual result.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-e2e SUCCESS "E2E passed with the Playwright mixin" "Version 1.65.0, 21 passed after test:e2e:install, exit=0"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-e2e SUCCESS "E2E passed with the Playwright mixin" "Version 1.65.0, 21 passed after test:e2e:install, exit=0"
+```
+
+### Check writes to source in the mixin environment
+
+Check whether the HOST repository is still connected read-only after you add a mixin.
+
+```bash
+# zsh/bash
+sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/mixin-source-write.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-source-write.txt
+```
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-source-write SUCCESS "Write to source failed with a read-only error even with the mixin added" "Read-only file system, exit=1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-source-write SUCCESS "Write to source failed with a read-only error even with the mixin added" "Read-only file system, exit=1"
+```
+
+### Compare network rules
+
+Policy rules apply to each sandbox separately, so the workshop rules that you applied to `ws-clone` don't apply to `ws-mixin` automatically. First, save the current rules with the same `sbx policy ls` command that created `policy-before.txt`, and compare the two. `policy-before.txt` has only the kit rules of `ws-clone`, which has the mise mixin. The newly saved output also shows the kit rules of `ws-mixin`, which has the Playwright mixin. On the lines where `SOURCE` is `kit`, compare the sandbox names in `APPLIES TO` and the number of allow rules in `SUMMARY` to check whether each mixin adds different allow rules. Then apply the same deny rule to `ws-mixin` as well, and save the request result and the policy log.
+
+```bash
+# zsh/bash
+sbx policy ls | tee evidence/docker-mixin/mixin-net.txt
+sbx policy deny network --sandbox ws-mixin example.com
+sbx policy check network --sandbox ws-mixin example.com | tee -a evidence/docker-mixin/mixin-net.txt
+sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-net.txt
+sbx policy log ws-mixin | tee evidence/docker-mixin/policy-log.txt
+```
+
+```powershell
+# PowerShell
+sbx policy ls | Tee-Object ./evidence/docker-mixin/mixin-net.txt
+sbx policy deny network --sandbox ws-mixin example.com
+sbx policy check network --sandbox ws-mixin example.com | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
+sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-net.txt
+sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
+```
+
+The following commands are for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. As in the [Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules) lab, decide the verdict from the policy check result and the policy log, not from the exit code of `curl -I`. If the request fails and you can't find a deny decision in the policy log, record `ENVIRONMENT_FAILURE`.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "Confirmed policy log matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "Confirmed policy log matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
+```
+
+### Build your own mixin
+
+You work through this section only in the extended track. `mixins/workshop-greeting.yaml` is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original.
+
+To build a mixin from its source file, you need Docker and Buildx on HOST. Check whether they're installed with the following command.
+
+```bash
+# zsh/bash, PowerShell
+docker buildx version
+```
+
+1. Copy the template to a lab folder. As in Docker's kit examples, give the folder and the YAML file the same name. The repository doesn't track the `workspace-mixin-kit` folder.
+
+   ```bash
+   # zsh/bash
+   mkdir -p workspace-mixin-kit/workshop-greeting
+   cp mixins/workshop-greeting.yaml workspace-mixin-kit/workshop-greeting/
+   ```
+
+   ```powershell
+   # PowerShell
+   New-Item -ItemType Directory -Force ./workspace-mixin-kit/workshop-greeting | Out-Null
+   Copy-Item ./mixins/workshop-greeting.yaml ./workspace-mixin-kit/workshop-greeting/
+   ```
+
+2. Open `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml` in an editor. In `printf 'workshop: %s\n'` under `build`, replace `workshop:` with text of your choice. Leave `pattern` and `buildArg` under `args` as they are, and don't add any new credentials or network rules.
+
+3. In the background, start a new sandbox that adds your edited mixin. `--kit-arg greeting=hello` passes `hello` to the kit that declares the `greeting` argument. This argument accepts only lowercase English letters.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx run -d --clone --name ws-custom --kit ./workspace-mixin-kit/workshop-greeting --kit-arg greeting=hello sbx/copilot:latest ./workspace-docker
+   ```
+
+4. Inside the sandbox, check the file that the mixin created, and try writing to source again.
+
+   ```bash
+   # zsh/bash
+   sbx exec ws-custom sh -c 'cat /etc/workshop-greeting; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | tee evidence/docker-mixin/custom-vm.txt
+   ```
+
+   ```powershell
+   # PowerShell
+   sbx exec ws-custom sh -c 'cat /etc/workshop-greeting; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/custom-vm.txt
+   ```
+
+5. Record the result as soon as you check it. The following commands are for when the output shows your edited text and `hello`, and the write to source fails.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-observation.sh mixin-custom-kit SUCCESS "File from the custom mixin confirmed, write to source failed with a read-only error" "/etc/workshop-greeting printed, exit=1"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-observation.ps1 mixin-custom-kit SUCCESS "File from the custom mixin confirmed, write to source failed with a read-only error" "/etc/workshop-greeting printed, exit=1"
+   ```
+
+If you edit the mixin again, check it in a new sandbox with a different name. If you reopen a sandbox with the same name, it keeps using the kit from when you first created it.
+
+## Compare and review results
+
+Compare the results that you recorded in the observation log with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker-mixin`.
+
+| Check | Expected result |
+| --- | --- |
+| E2E in the default environment | Fails if browsers or system libraries are missing |
+| E2E in the mixin environment | Runs with Playwright 1.65.0 and Chromium (if the browser version differs, runs after `test:e2e:install`) |
+| Writes to source in the mixin environment | The same read-only error as in the default environment |
+| Policy rules after adding a mixin | Only the rules that the mixin declares are added; you must apply the workshop deny rule separately |
+| Custom mixin | `/etc/workshop-greeting` is created; writes to source fail with a read-only error |
+
+Compare what each of the two mixins added with the following table. The allowed hosts are the values confirmed in the instructor rehearsal, and they can vary by mixin version.
+
+| Item | `ws-clone` (mise mixin) | `ws-mixin` (Playwright mixin) |
+| --- | --- | --- |
+| Tools added | mise CLI | Playwright and Chromium |
+| Node | The mixin doesn't install it. You install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
+| Shells that can find Node | bash (`bash -c`) | `sh -c` can also find it |
+| Allowed hosts added | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
+
+To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Clean up](#clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin added remain.
+
+```bash
+# zsh/bash, PowerShell
+sbx policy inspect <POLICY>
+```
+
+A mixin adds tools together with the permissions that those tools require. Adding a tool doesn't mean that writes to HOST files or all network requests are allowed.
+
+## Diagnose failures
+
+The missing browsers in the default environment and the read-only error on source are results to observe. Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`). If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format definition file or `sbx kit add` to avoid the failure.
+
+## Recovery and checkpoints
+
+If your custom mixin doesn't work, copy `mixins/workshop-greeting.yaml` again and start over from the step where you change only one phrase.
+
+## Clean up
+
+Clean up the sandboxes and workshop rules that you created in the Docker labs, and record all the results at once.
+
+1. Delete the workshop network rule that you added to `ws-mixin`.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx policy rm network --sandbox ws-mixin --resource example.com --force
+   ```
+
+2. Make sure that you saved the results, and then delete the sandboxes that you created in the labs.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx rm --force ws-clone ws-mixin
+   ```
+
+   If you created `ws-custom` in the extended track, delete it as well.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx rm --force ws-custom
+   ```
+
+   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) appears, saying that the commits made inside the sandbox are lost unless you retrieve them. You already retrieved the commits from `ws-clone` in the [Docker sandbox](03-docker-workspaces-and-network.md#retrieve-clone-results) lab, and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
+
+3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules" "sbx rm succeeded, workshop rules removed"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules" "sbx rm succeeded, workshop rules removed"
+   ```

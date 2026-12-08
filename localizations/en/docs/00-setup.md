@@ -1,0 +1,177 @@
+# Setup: from creating the repository to downloading the sample
+
+[Workshop overview](../README.md) | [Next: Workshop guidelines](01-workshop-guidelines.md) | [Troubleshooting](troubleshooting.md)
+
+## Execution environment
+
+Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux.
+
+### Prerequisites
+
+| Tool | Purpose and setup |
+| --- | --- |
+| [Git](https://git-scm.com/downloads) | Cloning the repository and creating the sample's baseline commit |
+| [GitHub CLI](https://cli.github.com/) (`gh`) | Authenticating to your personal repository and cloning it |
+| [nvm](https://github.com/nvm-sh/nvm) | Managing Node.js versions. On Windows, use [nvm-windows 2.x](https://github.com/nvm-windows/nvm) |
+| [Node.js 24.x](https://nodejs.org/) | Running the sample app. Install it with nvm |
+| [Copilot CLI](https://github.com/github/copilot-cli) | The lab on Copilot's built-in sandbox |
+| [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Authenticating with your personal Azure account and selecting a subscription |
+| [ACA CLI](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli) (`aca`) | The Azure Container Apps Sandboxes lab |
+| [Docker Sandboxes CLI](https://docs.docker.com/ai/sandboxes/install/) (`sbx`) | The Docker sandbox lab |
+| Windows: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) | Running the scripts for Windows |
+
+## Create and clone a repository from the template
+
+1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
+2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
+3. In a terminal, sign in with your personal GitHub account, and clone the repository you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
+
+```bash
+gh auth login
+gh repo clone "<your-account>/<repository-name>"
+cd "<repository-name>"
+```
+
+> [!NOTE]
+> The cloned folder is the **repository root**, and `<REPOSITORY_ROOT>` in the lab docs refers to this folder. The `workspace/` folder inside it is a separate Git repository that holds the lab app. From now on, run commands from the repository root unless the instructions say otherwise. Don't clone or fork the original template directly. A repository created from the template doesn't automatically receive changes from the original.
+
+## Check and install required tools
+
+### Check installation status
+
+From the repository root, run the command for your operating system.
+
+```bash
+# zsh/bash
+./scripts/check-prerequisites.sh
+```
+
+```powershell
+# PowerShell
+./scripts/check-prerequisites.ps1
+```
+
+| Result | Meaning and follow-up |
+| --- | --- |
+| ![PASS](https://img.shields.io/badge/PASS-green) | The check passed. This doesn't confirm that the app runs or that model requests work |
+| ![FAIL](https://img.shields.io/badge/FAIL-red) | Add the missing tool or setting, then run the check again |
+| ![WARN](https://img.shields.io/badge/WARN-yellow) | Review the warning, such as a recommended version or an optional tool |
+| ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | An item you check yourself, such as sign-in, licenses, and permissions |
+| ![INFO](https://img.shields.io/badge/INFO-blue) | Information for reference |
+
+The check script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, it also checks the local sandbox packages. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in the Copilot CLI lab fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next section, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page.
+
+```bash
+git --version
+gh --version
+nvm --version
+node --version
+npm --version
+copilot --version
+az --version
+aca --version
+sbx --version
+pwsh --version    # Windows
+```
+
+### Install missing tools
+
+In an interactive terminal, the following script asks for your approval for each item and then installs the tool. Review the downloads and system changes first, and approve only the items you need.
+
+```bash
+# zsh/bash
+./scripts/install-prerequisites.sh
+```
+
+```powershell
+# PowerShell
+./scripts/install-prerequisites.ps1
+```
+
+The script installs the following tools.
+
+| Category | Tools | Installation method |
+| --- | --- | --- |
+| Windows host | PowerShell 7.x | Installed first with WinGet if PowerShell 7 is missing on Windows |
+| Windows host | Microsoft Visual C++ Redistributable (x64) | Installed with WinGet if `vcruntime140.dll` is missing |
+| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt |
+| Core tools | nvm, latest Node.js 24.x | Windows: nvm-windows 2.x with WinGet, macOS and Linux: official nvm installation script |
+| Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS and Linux: official installation script |
+| Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: WinGet on Windows, Homebrew on macOS, and the official installation script on Linux. ACA CLI: official installation script |
+| Docker Sandboxes | Docker Sandboxes CLI (`sbx`) | Windows: WinGet, macOS: Homebrew, Linux: Docker apt repository |
+| Linux local sandbox | bubblewrap, slirp4netns | apt |
+
+### Check authentication and permissions
+
+#### Check GitHub sign-in status
+
+```bash
+gh auth status
+```
+
+#### Sign in to Azure and check status
+
+```bash
+az login
+az account show
+```
+
+#### Sign in to GitHub Copilot CLI
+
+```bash
+copilot login
+```
+
+#### Sign in to Docker Sandboxes
+
+```bash
+sbx login
+```
+
+#### Sign in to Azure Container Apps Sandboxes
+
+```bash
+aca auth login
+aca auth status
+```
+
+## Download the sample
+
+Download the sample app to the `workspace` directory.
+
+```bash
+# zsh/bash
+./scripts/download-sample.sh
+```
+
+```powershell
+# PowerShell
+./scripts/download-sample.ps1
+```
+
+In `workspace`, the script creates a standalone Git repository, a baseline commit, and a `baseline` tag. It doesn't connect a remote repository. Check the status with the following commands.
+
+```bash
+git -C workspace status --short
+git -C workspace remote -v
+git -C workspace rev-parse --verify baseline
+```
+
+## Completion and next steps
+
+### Repository and tools
+
+- [ ] You created a repository from the template under your personal account and cloned it.
+- [ ] The tool check shows no `FAIL` items, and Node.js is 24.x or later.
+- [ ] You checked your sign-in status in the GitHub CLI with `gh auth status`.
+- [ ] You signed in to Copilot CLI.
+- [ ] You checked your sign-in and subscription status in the Azure CLI.
+- [ ] You signed in to Docker Sandboxes.
+- [ ] You signed in to the ACA CLI.
+
+### Sample preparation
+
+- [ ] `workspace/package.json` and `workspace/LICENSE` exist.
+- [ ] The `workspace` working tree is clean, the `baseline` tag exists, and there's no remote repository.
+
+When you finish the setup, go to [1. Workshop guidelines](01-workshop-guidelines.md).
