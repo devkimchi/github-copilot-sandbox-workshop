@@ -262,5 +262,18 @@ These terms came up while translating the lab docs, the instructor guide and the
 | 제한된 복구와 기록 | Limited recovery and recording | |
 | 도구, 우회, URL 접근, 경로, 폴더 신뢰, 인증서(CA) 설치 승인 화면 | tool, bypass, URL access, path, folder trust, and certificate (CA) installation approval prompts | |
 | 시험용 (리허설 기록) | trial, for example "trial sandbox" and "trial resource group" | Not "test", which means 확인용 (`ws-aca-open`) |
+| 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다. | If your result differs from the example, change the verdict and the reason to match the actual result. | Plural: "If your results differ …, change the verdicts and the reasons to match the actual results." |
+| 결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다. | If the results differ from what you expect, use the following guidelines to identify the cause and recover. | |
+| 판정과 기록은 제가 합니다. 판정을 고칠지는 제가 정합니다. | I'll decide the verdict and record it myself. I'll decide whether to change the verdicts. | Use the plural "verdicts … them" when the prompt covers several steps |
+| …가 출력되면 됩니다. | The step is complete when … | "The recording is complete when the script prints `…`." for recording scripts |
+| 붙여 넣기 전에 출력에 …가 보이면 지웁니다. | Before you paste the output, remove any … that appear in it. | |
+| (`sbx exec`로) 전달하다, 다시 만들다 | send, re-create | |
+| egress 해석 기준 표, 확인 질문, 결과 회수 단계 | egress interpretation table, confirmation prompt, result retrieval step | |
+| 다음 순서로 진행합니다. 1번 단계처럼 | Do the following in order. as in item 1 | Lists inside a guide step; "item" avoids confusion with guide steps |
+| 결과에 맞는 줄만 실행합니다. | Run only the lines that match the results. | Singular when there's one line |
+| 다른 HOST 터미널 | another HOST terminal; "the other HOST terminal" in the guide | The guide sets up exactly two HOST terminals |
+| 실습 세션은 그대로 두고 | leave the lab session open | |
+| Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. | When Copilot says that it "can't" do something, that statement isn't evidence of a block. | |
+| 중계 실행 파일(shim), 페이저 화면, 결과 표시, 터미널 배치 | shim, pager screen, result labels, Terminal layout | |
 
 Placeholders: `<subscription-id>`, `<resource-group>`, `<sandbox-group>`, `<step>`, `<name>`, `<timestamp>`, `<command>`, `<lowercase-letters>`, `<language>`.
