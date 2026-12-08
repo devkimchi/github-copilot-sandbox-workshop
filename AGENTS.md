@@ -8,12 +8,13 @@
 
 ```text
 .
-├── .github/            # 저장소 설정과 구문 검사 워크플로
+├── .github/            # 저장소 설정, 구문 검사와 사이트 발행 워크플로
 ├── checkpoints/        # 복구 자료
 ├── docs/               # 참가자 가이드, 실습 문서와 강사용 가이드
 ├── evidence-template/  # 관찰 기록 양식
 ├── mixins/             # 확장 실습
 ├── scripts/            # 앱 추출 스크립트
+├── site/               # 문서 발행 웹사이트(Astro)
 ├── slide-decks/        # 발표 자료와 데모 진행 문서
 ├── tasks/              # 과제 원문
 └── windows-vm/         # 선택적 VM 템플릿
@@ -54,7 +55,14 @@
   ```
 
 - Azure CLI가 설치된 환경에서 Bicep 변경 사항을 `az bicep build --file windows-vm/infra/main.bicep --stdout`으로 확인한다.
-- Markdown 링크를 확인한다. 스크립트 동작 테스트와 Markdown 린트는 아직 구성되지 않았다. 도입하면 실행 방법을 여기에 추가한다.
+- `site/`나 발행 문서(`README.md`, `docs/guide.md`, `docs/00-setup.md`~`docs/06-review-and-cleanup.md`, `docs/troubleshooting.md`, `docs/instructor-guide.md`)를 바꾸면 Node.js 22.23.4 이상에서 저장소 루트를 기준으로 사이트를 빌드한다. 빌드는 Astro 빌드, Pagefind 검색 색인, 사이트 안 링크와 앵커 검사를 차례로 실행하고, 저장소에 없는 링크 대상이나 없는 앵커가 있으면 실패한다.
+
+  ```bash
+  npm --prefix site ci
+  npm --prefix site run build
+  ```
+
+- Markdown 링크를 확인한다. 발행 문서의 링크와 앵커는 사이트 빌드가 검사한다. 스크립트 동작 테스트와 Markdown 린트는 아직 구성되지 않았다. 도입하면 실행 방법을 여기에 추가한다.
 - 정적 검사와 실습 리허설을 구분하고 수행하지 못한 검증을 명시한다.
 - 리허설 결과, 버전과 환경은 `docs/instructor-guide.md`를 기준으로 기록한다.
 
@@ -74,4 +82,5 @@
 ## 배포 준비
 
 - `docs/release-checklist.md`의 항목은 확인한 뒤에만 완료로 표시한다.
+- 웹사이트는 기본 브랜치의 발행 문서를 `.github/workflows/site.yml`이 빌드해 GitHub Pages에 발행한다. 이 워크플로는 원본 저장소(`devkimchi/github-copilot-sandbox-workshop`)에서만 실행되고, 템플릿으로 만든 저장소에서는 job을 건너뛴다.
 - 이 파일은 참가자의 템플릿 저장소에도 포함된다. 리허설에서 지침의 로드 여부와 실습 결과에 미치는 영향을 확인하고 기록한다.
