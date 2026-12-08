@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { docBySource, hrefFor } from '../site-config.mjs';
+
+const base = import.meta.env.BASE_URL;
+const guide = docBySource('docs/guide.md');
+---
+<BaseLayout title="페이지를 찾을 수 없습니다" description="요청한 페이지를 찾을 수 없습니다.">
+  <div class="page-single">
+    <main id="main" tabindex="-1">
+      <article class="prose">
+        <h1>페이지를 찾을 수 없습니다</h1>
+        <p>주소가 바뀌었거나 없는 페이지입니다. <a href={base}>홈</a>이나 {guide && <a href={hrefFor(base, guide)}>참가자 가이드</a>}에서 다시 찾습니다.</p>
+      </article>
+    </main>
+  </div>
+</BaseLayout>

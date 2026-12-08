@@ -1,0 +1,20 @@
+---
+import { DOCS, hrefFor, type SiteDoc } from '../site-config.mjs';
+
+interface Props {
+  doc: SiteDoc;
+}
+
+const { doc } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const sequence = DOCS.filter((item) => item.sequence);
+const index = sequence.findIndex((item) => item.source === doc.source);
+const previous = index > 0 ? sequence[index - 1] : undefined;
+const next = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined;
+---
+{(previous || next) && (
+  <nav class="page-nav" aria-label="실습 문서 이동">
+    {previous && <a class="previous" href={hrefFor(base, previous)}><small>이전 문서</small>{previous.label}</a>}
+    {next && <a class="next" href={hrefFor(base, next)}><small>다음 문서</small>{next.label}</a>}
+  </nav>
+)}

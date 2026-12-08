@@ -1,0 +1,32 @@
+---
+import type { MarkdownHeading } from 'astro';
+import PrevNext from '../components/PrevNext.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SourceInfo from '../components/SourceInfo.astro';
+import Toc from '../components/Toc.astro';
+import { SITE_TITLE, type SiteDoc } from '../site-config.mjs';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  doc: SiteDoc;
+  headings: MarkdownHeading[];
+}
+
+const { doc, headings } = Astro.props;
+const title = doc.source === 'README.md' ? SITE_TITLE : doc.label;
+const tocItems = headings.filter((heading) => heading.depth >= 2 && heading.depth <= doc.tocDepth);
+---
+<BaseLayout title={title} description={doc.description}>
+  <div class="layout">
+    <SiteNav current={doc.source} />
+    <main id="main" tabindex="-1">
+      {tocItems.length > 0 && <Toc items={tocItems} variant="inline" />}
+      <article class="prose" data-pagefind-body data-pagefind-meta={`title:${title}`}>
+        <slot />
+      </article>
+      {doc.sequence && <PrevNext doc={doc} />}
+      <SourceInfo source={doc.source} />
+    </main>
+    {tocItems.length > 0 && <Toc items={tocItems} variant="aside" />}
+  </div>
+</BaseLayout>

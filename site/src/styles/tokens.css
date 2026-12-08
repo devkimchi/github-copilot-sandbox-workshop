@@ -1,0 +1,72 @@
+/* 디자인 토큰: A(Minimalism & Swiss Style)의 구조에 C(Dark Mode OLED)의 색을 입힌 확정안.
+   테마는 기기 설정(color-scheme)을 따르고, 머리글에서 고르면 data-theme으로 고정한다. */
+:root {
+  color-scheme: light dark;
+
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", D2Coding, "SF Mono", Menlo, Consolas, monospace;
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-ui: var(--font-sans);
+  --fs-body: 1.0625rem;
+  --lh-body: 1.78;
+  --measure: 70ch;
+  --header-h: 4rem;
+
+  /* 바탕과 글자 */
+  --bg: light-dark(#ffffff, #000000);
+  --panel: light-dark(#eef1f9, #0a0e27);
+  --surface: light-dark(#f3f5fa, #121212);
+  --text: light-dark(#0b0b0b, #e6e6e6);
+  --heading: light-dark(#000000, #ffffff);
+  --muted: light-dark(#3d4250, #bdbdbd);
+  --border: light-dark(#d5dae6, #262b3d);
+  --border-strong: light-dark(#0b0b0b, #e6e6e6);
+  --focus: light-dark(#0057b8, #39ff14);
+
+  /* 강조색은 쓰임을 정해 둔다. 그린은 현재 위치, 단계, 기본 버튼에, 파랑은 링크, 참고, HOST에, 골드는 중요에, 보라는 Copilot 상자에 쓴다. */
+  --accent: light-dark(#0b7a00, #39ff14);
+  --accent-text: light-dark(#0b6600, #39ff14);
+  --link: light-dark(#0057b8, #4da3ff);
+  --link-hover: light-dark(#003f87, #7dbbff);
+  --blue: light-dark(#0057b8, #0080ff);
+  --gold: light-dark(#b8860b, #ffd700);
+  --gold-text: light-dark(#6b5200, #ffd700);
+  --purple: light-dark(#7a00b3, #bf00ff);
+  --purple-text: light-dark(#7a00b3, #d580ff);
+  --mark-bg: light-dark(#ddf5d6, #1f4d14);
+
+  --imp-bg: light-dark(#fff9db, #121212);
+  --imp-border: var(--gold);
+  --imp-label: var(--gold-text);
+  --note-bg: light-dark(#eef5ff, #121212);
+  --note-border: #0080ff;
+  --note-label: var(--link);
+  --ask-border: var(--purple);
+  --ask-label: var(--purple-text);
+  --step-bg: var(--accent);
+  --step-text: light-dark(#ffffff, #000000);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-text: light-dark(#ffffff, #000000);
+
+  /* 코드 블록은 두 테마 모두 어둡게 둔다. Shiki의 css-variables 테마가 아래 변수를 쓴다. */
+  --code-bg: #0b0b0b;
+  --code-head: #0a0e27;
+  --code-text: #e6e6e6;
+  --code-label: #bdbdbd;
+  --code-border: #262b3d;
+  --astro-code-foreground: #e6e6e6;
+  --astro-code-background: #0b0b0b;
+  --astro-code-token-comment: #8b949e;
+  --astro-code-token-string: #a5d6ff;
+  --astro-code-token-string-expression: #a5d6ff;
+  --astro-code-token-function: #39ff14;
+  --astro-code-token-keyword: #4da3ff;
+  --astro-code-token-constant: #d580ff;
+  --astro-code-token-parameter: #e6e6e6;
+  --astro-code-token-punctuation: #bdbdbd;
+  --astro-code-token-link: #4da3ff;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

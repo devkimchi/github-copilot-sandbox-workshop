@@ -1,0 +1,38 @@
+---
+import { REPOSITORY_URL, SITE_TITLE } from '../site-config.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<header class="site-header">
+  <a class="brand" href={base}><span class="brand-mark" aria-hidden="true"></span><span>{SITE_TITLE}</span></a>
+  <div class="header-tools">
+    <button type="button" class="search-button" data-search-open aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.75"></circle><path d="m10.75 10.75 3.5 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
+      <span class="label">검색</span>
+      <kbd aria-hidden="true">/</kbd>
+    </button>
+    <fieldset class="shell-toggle" data-shell-toggle hidden>
+      <legend>명령 셸</legend>
+      <label><input type="radio" name="shell" value="all" checked /><span>모두</span></label>
+      <label><input type="radio" name="shell" value="posix" /><span>zsh/bash</span></label>
+      <label><input type="radio" name="shell" value="pwsh" /><span>PowerShell</span></label>
+    </fieldset>
+    <button type="button" class="icon-button" data-theme-toggle aria-pressed="false" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor"></path></svg>
+      <span class="label">다크 테마</span>
+    </button>
+  </div>
+  <a class="icon-button github-link" href={REPOSITORY_URL} aria-label="GitHub 저장소">
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </a>
+</header>
+<dialog class="search-dialog" data-search-dialog aria-labelledby="search-title">
+  <div class="search-form">
+    <h2 id="search-title" class="sr-only">사이트 검색</h2>
+    <label for="search-input" class="sr-only">검색어</label>
+    <input id="search-input" type="search" autocomplete="off" placeholder="검색어 입력" data-search-input />
+    <button type="button" class="icon-button" data-search-close>닫기</button>
+  </div>
+  <p class="search-status" data-search-status aria-live="polite"></p>
+  <ol class="search-results" data-search-results></ol>
+</dialog>
