@@ -41,6 +41,7 @@
 - 영어 작업본의 링크는 작업본 위치에서 시작하는 상대 경로로 쓴다. 아직 번역하지 않은 문서는 한국어 원본에 임시로 연결하고, 그 문서를 번역하면 영어 작업본으로 다시 연결한다.
 - 번역한 문서의 한국어 원문을 바꾸면 같은 변경에서 영어 작업본도 고친다. 그런 다음 `python3 .github/scripts/check-localization.py --update <경로>`로 기준선을 갱신한다. 기준선이 원문이나 작업본과 맞지 않으면 CI가 실패한다.
 - `localizations/en/AGENTS.md`는 전환 뒤에 이 파일을 대신할 영어 지침이다. 이 파일의 지침을 바꾸면 영어 지침에도 반영한다. 이 절은 전환할 때 지운다.
+- 원본을 전환할 때는 `site/src/site-config.mjs`의 `SOURCE_LANGUAGE`와 스크립트의 `WORKSHOP_SOURCE_LANG`(`scripts/workshop-language.*`와 단독 실행 스크립트의 대체 구현)을 `en`으로 바꾼다.
 - `docs/release-checklist.md`는 삭제할 예정이므로 번역하지 않고, 어떤 문서에서도 링크하지 않는다.
 
 ## 검증
@@ -74,7 +75,18 @@
   npm --prefix site run build
   ```
 
-- Markdown 링크와 앵커, 영어 작업본의 상태는 `python3 .github/scripts/check-localization.py`로 확인한다. 발행 문서의 링크와 앵커는 사이트 빌드도 검사한다. 스크립트 동작 테스트와 Markdown 린트는 아직 구성되지 않았다. 도입하면 실행 방법을 여기에 추가한다.
+- 사이트는 `site/src/site-config.mjs`의 `SOURCE_LANGUAGE` 언어 문서를 저장소 루트에서 읽어 루트 주소에 발행하고, 다른 언어는 `localizations/<언어>/.localization-state.json`에 기준선이 기록된 번역만 `/<언어>/` 아래에 발행한다. 번역의 기준선을 기록하거나 기준선이 있는 번역을 바꾸면 사이트도 빌드한다.
+- 스크립트 메시지, `scripts/workshop-language.*`, 기록 스크립트, `prepare-lab-files` 스크립트나 관찰표 양식을 바꾸면 스모크 테스트를 실행한다. 테스트는 임시 복사본과 임시 HOME에서 한국어와 영어 관찰표로 스크립트를 실행해 행과 레이블, 양식 선택을 확인한다. CI의 `smoke` job도 같은 테스트를 실행한다.
+
+  ```bash
+  bash .github/scripts/smoke-record-scripts.sh
+  ```
+
+  ```powershell
+  pwsh .github/scripts/smoke-record-scripts.ps1
+  ```
+
+- Markdown 링크와 앵커, 영어 작업본의 상태는 `python3 .github/scripts/check-localization.py`로 확인한다. 발행 문서의 링크와 앵커는 사이트 빌드도 검사한다. Markdown 린트는 아직 구성되지 않았다. 도입하면 실행 방법을 여기에 추가한다.
 - 정적 검사와 실습 리허설을 구분하고 수행하지 못한 검증을 명시한다.
 - 리허설 결과, 버전과 환경은 `docs/instructor-guide.md`를 기준으로 기록한다.
 

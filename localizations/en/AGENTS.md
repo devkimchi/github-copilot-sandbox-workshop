@@ -73,7 +73,18 @@ This repository is a workshop template that compares the file, network, and cred
   npm --prefix site run build
   ```
 
-- Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py`. The site build also checks the links and anchors of published documents. Script behavior tests and Markdown lint aren't configured yet. When you introduce them, add the commands here.
+- The site reads the documents in its source language (`SOURCE_LANGUAGE` in `site/src/site-config.mjs`) from the repository root and publishes them at the root URL. It publishes a translation under `/<language>/` only if the translation has a recorded baseline in `localizations/<language>/.localization-state.json`. When you record a baseline or change a translation that has one, build the site too.
+- When you change script messages, `scripts/workshop-language.*`, the recording scripts, the `prepare-lab-files` scripts, or the observation log templates, run the smoke tests. They run the scripts in a temporary copy with a temporary HOME, using the English and Korean observation logs, and check the rows, labels, and template selection. The CI `smoke` job runs the same tests.
+
+  ```bash
+  bash .github/scripts/smoke-record-scripts.sh
+  ```
+
+  ```powershell
+  pwsh .github/scripts/smoke-record-scripts.ps1
+  ```
+
+- Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py`. The site build also checks the links and anchors of published documents. Markdown lint isn't configured yet. When you introduce it, add the command here.
 - Distinguish static checks from lab rehearsals, and state any validation you couldn't perform.
 - Record rehearsal results, versions, and environments in `docs/instructor-guide.md`.
 
