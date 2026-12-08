@@ -42,7 +42,7 @@ The repository doesn't track `workspace*/` and `evidence/`, which the labs creat
 
 ## Before you begin
 
-Installation and account preparation aren't part of the lab time. Complete the [setup](../../docs/00-setup.md) before the workshop.
+Installation and account preparation aren't part of the lab time. Complete the [setup](docs/00-setup.md) before the workshop.
 
 - A personal computer and a personal GitHub account
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
@@ -50,7 +50,7 @@ Installation and account preparation aren't part of the lab time. Complete the [
 - A personal Azure subscription whose costs you can cover, and a resource group dedicated to this workshop
 - The GitHub Copilot app for step-by-step guidance (agent mode in VS Code if an organization policy blocks the app)
 
-If preparing a local environment is difficult, you can use the [optional Windows VM](../../windows-vm/README.md). The VM provides an environment for the sandbox labs.
+If preparing a local environment is difficult, you can use the [optional Windows VM](windows-vm/README.md). The VM provides an environment for the sandbox labs.
 
 ## Create your personal lab repository
 
@@ -85,26 +85,26 @@ The standard track takes 150 minutes, and the extended track takes 180 minutes. 
 | Order | Lab doc | Standard | Extended |
 | --- | --- | ---: | ---: |
 | 1 | [Workshop guidelines](docs/01-workshop-guidelines.md) | 10 min | 10 min |
-| 2 | [Copilot CLI sandbox](../../docs/02-copilot-cli-sandbox.md) | 40 min | 40 min |
-| 3 | [Docker sandbox](../../docs/03-docker-workspaces-and-network.md) | 30 min | 30 min |
-| 4 | [Docker sandbox extensions - Mixins](../../docs/04-docker-mixins.md) | 20 min | 50 min |
+| 2 | [Copilot CLI sandbox](docs/02-copilot-cli-sandbox.md) | 40 min | 40 min |
+| 3 | [Docker sandbox](docs/03-docker-workspaces-and-network.md) | 30 min | 30 min |
+| 4 | [Docker sandbox extensions - Mixins](docs/04-docker-mixins.md) | 20 min | 50 min |
 | - | Break | 5 min | 5 min |
-| 5 | [Azure Container Apps sandbox](../../docs/05-aca-sandboxes.md) | 35 min | 35 min |
-| 6 | [Compare lab results and clean up resources](../../docs/06-review-and-cleanup.md) | 10 min | 10 min |
+| 5 | [Azure Container Apps sandbox](docs/05-aca-sandboxes.md) | 35 min | 35 min |
+| 6 | [Compare lab results and clean up resources](docs/06-review-and-cleanup.md) | 10 min | 10 min |
 | | **Total** | **150 min** | **180 min** |
 
 Every step uses the same task.
 
-- Main task: [05. Catalog summary](../../tasks/05-catalog-summary.md)
-- Alternate task: [02. Sort games](../../tasks/02-sort-games.md)
+- Main task: [05. Catalog summary](tasks/05-catalog-summary.md)
+- Alternate task: [02. Sort games](tasks/02-sort-games.md)
 
-Use the [extraction scripts](../../scripts/README.md) to prepare the app. If you miss a step, see [recovery and patch operations](../../checkpoints/README.md) to restore the starting state of the next step. If something goes wrong, see [troubleshooting](../../docs/troubleshooting.md).
+Use the [extraction scripts](scripts/README.md) to prepare the app. If you miss a step, see [recovery and patch operations](checkpoints/README.md) to restore the starting state of the next step. If something goes wrong, see [troubleshooting](docs/troubleshooting.md).
 
 ## Records and cleanup
 
 ### Observation log
 
-Copy the [observation log](../../evidence-template/observation.md) and the [comparison table](../../evidence-template/comparison.md) to `evidence/`, and use them there. Save the output of each check command to a file first. Then fill in the observation log with the [recording scripts](../../scripts/README.md), and write the comparison table yourself. Copilot in the guide session walks you through the steps and explains the evidence by comparing the output with the verdict criteria. You decide the verdicts in the observation log and write the comparison table.
+Copy the [observation log](evidence-template/observation.md) and the [comparison table](evidence-template/comparison.md) to `evidence/`, and use them there. Save the output of each check command to a file first. Then fill in the observation log with the [recording scripts](scripts/README.md), and write the comparison table yourself. Copilot in the guide session walks you through the steps and explains the evidence by comparing the output with the verdict criteria. You decide the verdicts in the observation log and write the comparison table.
 
 ### Safety rules
 
@@ -118,7 +118,7 @@ The template includes [AGENTS.md](AGENTS.md), the repository's instructions for 
 
 ### Costs and cleanup
 
-Azure costs are charged to your own subscription. When you finish the labs, follow the cleanup procedure in [Compare lab results and clean up resources](../../docs/06-review-and-cleanup.md).
+Azure costs are charged to your own subscription. When you finish the labs, follow the cleanup procedure in [Compare lab results and clean up resources](docs/06-review-and-cleanup.md).
 
 - Retrieve the results first. Then delete the Docker and ACA sandboxes that you created, using their exact names or IDs.
 - Storage and network costs can remain even after you stop compute. After you delete the resources, check the Azure portal for any that remain.
@@ -134,11 +134,11 @@ azd down --environment "<VM_ENV_NAME>"
 
 ## Instructor resources
 
-- [Instructor guide](../../docs/instructor-guide.md)
+- [Instructor guide](docs/instructor-guide.md)
 
 ## Sources and licenses
 
-See [sources](../../docs/sources.md) for the official sources and pinned revisions.
+See [sources](docs/sources.md) for the official sources and pinned revisions.
 
 The workshop materials are licensed under [LICENSE](../../LICENSE). The following materials keep their original notices separately.
 

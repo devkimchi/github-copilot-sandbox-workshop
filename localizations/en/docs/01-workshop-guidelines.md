@@ -39,7 +39,7 @@ Don't conclude from an HTTP or DNS error alone that a request was blocked by pol
 
 In the next labs, you apply these guidelines and compare the results.
 
-1. Compare the [Copilot CLI sandbox](../../../docs/02-copilot-cli-sandbox.md) turned off, turned on, and with least privilege granted.
-2. Explore the Direct and Clone sharing modes and the network policies of the [Docker sandbox](../../../docs/03-docker-workspaces-and-network.md).
-3. In [Docker sandbox extensions - Mixins](../../../docs/04-docker-mixins.md), add tools with a mixin and check whether the access restrictions change.
-4. In the [Azure Container Apps sandbox](../../../docs/05-aca-sandboxes.md), check remote files and the network, and explore how to stop and resume the sandbox and how to retrieve results.
+1. Compare the [Copilot CLI sandbox](02-copilot-cli-sandbox.md) turned off, turned on, and with least privilege granted.
+2. Explore the Direct and Clone sharing modes and the network policies of the [Docker sandbox](03-docker-workspaces-and-network.md).
+3. In [Docker sandbox extensions - Mixins](04-docker-mixins.md), add tools with a mixin and check whether the access restrictions change.
+4. In the [Azure Container Apps sandbox](05-aca-sandboxes.md), check remote files and the network, and explore how to stop and resume the sandbox and how to retrieve results.
