@@ -21,7 +21,7 @@ localized counterpart or a localized document still links to a source document.
 
 --update records the current fingerprints of the given documents after their
 parity checks pass. A path can be the source (README.md) or the localized file
-(localizations/en/README.md).
+(localizations/ko/README.md).
 """
 
 import argparse
@@ -61,8 +61,6 @@ STATE_FILE = ".localization-state.json"
 RELEASE_CHECKLIST = "docs/release-checklist.md"
 GUIDE = "docs/guide.md"
 LAB_DOC = re.compile(r"^docs/0\d-[^/]+\.md$")
-# AGENTS.md is rewritten for the policy after the source flip, so only its fingerprints are tracked.
-PARITY_EXEMPT = {"AGENTS.md"}
 # The language switcher is the only Hangul allowed in English text.
 ALLOWED_HANGUL = ("[한국어]",)
 SCOPED_READMES = {"scripts/README.md", "checkpoints/README.md", "mixins/README.md", "windows-vm/README.md"}
@@ -102,7 +100,7 @@ def exists(path):
 
 def in_scope(path):
     """Return True for source documents that must have a localized counterpart."""
-    if path in ("README.md", "AGENTS.md") or path in SCOPED_READMES:
+    if path == "README.md" or path in SCOPED_READMES:
         return True
     parts = path.split("/")
     if not path.endswith(".md"):
@@ -330,8 +328,6 @@ def code_line_matches(info, korean, source, localized):
 
 
 def check_parity(repo, language, source_path, localized_path, report):
-    if source_path in PARITY_EXEMPT:
-        return
     source = repo.document(source_path)
     localized = repo.document(localized_path)
     korean, english = korean_side(language, source, localized)

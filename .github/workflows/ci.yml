@@ -48,4 +48,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check Markdown links and localization
-        run: python3 .github/scripts/check-localization.py
+        run: python3 .github/scripts/check-localization.py --require-complete
