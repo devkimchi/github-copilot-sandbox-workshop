@@ -11,7 +11,7 @@
 
 # The source flip changes this default to 'en'. Change it together with
 # scripts/workshop-language.ps1 and the inline fallbacks in standalone scripts.
-WORKSHOP_SOURCE_LANG='ko'
+WORKSHOP_SOURCE_LANG='en'
 
 WORKSHOP_REPOSITORY_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 

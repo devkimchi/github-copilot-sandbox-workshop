@@ -8,7 +8,7 @@ if [[ -f "$hook_dir/../../scripts/workshop-language.sh" ]]; then
   source "$hook_dir/../../scripts/workshop-language.sh"
 else
   # Keep this default in sync with WORKSHOP_SOURCE_LANG in scripts/workshop-language.sh.
-  WORKSHOP_SOURCE_LANG='ko'
+  WORKSHOP_SOURCE_LANG='en'
   case "${WORKSHOP_LANG:-}" in
     [Kk][Oo]) WORKSHOP_LANGUAGE=ko ;;
     [Ee][Nn]) WORKSHOP_LANGUAGE=en ;;

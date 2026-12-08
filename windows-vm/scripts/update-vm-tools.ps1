@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 # This script runs inside the VM without the repository, so it reads only the WORKSHOP_LANG
 # environment variable. Keep the default in sync with $WORKSHOP_SOURCE_LANG in
 # scripts/workshop-language.ps1.
-$WORKSHOP_SOURCE_LANG = 'ko'
+$WORKSHOP_SOURCE_LANG = 'en'
 $workshopLanguage = "$env:WORKSHOP_LANG".Trim().ToLowerInvariant()
 if ($workshopLanguage -notin 'ko', 'en') { $workshopLanguage = $WORKSHOP_SOURCE_LANG }
 function Get-WorkshopText([string]$Ko, [string]$En) {

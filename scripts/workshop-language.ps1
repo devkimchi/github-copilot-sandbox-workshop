@@ -12,7 +12,7 @@
 
 # The source flip changes this default to 'en'. Change it together with
 # scripts/workshop-language.sh and the inline fallbacks in standalone scripts.
-$script:WORKSHOP_SOURCE_LANG = 'ko'
+$script:WORKSHOP_SOURCE_LANG = 'en'
 
 $script:WorkshopRepositoryRoot = Split-Path -Parent $PSScriptRoot
 

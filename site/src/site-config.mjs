@@ -19,7 +19,7 @@ export const TEMPLATE_URL = 'https://github.com/new?template_name=github-copilot
  * the repository root and Korean moves to localizations/ko/.
  * @type {LanguageCode}
  */
-export const SOURCE_LANGUAGE = 'ko';
+export const SOURCE_LANGUAGE = 'en';
 
 /**
  * @typedef {object} Language
