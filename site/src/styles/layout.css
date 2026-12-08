@@ -1,4 +1,4 @@
-/* 페이지 골격: 머리글, 문서 메뉴, 목차, 바닥글, 검색 대화 상자 */
+/* Page frame: header, docs menu, table of contents, footer, and search dialog */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -11,7 +11,7 @@ body {
   line-height: var(--lh-body);
   word-break: keep-all;
   overflow-wrap: break-word;
-  /* 글꼴의 문맥 대체(예: 26300 x64 → ×64)를 꺼서 원문 문자를 그대로 보여 준다. */
+  /* Turn off the font's contextual alternates (for example, 26300 x64 → ×64) to show the source characters as written. */
   font-variant-ligatures: no-contextual;
 }
 img { max-width: 100%; height: auto; vertical-align: middle; }
@@ -26,7 +26,7 @@ a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
   :is(a, button, .shell-toggle span) { transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease; }
 }
 
-/* 머리글 */
+/* Header */
 .site-header {
   position: sticky; top: 0; z-index: 40;
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem;
@@ -60,7 +60,7 @@ a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
 .shell-toggle input:checked + span { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
 .shell-toggle input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
 
-/* 3단 레이아웃 */
+/* Three-column layout */
 .layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 15rem; gap: clamp(1.5rem, 3vw, 3rem); max-width: 92rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
 .page-single { max-width: 60rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
 .doc-nav, .toc { position: sticky; top: calc(var(--header-h) + 0.5rem); align-self: start; max-height: calc(100vh - var(--header-h) - 1rem); overflow: auto; font-family: var(--font-ui); }
@@ -107,7 +107,7 @@ main:focus { outline: none; }
   main { padding-top: 1rem; }
 }
 
-/* 문서 아래 정보와 바닥글 */
+/* Information below the document, and the footer */
 .page-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; max-width: var(--measure); margin: 3rem 0 0; font-family: var(--font-ui); }
 .page-nav a { display: grid; gap: 0.25rem; padding: 1rem 0 0; border-top: 2px solid var(--border-strong); color: var(--heading); font-weight: 800; text-decoration: none; }
 .page-nav a:hover { color: var(--link-hover); text-decoration: underline; }
@@ -119,7 +119,7 @@ main:focus { outline: none; }
 .site-footer p { margin: 0; }
 .site-footer a { color: var(--link); }
 
-/* 검색 대화 상자 */
+/* Search dialog */
 .search-dialog { width: min(42rem, calc(100vw - 2rem)); max-height: min(40rem, calc(100vh - 4rem)); margin: 8vh auto auto; padding: 0; border: 2px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: var(--font-ui); }
 .search-dialog::backdrop { background: rgb(0 0 0 / 0.65); }
 .search-form { display: flex; gap: 0.5rem; padding: 1rem; border-bottom: 1px solid var(--border); }

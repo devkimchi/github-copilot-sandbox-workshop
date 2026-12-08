@@ -1,23 +1,26 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { UI } from '../i18n.mjs';
+import type { LanguageCode } from '../site-config.mjs';
 
 interface Props {
   items: MarkdownHeading[];
   variant: 'aside' | 'inline';
+  lang: LanguageCode;
 }
 
-const { items, variant } = Astro.props;
+const { items, variant, lang } = Astro.props;
 ---
 {variant === 'aside' ? (
   <aside class="toc" aria-labelledby="toc-title">
-    <p class="toc-title" id="toc-title">이 페이지의 내용</p>
+    <p class="toc-title" id="toc-title">{UI[lang].toc}</p>
     <ol data-toc-list>
       {items.map((item) => <li data-depth={item.depth}><a href={`#${item.slug}`}>{item.text}</a></li>)}
     </ol>
   </aside>
 ) : (
   <details class="toc-inline">
-    <summary>이 페이지의 내용</summary>
+    <summary>{UI[lang].toc}</summary>
     <ol>
       {items.map((item) => <li data-depth={item.depth}><a href={`#${item.slug}`}>{item.text}</a></li>)}
     </ol>

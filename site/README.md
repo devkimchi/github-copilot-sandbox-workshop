@@ -1,20 +1,58 @@
-# 워크숍 웹사이트
+# Workshop website
 
-이 폴더는 저장소의 워크숍 문서를 웹사이트로 발행하는 Astro 프로젝트입니다. 문서 본문을 복사하지 않고, 빌드할 때 저장소 루트의 원본 Markdown을 그대로 읽습니다. 참가자 실습에는 필요하지 않습니다.
+This folder is the Astro project that publishes the workshop docs as a bilingual website in Korean and English. The site doesn't copy document text: at build time, it reads the Markdown files in the repository directly. Participants don't need this folder for the labs.
 
-## 발행하는 문서
+## Languages
 
-[`src/site-config.mjs`](src/site-config.mjs)의 `DOCS` 목록에 있는 문서만 발행합니다.
+One setting, `SOURCE_LANGUAGE` in [`src/site-config.mjs`](src/site-config.mjs), decides which language is the source.
 
-- `README.md`(홈), `docs/guide.md`(참가자 가이드)
-- `docs/00-setup.md`~`docs/06-review-and-cleanup.md`(실습 문서), `docs/troubleshooting.md`
-- `docs/instructor-guide.md`(강사용 운영 가이드)
+- The source language is read from the repository root and published at the root URLs, for example `/docs/guide/`.
+- The other language is read from `localizations/<code>/` at the same relative paths and published under `/<code>/`, for example `/en/docs/guide/`. Its home page is `/<code>/`.
+- A translation is published only when `localizations/<code>/.localization-state.json` has an entry for it. `python3 .github/scripts/check-localization.py --update <path>` records the entry after a translation is reviewed, so unreviewed drafts never reach the site and the build stays stable while translations are in progress.
 
-발행 문서 사이의 링크는 사이트 주소로, 그 밖의 저장소 파일과 폴더로 가는 링크는 GitHub 원본 주소로 바꿉니다. 링크가 저장소에 없는 대상을 가리키면 빌드가 실패합니다.
+| `SOURCE_LANGUAGE` | Root URLs | `/<code>/` URLs |
+| --- | --- | --- |
+| `'ko'` (before the source flip) | Korean from the repository root | English from `localizations/en/`, entries in `localizations/en/.localization-state.json` only |
+| `'en'` (after the source flip) | English from the repository root | Korean from `localizations/ko/`, entries in `localizations/ko/.localization-state.json` only |
 
-## 로컬에서 빌드하기
+At the source flip, change `SOURCE_LANGUAGE` to `'en'`. The URL prefixes, the content folders, the order of the languages on the 404 page, the `x-default` alternate, and the sitemap's default locale all follow this setting.
 
-Node.js 22.23.4 이상이 필요합니다. 저장소 루트에서 실행합니다.
+Every page is built in one language:
+
+- `<html lang>` is the page language. Pagefind builds a separate search index for each language and loads the index that matches the page, so search results are in the language of the page.
+- The language switcher in the header links to the same page in the other language. If that page isn't published, it links to the other language's home page.
+- A page that is published in both languages lists both versions in `<link rel="alternate" hreflang>` tags and in the sitemap.
+- The docs menu and the previous and next links list only the pages published in the page language.
+- GitHub Pages serves a single `404.html`, so the 404 page shows every language, the source language first.
+
+## Published documents
+
+The site publishes only the documents in the `DOCS` list of [`src/site-config.mjs`](src/site-config.mjs):
+
+- `README.md` (home page) and `docs/guide.md` (participant guide)
+- `docs/00-setup.md` through `docs/06-review-and-cleanup.md` (lab docs) and `docs/troubleshooting.md`
+- `docs/instructor-guide.md` (instructor guide)
+
+Each entry sets the site path, the menu group, and the table of contents depth, and gives the menu label and the description in each language. Interface strings, such as button labels, alert titles, and screen reader text, are in [`src/i18n.mjs`](src/i18n.mjs).
+
+The site turns repository-relative links into these addresses:
+
+- A link to a published page becomes the site address of that page. A temporary link from a translation to a source document, such as `../../docs/00-setup.md` in `localizations/en/README.md`, opens the source-language page.
+- A link to any other repository file or folder, including a translation that isn't published, becomes its GitHub address on the default branch.
+- A link to a target that doesn't exist in the repository fails the build.
+
+The site styles these document elements in both languages:
+
+- Numbered H2 headings (`## 2. ...`) get a chapter number. H4 step headings get a step badge: `#### N단계.` and `#### N단계(선택).` in Korean, and `#### Step N.` and `#### Step N (optional).` in English.
+- GitHub alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]`) get a title in the page language.
+- A blockquote that starts with 💬 becomes the Ask Copilot box. A bold label that starts with `Copilot에게 묻기` or `Ask Copilot` is highlighted.
+- The bold execution locations **HOST**, **COPILOT CLI**, **DOCKER VM**, and **ACA REMOTE** become badges.
+- Code blocks whose first line is `# zsh/bash`, `# PowerShell`, or `# zsh/bash, PowerShell` follow the shell selector in the header.
+- On each language's home page, the first paragraph is the lead with the start buttons below it, and the first numbered list shows the execution environments. The footer links to the README section whose heading ID is set in `NOTICES_ANCHOR`.
+
+## Build locally
+
+You need Node.js 22.23.4 or later. Run the commands from the repository root.
 
 ```bash
 # zsh/bash, PowerShell
@@ -23,35 +61,37 @@ npm --prefix site run build
 npm --prefix site run preview
 ```
 
-`build`는 Astro 빌드, Pagefind 검색 색인, 사이트 안 링크와 앵커 검사를 차례로 실행합니다. `preview`가 출력하는 주소에서 결과를 확인합니다. 개발 서버(`npm --prefix site run dev`)에서는 검색 색인이 없어 검색이 동작하지 않습니다.
+`build` runs the Astro build, the Pagefind search index, and the check of site links and anchors, in that order. The link check also covers the `hreflang` alternates. Open the address that `preview` prints to review the result. The development server (`npm --prefix site run dev`) has no search index, so search doesn't work there.
 
-## 구성
+## Structure
 
-| 경로 | 내용 |
+| Path | Contents |
 | --- | --- |
-| `astro.config.mjs` | 사이트 주소와 base 경로, Markdown 처리 설정 |
-| `src/content.config.ts` | 저장소 루트의 발행 문서를 읽는 콘텐츠 컬렉션 |
-| `src/plugins/` | 링크 변환, 알림과 Copilot에게 묻기 상자, 실행 위치 배지, 헤딩 링크, 코드 블록과 표를 처리하는 remark, rehype 플러그인 |
-| `src/components/`, `src/layouts/`, `src/pages/` | 머리글, 문서 메뉴, 목차, 이전과 다음 문서 링크, 원본 정보, 페이지 |
-| `src/scripts/site.js` | 테마 전환, 셸 선택, 코드 복사, 검색, 목차 위치 표시 |
-| `src/styles/` | 디자인 토큰, 레이아웃, 본문 스타일 |
-| `scripts/check-links.mjs` | 빌드 결과의 사이트 안 링크와 앵커 검사 |
+| `astro.config.mjs` | Site address, base path, Markdown processing, and sitemap settings |
+| `src/site-config.mjs` | `SOURCE_LANGUAGE`, the language table, site titles, menu groups, published documents, and the list of published pages in each language |
+| `src/i18n.mjs` | Interface strings in each language, including the strings that `src/scripts/site.js` uses |
+| `src/content.config.ts` | Content collection that reads the published Markdown from the repository root and `localizations/<code>/` |
+| `src/plugins/` | remark and rehype plugins for links, alerts and the Ask Copilot box, execution location badges, heading links, code blocks, and tables |
+| `src/components/`, `src/layouts/`, `src/pages/` | Header with the language switcher, docs menu, table of contents, previous and next links, source information, and pages |
+| `src/scripts/site.js` | Theme switching, shell selection, code copying, search, and table of contents tracking |
+| `src/styles/` | Design tokens, layout, and document styles |
+| `scripts/check-links.mjs` | Check of site links, anchors, and `hreflang` alternates in the build output |
 
-Astro 7의 기본 Markdown 처리기(Sätteri) 대신 unified 처리기를 써서 `src/plugins/`의 remark, rehype 플러그인을 적용합니다. 붙여 넣는 프롬프트와 명령이 원문과 같도록 따옴표와 대시를 자동으로 바꾸는 SmartyPants는 끕니다.
+The site uses the unified processor instead of Sätteri, the default Markdown processor of Astro 7, to apply the remark and rehype plugins in `src/plugins/`. SmartyPants is turned off so that it doesn't convert quotation marks and dashes, which keeps pasted prompts and commands identical to the source.
 
-## 디자인
+## Design
 
-[UI Style Guide](https://www.uistyleguide.com/)의 [Minimalism & Swiss Style](https://www.uistyleguide.com/style/minimalism-swiss-style) 구조에 [Dark Mode (OLED)](https://www.uistyleguide.com/style/dark-mode-oled)의 색을 입혔습니다. 참고 사이트의 스타일 정의는 UI UX Pro Max(MIT)에서 가져온 것이며, 이 사이트의 CSS는 직접 작성했습니다.
+The site applies the colors of [Dark Mode (OLED)](https://www.uistyleguide.com/style/dark-mode-oled) to the structure of [Minimalism & Swiss Style](https://www.uistyleguide.com/style/minimalism-swiss-style) from [UI Style Guide](https://www.uistyleguide.com/). The style definitions of the reference site come from UI UX Pro Max (MIT), and the CSS of this site is written from scratch.
 
-- 테마는 처음에 기기의 다크, 라이트 설정을 따르고 머리글에서 바꾼 값을 기억합니다. 머리글의 테마 버튼에는 지금 테마가 아니라 누르면 바뀔 테마(밝은 테마, 다크 테마)를 표시합니다.
-- 강조색은 쓰임을 정해 둡니다. 그린은 현재 위치, 단계, 기본 버튼에, 파랑은 링크, 참고 알림, HOST에, 골드는 중요 알림에, 보라는 Copilot에게 묻기 상자에 씁니다.
-- 글자와 배경의 대비는 WCAG 2.2 AA(4.5:1) 이상을 유지합니다. 토큰을 바꾸면 대비를 다시 확인합니다.
-- 글꼴은 Pretendard와 JetBrains Mono(SIL Open Font License 1.1)를 npm 패키지로 자체 호스팅합니다.
+- The theme follows the device's dark or light setting at first and remembers the theme chosen in the header. The theme button shows the theme it switches to (light theme or dark theme), not the current theme.
+- Each accent color has a fixed use: green for the current location, steps, and primary buttons; blue for links, note alerts, and HOST; gold for important alerts; and purple for the Ask Copilot box.
+- The contrast between text and background stays at WCAG 2.2 AA (4.5:1) or higher. If you change the tokens, check the contrast again.
+- The site self-hosts the Pretendard and JetBrains Mono fonts (SIL Open Font License 1.1) from npm packages.
 
-## 발행
+## Publishing
 
-[`.github/workflows/site.yml`](../.github/workflows/site.yml)이 기본 브랜치에 반영된 문서로 사이트를 빌드해 GitHub Pages에 배포합니다. 이 workflow는 원본 저장소에서만 실행되고, 템플릿으로 만든 저장소에서는 job을 건너뜁니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다.
+[`.github/workflows/site.yml`](../.github/workflows/site.yml) builds the site from the documents and translations on the default branch and deploys it to GitHub Pages. It runs when a push to the default branch changes `README.md`, `docs/`, `localizations/`, `site/`, or the workflow itself. Pull requests with these changes only build the site. The workflow runs only in the original repository and skips its jobs in repositories created from the template. Before the first deployment, set the repository's Pages build and deployment source to GitHub Actions.
 
-## 의존성 업데이트
+## Dependency updates
 
-[`.github/dependabot.yml`](../.github/dependabot.yml)에 따라 Dependabot이 매주 이 폴더의 npm 의존성을 확인합니다. `astro`와 `@astrojs/*` 패키지는 한 풀 리퀘스트로 함께 올립니다. 현재 Astro와 호환되지 않아 TypeScript 7.x로는 올리지 않습니다. Astro가 TypeScript 7을 지원하면 이 규칙을 지웁니다.
+Following [`.github/dependabot.yml`](../.github/dependabot.yml), Dependabot checks the npm dependencies of this folder every week. It updates `astro` and the `@astrojs/*` packages together in one pull request. It doesn't update TypeScript to 7.x, which the current Astro doesn't support. Remove this rule when Astro supports TypeScript 7.

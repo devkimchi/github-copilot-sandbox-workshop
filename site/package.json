@@ -2,7 +2,7 @@
   "name": "github-copilot-sandbox-workshop-site",
   "private": true,
   "type": "module",
-  "description": "GitHub Copilot 샌드박싱 워크숍 문서를 발행하는 Astro 사이트",
+  "description": "Astro site that publishes the GitHub Copilot sandboxing workshop docs",
   "license": "MIT",
   "engines": {
     "node": ">=22.23.4"

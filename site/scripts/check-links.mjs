@@ -1,5 +1,5 @@
-// 빌드 결과(dist)의 모든 HTML에서 사이트 안 링크와 #앵커가 실제로 있는지 검사한다.
-// 하나라도 없으면 실패한다. 외부 링크는 검사하지 않는다.
+// Checks that every site link and #anchor in the built HTML (dist) exists, including the hreflang
+// alternates in <head>. Fails if any target is missing. External links aren't checked.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ const BASE = '/github-copilot-sandbox-workshop/';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 if (!fs.existsSync(dist)) {
-  console.error('dist 폴더가 없습니다. 먼저 astro build를 실행합니다.');
+  console.error('The dist folder does not exist. Run astro build first.');
   process.exit(1);
 }
 
@@ -25,7 +25,7 @@ for (const file of htmlFiles(dist)) {
   const document = parse(fs.readFileSync(file, 'utf8'));
   pages.set(file, {
     ids: new Set(document.querySelectorAll('[id]').map((element) => element.getAttribute('id'))),
-    hrefs: document.querySelectorAll('a[href]').map((element) => element.getAttribute('href')),
+    hrefs: document.querySelectorAll('a[href], link[rel="alternate"][hreflang][href]').map((element) => element.getAttribute('href')),
   });
 }
 
@@ -45,7 +45,7 @@ for (const [file, { hrefs }] of pages) {
     if (url.origin !== ORIGIN) continue;
     links += 1;
     if (!url.pathname.startsWith(BASE)) {
-      problems.push(`${from.pathname}: base 경로 밖의 링크 ${href}`);
+      problems.push(`${from.pathname}: link outside the base path ${href}`);
       continue;
     }
     let target = decodeURIComponent(url.pathname.slice(BASE.length));
@@ -53,20 +53,20 @@ for (const [file, { hrefs }] of pages) {
     const targetFile = path.join(dist, target);
     const page = pages.get(targetFile);
     if (!page && !fs.existsSync(targetFile)) {
-      problems.push(`${from.pathname}: 없는 페이지 ${href}`);
+      problems.push(`${from.pathname}: missing page ${href}`);
       continue;
     }
     if (url.hash) {
       anchors += 1;
       const id = decodeURIComponent(url.hash.slice(1));
-      if (!page?.ids.has(id)) problems.push(`${from.pathname}: 없는 앵커 ${href}`);
+      if (!page?.ids.has(id)) problems.push(`${from.pathname}: missing anchor ${href}`);
     }
   }
 }
 
 if (problems.length) {
-  console.error(`링크 문제 ${problems.length}개:`);
+  console.error(`${problems.length} link problem(s):`);
   for (const problem of problems) console.error(`- ${problem}`);
   process.exit(1);
 }
-console.log(`HTML ${pages.size}개에서 사이트 안 링크 ${links}개(앵커 ${anchors}개)를 확인했습니다.`);
+console.log(`Checked ${links} site links (${anchors} anchors) in ${pages.size} HTML files.`);

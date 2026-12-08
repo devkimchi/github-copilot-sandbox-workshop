@@ -1,5 +1,5 @@
-/* 디자인 토큰: A(Minimalism & Swiss Style)의 구조에 C(Dark Mode OLED)의 색을 입힌 확정안.
-   테마는 기기 설정(color-scheme)을 따르고, 머리글에서 고르면 data-theme으로 고정한다. */
+/* Design tokens: the final design, which applies the colors of C (Dark Mode OLED) to the structure of A (Minimalism & Swiss Style).
+   The theme follows the device setting (color-scheme). A theme chosen in the header is pinned with data-theme. */
 :root {
   color-scheme: light dark;
 
@@ -13,7 +13,7 @@
   --measure: 70ch;
   --header-h: 4rem;
 
-  /* 바탕과 글자 */
+  /* Background and text */
   --bg: light-dark(#ffffff, #000000);
   --panel: light-dark(#eef1f9, #0a0e27);
   --surface: light-dark(#f3f5fa, #121212);
@@ -24,7 +24,7 @@
   --border-strong: light-dark(#0b0b0b, #e6e6e6);
   --focus: light-dark(#0057b8, #39ff14);
 
-  /* 강조색은 쓰임을 정해 둔다. 그린은 현재 위치, 단계, 기본 버튼에, 파랑은 링크, 참고, HOST에, 골드는 중요에, 보라는 Copilot 상자에 쓴다. */
+  /* Each accent color has a fixed use: green for the current location, steps, and primary buttons; blue for links, notes, and HOST; gold for important alerts; and purple for the Copilot box. */
   --accent: light-dark(#0b7a00, #39ff14);
   --accent-text: light-dark(#0b6600, #39ff14);
   --link: light-dark(#0057b8, #4da3ff);
@@ -49,7 +49,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: light-dark(#ffffff, #000000);
 
-  /* 코드 블록은 두 테마 모두 어둡게 둔다. Shiki의 css-variables 테마가 아래 변수를 쓴다. */
+  /* Code blocks stay dark in both themes. Shiki's css-variables theme uses the variables below. */
   --code-bg: #0b0b0b;
   --code-head: #0a0e27;
   --code-text: #e6e6e6;
