@@ -176,6 +176,10 @@
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인
 - [ ] 승인된 VM 보안 유형을 낮추지 않고 실제 Docker 중첩 microVM을 확인. 미통과면 개인 PC 경로 안내
 - [ ] 실제 현장 network에서 처음부터 끝까지 진행하고 시간표/녹화/진단표 수정
+- [ ] 영어 원본 전환 뒤 영어 문서로 준비부터 정리까지 진행하고, 스크립트가 기본값인 영어로 출력하는지 확인
+- [ ] `.workshop-lang`을 `ko`로 설정한 뒤 한국어 문서로 진행하고, 스크립트 출력과 관찰표가 한국어인지 확인
+- [ ] 저장소 루트의 `AGENTS.md`가 영어일 때 안내 세션이 참가자가 쓰는 언어로 답하는지 확인
+- [ ] 웹사이트가 영어 문서를 루트 URL에, 한국어 문서를 `/ko/` 아래에 발행하고 언어 전환과 언어별 검색이 동작하는지 확인
 
 녹화와 스크린샷에는 실행 날짜와 버전을 표시합니다. 합성 터미널 출력을 실제 기록처럼 쓰지 않습니다.
 
@@ -185,10 +189,10 @@
 
 원격 공개 전에 MIT 라이선스의 권리자/라이선스와 제3자 고지를 확인합니다. public template 플래그 설정 후 **별도 개인 계정의 새 private 저장소**를 만들어 기본 브랜치 파일만으로 안내를 진행할 수 있는지 확인합니다. fork를 요구하거나 템플릿 원격에 참가자 push를 요청하지 않습니다.
 
-웹사이트는 기본 브랜치의 `README.md`, `docs/guide.md`, 실습 문서(`docs/00-setup.md`~`docs/06-review-and-cleanup.md`), `docs/troubleshooting.md`와 이 가이드를 `site/`의 Astro 사이트로 빌드해 GitHub Pages에 발행합니다. 기본 브랜치에 반영하면 `.github/workflows/site.yml`이 빌드와 배포를 실행하므로 기본 브랜치 반영이 곧 공개 배포입니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다. 템플릿으로 만든 저장소에서는 이 workflow의 job을 건너뜁니다.
+웹사이트는 기본 브랜치의 `README.md`, `docs/guide.md`, 실습 문서(`docs/00-setup.md`~`docs/06-review-and-cleanup.md`), `docs/troubleshooting.md`와 이 가이드를 `site/`의 Astro 사이트로 빌드해 GitHub Pages에 발행합니다. 저장소 루트의 영어 문서는 루트 URL에, `localizations/ko/`의 한국어 번역은 `/ko/` 아래에 발행합니다. 기본 브랜치에 반영하면 `.github/workflows/site.yml`이 빌드와 배포를 실행하므로 기본 브랜치 반영이 곧 공개 배포입니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다. 템플릿으로 만든 저장소에서는 이 workflow의 job을 건너뜁니다.
 
 ## 정적 검사 범위
 
-허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`, Markdown 상대 링크와 사이트 빌드(`npm --prefix site run build`)입니다. 사이트 빌드는 발행 문서의 사이트 안 링크와 앵커도 검사하며, npm 패키지를 내려받으므로 먼저 승인을 받습니다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
+허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`, Markdown 상대 링크, 번역 검사(`python3 .github/scripts/check-localization.py`)와 사이트 빌드(`npm --prefix site run build`)입니다. 사이트 빌드는 발행 문서의 사이트 안 링크와 앵커도 검사하며, npm 패키지를 내려받으므로 먼저 승인을 받습니다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
 
 정적 검사의 실제 결과는 최종 인계에 기록합니다. 이 절의 체크박스는 정적 검사 성공만으로 체크하지 않습니다.
