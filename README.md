@@ -135,7 +135,6 @@ azd down --environment "<VM_ENV_NAME>"
 ## 강사용 자료
 
 - [운영 가이드](docs/instructor-guide.md)
-- [배포 전 체크리스트](docs/release-checklist.md)
 
 ## 출처와 라이선스
 

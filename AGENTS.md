@@ -81,6 +81,5 @@
 
 ## 배포 준비
 
-- `docs/release-checklist.md`의 항목은 확인한 뒤에만 완료로 표시한다.
 - 웹사이트는 기본 브랜치의 발행 문서를 `.github/workflows/site.yml`이 빌드해 GitHub Pages에 발행한다. 이 워크플로는 원본 저장소(`devkimchi/github-copilot-sandbox-workshop`)에서만 실행되고, 템플릿으로 만든 저장소에서는 job을 건너뛴다.
 - 이 파일은 참가자의 템플릿 저장소에도 포함된다. 리허설에서 지침의 로드 여부와 실습 결과에 미치는 영향을 확인하고 기록한다.
