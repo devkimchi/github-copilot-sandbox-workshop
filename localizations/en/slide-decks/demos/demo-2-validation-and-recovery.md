@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 2. Write to the HOST repository | `Read-only file system`, `exit=1` | A result from writing to a different path |
 | 3. Network deny | `Denied` from `sbx policy check` and `denied` in the policy log | A judgment based only on `curl`'s exit code |
-| 3. Network allow | An HTTP response and a policy log decision other than `denied` | The deny record from the previous step |
+| 3. Network allow | An HTTP response and a policy log decision other than `denied` | The deny entry from the previous step |
 | 4. Tokens | `gh api user` prints the username | A check that prints the token value on screen |
 | 5. Retrieve the results | `diff --stat` shows changes, and `git status --short` is empty | A result that you checked out or merged on HOST |
 

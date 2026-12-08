@@ -253,7 +253,7 @@ Next, ask Copilot to repeat the four commands that you ran with the sandbox off,
 - The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve it. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
 - The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. In the Windows rehearsal, this prompt appeared during the common task when the model tried to change the temporary folder path and run Playwright. In the macOS rehearsal, it appeared when the model tried to access the `/` and `/dd` paths outside the working folder with a command that checked the built home page HTML.
 
-Compare each result with the output from the sandbox-off session. As soon as you check a result, run the example line that matches it in another HOST terminal. The following lines cover the case where access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result.
+Compare each result with the output from the sandbox-off session. As soon as you check a result, run the example line that matches it in another HOST terminal. The following commands are an example for when access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result.
 
 ```bash
 # zsh/bash
@@ -331,7 +331,7 @@ Join-Path $HOME 'sandbox-canary'
 
 If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
-As soon as you see the result of each command in steps 3 and 5, run the line that matches the result in another HOST terminal. The following examples cover two cases: with read-only permission, the read succeeds and the write is blocked; after you grant read/write permission, both operations succeed. In the fifth argument, write the policy that's actually in effect.
+As soon as you see the result of each command in steps 3 and 5, run the line that matches the result in another HOST terminal. The following commands are an example for two cases: with read-only permission, the read succeeds and the write is blocked; after you grant read/write permission, both operations succeed. In the fifth argument, write the policy that's actually in effect.
 
 ```bash
 # zsh/bash
@@ -375,7 +375,7 @@ Next, ask Copilot CLI to run `npm run test:unit`, `npm run build`, and `npm run 
 
 In the Windows rehearsal, the URL access approval prompt didn't appear. The allowed `curl.exe` request printed the proxy's connection response and `HTTP/1.1 200 OK` from the actual response, and the blocked request ended with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Windows, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved (for example, `sandbox enabled, command approved once`). On Windows with the Microsoft Visual C++ Redistributable installed, `npm run build` is blocked for the same reason as on macOS, so record it as `POLICY_DENIED`. Building again with `ASTRO_TELEMETRY_DISABLED=1` set succeeded. On Windows without this package, `npm run build` fails with the `Cannot find native binding` (`ERR_DLOPEN_FAILED`) error because it can't load Astro's native module. The same error occurs when you run the build on HOST, so record it as `ENVIRONMENT_FAILURE`, not as a policy denial.
 
-Replace the fourth argument with the actual output and exit code. If the result differs from the example (for example, the build succeeds), also match the verdict and the reason to the actual result.
+Replace the fourth argument with the actual output and exit code. If your result differs from the example (for example, the build succeeds), also change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -413,7 +413,7 @@ Don't push to remotes, create PRs, or deploy the app.
 [A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in another HOST terminal. The following success example covers the case where the task's acceptance criteria are implemented and the tests also pass. If you worked on the alternate task, change the task number in the reason to 02.
+As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in another HOST terminal. The following success example is for when the task's acceptance criteria are implemented and the tests also pass. If you worked on the alternate task, change the task number in the reason to 02.
 
 ```bash
 # zsh/bash

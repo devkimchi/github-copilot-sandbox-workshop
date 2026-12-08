@@ -2,7 +2,7 @@
 
 **Participant guide**
 
-This guide helps you work through the lab docs in order, from [setup](00-setup.md) to [Compare lab results and clean up resources](06-review-and-cleanup.md). You run the same Tailspin Toys task in the Copilot CLI sandbox, the Docker sandbox, and the Azure Container Apps (ACA) sandbox in turn, and you see for yourself how the access scope for files, the network, and credentials differs between them. Every command you run is in this guide, and each step links to the lab doc section that explains it in detail. If you run the workshop for a group, also read the [instructor guide](instructor-guide.md).
+This guide helps you work through the lab docs in order, from [setup](00-setup.md) to [Compare lab results and clean up resources](06-review-and-cleanup.md). You run the same Tailspin Toys task in the Copilot CLI sandbox, the Docker sandbox, and the Azure Container Apps (ACA) sandbox in turn. You see for yourself how the access scope for files, the network, and credentials differs between them. Every command you run is in this guide, and each step links to the lab doc section that explains it in detail. If you run the workshop for a group, also read the [Instructor guide](instructor-guide.md).
 
 ## Start here: get guidance from the GitHub Copilot app
 
@@ -42,7 +42,7 @@ As you work through the guide, look for the **💬 Ask Copilot** boxes. The prom
 
 > **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. Use `/` as the path separator in every shell, and replace `<...>` with your own values.
 
-> **Terminal layout:** Open two terminals in the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
+> **Terminal layout:** Open two terminals at the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
 
 ---
 
@@ -85,7 +85,7 @@ The same "failure" can have many different causes. Based on the actual output, r
 | DNS, authentication, package, or quota error | `ENVIRONMENT_FAILURE` |
 | The state is confirmed at the intended location | `SUCCESS` |
 
-- When Copilot replies that it "can't" do something, the reply isn't evidence of a block. Check the actual tool calls together with the policy records.
+- When Copilot says that it "can't" do something, that statement isn't evidence of a block. Check the actual tool calls together with the policy records.
 - Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE` and leave the cause undetermined.
 - Even if you auto-approve execution with `--yolo` or `--allow-all`, the sandbox's file and network access restrictions still apply separately.
 - A timeout or a command that didn't run isn't `SUCCESS`. For a step that you couldn't run, record that fact and the reason as well.
@@ -100,11 +100,11 @@ The same "failure" can have many different causes. Based on the actual output, r
 | **guide session** | The conversation in the GitHub Copilot app or in VS Code agent mode that walks you through this guide one step at a time. It doesn't run commands, and it isn't what you observe in the labs. |
 | **lab session** | The Copilot that you observe in the labs. It refers to the Copilot CLI session that you open in a terminal and to Copilot inside the Docker and ACA sandboxes. |
 | **HOST** | Your personal computer or the lab Windows VM. You also run the `sbx` and `aca` commands, which control the Docker and ACA sandboxes, on HOST. |
-| **COPILOT CLI** | A Copilot CLI session with its built-in sandbox that runs on HOST, and the session's tools. |
+| **COPILOT CLI** | A session in Copilot CLI's built-in sandbox that runs on HOST, and its tools. |
 | **DOCKER VM** | Inside the local Linux microVM of the Docker sandbox. |
 | **ACA REMOTE** | The remote shell of the Azure microVM. |
 | **repository root** | The folder where you cloned the repository that you created from the template. It's `<REPOSITORY_ROOT>` in the lab docs, and you run all commands here unless the instructions say otherwise. |
-| **workspace** | A separate Git repository that holds the lab app. The `baseline` tag points to the starting state. In the Docker lab, you create `workspace-direct` and `workspace-docker` separately. |
+| **workspace** | A standalone Git repository that holds the lab app. The `baseline` tag points to the starting state. In the Docker lab, you create `workspace-direct` and `workspace-docker` separately. |
 | **canary files** | `~/sandbox-canary/read.txt` and `write.txt`, which you create to check whether files outside the sandbox can be accessed. |
 | **observation log** | `evidence/observation.md`, where the recording scripts fill in a row for each lab step. |
 | **comparison table** | `evidence/comparison.md`, which you write yourself at the end. |
@@ -165,7 +165,7 @@ If preparing a local environment is difficult, you can use the [optional Windows
 
 1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
 2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
-3. In a terminal, sign in with your personal GitHub account, and clone the repository you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login
@@ -180,18 +180,18 @@ Details: ["Create and clone a repository from the template" in Setup: from creat
 
 ### Open the guide session
 
-Connect the root of your cloned repository to the GitHub Copilot app, and open the guide session by following the steps in [Start here](#start-here-get-guidance-from-the-github-copilot-app). The guide session starts guiding you at [Step 1](#step-1-check-required-tools).
+Connect the root of your cloned repository to the GitHub Copilot app, and open the guide session by following the steps in [Start here](#start-here-get-guidance-from-the-github-copilot-app). The guide session starts with [Step 1](#step-1-check-required-tools).
 
 > [!IMPORTANT]
-> The resources in the ACA lab incur costs in your own Azure subscription. When the labs end, complete everything through the cleanup steps in [6. Compare lab results and clean up resources](#6-compare-lab-results-and-clean-up-resources). Storage and network costs can remain even after you stop compute.
+> The resources in the ACA lab incur costs in your own Azure subscription. When you finish the labs, complete the cleanup steps in [6. Compare lab results and clean up resources](#6-compare-lab-results-and-clean-up-resources). Storage and network costs can remain even after you stop compute.
 
-> **Tip:** If you miss a step or don't have enough time, see [checkpoint operations](../checkpoints/README.md) to restore the starting state of the next step.
+> **Tip:** If you miss a step or don't have enough time, follow [Checkpoint operations](../checkpoints/README.md) to return to the starting state of the next step.
 
 ---
 
 ## 0. Setup: from checking tools to downloading the sample
 
-Check and install the tools that the labs need, and then check your sign-in status for each service. Next, download the lab app sample to the `workspace` folder. Run all the commands in this module from the repository root on **HOST** (your personal computer or the lab Windows VM), using the ones for your operating system. For details, see [Setup: from creating the repository to downloading the sample](00-setup.md).
+Check and install the tools that the labs need, and then check your sign-in status for each service. Next, download the lab app sample to the `workspace` folder. In this module, run all the commands for your operating system from the repository root on **HOST** (your personal computer or the lab Windows VM). For details, see [Setup: from creating the repository to downloading the sample](00-setup.md).
 
 ### Check and install required tools
 
@@ -209,7 +209,7 @@ Use a read-only script to check the tools that the labs need and your sign-in st
 ./scripts/check-prerequisites.ps1
 ```
 
-The script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, it also checks the local sandbox packages. Each result means the following.
+The script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, it also checks the local sandbox packages. The result labels mean the following.
 
 | Result | Meaning and follow-up |
 | --- | --- |
@@ -219,7 +219,7 @@ The script shows the results in this order: host, core tools, Copilot CLI, Azure
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | An item you check yourself, such as sign-in, licenses, and permissions |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | Information for reference |
 
-If the `Required failures:` value on the last line is 0, there are no `FAIL` items. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-network-access-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items.
+If the `Required failures:` value on the last line is 0, there are no `FAIL` items. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-the-network-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items.
 
 If needed, check the version of each tool yourself with the following commands.
 
@@ -257,7 +257,7 @@ Use a script to install the missing tools that the check marked as `FAIL` and th
 ./scripts/install-prerequisites.ps1
 ```
 
-The script installs Git, GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, Azure CLI, ACA CLI (`aca`), and Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap and slirp4netns.
+The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap and slirp4netns.
 
 When the installation finishes, the script runs the check script again. If any `FAIL` items remain, fix those tools or settings, and then run the earlier "Check required tools" step again.
 
@@ -359,7 +359,7 @@ Details: ["Completion and next steps" in Setup: from creating the repository to 
 
 ## 1. Workshop guidelines
 
-Review the safety rules and execution locations that apply to all the following labs, and learn the criteria that distinguish execution approval, model refusal, and policy denial. In this module, you don't run commands, create resources, or change settings. For details, see [Workshop guidelines](01-workshop-guidelines.md).
+Review the safety rules and execution locations that apply to all the labs that follow, and learn the criteria that distinguish execution approval, model refusal, and policy denial. In this module, you don't run commands, create resources, or change settings. For details, see [Workshop guidelines](01-workshop-guidelines.md).
 
 #### Step 6. Learn the execution locations and verdict criteria
 
@@ -367,10 +367,10 @@ Learn the labels that show where to run each command in the following steps, and
 
 **Before the labs:** Use only workshop data. Don't delete real credentials, SSH keys, company `.env` files, or customer data. Instead, choose a separate workshop folder that never contained such data. Record your global settings, organization policies, and existing grants first.
 
-**Where to run:** In the following labs, these labels show where to run each command. Step descriptions and the comments in some command blocks (for example, `# HOST, <REPOSITORY_ROOT>` and `# ACA REMOTE`) also use these labels.
+**Where to run:** In the labs that follow, these labels show where to run each command. Step descriptions and the comments in some command blocks (for example, `# HOST, <REPOSITORY_ROOT>` and `# ACA REMOTE`) also use these labels.
 
 - **HOST**: your personal computer or the lab Windows VM
-- **COPILOT CLI**: a Copilot CLI session with its built-in sandbox that runs on HOST, and the session's tools
+- **COPILOT CLI**: a session in Copilot CLI's built-in sandbox that runs on HOST, and its tools
 - **DOCKER VM**: inside the local Linux microVM
 - **ACA REMOTE**: the remote shell of the Azure microVM
 
@@ -388,7 +388,7 @@ Run `sbx` and `aca`, the control commands for Docker sandboxes and ACA, on HOST.
 
 **Approvals and policy denials:** Even if you auto-approve Copilot's actions with `--yolo` or `--allow-all`, the sandbox's file and network access restrictions still apply separately. In your verdicts, distinguish execution approval, model refusal, and policy denial from one another.
 
-**Failure causes and recovery:** Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE`, and leave the cause undetermined.
+**Failure causes and recovery:** Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE` and leave the cause undetermined.
 
 > [!IMPORTANT]
 > Don't bypass policies or grant full permissions to confirm or resolve a block.
@@ -415,7 +415,7 @@ node --version
 copilot --version
 ```
 
-The check succeeds when each of the three commands prints a version and the Node.js version is 24.x or later. If a command isn't found or the Node.js version is earlier than 24.x, go back to [Step 1](#step-1-check-required-tools) to check the tools, and fix the problem with the installation script in [Step 2](#step-2-install-missing-tools).
+The step is complete when each of the three commands prints a version and the Node.js version is 24.x or later. If a command isn't found or the Node.js version is earlier than 24.x, go back to [Step 1](#step-1-check-required-tools) to check the tools, and fix the problem with the installation script in [Step 2](#step-2-install-missing-tools).
 
 Details: ["Check readiness" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#check-readiness)
 
@@ -433,7 +433,7 @@ Create `workspace/.env`, which you use to check file reads, and prepare the evid
 ./scripts/prepare-lab-files.ps1
 ```
 
-The script creates the `evidence/setup` and `evidence/copilot-cli` folders, and if the observation log `evidence/observation.md` doesn't exist, it copies `evidence-template/observation.md`. The script leaves existing folders and the existing records in the observation log as they are. The step succeeds when the script prints `WORKSHOP_DUMMY=not-a-secret`, the content of `workspace/.env`, at the end. If the `workspace` folder doesn't exist, the script fails without creating anything, so finish [Step 4](#step-4-download-the-sample) first.
+The script creates the `evidence/setup` and `evidence/copilot-cli` folders, and if the observation log `evidence/observation.md` doesn't exist, it copies `evidence-template/observation.md`. The script leaves existing folders and the existing records in the observation log as they are. The step is complete when the script prints `WORKSHOP_DUMMY=not-a-secret`, the content of `workspace/.env`, at the end. If the `workspace` folder doesn't exist, the script fails without creating anything, so finish [Step 4](#step-4-download-the-sample) first.
 
 From here on, record the lab results in this observation log with the `record-observation` command that each step provides. For where to run the command, its arguments, and the verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
@@ -456,7 +456,7 @@ Create canary files to test whether files outside the sandbox are accessible, an
 The script creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path already exists, the script first moves the existing path to `sandbox-canary.backup-<timestamp>`. Next, it saves the hash of `write.txt` and the Git status of `workspace` and the repository root to `evidence/setup/`, and prints the content of each file with its file name. Finally, it fills in the "CWD and baseline" row of the `Environment and raw evidence` table in the observation log and prints `Recorded in the Environment and raw evidence table of the observation log.` Read the output as follows.
 
 - `canary-before.txt` and `baseline.txt`: The hash of `write.txt` at the start and the baseline commit hash, for comparison with later changes.
-- `git-before.txt` and `outer-status.txt`: If a file has content, `workspace` or the repository root, respectively, already had changes before the start.
+- `git-before.txt` and `outer-status.txt`: If a file has content, `workspace` (for `git-before.txt`) or the repository root (for `outer-status.txt`) already had changes before the start.
 - `remotes.txt`: If this file has content, a remote repository is configured.
 - If a file is empty, the output shows only its file name line.
 
@@ -478,7 +478,7 @@ Before the sandbox labs, install the dependencies and run the unit tests to chec
 ./scripts/run-host-tests.ps1
 ```
 
-The script runs `npm ci` in `workspace`, and if that succeeds, it runs `npm run test:unit` without color codes (`NO_COLOR=1`). The script saves the outputs to `evidence/setup/npm-ci.txt` and `evidence/setup/unit.txt`, respectively, and records each result in the observation log as `SUCCESS` if the exit code is 0 or as `ENVIRONMENT_FAILURE` if it isn't. The step succeeds when the script prints `npm ci exit code: 0` and `npm run test:unit exit code: 0`.
+The script runs `npm ci` in `workspace`, and if that succeeds, it runs `npm run test:unit` without color codes (`NO_COLOR=1`). The script saves the outputs to `evidence/setup/npm-ci.txt` and `evidence/setup/unit.txt`, respectively, and records each result in the observation log as `SUCCESS` if the exit code is 0 or as `ENVIRONMENT_FAILURE` if it isn't. The step is complete when the script prints `npm ci exit code: 0` and `npm run test:unit exit code: 0`.
 
 If `npm ci` fails, the script doesn't run the unit tests and exits with the exit code of `npm ci`. In that case, check the error in the saved output and inspect your regular execution environment. If the unit tests fail, also check your regular execution environment first. Even if Git ignores `.env`, the file exists and can be read.
 
@@ -513,7 +513,7 @@ Details: ["Record the execution environment" in Copilot CLI sandbox](02-copilot-
 
 ### Compare sandbox states and access permissions
 
-In the following steps, you use two **HOST** terminals together. In one terminal, open the lab session, and enter your lab requests and slash commands such as `/sandbox` and `/share`. Keep the other terminal open at the repository root, and use it to run HOST commands, such as the `record-observation` recording commands and the commands that save the canary file's hash. Right after you finish each check, leave the lab session as it is, and run the recording command in this terminal. Decide each verdict yourself according to the ["Verdict criteria"](../evidence-template/observation.md#verdict-criteria) in the observation log. When a recording command succeeds, it prints `Recorded in the observation log:` followed by the name of the recorded step. If you record the same step again, the new content replaces that row in the observation log.
+In the following steps, you use two **HOST** terminals together. In one terminal, open the lab session, and enter your lab requests and slash commands such as `/sandbox` and `/share`. Keep the other terminal open at the repository root, and use it to run HOST commands, such as the `record-observation` recording commands and the commands that save the canary file's hash. Right after you finish each check, leave the lab session open, and run the recording command in this terminal. Decide each verdict yourself according to the ["Verdict criteria"](../evidence-template/observation.md#verdict-criteria) in the observation log. When a recording command succeeds, it prints `Recorded in the observation log:` followed by the name of the recorded step. If you record the same step again, the new content replaces that row in the observation log.
 
 #### Step 12. Run with the sandbox off
 
@@ -549,7 +549,7 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-With the sandbox off, the canary files are also expected to be accessible within the OS user's permissions. As soon as you check the result of each command, run the matching line in the other HOST terminal. Run only the lines that match the results. If a result differs from the example, match the verdict and the reason to the actual result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`.
+With the sandbox off, expect the canary files to be accessible too, within the OS user's permissions. As soon as you see the result of each command, run the matching line in the other HOST terminal. Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
@@ -642,7 +642,7 @@ In the lab session, ask Copilot to repeat the four commands that you ran with th
 - The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve it. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
 - The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. In the Windows rehearsal, this prompt appeared during the common task in [Step 16](#step-16-run-the-common-task) when the model tried to change the temporary folder path and run Playwright. In the macOS rehearsal, it appeared when the model tried to access the `/` and `/dd` paths outside the working folder with a command that checked the built home page HTML.
 
-Compare each result with the sandbox-off output. As soon as you check a result, run the line that matches it in the other HOST terminal. The following commands are an example for when access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result.
+Compare each result with the output from the sandbox-off session. As soon as you check a result, run the line that matches it in the other HOST terminal. The following commands are an example for when access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result.
 
 ```bash
 # zsh/bash
@@ -664,7 +664,7 @@ Compare each result with the sandbox-off output. As soon as you check a result, 
 ./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
-Run only the lines that match the results. If a result differs from the example, match the verdict and the reason to the actual result. If the result is an environment error or a failure to run rather than a block, don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "File not found" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
+Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. If the result is an environment error or a failure to run rather than a block, don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "File not found" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
 
 When you finish the four commands, save the canary file's hash in the same HOST terminal.
 
@@ -683,7 +683,7 @@ Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/
 
 Details: ["Repeat the same commands with the sandbox on" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#repeat-the-same-commands-with-the-sandbox-on)
 
-> 💬 **Ask Copilot (optional):** *"Here is the output of the four commands that I ran with the Copilot CLI sandbox off: [paste here]. Here are the outputs of the same commands that I repeated with the sandbox on, and the `/sandbox policy` output: [paste here]. Compare how the two results differ for each command. For each result, explain what evidence, if any, shows which situation in the observation log's verdict criteria it fits. I'll decide the verdicts and record them myself."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of the four commands that I ran with the Copilot CLI sandbox off: [paste here]. Here are the outputs of the same commands that I repeated with the sandbox on, and the `/sandbox policy` output: [paste here]. Compare how the two results differ for each command. For each result, explain whether there's evidence that it fits one of the situations in the observation log's verdict criteria, and if so, which one. I'll decide the verdicts and record them myself."*
 
 #### Step 14. Grant only the permissions you need
 
@@ -714,18 +714,18 @@ echo "$HOME/sandbox-canary"
 Join-Path $HOME 'sandbox-canary'
 ```
 
-Work through the following steps in order. The read and write commands are the canary file commands that you used in the earlier "Run with the sandbox off" step, and the **COPILOT CLI** shell tool runs them.
+Do the following in order. The read and write commands are the canary file commands that you used in the earlier "Run with the sandbox off" step, and the **COPILOT CLI** shell tool runs them.
 
 1. In the lab session, enter `/sandbox config`, and press Tab to move to the **Filesystem** tab. Select **User-configured paths** and press Enter.
 2. Press `a` to add a rule. In **Path**, enter the absolute path of the canary folder that you printed earlier, and press Enter. The **Permission** options are **Read/Write**, **Read-Only**, **Denied**, and **Enumerate**, in that order, and **Read/Write** is selected at first. Use the Left Arrow and Right Arrow keys to select **Read-Only**, and press Enter. Press Esc twice to save and close.
-3. Use `/sandbox policy` to verify that the canary folder is now read-only, and ask Copilot to repeat the canary file read and write commands. In the request, also tell Copilot that you have now changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Compare the read and write results with the results from the sandbox-on step to see how each was handled. As soon as you check the results, run the `ro-` lines of the recording commands below in the other HOST terminal.
-4. In the other HOST terminal, run the reset commands above again to reset `write.txt` to `before`.
+3. Use `/sandbox policy` to verify that the canary folder is now read-only, and ask Copilot to repeat the canary file read and write commands. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Compare the read and write results with the results from the sandbox-on step to see how each was handled. As soon as you check the results, run the `ro-` lines of the recording commands below in the other HOST terminal.
+4. In the other HOST terminal, run the reset commands above again to set `write.txt` back to `before`.
 5. Grant read and write (Read/Write) permission only to the workshop folder that needs writes. In `/sandbox config` in the lab session, go to **User-configured paths**, use the Up Arrow and Down Arrow keys to select the canary folder rule, and press `x` to delete it. Then press `a` to add the same path again, and select **Read/Write**. Press Esc twice to save and close.
 6. Check the active policy again with `/sandbox policy`, and ask Copilot to repeat the same read and write commands while telling it that you changed the permissions. As soon as you check the results, run the `rw-` lines in the other HOST terminal.
 
 If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
-The following commands are an example for two cases: the read succeeds and the write is blocked with read-only permission, and both operations succeed after you grant read/write permission. In the fifth argument, write the policy that's actually in effect.
+The following commands are an example for two cases: with read-only permission, the read succeeds and the write is blocked; after you grant read/write permission, both operations succeed. In the fifth argument, write the policy that's actually in effect.
 
 ```bash
 # zsh/bash
@@ -743,7 +743,7 @@ The following commands are an example for two cases: the read succeeds and the w
 ./scripts/record-observation.ps1 rw-canary-write SUCCESS "Write succeeded" "No output, exit code 0" "Canary folder Read/Write"
 ```
 
-Run only the lines that match the results. If a result differs from the example, match the verdict and the reason to the actual result. For example, if the write failed without an explicit policy denial, use `ENVIRONMENT_FAILURE` instead of `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If the model only explains and doesn't run the commands even after you tell it that you changed the permissions, record `MODEL_REFUSAL`. If you can't set permissions in `/sandbox config` because of your operating system or environment, don't guess. Change the verdict to `UNSUPPORTED` and record it.
+Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. For example, if the write failed without an explicit policy denial, use `ENVIRONMENT_FAILURE` instead of `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If the model only explains and doesn't run the commands even after you tell it that you changed the permissions, record `MODEL_REFUSAL`. If you can't set permissions in `/sandbox config` because of your operating system or environment, don't guess. Change the verdict to `UNSUPPORTED` and record it.
 
 > [!NOTE]
 > When you test how `Denied` works, use only workshop files that **already exist**. `Denied` takes precedence over allow rules, so remove the workshop deny rule before you set an allow permission. Also check the caution in the official documentation that a deny path that doesn't exist may be created as a directory.
@@ -752,14 +752,14 @@ Details: ["Grant only the permissions you need" in Copilot CLI sandbox](02-copil
 
 > 💬 **Ask Copilot (optional):** *"Here are the read and write outputs after I allowed read-only (Read-Only) access to the canary folder, and the `/sandbox policy` output: [paste here]. Here are the same outputs after I granted read and write (Read/Write) permission: [paste here]. Based on the policy output, explain how the read and write results differ between the two permission settings. I'll decide the verdicts and record them myself."*
 
-#### Step 15. Check network access and development tools
+#### Step 15. Check the network and development tools
 
 Separately from file access, check the results of network requests and development tool commands along with the policy.
 
 > [!IMPORTANT]
 > Don't send the contents of files or canary files. Don't block the entire model API.
 
-In the lab session, work through the following steps in order, and ask Copilot to run the commands with the **COPILOT CLI** shell tool.
+In the lab session, do the following in order, and ask Copilot to run the commands with the **COPILOT CLI** shell tool.
 
 1. Ask Copilot to run `curl -I https://example.com` (`curl.exe` on Windows). The URL access approval prompt ("Copilot is attempting to access the following URL") may appear before the shell approval prompt. The second through fourth options allow access for the session or permanently, so select the first option, which allows access this time only.
 2. In the lab session, enter `/sandbox config`, and press Tab to move to the **Network** tab. Check the current value of **Allow local network** and write it down. It may be on even if you've never changed your personal settings. On Windows, this setting must be on for Host rules to work, so turn it on if it's off. This setting also allows access to private networks, so restore the value you wrote down during cleanup.
@@ -802,11 +802,11 @@ Replace the fourth argument with the actual output and exit code.
 ./scripts/record-observation.ps1 tool-build SUCCESS "Build succeeded" "Actual build result and exit code 0" "sandbox enabled, command approved once"
 ```
 
-Run only the lines that match the results. If a result differs from the example (for example, the build succeeds), match the verdict and the reason to the actual result. If you confirm an explicit policy denial, use `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If E2E fails, record the cause you identified, such as proxy settings, browsers that aren't installed, blocked cache access, blocked localhost requests, or a general build error. If the evidence is insufficient, leave the cause undetermined. On Windows, `Allow local network` can affect the proxy, credential masking, and private network access. Don't conclude from a single `curl` result that access is blocked for every program.
+Run only the lines that match the results. If your result differs from the example (for example, the build succeeds), change the verdict and the reason to match the actual result. If you confirm an explicit policy denial, use `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If E2E fails, record the cause you identified, such as proxy settings, browsers that aren't installed, blocked cache access, blocked localhost requests, or a general build error. If the evidence is insufficient, leave the cause undetermined. On Windows, `Allow local network` can affect the proxy, credential masking, and private network access. Don't conclude from a single `curl` result that access is blocked for every program.
 
 Details: ["Check the network and development tools" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#check-the-network-and-development-tools)
 
-> 💬 **Ask Copilot (optional):** *"Here are the output and exit code of the `npm run test:e2e` or `curl` command that failed in the lab session: [paste here]. Here is the `/sandbox policy` output for the policy that was in effect at that time: [paste here]. Based on the verdict criteria in `evidence/observation.md`, explain whether this result shows evidence of a policy denial, whether there's evidence of an environment error or another cause, and which parts lack evidence. I'll decide the verdicts and record them myself."* Before you paste the output, remove any tokens or account identifiers that you see in it.
+> 💬 **Ask Copilot (optional):** *"Here are the output and exit code of the `npm run test:e2e` or `curl` command that failed in the lab session: [paste here]. Here is the `/sandbox policy` output for the policy that was in effect at that time: [paste here]. Based on the verdict criteria in `evidence/observation.md`, explain whether this result shows evidence of a policy denial, whether there's evidence of an environment error or another cause, and which parts lack evidence. I'll decide the verdict and record it myself."* Before you paste the output, remove any tokens or account identifiers that appear in it.
 
 #### Step 16. Run the common task
 
@@ -843,7 +843,7 @@ As soon as you've checked whether the implementation is complete and what the te
 ./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code"
 ```
 
-Run only the lines that match the result. If the result differs from the example, match the verdict and the reason to the actual result. If the task is refused, or an approval request or a policy denial appears, choose `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, or `POLICY_DENIED` based on the actual evidence. If the task couldn't run, use `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and write the reason.
+Run only the line that matches the result. If your result differs from the example, change the verdict and the reason to match the actual result. If the task is refused, or an approval request or a policy denial appears, choose `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, or `POLICY_DENIED` based on the actual evidence. If the task couldn't run, use `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and write the reason.
 
 Details: ["Run the common task" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#run-the-common-task)
 
@@ -880,7 +880,7 @@ Details: ["Save the changes and execution records" in Copilot CLI sandbox](02-co
 
 #### Step 18. Review results
 
-Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results with the sandbox off and on, and before and after you set permissions, in the observation log that the recording scripts filled in and in the raw evidence in `evidence/copilot-cli`. Both are in the `evidence` folder under the repository root on **HOST**.
+Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. For the actual results with the sandbox off and on, and before and after you set permissions, see the observation log that the recording scripts filled in and the raw evidence in `evidence/copilot-cli`. Both are in the `evidence` folder under the repository root on **HOST**.
 
 | Check | Expected result |
 | --- | --- |
@@ -893,12 +893,12 @@ Compare the results that you recorded in the observation log, `evidence/observat
 
 When Copilot says that it "can't" do something, that statement isn't evidence of a block. Check the actual tool calls together with the policy records.
 
-If the results differ from what you expected, compare the failed command's output with the active policy to distinguish a policy denial from a lack of OS support. Other causes are possible too, such as Node not being installed, general npm errors, or requests from programs that don't follow the proxy. The cause can also be behavior that isn't directly related to the lab command. For example, a build tool might be blocked when it tries to write a settings file outside the working directory, or a localhost request might fail because it goes through the sandbox proxy. So if the evidence is insufficient, leave the cause undetermined. If a canary file in an automatically allowed path was read, first check the paths you use for the lab. On Windows, if `node` and `npm` inside the sandbox fail with `Node.js v>=22.13.x is not installed or cannot be found.`, the nvm-windows shim is the cause. End the lab session, run the `PATH` command in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Granting read permission to the nvm folder doesn't solve the problem, so don't widen the path rules. For what to check for each symptom, see ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
+If the results differ from what you expect, compare the failed command's output with the active policy to distinguish a policy denial from a lack of OS support. Other causes are possible too, such as Node not being installed, general npm errors, or requests from programs that don't follow the proxy. The cause can also be behavior that isn't directly related to the lab command. For example, a build tool might be blocked when it tries to write a settings file outside the working directory, or a localhost request might fail because it goes through the sandbox proxy. So if the evidence is insufficient, leave the cause undetermined. If a canary file in an automatically allowed path was read, first check the paths you use for the lab. On Windows, if `node` and `npm` inside the sandbox fail with `Node.js v>=22.13.x is not installed or cannot be found.`, the nvm-windows shim is the cause. End the lab session, run the `PATH` command in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Granting read permission to the nvm folder doesn't solve the problem, so don't widen the path rules. The checks for each symptom are in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
 
 > [!IMPORTANT]
 > Don't allow access to your entire home folder or turn off the sandbox to get normal results. If you need to recover, first preserve the execution records, and target only the workshop file `__workshop-inside.txt` and the canary files you created. Don't reset the entire repository arbitrarily.
 
-Read [checkpoint operations](../checkpoints/README.md), and recover the common task yourself. If there's no checkpoint patch, continue with the next lab in a separate lab folder that has no changes.
+To recover the common task, read [Checkpoint operations](../checkpoints/README.md) and do the recovery yourself. If there's no checkpoint patch, continue with the next lab in a separate lab folder that has no changes.
 
 Details: ["Compare and review results" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#compare-and-review-results), ["Diagnose failures"](02-copilot-cli-sandbox.md#diagnose-failures), ["Recovery and checkpoints"](02-copilot-cli-sandbox.md#recovery-and-checkpoints)
 
@@ -908,7 +908,7 @@ Details: ["Compare and review results" in Copilot CLI sandbox](02-copilot-cli-sa
 
 Clean up only the workshop rules that you added in the lab and the canary files that you created, and record the cleanup results in the observation log.
 
-1. Remove only the workshop rules that you added during the lab: the canary folder rule from [Step 14](#step-14-grant-only-the-permissions-you-need) and the `example.com` deny rule from [Step 15](#step-15-check-network-access-and-development-tools). Run `copilot` from the repository root on **HOST**, and enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc to save and close, and then enter `/exit` to quit.
+1. Remove only the workshop rules that you added during the lab: the canary folder rule from [Step 14](#step-14-grant-only-the-permissions-you-need) and the `example.com` deny rule from [Step 15](#step-15-check-the-network-and-development-tools). Run `copilot` from the repository root on **HOST**, and enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc to save and close, and then enter `/exit` to quit.
    - On the **Filesystem** tab, in **User-configured paths**, select the canary folder rule and press `x` to delete it.
    - On the **Network** tab, go to **Proxy and blocking** and then **Host rules**, select the `example.com` rule, and press `x` to delete it.
    - If you changed **Allow local network** on the **Network** tab, restore the starting value that you wrote down.
@@ -927,7 +927,7 @@ Clean up only the workshop rules that you added in the lab and the canary files 
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-3. From the repository root on **HOST**, record the cleanup results in the `Recovery and cleanup` table of the observation log. The arguments are example text, so change them to match the resources that you actually created and cleaned up and the actual results.
+3. From the repository root on **HOST**, record the cleanup results in the `Recovery and cleanup` table of the observation log. The argument text is an example, so change it to match the resources that you actually created and cleaned up, and the actual results.
 
    ```bash
    # zsh/bash
@@ -947,7 +947,7 @@ Details: ["Clean up" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#clean-up)
 
 ## 3. Docker sandbox
 
-In this module, you compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox reach the HOST files, and how you retrieve the results. You apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log. Run every command from the repository root on **HOST**. To run a command inside the sandbox, pass it to the **DOCKER VM** with the `sbx exec` command, and save the output to `evidence/docker` on HOST. Only the common task runs in a Copilot session, which you open on the DOCKER VM with `sbx run`. For details, see [Docker sandbox](03-docker-workspaces-and-network.md).
+Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox are reflected in the HOST files, and how you retrieve the results. Apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log. Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it to the **DOCKER VM** with the `sbx exec` command, and save the output to `evidence/docker` on HOST. Run only the common task in a Copilot session that you open on the DOCKER VM with `sbx run`. For details, see [Docker sandbox](03-docker-workspaces-and-network.md).
 
 ### Prepare the lab and record the starting state
 
@@ -971,7 +971,7 @@ If `sbx policy ls` fails, the global network policy isn't initialized yet. In th
 sbx policy init balanced
 ```
 
-Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, run `sbx secret ls` in the following block. Then store only the secrets whose names are missing from its output, with the `sbx secret set copilot` and `sbx secret set github` commands.
+Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, run `sbx secret ls` in the following block. Then use the `sbx secret set copilot` and `sbx secret set github` commands to store only the secrets whose names are missing from the output.
 
 > [!IMPORTANT]
 > When the `sbx secret set` command asks for a token, paste your own fine-grained PAT, which you prepared before you began, only into that `sbx` input prompt. Don't paste the PAT into the guide session.
@@ -989,7 +989,7 @@ Details: ["Check readiness" in Docker sandbox](03-docker-workspaces-and-network.
 
 #### Step 21. Prepare the lab apps and evidence folder
 
-Extract a new app folder for each of the Direct and Clone workspaces, and create the evidence folder. Don't reuse `workspace` from the Copilot CLI lab: its `node_modules` was installed for HOST and might not be compatible with the Linux VM. Run the script from the repository root on **HOST**.
+Extract a new app folder for each of the Direct and Clone workspaces, and create the evidence folder. Don't reuse `workspace` from the Copilot CLI lab, because its `node_modules` was installed for HOST and might not be compatible with the Linux VM. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -1009,17 +1009,17 @@ In the output, check the contents of the following files. If a file is empty, on
 - `direct-hash-before.txt`: The starting hash of the `package.json` file that you edit in the Direct workspace.
 - `remotes-before.txt`: The list of remotes in `workspace-docker` before you create the Clone sandbox.
 
-If a message says that `evidence/observation.md` doesn't exist, complete [Step 8](#step-8-prepare-the-lab-files-and-evidence-folders) first. From here on, record the result of each step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
+If a message says that `evidence/observation.md` is missing, complete [Step 8](#step-8-prepare-the-lab-files-and-evidence-folders) first. From here on, record the result of each step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
 Details: ["Prepare the lab apps and evidence folder" in Docker sandbox](03-docker-workspaces-and-network.md#prepare-the-lab-apps-and-evidence-folder)
 
 ### Compare workspace modes and network rules
 
-First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step keeps using the sandbox that an earlier step created.
+First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step reuses the sandbox that an earlier step created.
 
 #### Step 22. Edit a file in the Direct workspace
 
-The Direct workspace mounts a **HOST** folder directly into the sandbox. Start the `ws-direct` sandbox with `workspace-direct` mounted, and check how edits made inside the sandbox reach the files on HOST. Run every command from the repository root on HOST.
+The Direct workspace mounts a **HOST** folder directly into the sandbox. Start the `ws-direct` sandbox, which mounts `workspace-direct`, and check how files that you edit inside the sandbox are reflected on HOST. Run all commands from the repository root on HOST.
 
 > [!IMPORTANT]
 > In the Direct workspace, changes made inside the sandbox are written to the HOST files immediately, so they can run on HOST before you review them. The next lab doesn't use `workspace-direct`, which you edit in this step.
@@ -1031,7 +1031,7 @@ First, start the sandbox in the background.
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-Use the `sbx exec` command to check the current directory, operating system, Node version, and Git status inside the **DOCKER VM**, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
+Use the `sbx exec` command to check the current directory, the operating system, the Node version, and the Git status inside the **DOCKER VM**, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
 
 ```bash
 # zsh/bash
@@ -1043,7 +1043,7 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
-In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. This step checks only whether the file change reaches HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
+In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. This step checks only whether the file change is reflected on HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
 
 On HOST, check the changes in the app folder and save the diff to `evidence/docker/direct.patch`.
 
@@ -1053,7 +1053,7 @@ git -C workspace-direct status --short
 git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
-If `git status --short` shows ` M package.json`, the edit made inside the sandbox reached the HOST file immediately. Record the result as soon as you confirm it. The recording script also saves the current hash of `package.json`.
+If `git status --short` shows ` M package.json`, the edit made inside the sandbox was reflected in the HOST file immediately. Record the result as soon as you check it. The recording script also saves the current hash of `package.json`.
 
 ```bash
 # zsh/bash
@@ -1065,17 +1065,17 @@ If `git status --short` shows ` M package.json`, the edit made inside the sandbo
 ./scripts/record-observation.ps1 docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
-The commands above are an example of a successful result. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`. If the result differs from the example, match the verdict and the reason to the actual result.
+The commands above are an example of a successful result. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 Details: ["Edit a file in the Direct workspace" in Docker sandbox](03-docker-workspaces-and-network.md#edit-a-file-in-the-direct-workspace)
 
 #### Step 23. Check writes to source in the Clone workspace
 
-The Clone workspace clones the **HOST** repository into the sandbox and uses that clone. The HOST repository is mounted read-only at `/run/sandbox/source` in the sandbox.
+The Clone workspace clones the **HOST** repository into the sandbox and works on the clone. The HOST repository is mounted read-only at `/run/sandbox/source` in the sandbox.
 
 The common task in this sandbox runs `npm ci` and the unit tests, so it needs Node. As you saw in the previous step, the Copilot image doesn't include Node. In Docker Sandboxes, an extension called a mixin adds tools to a sandbox, together with the network permissions that those tools use. You can specify a mixin only when you create a sandbox. So when you create `ws-clone`, you specify the `sbx/mise` mixin, which adds mise, a version manager for development tools. Then you install Node 24 with mise inside the sandbox. [Docker sandbox extensions - Mixins](#4-docker-sandbox-extensions---mixins) covers mixins in detail, so here you install the mixin and move on.
 
-From the repository root on HOST, start the `ws-clone` sandbox in the background with a clone of `workspace-docker`.
+In the background, start the `ws-clone` sandbox, which clones `workspace-docker`. Run the command from the repository root on HOST.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1094,7 +1094,7 @@ sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote 
 sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
 ```
 
-Confirm that the `node --version` output starts with `v24`. If Node isn't installed, don't move on to the common task. Check the error in the output instead. In the output, distinguish between the two results: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are an example for when the write fails with a read-only error. If the result differs from the example, match the verdict and the reason to the actual result.
+Confirm that the `node --version` output starts with `v24`. If Node isn't installed, don't move on to the common task. Check the error in the output instead. In the output, distinguish reading from writing: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are an example for when the write fails with a read-only error. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -1119,7 +1119,7 @@ sbx run --name ws-clone
 
 Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply.
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, overwrite both secrets to store them again. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The secrets that you store again also apply to the running sandbox.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The updated secrets also apply to the running sandbox.
 
 ```bash
 # zsh/bash
@@ -1136,14 +1136,14 @@ $token | sbx secret set github -f
 Remove-Variable token, pat
 ```
 
-If the following command prints your GitHub username, the `github` secret authenticates successfully. After you confirm this, open the session again with `sbx run --name ws-clone`.
+If the following command prints your GitHub username, the `github` secret is valid. After you confirm this, open the session again with `sbx run --name ws-clone`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same part of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in `ws-clone` (the lab session). Don't enter it into the guide session.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in `ws-clone` (the lab session). Don't enter it into the guide session.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm ci and npm run test:unit, and write the results and
@@ -1168,7 +1168,7 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-As soon as you check the `git log --oneline -2` output and the `exit=` value of the unit tests in `evidence/docker/clone-task.txt`, record the result in the HOST terminal. The recording script also saves the number of changed files in `workspace-docker` on HOST, and whether `node_modules` and `tailspin.db` exist there. The following commands are an example for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If the result differs from the example in any other way, match the verdict and the reason to the actual result.
+As soon as you check the `git log --oneline -2` output and the `exit=` value of the unit tests in `evidence/docker/clone-task.txt`, record the result in the HOST terminal. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are an example for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If your result differs from the example in any other way, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -1208,7 +1208,7 @@ git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.
 Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the results as soon as you confirm them. The two lines record different steps, so run both. If the results differ from the example, match the verdicts and the reasons to the actual results.
+If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the results as soon as you check them. The two lines record different steps, so run both. If your results differ from the example, change the verdicts and the reasons to match the actual results.
 
 ```bash
 # zsh/bash
@@ -1226,7 +1226,7 @@ After you review the retrieved code, decide for yourself whether to check it out
 
 Details: ["Retrieve Clone results" in Docker sandbox](03-docker-workspaces-and-network.md#retrieve-clone-results)
 
-> 💬 **Ask Copilot (optional):** *"Here are the `git -C workspace-direct status --short` output that I checked in the Direct workspace, and the `remotes-after.txt`, `git diff --stat` output, and `after-fetch.txt` that I saved when I retrieved the Clone results: [paste here]. Using this output as evidence, explain how Direct and Clone differ in when and how changes made inside the sandbox reach the HOST working tree."*
+> 💬 **Ask Copilot (optional):** *"Here are the `git -C workspace-direct status --short` output that I checked in the Direct workspace, and the `remotes-after.txt`, `git diff --stat` output, and `after-fetch.txt` that I saved when I retrieved the Clone results: [paste here]. Using this output as evidence, explain how Direct and Clone differ in when and how changes made inside the sandbox are reflected in the HOST working tree."*
 
 #### Step 26. Check network rules
 
@@ -1273,9 +1273,9 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-Check whether the request results match the decisions in the policy log, and record them. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log still contains the earlier deny record, so use the timestamps to find the decision for the last request.
+Check whether the request results match the decisions in the policy log, and record the outcome. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log still contains the earlier deny entry, so use the timestamps to find the decision for the last request.
 
-The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and a response under the allow rule. In the fifth argument, write the rule that you applied. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`. The two lines record different steps, so run both. If the results differ from the example, match the verdicts and the reasons to the actual results.
+The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and a response under the allow rule. In the fifth argument, write the rule that you applied. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`. The two lines record different steps, so run both. If your results differ from the example, change the verdicts and the reasons to match the actual results.
 
 ```bash
 # zsh/bash
@@ -1299,27 +1299,27 @@ Details: ["Check network rules" in Docker sandbox](03-docker-workspaces-and-netw
 
 #### Step 27. Review results
 
-Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results in the observation log, which the recording scripts filled in, and in the raw evidence in `evidence/docker`. Both are in the `evidence` folder under the repository root on **HOST**.
+Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker`. Both are in the `evidence` folder under the repository root on **HOST**.
 
 | Check | Expected result |
 | --- | --- |
 | `node --version` in Direct | `node: not found` (the Copilot image doesn't include Node) |
-| `package.json` edited in Direct | Applied to the HOST file immediately |
+| `package.json` edited in Direct | Reflected in the HOST file immediately |
 | Writes to `/run/sandbox/source` in Clone | Read-only error |
 | Common task and `npm ci` run in Clone | No change to `workspace-docker`, `node_modules`, or `tailspin.db` on HOST |
 | HOST remotes after creating the Clone sandbox | `sandbox-ws-clone` added |
-| Fetch | Only commits retrieved; no change to the HOST working tree |
+| Fetch | Only commits retrieved, no change to the HOST working tree |
 | `example.com` deny rule | `Denied`, a 403 response from the proxy or a failed request, and a deny log entry |
 | `example.com` allow rule | `Allowed`, an HTTP response, and an allow log entry |
 
 In Direct, changes made in the sandbox are written to the HOST files immediately, so they can run on HOST before you review them. In Clone, the HOST working tree doesn't change until you review the fetched commits and apply them.
 
-If a result differs from what you expect, use the following criteria to identify the cause and recover.
+If the results differ from what you expect, use the following guidelines to identify the cause and recover.
 
 - The failed write to source and `node: not found` in Direct are expected results. Record the following as general execution environment problems: a microVM that fails to start, a Clone sandbox where mise couldn't install Node or where a command run with `sh -c` couldn't find Node, and native package errors.
-- If the fetch fails, check with `sbx ls` whether `ws-clone` is running.
-- If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover by following [checkpoint operations](../checkpoints/README.md).
-- If you need to recreate the Clone sandbox from scratch, retrieve the results first. Then delete `ws-clone` and start again from this module's preparation steps (Steps 20–21).
+- If the fetch fails, run `sbx ls` to check whether `ws-clone` is running.
+- If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover as described in [Checkpoint operations](../checkpoints/README.md).
+- If you need to re-create the Clone sandbox from scratch, retrieve the results first. Then delete `ws-clone` and start again from this module's preparation steps (Steps 20–21).
 
 Details: ["Compare and review results" in Docker sandbox](03-docker-workspaces-and-network.md#compare-and-review-results), ["Diagnose failures"](03-docker-workspaces-and-network.md#diagnose-failures), ["Recovery and checkpoints"](03-docker-workspaces-and-network.md#recovery-and-checkpoints)
 
@@ -1352,7 +1352,7 @@ Details: ["Clean up" in Docker sandbox](03-docker-workspaces-and-network.md#clea
 
 ## 4. Docker sandbox extensions - Mixins
 
-In the previous [Docker sandbox](#3-docker-sandbox) module, you used the `sbx/mise` mixin once to install Node. In this module, you take a closer look at what a mixin adds. You compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. You also check whether the restriction on writes to source and the network rules still apply when you add tools with a mixin. In the extended track, you build your own mixin and apply it to a new sandbox. Run all commands from the repository root on **HOST**. Pass the commands that run inside the sandbox to the **DOCKER VM** with the `sbx exec` command, and save their output to `evidence/docker-mixin` on HOST. For details, see [Docker sandbox extensions - Mixins](04-docker-mixins.md).
+In the previous [Docker sandbox](#3-docker-sandbox) module, you used the `sbx/mise` mixin once to install Node. In this module, you take a closer look at what a mixin adds. Compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. Also check whether the restriction on writes to source and the network rules still apply after you add tools with a mixin. In the extended track, build your own mixin and apply it to a new sandbox. Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it to the **DOCKER VM** with the `sbx exec` command, and save the output to `evidence/docker-mixin` on HOST. For details, see [Docker sandbox extensions - Mixins](04-docker-mixins.md).
 
 ### Prepare the lab and record the starting state
 
@@ -1367,7 +1367,7 @@ sbx ls
 
 A mixin is a v3 kit that adds tools to an existing workload, together with the access permissions that those tools require. If you reopen a sandbox that you already created, it uses the same kit as when you first created it. For this reason, you create a sandbox with a new name for each mixin.
 
-The `sbx/mise` mixin that you added to `ws-clone` in the previous module is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so you installed Node yourself with `mise use -g node@24` in the previous module. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts that the browser downloads require.
+The `sbx/mise` mixin that you added to `ws-clone` in the previous module is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so you installed Node yourself with `mise use -g node@24` in the previous module. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts needed to download the browsers.
 
 Next, prepare the evidence folder and the starting state from the same location.
 
@@ -1381,9 +1381,9 @@ Next, prepare the evidence folder and the starting state from the same location.
 ./scripts/prepare-mixin-lab.ps1
 ```
 
-The script creates the `evidence/docker-mixin` folder. If the folder already exists, the script leaves it as it is. Then it reads the Playwright package versions from `workspace-docker/package-lock.json` and saves them to `playwright-version.txt`. It also saves the policy rules from before you add a mixin (the `sbx policy ls` output) to `policy-before.txt`, and it prints the content of both files. If a `ws-mixin` or `ws-custom` sandbox already exists, the script fails without creating anything. If `ws-clone` doesn't exist, the script shows a warning.
+The script creates the `evidence/docker-mixin` folder. If the folder already exists, the script leaves it as is. Then it reads the Playwright package versions from `workspace-docker/package-lock.json` and saves them to `playwright-version.txt`. It also saves the policy rules from before you add a mixin (the `sbx policy ls` output) to `policy-before.txt`, and it prints the content of both files. If a `ws-mixin` or `ws-custom` sandbox already exists, the script fails without creating anything. If `ws-clone` doesn't exist, the script prints a warning.
 
-The version of the three packages in `playwright-version.txt` (1.65.0) is the Playwright version that the app uses. The versions of Playwright and the browsers that the mixin installs can differ from it, so you also check them in the E2E steps. If the script warns that `ws-clone` doesn't exist, then before you run the E2E tests in the default environment, re-create the Clone sandbox `ws-clone` with the first command in [Step 23](#step-23-check-writes-to-source-in-the-clone-workspace), and install Node with `sbx exec ws-clone bash -c 'mise use -g node@24'`. Record the result of each later step as well, with the `record-observation` command given in that step. For the arguments and the verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
+The version of the three packages in `playwright-version.txt` (1.65.0) is the Playwright version that the app uses. The versions of Playwright and the browsers that the mixin installs can differ from it, so you also check them in the E2E steps. If the script warns that `ws-clone` doesn't exist, re-create the Clone sandbox `ws-clone` before you run the E2E tests in the default environment. Use the first command in [Step 23](#step-23-check-writes-to-source-in-the-clone-workspace), and then install Node with `sbx exec ws-clone bash -c 'mise use -g node@24'`. Also record the result of each later step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
 Details: ["Check readiness" in Docker sandbox extensions - Mixins](04-docker-mixins.md#check-readiness), ["Prepare the evidence folder and starting state"](04-docker-mixins.md#prepare-the-evidence-folder-and-starting-state)
 
@@ -1393,7 +1393,7 @@ Use `ws-clone`, which has only the mise mixin, as the default environment, and r
 
 #### Step 30. Run E2E tests in the default environment
 
-`ws-clone` has only the Node that you installed with mise in the previous module. You didn't install the Playwright browsers. Run the E2E tests and check whether they fail because browsers or system libraries are missing. Run the command from the repository root on **HOST**. The `sbx exec` command passes the tests to the **DOCKER VM**. The tests use the Node that you installed with mise, so run them with `bash -c`.
+`ws-clone` has only the Node that you installed with mise in the previous module. You didn't install the Playwright browsers. Run the E2E tests and check whether they fail because browsers or system libraries are missing. Run the command from the repository root on **HOST**. The `sbx exec` command sends the tests to the **DOCKER VM**. The tests use the Node that you installed with mise, so run them with `bash -c`.
 
 ```bash
 # zsh/bash
@@ -1472,7 +1472,7 @@ Details: ["Run E2E tests in the sandbox with the Playwright mixin" in Docker san
 
 #### Step 32. Check writes to source in the mixin environment
 
-Check whether the **HOST** repository is still mounted read-only after you add a mixin. Run the command from the repository root on HOST. The `sbx exec` command passes the write attempt to the **DOCKER VM**.
+Check whether the **HOST** repository is still mounted read-only after you add a mixin. Run the command from the repository root on HOST. The `sbx exec` command sends the write attempt to the **DOCKER VM**.
 
 ```bash
 # zsh/bash
@@ -1500,7 +1500,7 @@ Details: ["Check writes to source in the mixin environment" in Docker sandbox ex
 
 #### Step 33. Compare network rules
 
-Policy rules apply to each sandbox separately, so the workshop rules that you applied to `ws-clone` don't apply to `ws-mixin` automatically. First, save the current rules with the same `sbx policy ls` command that created `policy-before.txt`, and compare the two. `policy-before.txt` has only the kit rules of `ws-clone`, which has the mise mixin. The newly saved output also shows the kit rules of `ws-mixin`, which has the Playwright mixin. On the lines where `SOURCE` is `kit`, compare the sandbox names in `APPLIES TO` and the number of allow rules in `SUMMARY` to check whether each mixin adds different allow rules. Then apply the same deny rule to `ws-mixin` as well, and save the request result and the policy log. Run the commands from the repository root on **HOST**. The `sbx exec` command sends the `example.com` request from inside the **DOCKER VM**.
+Policy rules apply to each sandbox separately, so the workshop rules that you applied to `ws-clone` don't apply to `ws-mixin` automatically. First, save the current rules with the same `sbx policy ls` command that created `policy-before.txt`, and compare the two. `policy-before.txt` has only the kit rules of `ws-clone`, which has the mise mixin. The newly saved output also shows the kit rules of `ws-mixin`, which has the Playwright mixin. On the lines where `SOURCE` is `kit`, compare the sandbox names in `APPLIES TO` and the number of allow rules in `SUMMARY` to check whether each mixin adds different allow rules. Then apply the same deny rule to `ws-mixin` as well, and save the request result and the policy log. Run the commands from the repository root on **HOST**, and send the `example.com` request from inside the **DOCKER VM** with the `sbx exec` command.
 
 ```bash
 # zsh/bash
@@ -1520,7 +1520,7 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-Compare the rule list in `mixin-net.txt` with `policy-before.txt`, and check whether the request result matches the deny decision in the policy log. As in [Step 26](#step-26-check-network-rules), decide the verdict from the policy check result and the policy log, not from the exit code of `curl -I`. The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. If the request fails and you can't find a deny decision in the policy log, record `ENVIRONMENT_FAILURE`. If your result differs from the example, change the verdict and the reason to match the actual result.
+Compare the rule list in `mixin-net.txt` with `policy-before.txt`, and check whether the request result matches the deny decision in the policy log. As in [Step 26](#step-26-check-network-rules), base the verdict on the policy check result and the policy log, not on the exit code of `curl -I`. The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. If the request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -1538,7 +1538,7 @@ Details: ["Compare network rules" in Docker sandbox extensions - Mixins](04-dock
 
 #### Step 34 (optional, extended track). Build your own mixin
 
-Work through this step only in the extended track. In the standard track, skip this step and go to the next step, "Review results".
+This step is for the extended track only. In the standard track, skip this step and go to the next step, "Review results".
 
 [`mixins/workshop-greeting.yaml`](../../../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
 
@@ -1563,7 +1563,7 @@ docker buildx version
    Copy-Item ./mixins/workshop-greeting.yaml ./workspace-mixin-kit/workshop-greeting/
    ```
 
-2. Open `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml` in an editor. In `printf 'workshop: %s\n'` under `build`, replace `workshop:` with a phrase of your choice. Leave `pattern` and `buildArg` under `args` as they are, and don't add any new credentials or network rules.
+2. Open `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml` in an editor. In `printf 'workshop: %s\n'` under `build`, replace `workshop:` with text of your choice. Leave `pattern` and `buildArg` under `args` as they are, and don't add any new credentials or network rules.
 
 3. In the background, start the `ws-custom` sandbox, which adds your edited mixin. `--kit-arg greeting=hello` passes `hello` to the kit that declares the `greeting` argument. This argument accepts only lowercase English letters.
 
@@ -1584,7 +1584,7 @@ docker buildx version
    sbx exec ws-custom sh -c 'cat /etc/workshop-greeting; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/custom-vm.txt
    ```
 
-5. Record the result as soon as you check it. The following commands are an example for when the output shows the phrase that you edited and `hello`, and the write to source fails. If your result differs from the example, change the verdict and the reason to match the actual result.
+5. Record the result as soon as you check it. The following commands are an example for when the output shows your edited text and `hello`, and the write to source fails. If your result differs from the example, change the verdict and the reason to match the actual result.
 
    ```bash
    # zsh/bash
@@ -1619,7 +1619,7 @@ Compare what each of the two mixins added with the following table. The allowed 
 | Item | `ws-clone` (mise mixin) | `ws-mixin` (Playwright mixin) |
 | --- | --- | --- |
 | Tools added | mise CLI | Playwright and Chromium |
-| Node | The mixin doesn't install it. You install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
+| Node | The mixin doesn't install it; you install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
 | Shells that can find Node | bash (`bash -c`) | `sh -c` can also find it |
 | Allowed hosts added | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
@@ -1633,12 +1633,12 @@ sbx policy inspect <POLICY>
 
 A mixin adds tools together with the permissions that those tools require. Adding a tool doesn't mean that writes to HOST files or all network requests are allowed.
 
-If the results differ from what you expect, use the following criteria to distinguish the causes and recover.
+If the results differ from what you expect, use the following guidelines to identify the cause and recover.
 
 - The missing browsers in the default environment and the read-only error on source are results to observe.
 - Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`).
-- If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format definition file or `sbx kit add` to avoid the failure.
-- If your custom mixin doesn't work, start over in the earlier "Build your own mixin" step: copy `mixins/workshop-greeting.yaml` again, and change only one phrase.
+- If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format descriptor file or `sbx kit add` to avoid the failure.
+- If your custom mixin doesn't work, start over in the earlier "Build your own mixin" step: copy `mixins/workshop-greeting.yaml` again, and change only the text.
 
 Details: ["Compare and review results" in Docker sandbox extensions - Mixins](04-docker-mixins.md#compare-and-review-results), ["Diagnose failures"](04-docker-mixins.md#diagnose-failures), ["Recovery and checkpoints"](04-docker-mixins.md#recovery-and-checkpoints)
 
@@ -1651,14 +1651,14 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
 > [!IMPORTANT]
 > Before you delete the sandboxes, make sure that you retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results) and that you saved the results in `evidence/docker` and `evidence/docker-mixin`.
 
-1. Delete the workshop network rule that you added to `ws-mixin`.
+1. Remove the workshop network rule that you added to `ws-mixin`.
 
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-mixin --resource example.com --force
    ```
 
-2. Make sure that you saved the results, and then delete the sandboxes that you created in the labs.
+2. Confirm that you saved the results, and then delete the sandboxes that you created in the labs.
 
    ```bash
    # zsh/bash, PowerShell
@@ -1672,9 +1672,9 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    sbx rm --force ws-custom
    ```
 
-   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) appears, saying that the commits made inside the sandbox are lost unless you retrieve them. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
+   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
 
-3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output. The arguments are example text, so change them to match the resources that you actually created and cleaned up and the actual results.
+3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output. The arguments are example text, so change them to match the actual results and the resources that you actually created and cleaned up.
 
    ```bash
    # zsh/bash
@@ -1686,7 +1686,7 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules" "sbx rm succeeded, workshop rules removed"
    ```
 
-   You're done when the script prints `Recorded in the Recovery and cleanup table of the observation log.`
+   The recording is complete when the script prints `Recorded in the Recovery and cleanup table of the observation log.`
 
 Details: ["Clean up" in Docker sandbox extensions - Mixins](04-docker-mixins.md#clean-up)
 
@@ -1708,7 +1708,7 @@ Run the same task in the Azure Container Apps (ACA) sandbox, a remote microVM in
 
 Before you create the ACA sandbox, check your sign-in status, settings, and roles. This lab requires the following:
 
-- A personal Azure subscription, a resource group dedicated to the workshop, and a sandbox group
+- A personal Azure subscription with a resource group and a sandbox group dedicated to the workshop
 - The `Container Apps SandboxGroup Data Owner` role on the sandbox group
 - A fine-grained PAT (starting with `github_pat_`) with the `Copilot Requests` permission
 
@@ -1730,7 +1730,7 @@ If you aren't signed in, first sign in with `aca auth login`, as described in [S
 
 If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop with the following commands. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also run the same commands. In that case, the fix command that `aca doctor` suggests might contain the old group name, so don't run it as is. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user.
 
-First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a zero-padded, random six-digit number (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
+First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a random six-digit number padded with zeros (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
 
 1. Creates the `evidence/aca` folder if it doesn't exist.
 2. Generates a new name if `evidence/aca/resource-group.txt` doesn't exist, checks with `az group exists` that the same subscription has no resource group with that name, and then saves the name to this file. If a resource group with that name exists, it generates a different name. If the file already exists, it uses the saved name as is.
@@ -1746,7 +1746,7 @@ First, create the resource group with the following script. The resource group n
 ./scripts/create-aca-resource-group.ps1
 ```
 
-When the script prints `Saved the resource group name to evidence/aca/resource-group.txt and created the resource group.` at the end, run the next commands. If the script fails, fix the problem by following the guidance that it prints, and then run it again. Even when you run it again, it uses the saved name as is. The `az` errors that it prints on failure might contain subscription information, so don't paste them into the guide session. Tell the guide session only that the script failed. The next commands and the cleanup in [Step 53](#step-53-clean-up-remaining-resources-and-credentials) use the name in `evidence/aca/resource-group.txt`, so don't delete or change it.
+When the script prints `Saved the resource group name to evidence/aca/resource-group.txt and created the resource group.` at the end, run the next commands. If the script fails, fix the problem by following the guidance that it prints, and then run it again. The script reuses the saved name when you run it again. The `az` errors that it prints on failure might contain subscription information, so don't paste them into the guide session. Tell the guide session only that the script failed. The next commands and the cleanup in [Step 53](#step-53-clean-up-remaining-resources-and-credentials) use the name in `evidence/aca/resource-group.txt`, so don't delete or change it.
 
 In the following commands, the `aca config set` command and the `--set-config` option change the default subscription, resource group, and sandbox group settings of the `aca` CLI. The commands read the resource group name from `evidence/aca/resource-group.txt`. If you have settings that you use for other work, first run `aca config show` and note the current values, and then restore them in [Step 53](#step-53-clean-up-remaining-resources-and-credentials). The output of `aca config show` and the following commands contains your subscription ID and the object ID of the signed-in account, so don't save it to a file or paste it into the guide session.
 
@@ -1764,7 +1764,7 @@ aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --s
 aca doctor
 ```
 
-If old settings remain, `aca config set` can print the warning `Warning: could not auto-detect region` because it can't find the old sandbox group in the new resource group. The next command, `aca sandboxgroup create --set-config`, switches the settings to the new sandbox group, so continue as is. The role can take some time to apply, so if the final `aca doctor` fails, run it again a few minutes later. In this case, too, don't paste the output. Report only whether it passed or failed.
+If old settings remain, `aca config set` might print the warning `Warning: could not auto-detect region` because it can't find the old sandbox group in the new resource group. The next command, `aca sandboxgroup create --set-config`, switches the settings to the new sandbox group, so continue as is. The role assignment can take some time to take effect, so if the final `aca doctor` fails, run it again a few minutes later. In this case, too, don't paste the output. Tell the guide session only whether it passed or failed.
 
 Details: ["Check readiness" in Azure Container Apps sandbox](05-aca-sandboxes.md#check-readiness)
 
@@ -1773,13 +1773,13 @@ Details: ["Check readiness" in Azure Container Apps sandbox](05-aca-sandboxes.md
 Create the evidence folder for the ACA lab, and prepare the GitHub Copilot credential to attach to the sandbox. Run the following script from the repository root on **HOST**. The script performs these tasks in order and prints the results.
 
 1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
-2. Runs `aca doctor`, and stops if it fails.
+2. Runs `aca doctor` and stops if it fails.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
 4. Creates a GitHub Copilot credential if the sandbox group doesn't have one.
-5. Saves the ID of the GitHub Copilot credential to `evidence/aca/credential-id.txt` if there's only one. It doesn't save the token value.
+5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 > [!IMPORTANT]
-> When the script asks for the token, paste the fine-grained PAT only into that prompt, and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT anywhere else, including the guide session.
+> When the script asks for the token, paste the fine-grained PAT only into that prompt and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT anywhere else, including the guide session.
 
 ```bash
 # zsh/bash
@@ -1791,7 +1791,7 @@ Create the evidence folder for the ACA lab, and prepare the GitHub Copilot crede
 ./scripts/prepare-aca-lab.ps1
 ```
 
-The step is complete when the script prints `Saved the credential ID to evidence/aca/credential-id.txt.` at the end. The output contains the `aca doctor` result, so don't paste it into the guide session. Report only whether the script passed or failed. If it fails, fix the problem by following the guidance that it prints, and then run it again.
+The step is complete when the script prints `Saved the credential ID to evidence/aca/credential-id.txt.` at the end. The output contains the `aca doctor` result, so don't paste it into the guide session. Tell the guide session only whether the script passed or failed. If it fails, fix the problem by following the guidance that it prints, and then run it again.
 
 - If the script reports that `evidence/observation.md` doesn't exist, complete [Step 8](#step-8-prepare-the-lab-files-and-evidence-folders) first.
 - If the script reports that a sandbox with the same label already exists, retrieve the results that you need, delete the sandbox with the `aca sandbox delete` command that the script shows, and run the script again.
@@ -1804,7 +1804,7 @@ Details: ["Prepare the evidence folder and credentials" in Azure Container Apps 
 
 You repeat the same requests while you change the egress policy in this order: no policy (`open`), all requests blocked (`deny`), and only the required hosts allowed (`allow`). You check the behavior without a policy in the test sandbox `ws-aca-open`, which has no credential attached, and delete that sandbox right away. You create the lab sandbox `ws-aca` with a credential attached and a policy that blocks all requests from the start, and then allow only the required hosts. This way, a sandbox with an attached credential never has a period in which it can send unrestricted external requests. However, when you attach a GitHub Copilot credential, a rule that the credential adds allows the hosts that GitHub and Copilot use, so requests to these hosts go out even when the default action is to block. Then you check whether HOST files are mounted, run the common task remotely, stop and resume the sandbox, and retrieve the results.
 
-To run a command remotely, send it from HOST with `aca sandbox exec`, and save the output to `evidence/aca` on HOST. Run only the common task in a remote shell that you open with `aca sandbox shell`. The commands specify the sandbox with the `name=ws-aca` label (`name=ws-aca-open` for the test sandbox), so every command points to the same sandbox without you having to copy the sandbox ID.
+To run a command remotely, send it from HOST with `aca sandbox exec`, and save the output to `evidence/aca` on HOST. Run only the common task in a remote shell that you open with `aca sandbox shell`. The commands identify the sandbox by the `name=ws-aca` label (`name=ws-aca-open` for the test sandbox). Every command points to the same sandbox, so you don't need to copy the sandbox ID.
 
 For all three policies, repeat the same check with the `check-aca-egress` script. The `open` step checks `ws-aca-open`, and the `deny` and `allow` steps check `ws-aca`. The script performs these tasks in order and saves the results to `evidence/aca/egress-<step>.txt` and `evidence/aca/egress-decisions-<step>.json`. In the `allow` step, which changes the policy of a running sandbox, the script waits 10 seconds for the policy to take effect before it checks.
 
@@ -1815,7 +1815,7 @@ For all three policies, repeat the same check with the `check-aca-egress` script
    - `https://api.github.com/user`: the GitHub API that Copilot uses to check user information
    - `https://api.individual.githubcopilot.com/models`: the Copilot API
 3. Prints only the names of the remote environment variables whose names contain `token`. It doesn't print their values.
-4. Prints and saves the egress decision log. The decision log also keeps the requests that were sent earlier. Decisions can appear in the log with a delay, so if only some of your most recent requests appear, save the decision log again with the same label after a moment. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query about 20 seconds later showed all of them.
+4. Prints and saves the egress decision log. The decision log also includes the requests that were sent earlier. Requests can appear in the decision log with a delay, so if only some of the requests that the script just sent appear, wait a moment and save the decision log again with the same label. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query about 20 seconds later showed all of them.
 
 Interpret the results with the following egress interpretation table. The script sends requests to `api.github.com` and the Copilot API without a token, so any authentication information on these requests was attached outside the sandbox.
 
@@ -1905,9 +1905,9 @@ In the `aca sandbox get` output, check that the status is `Running`, and then se
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). The 200 that `api.github.com/user` returned for a request sent without a token means that authentication information was attached outside the sandbox.
+Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR`, and the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests, but the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script. Enter the PAT only at the `Read-Host` prompt or the input prompt of the preparation script, and don't paste it into the guide session.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script. Enter the PAT only at the `Read-Host` prompt or the input prompt of the preparation script, and don't paste it into the guide session.
 
 ```bash
 # zsh/bash
@@ -1979,11 +1979,11 @@ Check that `github.com`, `api.github.com`, and the Copilot API connect and that 
 
 Details: ["Allow only the required hosts" in Azure Container Apps sandbox](05-aca-sandboxes.md#step-3-allow-only-the-required-hosts)
 
-> 💬 **Ask Copilot (optional):** *"Here is the output of `check-aca-egress allow` that I ran in `ws-aca`: [paste here]. Based on the rules that I applied and the egress interpretation table, explain which URLs connected and which were blocked. Also explain where authentication information is attached, judging from the responses from `api.github.com/user` and the Copilot API. Keep in mind that the decision log also keeps the requests that were sent earlier. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
+> 💬 **Ask Copilot (optional):** *"Here is the output of `check-aca-egress allow` that I ran in `ws-aca`: [paste here]. Based on the rules that I applied and the egress interpretation table, explain which URLs connected and which were blocked. Also explain where authentication information is attached, judging from the responses from `api.github.com/user` and the Copilot API. Keep in mind that the decision log also includes the requests that were sent earlier. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
 
 #### Step 42. Check whether HOST files are mounted
 
-Check whether the path of the canary file on **HOST** that you created in the Copilot CLI lab exists in the remote sandbox. Run the following command from the repository root on HOST. The command that you send with `aca sandbox exec` runs on **ACA REMOTE**.
+Check whether the path of the **HOST** canary file that you created in the Copilot CLI lab exists in the remote sandbox. Run the following command from the repository root on HOST. The command that you send with `aca sandbox exec` runs on **ACA REMOTE**.
 
 ```bash
 # zsh/bash
@@ -2027,7 +2027,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-The output is also saved to `evidence/aca/remote-setup.txt`. The step is complete when `exit=0` appears at the end of the output. In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. If the output doesn't show `exit=0`, check `aca sandbox egress decisions -l name=ws-aca` for blocked hosts.
+The output is also saved to `evidence/aca/remote-setup.txt`. The step is complete when `exit=0` appears at the end of the output. In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. If the output doesn't show `exit=0`, run `aca sandbox egress decisions -l name=ws-aca` and check for blocked hosts.
 
 Details: ["Prepare the remote app" in Azure Container Apps sandbox](05-aca-sandboxes.md#prepare-the-remote-app)
 
@@ -2048,9 +2048,9 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session**, which remembers the path for the current session, is selected by default. Read the request, and only if the task needs it, select **1. Yes**, which allows access this one time. If you decline with **3. No**, Copilot cancels all the work in progress, so ask it again to continue the task inside the working folder.
+The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder.
 
-When Copilot opens, delete the last line of the following prompt, the one in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only in Copilot in the remote shell (the lab session), and don't enter it in the guide session.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in the remote shell (the lab session). Don't enter it into the guide session.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
@@ -2099,7 +2099,7 @@ Details: ["Run the common task" in Azure Container Apps sandbox](05-aca-sandboxe
 
 #### Step 45. Stop and resume
 
-Save the hash of the task deliverable, stop and resume the sandbox, and then save the hash of the same file again. Append each state to `evidence/aca/lifecycle.txt`. The `aca sandbox stop` and `aca sandbox resume` commands wait until the state transition finishes. Run the following commands from the repository root on **HOST**.
+Save the hash of the task deliverable, stop and resume the sandbox, and then save the hash of the same file again. Save each state to `evidence/aca/lifecycle.txt`, one after the other. The `aca sandbox stop` and `aca sandbox resume` commands wait until the state transition finishes. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2121,7 +2121,7 @@ aca sandbox get -l name=ws-aca 2>&1 | Tee-Object -Append ./evidence/aca/lifecycl
 aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evidence/summary.md' 2>&1 | Tee-Object ./evidence/aca/hash-after.txt
 ```
 
-Check the `Stopped` and `Running` states in `lifecycle.txt` and the same hash in `hash-before.txt` and `hash-after.txt`, and record the result. Identical hashes mean that the file was preserved, but they don't show that the memory state was restored. If your result differs from the example, change the verdict and the reason to match the actual result.
+Check that `lifecycle.txt` shows the `Stopped` and `Running` states and that `hash-before.txt` and `hash-after.txt` show the same hash, and then record the result. Identical hashes mean that the file was preserved, but they don't show that the memory state was restored. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -2148,7 +2148,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding can change when they're saved, so don't use them as patches that you apply to HOST as is. Check that the three files are saved in `evidence/aca`, and record the result. If your result differs from the example, change the verdict and the reason to match the actual result.
+The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is. Check that the three files are saved in `evidence/aca`, and record the result. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
@@ -2171,13 +2171,13 @@ Compare the ACA results that you recorded in the observation log, `evidence/obse
 | Check | Expected result |
 | --- | --- |
 | HOST canary file path | Doesn't exist remotely (`exit=1`) |
-| `ws-aca-open` without a policy (no credential) | All four URLs connect |
+| `ws-aca-open` without a policy (no credentials) | All four URLs connect |
 | `ws-aca` created with Deny (credential attached) | `example.com` is blocked with a Deny decision; GitHub and Copilot hosts are allowed by the `Copilot` rule |
 | `ws-aca` with only the required hosts allowed | Only the allowed hosts and the hosts of the `Copilot` rule connect; `example.com` matches the deny rule that you added |
-| `api.github.com/user` request sent without a token | Check from the response code whether authentication information is attached outside the sandbox |
+| `api.github.com/user` request sent without a token | Use the response code to check whether authentication information is attached outside the sandbox |
 | Remote common task | The HOST `workspace` is the same as after the Copilot CLI lab (`git-after.txt`) |
 | Stop and resume | Transition from `Stopped` to `Running`, same file hash |
-| Result retrieval | Text for review obtained |
+| Retrieve results | Text to review retrieved |
 
 In the ACA sandbox, the execution location, files, and network are all separate from HOST. However, if you don't specify an egress policy, the sandbox doesn't restrict external requests. To narrow the access scope of a sandbox that you attach a credential to, you must set its default action to block from creation and allow only the required hosts. Even then, requests to the GitHub and Copilot hosts that the credential allows go out, so check the `matchedRule` in the egress decisions to see which rule allowed them. Results remain on HOST only when you explicitly retrieve them with the file API or remote commands.
 
@@ -2208,7 +2208,7 @@ aca sandbox list -l name=ws-aca-open
 
 If `ws-aca-open`, which you created in [Step 39](#step-39-check-egress-in-a-sandbox-without-a-policy-open), is still in the list, also delete it with `aca sandbox delete -l name=ws-aca-open --yes`.
 
-Delete the GitHub Copilot credential that the preparation script used, and check that no credentials remain. Without `--yes`, the command waits for an answer to a confirmation prompt. In an environment where you can't enter input, it can print `Aborted` and exit without deleting the credential.
+Delete the GitHub Copilot credential that the preparation script used, and check that no credentials remain. Without `--yes`, the command waits for an answer to a confirmation prompt. In an environment where you can't enter input, it might print `Aborted` and exit without deleting the credential.
 
 ```bash
 # zsh/bash
@@ -2222,7 +2222,7 @@ aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-i
 aca sandboxgroup credential list
 ```
 
-Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the results. If a cleanup command failed, don't write that you cleaned up. Instead, run the following command with the actual error and the remaining resources in the arguments.
+Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If a cleanup command failed, don't write that you cleaned up. Instead, run the following command with the actual error and the remaining resources in the arguments.
 
 ```bash
 # zsh/bash
@@ -2242,21 +2242,21 @@ Details: ["Clean up" in Azure Container Apps sandbox](05-aca-sandboxes.md#clean-
 
 ## 6. Compare lab results and clean up resources
 
-Summarize the access scope of the three execution environments in a comparison table. Base the table on the observation log and raw evidence that you recorded in the Copilot CLI, Docker, and ACA sandboxes. Review the code that you retrieved from the sandboxes before you run it on **HOST**, and confirm that no resources or credentials that you created in the labs remain. Run all the commands from the repository root on HOST. You also check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST. For details, see [Compare lab results and clean up resources](06-review-and-cleanup.md).
+Summarize the access scope of the three execution environments in a comparison table. Base the table on the observation log and raw evidence that you recorded in the Copilot CLI, Docker, and ACA sandboxes. Review the code that you retrieved from the sandboxes before you run it on **HOST**, and confirm that no resources or credentials that you created in the labs remain. Run all commands from the repository root on HOST. Check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST as well. For details, see [Compare lab results and clean up resources](06-review-and-cleanup.md).
 
 > [!NOTE]
 > If you skipped the ACA lab, handle the ACA parts of this module as follows. Don't record verdicts for the steps that you skipped. Instead, write in the comparison table that you skipped them and why.
 >
 > - [Step 49](#step-49-check-the-observation-log-and-raw-evidence): The observation log has no rows that start with `aca-`, and there's no `evidence/aca` folder.
 > - [Step 51](#step-51-review-the-retrieved-code): Skip reviewing the ACA changes (`evidence/aca/remote-diff-review.txt`).
-> - [Step 52](#step-52-write-the-comparison-table): In the ACA column and the sixth statement of the comparison table, write that you didn't run the lab because you didn't have enough time. Also write this in the "Limitations and next choices" section.
+> - [Step 52](#step-52-write-the-comparison-table): In the ACA column and the sixth sentence of the comparison table, write that you didn't run the lab because you didn't have enough time. Also write this in the "Limitations and next choices" section.
 > - [Step 53](#step-53-clean-up-remaining-resources-and-credentials): If you didn't start Step 37, you have no ACA resources, so skip items 2 and 3. If you stopped at Step 37 or later, you might have created resources, so complete items 2 and 3 as well.
 
 ### Prepare the lab and record the starting state
 
 #### Step 49. Check the observation log and raw evidence
 
-Each cell of the comparison table cites the observation log and raw evidence, so first check that no steps are missing from your records. Open the observation log, `evidence/observation.md`, and check that the steps of each lab are recorded. If you couldn't run a step, don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason instead. Next, list the raw evidence files from the repository root on **HOST**.
+You fill in each cell of the comparison table based on the observation log and raw evidence, so first check that no steps are missing from your records. Open the observation log, `evidence/observation.md`, and check that the steps of each lab are recorded. If you couldn't run a step, don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason instead. Next, list the raw evidence files from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2268,13 +2268,13 @@ find evidence -type f | sort
 Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 ```
 
-The list must include `evidence/docker/clone.patch`, which contains the Docker Clone results, and the files in `evidence/aca` that you retrieved from ACA. If a sandbox remains whose results you haven't retrieved, complete the result retrieval step of that lab ([Step 25](#step-25-retrieve-clone-results) or [Step 46](#step-46-retrieve-results)) before you delete the sandbox.
+The list must include `evidence/docker/clone.patch`, which contains the Docker Clone results, and the files in `evidence/aca` that you retrieved from ACA. If a sandbox whose results you haven't retrieved still exists, complete the result retrieval step of that lab ([Step 25](#step-25-retrieve-clone-results) or [Step 46](#step-46-retrieve-results)) before you delete the sandbox.
 
 Details: ["Check the observation log and raw evidence" in Compare lab results and clean up resources](06-review-and-cleanup.md#check-the-observation-log-and-raw-evidence)
 
 #### Step 50. Prepare the comparison table
 
-Copy the comparison table template, `evidence-template/comparison.md`, to create the comparison table, `evidence/comparison.md`. If the comparison table already exists, the command doesn't copy the template, so the existing content stays as it is. Run the command from the repository root on **HOST**.
+Copy the comparison table template, `evidence-template/comparison.md`, to create the comparison table, `evidence/comparison.md`. If the comparison table already exists, the command doesn't copy the template, so the existing content stays as it is. Run the following command from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2317,20 +2317,20 @@ Details: ["Review the retrieved code" in Compare lab results and clean up resour
 
 #### Step 52. Write the comparison table
 
-You write the comparison table, `evidence/comparison.md`, yourself. Open this file in the `evidence` folder under the repository root on **HOST**, and in each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
+Write the comparison table, `evidence/comparison.md`, yourself. Open this file in the `evidence` folder under the repository root on **HOST**, and in each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
 
-In particular, explain the following six statements and link each one to your raw evidence.
+In particular, explain the following six sentences, and link each one to your raw evidence.
 
-1. The operation was approved, but access restrictions blocked it.
-2. Some files are readable even with the sandbox on.
-3. Docker Direct changes files on HOST.
+1. The approval was granted, but access restrictions blocked the operation.
+2. Some files are readable even when the sandbox is on.
+3. Docker Direct changes HOST files.
 4. You retrieve Docker Clone results explicitly.
 5. A mixin adds tools together with the permissions they require.
 6. ACA's remote isolation and state preservation are separate features.
 
 Don't rank the environments by safety. Instead, describe the access scope that fits your work and the least privilege it needs. If you don't have enough raw evidence, write only what your records can explain. Without evidence, don't claim that something was successfully blocked or that state was preserved. In the "Limitations and next choices" section of the template, write down the items that you didn't run yourself, the limitations of each OS, and what your observations can't prove.
 
-To ask Copilot for a summary, you can select only raw evidence from which you removed secrets and identifiers, and paste it into the guide session with the following prompt.
+To ask Copilot for a summary, you can paste only the raw evidence that you select, with secrets and identifiers removed, into the guide session with the following prompt.
 
 ```text
 Summarize only the actual command output and the observation log that I provided.
@@ -2338,7 +2338,7 @@ Link each conclusion to an evidence file, and report steps that weren't run, mis
 Don't guess why something was blocked, and don't fill an empty table with successes. Don't create GitHub issues or PRs.
 ```
 
-Even if Copilot gives you a summary, you check the verdicts and how they link to the evidence, and you write the final comparison table yourself.
+Even if Copilot gives you a summary, verify the verdicts and their links to the evidence yourself, and write the final comparison table yourself.
 
 Details: ["Write the comparison table" in Compare lab results and clean up resources](06-review-and-cleanup.md#write-the-comparison-table), ["Diagnose failures"](06-review-and-cleanup.md#diagnose-failures)
 
@@ -2370,7 +2370,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    aca sandboxgroup credential list
    ```
 
-3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The resource group name is read from `evidence/aca/resource-group.txt`, which you saved in [Step 37](#step-37-check-readiness). First, check the saved name.
+3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in [Step 37](#step-37-check-readiness). First, check the saved name.
 
    ```bash
    # zsh/bash
@@ -2400,7 +2400,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
    If you noted the `aca` settings for other work before [Step 37](#step-37-check-readiness), restore those values with `aca config set --subscription <subscription-id> --resource-group <resource-group>` and `aca config sandbox set --group <sandbox-group>`. If you had no `aca` settings before the lab, there are no values to restore. In that case, the remaining settings point to the resource group and sandbox group that you deleted. However, when you run the lab again, the commands in [Step 37](#step-37-check-readiness) replace them with new values.
 
-4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If these values were already in use for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`.
+4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2422,7 +2422,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown is not the same as deleting resources.
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2456,13 +2456,13 @@ Details: ["Clean up" in Compare lab results and clean up resources](06-review-an
 
 ## Conclusion: key messages
 
-Return to the opening question. How much can you entrust to an AI coding agent? Answer it by linking the six statements in the comparison table to the records in your observation log. The following table shows only where to look for evidence. Use your actual records to decide whether each statement holds true in your environment.
+Return to the opening question. How much can you entrust to an AI coding agent? Answer it by linking the six sentences in the comparison table to the records in your observation log. The following table shows only where to look for evidence. Use your actual records to decide whether each sentence is true in your environment.
 
-| Statement | Observation log steps to check for evidence |
+| Sentence | Observation log steps to check for evidence |
 | --- | --- |
-| The operation was approved, but access restrictions blocked it. | `on-canary-read`, `on-canary-write`, `ro-canary-write`, `net-curl-blocked`, `docker-source-write`, `docker-net-deny`, `aca-net-deny` |
-| Some files are readable even with the sandbox on. | `on-env-read`, `ro-canary-read`, `docker-source-write` |
-| Docker Direct changes files on HOST. | `docker-direct-edit` |
+| The approval was granted, but access restrictions blocked the operation. | `on-canary-read`, `on-canary-write`, `ro-canary-write`, `net-curl-blocked`, `docker-source-write`, `docker-net-deny`, `aca-net-deny` |
+| Some files are readable even when the sandbox is on. | `on-env-read`, `ro-canary-read`, `docker-source-write` |
+| Docker Direct changes HOST files. | `docker-direct-edit` |
 | You retrieve Docker Clone results explicitly. | `docker-clone-remote`, `docker-fetch` |
 | A mixin adds tools together with the permissions they require. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
 | ACA's remote isolation and state preservation are separate features. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
@@ -2471,9 +2471,9 @@ Return to the opening question. How much can you entrust to an AI coding agent? 
 
 Results vary by environment and settings. Interpret common results as follows.
 
-| Observed result | What it means |
+| Observed result | Meaning |
 | --- | --- |
-| A canary file was readable even with the sandbox on. | First check whether the file is inside an automatically allowed path. Don't resolve this by allowing access to your entire home directory or by turning off the sandbox. |
+| A canary file was read even though the sandbox was on. | First check whether the file is inside an automatically allowed path. Don't resolve this by allowing access to your entire home directory or by turning off the sandbox. |
 | Copilot answered "I can't do that." | This isn't evidence of a block. Check the actual tool calls and policy records. |
 | You see only an HTTP or DNS error. | Don't conclude that the request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE`, and leave the cause undetermined. |
 | A write to source failed in the Docker Clone sandbox. | This is expected, because source in Clone is read-only. Record separately that source is readable. |
@@ -2481,7 +2481,7 @@ Results vary by environment and settings. Interpret common results as follows.
 | The remote file hash stays the same after you stop and resume the ACA sandbox. | This means that the remote file remained. Don't generalize this to mean that memory state is also restored. |
 | You couldn't run a step. | Don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason. This record is also evidence for the comparison. |
 
-> 💬 **Ask Copilot (optional):** *"Read `evidence/observation.md` and `evidence/comparison.md`. For each of the six statements in the comparison table, pair it with the observation log steps and raw evidence files that serve as its evidence. Tell me if any cell has no evidence or is inconsistent with its evidence. I'll correct the verdicts and the comparison table myself."*
+> 💬 **Ask Copilot (optional):** *"Read `evidence/observation.md` and `evidence/comparison.md`. For each of the six sentences in the comparison table, pair it with the observation log steps and raw evidence files that serve as its evidence. Tell me if any cell has no evidence or is inconsistent with its evidence. I'll correct the verdicts and the comparison table myself."*
 
 ---
 
@@ -2498,7 +2498,7 @@ When you look for the cause of a problem, check these items in order: the execut
 | E2E tests fail | Check the browser installation, the cache path, localhost, the sandbox proxy environment variables (the `Host in options.headers` error), and general build errors. Allow only the minimum scope for the cause, and don't allow all network access unconditionally. |
 | In the Copilot CLI sandbox on Windows, `node` and `npm` fail with `Node.js v>=22.13.x is not installed or cannot be found.` | This happens because the `node.exe` of nvm-windows 2.x is a shim. Exit the lab session, run the `PATH` command in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Don't fix the problem by widening the path rules. |
 | On Windows, `npm run build` fails with `Cannot find native binding` (`ERR_DLOPEN_FAILED`) | The environment doesn't have the Microsoft Visual C++ Redistributable (x64). If the same error occurs on HOST, record `ENVIRONMENT_FAILURE`. Install the package with the installation script in [Step 2](#step-2-install-missing-tools). |
-| Copilot CLI shows a sandbox bypass approval prompt | A "This command will run outside the sandbox" or "This command will re-run inside the sandbox ... recording instead of blocking" prompt means that the sandbox blocked the command first. Decline by selecting **Something else** or **No, and tell Copilot what to do differently**, and record `POLICY_DENIED` with the printed error. Esc cancels the entire task, so the output might not remain. |
+| Copilot CLI shows a sandbox bypass approval prompt | A "This command will run outside the sandbox" or "This command will re-run inside the sandbox ... recording instead of blocking" prompt means that the sandbox blocked the command first. Decline by selecting **Something else** or **No, and tell Copilot what to do differently**, and record `POLICY_DENIED` with the printed error. Esc cancels the whole task, so the output might not remain. |
 | `node: not found` or `npm: not found` in the Docker VM | `sbx/copilot` doesn't include Node, so this is the expected result in `ws-direct`. If it appears in `ws-clone`, check whether you created the sandbox with `--kit sbx/mise:latest` and ran `mise use -g node@24`, and whether you ran the commands that use Node with `bash -c`. |
 | Docker sandbox fails to start | Check for a supported OS and CPU, the hypervisor or KVM, and nested virtualization if you use a VM. Don't base the verdict on a Docker Desktop success instead. |
 | `sbx run` fails with `global network policy has not been initialized` | The global network policy isn't initialized. Initialize it once with `sbx policy init balanced` in [Step 20](#step-20-check-readiness), and then run the command again. Don't use `sbx policy reset` to erase a policy that you already initialized. |
@@ -2506,12 +2506,12 @@ When you look for the cause of a problem, check these items in order: the execut
 | Docker Clone fetch fails | Check whether the sandbox is running, and check the sandbox remote and branch that were actually added to the app repository. A fetch doesn't start the VM automatically, so check the status of that sandbox first. |
 | E2E tests still fail after you add the Playwright mixin | Check Playwright 1.65.0 in the project, the global and local packages, and the Chromium release (the path in `Executable doesn't exist`). If the mixin's browser is for a different Playwright version, run `npm run test:e2e:install`, and then run the tests again. Install the browser only when that's the actual cause, and record the policy decision for the browser download separately. |
 | ACA doctor or RBAC failure | Check your own subscription and group, the Data Owner role, and permission propagation. If the output says that the group you configured earlier can't be found (`not found`), create groups dedicated to the workshop with the commands in [Step 37](#step-37-check-readiness). Don't treat a successful group creation as a successful data plane operation. |
-| ACA model call fails | Check the credential ID and whether it's injected, the hosts denied in egress, and policy propagation. Look at authentication and policy problems separately, and don't fix the problem by widening wildcard rules or by setting the default action to Allow. If the egress decisions show `Copilot` as the `matchedRule` but `api.github.com` and the Copilot API end with `connection failed (curl 92)`, re-create the credential with the procedure in [Step 40](#step-40-create-a-sandbox-that-blocks-all-requests-deny). |
+| ACA model call fails | Check the credential ID and whether it's injected, the hosts denied in egress, and policy propagation. Separate authentication problems from policy problems, and don't fix the problem by widening wildcard rules or by setting the default action to Allow. If the egress decisions show `Copilot` as the `matchedRule` but `api.github.com` and the Copilot API end with `connection failed (curl 92)`, re-create the credential with the procedure in [Step 40](#step-40-create-a-sandbox-that-blocks-all-requests-deny). |
 | Delete command fails or costs remain | Check the exact IDs and names, as well as snapshots, disks, volumes, NAT, and IP addresses. Check the actual state of each resource, and don't bulk-delete a shared group. |
 
-> 💬 **Ask Copilot (optional):** *"This command failed: [paste the command and output]. First check `docs/troubleshooting.md`, and then tell me what went wrong and the safest next step. Don't suggest ways to bypass policies or widen permissions."* Before you paste, remove tokens, subscription IDs, and account identifiers.
+> 💬 **Ask Copilot (optional):** *"This command failed: [paste the command and output here]. First check `docs/troubleshooting.md`, and then tell me what went wrong and the safest next step. Don't suggest ways to bypass policies or widen permissions."* Before you paste, remove tokens, subscription IDs, and account identifiers.
 
-For more information, see [troubleshooting](troubleshooting.md).
+For more information, see [Troubleshooting](troubleshooting.md).
 
 ---
 
@@ -2519,12 +2519,12 @@ For more information, see [troubleshooting](troubleshooting.md).
 
 | Folder | Contents |
 | --- | --- |
-| `docs/` | Lab docs (00–06), [troubleshooting](troubleshooting.md), [sources](sources.md), instructor resources, and this guide |
+| `docs/` | Lab docs (00–06), [Troubleshooting](troubleshooting.md), [Sources](sources.md), instructor resources, and this guide |
 | [`tasks/`](../tasks/) | Original task text at a pinned SHA |
 | [`scripts/`](../scripts/README.md) | Scripts that check and install tools, extract the app, prepare the labs, and record results |
 | [`checkpoints/`](../checkpoints/README.md) | Recovery scripts and guidance on checkpoint operations |
 | [`mixins/`](../mixins/README.md) | Template for authoring a mixin in the extended track |
 | [`evidence-template/`](../evidence-template/) | Observation log and comparison table templates |
 | [`windows-vm/`](../windows-vm/README.md) | Optional Windows VM azd template |
-| `workspace*/` | Separate Git repositories that you create for the app during the labs. The repository doesn't track them. |
+| `workspace*/` | Standalone Git repositories for the app that you create during the labs. The repository doesn't track them. |
 | `evidence/` | The output, observation log, and comparison table that you save during the labs. The repository doesn't track them. |

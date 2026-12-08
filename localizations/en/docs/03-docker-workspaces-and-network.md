@@ -347,7 +347,7 @@ The failed write to source and `node: not found` in Direct are expected results.
 
 ## Recovery and checkpoints
 
-The next lab doesn't use `workspace-direct`, which you edited in Direct. If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover by following the [checkpoint instructions](../checkpoints/README.md). If you need to recreate the Clone sandbox from scratch, retrieve the results first, then delete `ws-clone` and start again from the preparation steps.
+The next lab doesn't use `workspace-direct`, which you edited in Direct. If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover by following the [checkpoint instructions](../checkpoints/README.md). If you need to re-create the Clone sandbox from scratch, retrieve the results first, then delete `ws-clone` and start again from the preparation steps.
 
 ## Clean up
 
