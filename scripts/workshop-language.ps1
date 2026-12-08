@@ -10,7 +10,7 @@
 # An invalid value writes a warning in both languages to stderr and uses
 # $WORKSHOP_SOURCE_LANG.
 
-# The source flip changes this default to 'en'. Change it together with
+# The language of the documents at the repository root. Change it together with
 # scripts/workshop-language.sh and the inline fallbacks in standalone scripts.
 $script:WORKSHOP_SOURCE_LANG = 'en'
 

@@ -15,8 +15,8 @@ export const TEMPLATE_URL = 'https://github.com/new?template_name=github-copilot
 
 /**
  * Language of the Markdown at the repository root. Its pages use the root URLs, and every other
- * language is published under /<code>/. Change it to 'en' at the source flip, when English moves to
- * the repository root and Korean moves to localizations/ko/.
+ * language is published under /<code>/. Since the source flip, English is at the repository root and
+ * Korean is in localizations/ko/.
  * @type {LanguageCode}
  */
 export const SOURCE_LANGUAGE = 'en';

@@ -9,7 +9,7 @@
 #   3. WORKSHOP_SOURCE_LANG, the language of the source documents
 # An invalid value prints a warning in both languages and uses WORKSHOP_SOURCE_LANG.
 
-# The source flip changes this default to 'en'. Change it together with
+# The language of the documents at the repository root. Change it together with
 # scripts/workshop-language.ps1 and the inline fallbacks in standalone scripts.
 WORKSHOP_SOURCE_LANG='en'
 
