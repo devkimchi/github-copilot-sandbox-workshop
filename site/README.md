@@ -51,3 +51,7 @@ Astro 7의 기본 Markdown 처리기(Sätteri) 대신 unified 처리기를 써�
 ## 발행
 
 [`.github/workflows/site.yml`](../.github/workflows/site.yml)이 기본 브랜치에 반영된 문서로 사이트를 빌드해 GitHub Pages에 배포합니다. 이 workflow는 원본 저장소에서만 실행되고, 템플릿으로 만든 저장소에서는 job을 건너뜁니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다.
+
+## 의존성 업데이트
+
+[`.github/dependabot.yml`](../.github/dependabot.yml)에 따라 Dependabot이 매주 이 폴더의 npm 의존성을 확인합니다. `astro`와 `@astrojs/*` 패키지는 한 풀 리퀘스트로 함께 올립니다. 현재 Astro와 호환되지 않아 TypeScript 7.x로는 올리지 않습니다. Astro가 TypeScript 7을 지원하면 이 규칙을 지웁니다.
