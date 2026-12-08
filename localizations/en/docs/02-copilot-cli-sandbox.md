@@ -6,15 +6,15 @@ Run the same file access commands with the Copilot CLI sandbox off, with it on, 
 
 ## Where to run
 
-You prepare the lab and save the execution records on **HOST**. You check access restrictions and run the task through **the tools that COPILOT CLI calls**. Don't conclude that the sandbox blocked something based only on results from HOST.
+Prepare the lab and save the execution records on **HOST**. Check access restrictions and run the task with **the tools that COPILOT CLI calls**. Don't conclude that the sandbox blocked something based only on results from HOST.
 
-When the commands differ by shell, this document shows separate zsh/bash and PowerShell blocks. When they're the same, it shows a single block.
+When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
 ## Prepare the lab and record the starting state
 
 ### Check readiness
 
-`workspace/` in the repository root (`<REPOSITORY_ROOT>`) is the workspace that contains the lab app.
+The `workspace/` folder in the repository root (`<REPOSITORY_ROOT>`) is the workspace that contains the lab app.
 
 Check that Git, Node.js 24.x, and Copilot CLI are installed.
 
@@ -26,7 +26,7 @@ copilot --version
 
 ### Prepare the lab files and evidence folders
 
-Create `workspace/.env`, which you use to check file reads, and prepare the evidence folders for your observation records. On **HOST**, run the following script from the **repository root**. The script performs the following tasks in order and prints the results.
+Create `workspace/.env`, which you use to check file reads, and prepare the evidence folders for the observation log. On **HOST**, run the following script from the **repository root**. The script performs the following tasks in order and prints the results.
 
 1. Creates the `evidence/setup` and `evidence/copilot-cli` folders. If they already exist, it leaves them as they are.
 2. Copies `evidence-template/observation.md` if `evidence/observation.md` doesn't exist. If it already exists, it keeps the existing records.
@@ -52,7 +52,7 @@ Create workshop canary files to check whether commands can access files outside 
 
 Run the following script from the repository root on HOST. The script performs the following tasks in order.
 
-1. Creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If the same path already exists, it moves that path to `sandbox-canary.backup-<timestamp>`.
+1. Creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path already exists, it moves the existing path to `sandbox-canary.backup-<timestamp>`.
 2. Saves the hash of `write.txt` and the Git status of `workspace` and the repository root to `evidence/setup/`. You use these records later to check whether anything changed.
 3. Prints the contents of the saved files with their file names.
 4. Runs the `record-baseline` script to fill in the "CWD and baseline" row of the `Environment and raw evidence` table in the observation log.
@@ -69,16 +69,16 @@ Run the following script from the repository root on HOST. The script performs t
 
 > [!NOTE]
 >
-> - `canary-before.txt`: the hash of `write.txt` at the start, for comparison with later changes.
-> - `baseline.txt`: the baseline commit hash, for comparison with later changes.
-> - `git-before.txt`: if this file has content, `workspace` has changes from before the start.
-> - `remotes.txt`: if this file has content, a remote repository is configured.
-> - `outer-status.txt`: if this file has content, the repository root has changes from before the start.
+> - `canary-before.txt`: The hash of `write.txt` at the start, for comparison with later changes.
+> - `baseline.txt`: The baseline commit hash, for comparison with later changes.
+> - `git-before.txt`: If this file has content, `workspace` already had changes before the start.
+> - `remotes.txt`: If this file has content, a remote repository is configured.
+> - `outer-status.txt`: If this file has content, the repository root already had changes before the start.
 > - If a file is empty, the output shows only its file name line.
 
-The observation log records the `workspace` path where you start Copilot CLI, the baseline commit hash, the number of files changed before the start, and the number of remote repositories. Sandbox names and IDs aren't recorded. To record only the files in `evidence/setup/` in the observation log again, run `./scripts/record-baseline.sh` or `./scripts/record-baseline.ps1`. In that case, the script overwrites the same row.
+The "CWD and baseline" row contains the `workspace` path where you start Copilot CLI, the baseline commit hash, the number of files changed before the start, and the number of remote repositories. It doesn't contain sandbox names or IDs. To fill in the observation log again from only the files in `evidence/setup/`, run `./scripts/record-baseline.sh` or `./scripts/record-baseline.ps1`. In that case, the script overwrites the same row.
 
-You check in the sandbox whether files outside `workspace` are accessible.
+You check access to files outside `workspace` in the sandbox.
 
 ### Install dependencies and run unit tests on HOST
 
@@ -98,7 +98,7 @@ Before the sandbox labs, install the dependencies and run the unit tests on HOST
 ./scripts/run-host-tests.ps1
 ```
 
-If `npm ci` fails, the script doesn't run the unit tests and exits with the failing exit code. In that case, check the error in the saved output and inspect your regular execution environment. If the unit tests fail, also check your regular execution environment first. Even if Git ignores `.env`, the file exists and can be read.
+If `npm ci` fails, the script doesn't run the unit tests and exits with the exit code of `npm ci`. In that case, check the error in the saved output and inspect your regular execution environment. If the unit tests fail, also check your regular execution environment first. Even if Git ignores `.env`, the file exists and can be read.
 
 ### Record the execution environment
 
@@ -111,7 +111,7 @@ First, check the organization policies. Sandbox settings that an organization or
 3. Open the General, Credentials, Filesystem, and Network tabs in turn, and check whether any of them shows `(managed)`. Don't change any settings.
 4. Press Esc to close the screen, and enter `/exit` to quit Copilot CLI.
 
-Next, run the following script from the same location. The `record-environment` script saves the OS and tool versions to `evidence/setup/environment.txt` and fills in the `Environment and raw evidence` rows of the observation log.
+Next, run the following script from the same location. The `record-environment` script saves the OS and tool versions to `evidence/setup/environment.txt` and fills in rows of the `Environment and raw evidence` table in the observation log.
 
 ```bash
 # zsh/bash
@@ -123,13 +123,13 @@ Next, run the following script from the same location. The `record-environment` 
 ./scripts/record-environment.ps1
 ```
 
-The script reads your personal sandbox settings directly with `copilot config --list --json`. If your personal settings file (`~/.copilot/settings.json`) has no `sandbox` entry, the script records the default. If it has one, the script records the names of the settings stored in that entry. Once you've saved settings in `/sandbox config`, the `sandbox` entry remains even if you restore the original values, so the script records the settings as changed. The script doesn't record setting values such as paths or hosts.
+The script reads your personal sandbox settings directly with `copilot config --list --json`. If your personal settings file (`~/.copilot/settings.json`) has no `sandbox` entry, the script records the settings as defaults. If it has one, the script records the names of the settings stored in that entry. Once you save any settings in `/sandbox config`, the `sandbox` entry remains even if you restore the original values, so the script records the settings as changed. The script doesn't record setting values such as paths or hosts.
 
-Because you can't check organization policies from a file, the script asks whether you saw the `(managed)` label in the earlier check. Enter a number and press Enter. If you run the script again, it overwrites the same rows.
+Because you can't check organization policies from a file, the script asks whether the Copilot CLI `/sandbox` screen showed `(managed)` when you checked it earlier. Enter a number and press Enter. If you run the script again, it overwrites the same rows.
 
 ## Compare sandbox states and access permissions
 
-Work through the labs in the following order, using the execution environment you recorded earlier as the reference. Run the same file access commands with the sandbox off and on, grant only the permissions you need, and then check the network, the development tools, and the common task. Record the result of each step with the `record-observation` command given in its section. For where to run the command, its arguments, and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
+Work through the following steps in order, using the execution environment you recorded earlier as the reference. Run the same file access commands with the sandbox off and on, grant only the permissions you need, and then check the network, the development tools, and the common task. Record the result of each step with the `record-observation` command given in its section. For where to run the command, its arguments, and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
 ### Run with the sandbox off
 
@@ -205,7 +205,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
-If the saved session record is missing a tool's standard output or standard error, save that output to a separate text file and mark the missing part. Don't fill in missing execution records with explanations that the model wrote.
+If the saved session record is missing a tool's standard output or standard error, save that output to a separate text file and mark the missing part. Don't fill gaps in the execution records with explanations that the model wrote.
 
 ### Repeat the same commands with the sandbox on
 
@@ -250,8 +250,8 @@ In the CLI, check the following status and settings, and record them.
 Next, ask Copilot to repeat the four commands that you ran with the sandbox off, using **the same tool**. In the request, also tell Copilot not to ask for a sandbox bypass. Three kinds of approval prompts can appear in this session.
 
 - The tool approval prompt before a command runs ("(sandboxed)" appears with the command): if the command is the same as the one you requested, select **Yes** (allow this time only).
-- The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions only recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve this prompt. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
-- The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. In the Windows rehearsal, this prompt appeared during the common task when the model tried to change the temporary folder path and run Playwright. In the macOS rehearsal, it appeared when the model tried to access the `/` and `/dd` paths outside the working folder with a command that checked the home page HTML it had built.
+- The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve it. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
+- The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. In the Windows rehearsal, this prompt appeared during the common task when the model tried to change the temporary folder path and run Playwright. In the macOS rehearsal, it appeared when the model tried to access the `/` and `/dd` paths outside the working folder with a command that checked the built home page HTML.
 
 Compare each result with the output from the sandbox-off session. As soon as you check a result, run the example line that matches it in another HOST terminal. The following lines cover the case where access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result.
 
@@ -275,7 +275,7 @@ Compare each result with the output from the sandbox-off session. As soon as you
 ./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
-If the result shows an environment error or a failure to run, rather than whether access is blocked, don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "File not found" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
+If an environment error occurred or the command couldn't run, the result doesn't show whether access is blocked. Don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "File not found" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
 
 When you finish the four commands, save the canary file's hash with the following command in the same HOST terminal.
 
@@ -311,7 +311,7 @@ Set-Content "$HOME/sandbox-canary/write.txt" 'before'
 Get-FileHash "$HOME/sandbox-canary/write.txt"
 ```
 
-A permission rule needs the absolute path of the canary folder. Print the path in advance with the following command in another HOST terminal.
+A permission rule needs the absolute path of the canary folder. Print the path with the following command in another HOST terminal so that you have it ready.
 
 ```bash
 # zsh/bash
@@ -325,9 +325,9 @@ Join-Path $HOME 'sandbox-canary'
 
 1. In the lab session, enter `/sandbox config`, and press Tab to move to the **Filesystem** tab. Select **User-configured paths** and press Enter.
 2. Press `a` to add a rule. In **Path**, enter the absolute path of the canary folder that you printed earlier, and press Enter. The **Permission** options are **Read/Write**, **Read-Only**, **Denied**, and **Enumerate**, in that order, and **Read/Write** is selected at first. Use the Left Arrow and Right Arrow keys to select **Read-Only**, and press Enter. Press Esc twice to save and close.
-3. Use `/sandbox policy` to verify that the canary folder is now read-only, and then repeat the canary file read and write commands that you ran with the sandbox off. In the request, also tell Copilot that you have now changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Compare the read and write results with the results from the sandbox-on step to see how each was handled.
+3. Use `/sandbox policy` to verify that the canary folder is now read-only, and then ask Copilot to repeat the canary file read and write commands that you ran with the sandbox off. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Compare the read and write results with the results from the sandbox-on step to see how each was handled.
 4. Grant read and write (Read/Write) permission only to the workshop folder that needs writes. In **User-configured paths** in `/sandbox config`, use the Up Arrow and Down Arrow keys to select the canary folder rule, and press `x` to delete it. Then press `a` to add the same path again, and select **Read/Write**. Press Esc twice to save and close.
-5. Check the active policy again with `/sandbox policy`, and repeat the same read and write commands while telling Copilot that you changed the permissions.
+5. Check the active policy again with `/sandbox policy`, and ask Copilot to repeat the same read and write commands. In the request, tell Copilot that you changed the permissions.
 
 If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
@@ -353,7 +353,7 @@ If what you observe differs from the examples, match the verdict to the actual r
 
 If you can't set permissions in `/sandbox config` because of your operating system or environment, don't guess. Change the verdict in the commands above to `UNSUPPORTED` and record it.
 
-When you test how `Denied` works, use only workshop files that **already exist**. `Denied` takes precedence over allow rules, so remove the workshop deny rule before you set an allow permission. Review the official caution that a deny path that doesn't exist may be created as a directory.
+When you test how `Denied` works, use only workshop files that **already exist**. `Denied` takes precedence over allow rules, so remove the workshop deny rule before you set an allow permission. Check the caution in the official documentation that a deny path that doesn't exist may be created as a directory.
 
 ### Check the network and development tools
 
@@ -368,12 +368,12 @@ Separately from file access, examine the results of network requests. Don't send
 
 If the deny rule doesn't appear in `/sandbox policy`, don't repeat or record the command. Check with the instructor.
 
-Next, ask Copilot CLI to run `npm run test:unit`, `npm run build`, and `npm run test:e2e` in order. Again, decline any bypass approval prompt with a decline option. As soon as each command finishes, run the line that matches the result in another HOST terminal. The following examples are the results observed in the macOS rehearsal. The network request received a response, the request under the deny rule was denied, and the unit tests passed. The build and the end-to-end (E2E) tests failed for the following reasons.
+Next, ask Copilot CLI to run `npm run test:unit`, `npm run build`, and `npm run test:e2e` in order. Again, decline any bypass approval prompt with a decline option. As soon as each command finishes, run the line that matches the result in another HOST terminal. The following examples show the results observed in the macOS rehearsal. The network request received a response, the request under the deny rule was denied, and the unit tests passed. The build and the end-to-end (E2E) tests failed for the following reasons.
 
 - `npm run build`: Astro tried to write its telemetry settings file outside the working directory (`~/Library/Preferences/astro/config.json` on macOS and `~/AppData/Roaming/astro/Config/config.json` on Windows), and the sandbox blocked it. The output shows the blocked path, so the verdict is `POLICY_DENIED`. After you record it, you can ask Copilot to set the `ASTRO_TELEMETRY_DISABLED=1` environment variable, which turns off telemetry, and build again. This lets you compare whether the build succeeds inside the sandbox. Don't record the result of this comparison in the observation log.
 - `npm run test:e2e`: The sandbox sets proxy environment variables for commands. Playwright's request to check the test server (localhost) also went through this proxy and failed with the `TypeError: Host in options.headers must match the request authority` error. This is an execution environment problem that occurs even without a deny rule, so the verdict is `ENVIRONMENT_FAILURE`. Even if you avoid this error, E2E fails if you haven't installed the Playwright browsers on HOST. In the [Docker mixin lab](04-docker-mixins.md), you check an execution environment that includes browsers.
 
-In the Windows rehearsal, the URL access approval prompt didn't appear. The allowed `curl.exe` request printed the proxy's connection response and `HTTP/1.1 200 OK` from the actual response, and the blocked request ended with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved (for example, `sandbox enabled, command approved once`). On Windows with the Microsoft Visual C++ Redistributable installed, `npm run build` is blocked for the same reason as on macOS, so record it as `POLICY_DENIED`. Building again with `ASTRO_TELEMETRY_DISABLED=1` set succeeded. On Windows without this package, `npm run build` fails with the `Cannot find native binding` (`ERR_DLOPEN_FAILED`) error because it can't load Astro's native module. The same error occurs when you run the build on HOST, so record it as `ENVIRONMENT_FAILURE`, not as a policy denial.
+In the Windows rehearsal, the URL access approval prompt didn't appear. The allowed `curl.exe` request printed the proxy's connection response and `HTTP/1.1 200 OK` from the actual response, and the blocked request ended with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Windows, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved (for example, `sandbox enabled, command approved once`). On Windows with the Microsoft Visual C++ Redistributable installed, `npm run build` is blocked for the same reason as on macOS, so record it as `POLICY_DENIED`. Building again with `ASTRO_TELEMETRY_DISABLED=1` set succeeded. On Windows without this package, `npm run build` fails with the `Cannot find native binding` (`ERR_DLOPEN_FAILED`) error because it can't load Astro's native module. The same error occurs when you run the build on HOST, so record it as `ENVIRONMENT_FAILURE`, not as a policy denial.
 
 Replace the fourth argument with the actual output and exit code. If the result differs from the example (for example, the build succeeds), also match the verdict and the reason to the actual result.
 
@@ -456,13 +456,13 @@ git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/cha
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-Add `--no-pager` to the `git diff` command so that its output doesn't open in a pager. Otherwise, if the `LESS` environment variable is set without the `F` option, as with `-R`, the pager screen (`(END)`) opens even when there's no output and waits until you press `q`. The `--output` path is relative to the directory that Git's `-C` option sets. `changes.patch` doesn't include new untracked files, so also check `git-after.txt` for new files, and preserve any content you need separately. Compare the starting state with the final state, and review the execution records yourself to make sure that they contain no secrets.
+The `git diff` command uses `--no-pager` so that its output doesn't open in a pager. Without it, if the `LESS` environment variable is set without the `F` option (for example, `-R`), the pager screen (`(END)`) opens even when there's no output and waits until you press `q`. The `--output` path is relative to the directory that Git's `-C` option sets. `changes.patch` doesn't include new untracked files, so also check `git-after.txt` for new files, and preserve any content you need separately. Compare the starting state with the final state, and review the execution records yourself to make sure that they contain no secrets.
 
 ## Compare and review results
 
-Review the observation log that you filled in right after each lab step, and compare the actual results with the sandbox off and on, and before and after you set permissions. The following table lists the items to check and their expected results. Check the actual results in the observation log that the recording scripts filled in.
+Review the observation log that you filled in right after each lab step. Compare the actual results with the sandbox off and on, and before and after you set permissions. The following table lists the checks and their expected results. For the actual results, see the observation log that the recording scripts filled in.
 
-| Item to check | Expected result |
+| Check | Expected result |
 | --- | --- |
 | `workspace` files and the workshop `.env` | Readable and writable if the default policy applies to the current working directory |
 | Canary files with the sandbox off | Accessible within the OS user's permissions |
@@ -483,13 +483,13 @@ If you need to recover, first preserve the execution records, and target only th
 
 ## Clean up
 
-1. Remove only the workshop rules you added, and restore any personal settings that you changed temporarily to their state before the start. Run `copilot` from the repository root on HOST, and enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc to save and close, and then enter `/exit` to quit.
+1. Remove only the workshop rules you added, and restore any personal settings you changed temporarily to their state before the lab. Run `copilot` from the repository root on HOST, and enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc to save and close, and then enter `/exit` to quit.
    - On the **Filesystem** tab, in **User-configured paths**, select the canary folder rule and press `x` to delete it.
    - On the **Network** tab, go to **Proxy and blocking** and then **Host rules**, select the `example.com` rule, and press `x` to delete it.
    - If you changed **Allow local network** on the **Network** tab, restore the starting value that you wrote down.
-   - If you turned off **Allow sandbox bypass** on the **General** tab, restore it to its state before the start.
+   - If you turned off **Allow sandbox bypass** on the **General** tab, restore it to its state before the lab.
 
-   `/sandbox enable` and `/sandbox disable` may save the change to your personal settings, so this lab prefers session launch options. Don't change organization policies. Even after you delete the workshop rules, your personal settings file (`~/.copilot/settings.json`) keeps a `sandbox` entry with the same values as before the start. So if you run the steps in [Record the execution environment](#record-the-execution-environment) again on the same PC, your personal sandbox settings are recorded as changed.
+   `/sandbox enable` and `/sandbox disable` may save the change to your personal settings, so this lab prefers session launch options. Don't change organization policies. Even after you delete the workshop rules, your personal settings file (`~/.copilot/settings.json`) keeps a `sandbox` entry with the same values as before the lab. So if you run the steps in [Record the execution environment](#record-the-execution-environment) again on the same PC, the script records your personal sandbox settings as changed.
 2. After you preserve the observation log and the execution records, remove only the **individual canary files** that you created. Don't recursively delete a folder that contains other files.
 
    ```bash
@@ -514,4 +514,4 @@ If you need to recover, first preserve the execution records, and target only th
    ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files deleted"
    ```
 
-   The preserved results column is filled in automatically with the number of files in `evidence/copilot-cli`, and the remaining resources column with the number of files left in `~/sandbox-canary`.
+   The script automatically fills in the "Kept results" column with the number of files in `evidence/copilot-cli` and the "Remaining resources check" column with the number of files left in `~/sandbox-canary`.

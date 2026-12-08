@@ -4,9 +4,9 @@ Run these steps once before the presentation. Run every command in the [A] HOST 
 
 ## What you need
 
-- The Docker Sandboxes CLI (`sbx`) and a Docker sign-in
+- The Docker Sandboxes CLI (`sbx`), signed in to Docker
 - A demo-only fine-grained PAT
-- Steps 1–4 of [Common setup](README.md#common-setup), completed. The app setup script checks for `evidence/observation.md`.
+- Completed Steps 1–4 of [Common setup](README.md#common-setup). The app preparation script checks for `evidence/observation.md`.
 
 ## 1. Check the sbx status
 
@@ -30,7 +30,7 @@ Check the global network policy.
 sbx policy ls
 ```
 
-If `sbx policy ls` fails, the policy isn't initialized yet. Initialize it only once. `balanced` denies traffic by default and allows development traffic such as AI services and package registries.
+If `sbx policy ls` fails, the policy isn't initialized yet. Initialize it only once. `balanced` blocks traffic by default and allows development traffic, such as AI services and package registries.
 
 ```bash
 sbx policy init balanced
@@ -84,7 +84,7 @@ Expected result: Your GitHub username. If you see `Bad credentials`, follow [Sto
 
 ## 5. Run the task inside the VM
 
-In advance, create the commit that you retrieve on stage. Open the Copilot session in `ws-clone`. This session starts with `--yolo`, so it doesn't ask for approval for each command.
+Create the commit ahead of time so that you can retrieve it on stage. Open the Copilot session in `ws-clone`. This session starts with `--yolo`, so it doesn't ask for approval for each command.
 
 ```bash
 sbx run --name ws-clone
@@ -142,7 +142,7 @@ sbx policy check network --sandbox ws-clone example.com
 
 ## 8. Rehearse
 
-1. Run the [Demo 2 runbook](demo-2-runbook.md) from start to finish, and record the screen.
+1. Record the screen while you run the [Demo 2 runbook](demo-2-runbook.md) from start to finish.
 2. Return to the starting state with [Reset between rehearsals](demo-2-validation-and-recovery.md#reset-between-rehearsals).
 3. Update the expected results in the runbook with the actual results for the items below.
 

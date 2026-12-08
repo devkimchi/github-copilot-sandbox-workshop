@@ -4,7 +4,7 @@ Source: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084
 
 Pinned SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-Paste the original text section below after the common prompt, without translating or summarizing it. The workshop doesn't create GitHub issues. The original text is only a set of requirements, so judge whether the implementation is correct from the results of the tests that you run in each lab.
+Paste the original text below after the common prompt without translating or summarizing it. The workshop doesn't create GitHub issues. The original text only states requirements, so use the results of the tests that you run in each lab to decide whether the implementation is correct.
 
 <!-- BEGIN ORIGINAL -->
 # Show a catalog summary on the home page

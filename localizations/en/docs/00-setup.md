@@ -11,7 +11,7 @@ Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux.
 | Tool | Purpose and setup |
 | --- | --- |
 | [Git](https://git-scm.com/downloads) | Cloning the repository and creating the sample's baseline commit |
-| [GitHub CLI](https://cli.github.com/) (`gh`) | Authenticating to your personal repository and cloning it |
+| [GitHub CLI](https://cli.github.com/) (`gh`) | Authenticating with GitHub and cloning your personal repository |
 | [nvm](https://github.com/nvm-sh/nvm) | Managing Node.js versions. On Windows, use [nvm-windows 2.x](https://github.com/nvm-windows/nvm) |
 | [Node.js 24.x](https://nodejs.org/) | Running the sample app. Install it with nvm |
 | [Copilot CLI](https://github.com/github/copilot-cli) | The lab on Copilot's built-in sandbox |
@@ -24,7 +24,7 @@ Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux.
 
 1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
 2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
-3. In a terminal, sign in with your personal GitHub account, and clone the repository you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login

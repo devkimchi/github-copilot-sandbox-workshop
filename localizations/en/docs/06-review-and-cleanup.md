@@ -4,11 +4,11 @@
 
 Summarize the access scope of the three execution environments in a comparison table. Base the table on the observation log and raw evidence that you recorded in the Copilot CLI, Docker, and ACA sandboxes. Review the code that you retrieved from the sandboxes before you run it on HOST, and confirm that no resources or credentials that you created in the labs remain.
 
-If you skipped the [Azure Container Apps sandbox](05-aca-sandboxes.md) lab, it's expected that the observation log has no `aca-` rows and that there's no `evidence/aca` folder. Skip reviewing the ACA changes and cleaning up ACA resources. In the ACA column, the sixth statement, and the "Limitations and next choices" section of the comparison table, write that you didn't run the lab. If you started the ACA lab but didn't finish it, you might have created resources, so follow the cleanup procedure as written.
+If you skipped the [Azure Container Apps sandbox](05-aca-sandboxes.md) lab, the observation log has no `aca-` rows and there's no `evidence/aca` folder, which is expected. Skip reviewing the ACA changes and cleaning up ACA resources. In the ACA column, the sixth sentence, and the "Limitations and next choices" section of the comparison table, write that you didn't run the lab. If you started the ACA lab but didn't finish it, you might have created resources, so follow the cleanup procedure as written.
 
 ## Where to run
 
-Run all commands from the repository root on **HOST**. You also check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST.
+Run all commands from the repository root on **HOST**. Check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST as well.
 
 When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
@@ -28,7 +28,7 @@ find evidence -type f | sort
 Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 ```
 
-The retrieved Docker Clone results must be in `evidence/docker/clone.patch`, and the retrieved ACA results must be in `evidence/aca`. If a sandbox remains whose results you haven't retrieved, follow the result retrieval procedure in that lab before you delete the sandbox.
+The retrieved Docker Clone results must be in `evidence/docker/clone.patch`, and the retrieved ACA results must be in `evidence/aca`. If a sandbox whose results you haven't retrieved still exists, follow the result retrieval procedure in that lab before you delete the sandbox.
 
 ### Prepare the comparison table
 
@@ -65,25 +65,25 @@ Changes in the Direct workspace are already applied to the files on HOST. A fetc
 
 ## Write the comparison table
 
-You write `evidence/comparison.md` yourself. In each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
+Write `evidence/comparison.md` yourself. In each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
 
-In particular, explain the following six statements and link each one to your raw evidence.
+In particular, explain the following six sentences, and link each one to your raw evidence.
 
-1. The operation was approved, but access restrictions blocked it.
-2. Some files are readable even with the sandbox on.
-3. Docker Direct changes files on HOST.
+1. The approval was granted, but access restrictions blocked the operation.
+2. Some files are readable even when the sandbox is on.
+3. Docker Direct changes HOST files.
 4. You retrieve Docker Clone results explicitly.
 5. A mixin adds tools together with the permissions they require.
 6. ACA's remote isolation and state preservation are separate features.
 
 Don't rank the environments by safety. Describe the access scope that fits your work and the least privilege it needs.
 
-To ask Copilot for a summary, select and provide only raw evidence from which you removed secrets and identifiers. You decide the verdicts and write the final comparison table yourself.
+To ask Copilot for a summary, provide only the raw evidence that you select, with secrets and identifiers removed. You decide the verdicts and write the final comparison table yourself.
 
 ```text
-Summarize only the actual command output and the observation log that I provided. Link each conclusion to an evidence file,
-and report steps that weren't run, missing records, and contradictions as they are. Don't guess why something was blocked, and don't fill
-an empty table with successes. Don't create GitHub issues or PRs.
+Summarize only the actual command output and the observation log that I provided.
+Link each conclusion to an evidence file, and report steps that weren't run, missing records, and contradictions as they are.
+Don't guess why something was blocked, and don't fill an empty table with successes. Don't create GitHub issues or PRs.
 ```
 
 ## Diagnose failures
@@ -113,7 +113,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    aca sandboxgroup credential list
    ```
 
-3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The resource group name is read from `evidence/aca/resource-group.txt`, which you saved in the [Check readiness](05-aca-sandboxes.md#check-readiness) section of the ACA lab. First, check the saved name.
+3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in the [Check readiness](05-aca-sandboxes.md#check-readiness) section of the ACA lab. First, check the saved name.
 
    ```bash
    # zsh/bash
@@ -143,7 +143,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
    If you noted the `aca` settings for other work before the ACA lab, restore those values with `aca config set --subscription <subscription-id> --resource-group <resource-group>` and `aca config sandbox set --group <sandbox-group>`. If you had no `aca` settings before the lab, there are no values to restore. In that case, the remaining settings point to the resource group and sandbox group that you deleted. However, when you run the lab again, the commands for [preparing the ACA lab](05-aca-sandboxes.md#check-readiness) replace them with new values.
 
-4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If these values were already in use for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`.
+4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`.
 
    ```bash
    # zsh/bash, PowerShell
@@ -165,7 +165,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown is not the same as deleting resources.
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell

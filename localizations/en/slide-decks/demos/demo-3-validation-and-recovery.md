@@ -2,12 +2,12 @@
 
 ## Success criteria
 
-| Step | Evidence of success | Not evidence of success |
+| Step | Evidence of success | Doesn't count as success |
 | --- | --- | --- |
 | 2. No policy | All four URLs connect, and `example.com` returns `HTTP 200` | Explaining a connection failure as an effect of the policy |
-| 3. Allowlist | A decision record that matches the `example.com` block, and `HTTP 200` from the GitHub hosts | Concluding the cause from response codes alone, without decision records |
-| 4. HOST files | `exit=1` | Explaining that "the policy blocked the read" (the file doesn't exist on the remote sandbox) |
-| 5. Stop and resume | The transitions to `Stopped` and `Running`, and the same hash | Results checked on a newly created sandbox |
+| 3. Allowlist | A decision log entry that matches the `example.com` block, and `HTTP 200` from the GitHub hosts | Concluding the cause from response codes alone, without the decision log |
+| 4. HOST files | `exit=1` | Explaining that "the policy blocked the read" (the file doesn't exist in the remote sandbox) |
+| 5. Stop and resume | The transitions to `Stopped` and `Running`, and the same hash | Results checked in a newly created sandbox |
 
 A matching hash means that the file was preserved. It doesn't show that the memory state was restored.
 
@@ -15,7 +15,7 @@ A matching hash means that the file was preserved. It doesn't show that the memo
 
 - `aca doctor` reports the resource group or the sandbox group as `not found`. This happens when settings from an earlier run remain. Run the commands in Step 2 of [Demo 3 setup](demo-3-setup.md) again. The fix commands that `aca doctor` suggests might contain the earlier group names, so don't run them as is.
 - Sandbox commands fail with permission errors. Wait for the role to take effect, and run them again.
-- `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and HTTP/2 `INTERNAL_ERROR`, and `matchedRule` in the decision records is `Copilot`. The policy allowed the requests, but the PAT stored in the credential might have a problem. Delete the sandbox and the credential, and create them again.
+- `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and HTTP/2 `INTERNAL_ERROR`, and `matchedRule` in the decision log is `Copilot`. The policy allowed the requests, but the PAT stored in the credential might have a problem. Delete the sandbox and the credential, and create them again.
 
   ```bash
   aca sandbox delete -l name=ws-aca --yes
@@ -31,13 +31,13 @@ A matching hash means that the file was preserved. It doesn't show that the memo
 
   Then run the commands related to `ws-aca` in Steps 4–6 of [Demo 3 setup](demo-3-setup.md) again.
 
-- Only some of the decision records appear. Decision records can appear late, so query them again after about 20 seconds.
+- Only part of the decision log appears. Decisions can appear in the log with a delay, so query it again after about 20 seconds.
 
   ```bash
   aca sandbox egress decisions -l name=ws-aca
   ```
 
-- The remote Copilot can't connect to the model. Look for blocked Copilot-related hosts in the decision records. Don't change the default action to Allow or broaden access with wildcard rules. Instead, add the hosts you need by their exact names.
+- The remote Copilot can't connect to the model. Look for blocked Copilot-related hosts in the decision log. Don't change the default action to Allow or broaden access with wildcard rules. Instead, add the hosts you need by their exact names.
 
 ## Reset between rehearsals
 
@@ -59,7 +59,7 @@ aca sandbox create --disk ubuntu --label name=ws-aca-open
 
 ## Clean up after the presentation
 
-1. Delete the comparison sandbox and the demo sandbox.
+1. Delete the test sandbox and the demo sandbox.
 
    ```bash
    aca sandbox delete -l name=ws-aca-open --yes
@@ -75,7 +75,7 @@ aca sandbox create --disk ubuntu --label name=ws-aca-open
    aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" --yes
    ```
 
-3. Check the name of the resource group to delete. Go to the next step only if the command prints a single name made of `rg-sandbox-workshop-` and a 6-digit number.
+3. Check the name of the resource group to delete. Go to the next step only if the command prints a single name that consists of `rg-sandbox-workshop-` and six digits.
 
    ```bash
    cat evidence/aca/resource-group.txt

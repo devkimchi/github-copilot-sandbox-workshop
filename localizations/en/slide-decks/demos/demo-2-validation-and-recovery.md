@@ -2,13 +2,13 @@
 
 ## Success criteria
 
-| Step | Evidence of success | Not evidence of success |
+| Step | Evidence of success | Doesn't count as success |
 | --- | --- | --- |
 | 2. Write to the HOST repository | `Read-only file system`, `exit=1` | A result from writing to a different path |
-| 3. Network deny | `Denied` from `sbx policy check` and `denied` in the policy log | A judgment based only on the exit code of `curl` |
+| 3. Network deny | `Denied` from `sbx policy check` and `denied` in the policy log | A judgment based only on `curl`'s exit code |
 | 3. Network allow | An HTTP response and a policy log decision other than `denied` | The deny record from the previous step |
 | 4. Tokens | `gh api user` prints the username | A check that prints the token value on screen |
-| 5. Retrieve the results | `diff --stat` shows changes, and `git status --short` is empty | A result of checking out or merging on HOST |
+| 5. Retrieve the results | `diff --stat` shows changes, and `git status --short` is empty | A result that you checked out or merged on HOST |
 
 ## Common problems
 
@@ -49,7 +49,7 @@ Delete the example.com rule.
 sbx policy rm network --sandbox ws-clone --resource example.com --force
 ```
 
-Delete the remote branch reference that you fetched to HOST, so that the fetch in the next rehearsal gets the branch again. The commit inside the VM stays.
+Delete the remote branch reference that you fetched to HOST, so that the fetch in the next rehearsal gets the branch again. The commit inside the VM remains.
 
 ```bash
 git -C workspace-docker update-ref -d refs/remotes/sandbox-ws-clone/workshop/task05

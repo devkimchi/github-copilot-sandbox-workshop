@@ -2,13 +2,13 @@
 
 ## Goals
 
-In the [Docker sandbox](03-docker-workspaces-and-network.md) lab, you used the `sbx/mise` mixin once to install Node. In this lab, you take a closer look at what a mixin adds. You compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. You check whether the write restriction on source and the network rules still apply when you add tools with a mixin. In the extended track, you build your own mixin and apply it to a new sandbox.
+In the [Docker sandbox](03-docker-workspaces-and-network.md) lab, you used the `sbx/mise` mixin once to install Node. This lab takes a closer look at what a mixin adds. Compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. Check whether the restriction on writes to source and the network rules still apply after you add tools with a mixin. In the extended track, build your own mixin and apply it to a new sandbox.
 
 ## Where to run
 
-Run all commands from the repository root on **HOST**. From HOST, use `sbx exec` to pass the commands that run inside the sandbox to the **DOCKER VM**, and save their output to `evidence/docker-mixin` on HOST.
+Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it from HOST to the **DOCKER VM** with `sbx exec`, and save the output to `evidence/docker-mixin` on HOST.
 
-When a command differs between shells, this document shows it in separate zsh/bash and PowerShell blocks. When the command is the same, it appears in a single block.
+When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
 ## Prepare the lab and record the starting state
 
@@ -23,17 +23,17 @@ sbx ls
 
 A mixin is a v3 kit that adds tools to an existing workload, together with the access permissions that those tools require. If you reopen a sandbox that you already created, it uses the same kit as when you first created it. For this reason, you create a sandbox with a new name for each mixin.
 
-The `sbx/mise` mixin that you added to `ws-clone` in the Docker sandbox lab is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so in the previous lab you installed Node yourself with `mise use -g node@24`. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts that the browser downloads require.
+The `sbx/mise` mixin that you added to `ws-clone` in the Docker sandbox lab is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so in the previous lab you installed Node yourself with `mise use -g node@24`. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts needed to download the browsers.
 
 ### Prepare the evidence folder and starting state
 
-Run the following script from the repository root on HOST. The script performs these tasks in order and prints the results.
+Run the following script from the repository root on HOST. The script performs these actions in order and prints the results.
 
 1. If a `ws-mixin` or `ws-custom` sandbox already exists, it fails without creating anything.
-2. It creates the `evidence/docker-mixin` folder. If the folder already exists, it leaves the folder as it is.
+2. It creates the `evidence/docker-mixin` folder. If the folder already exists, it leaves it as is.
 3. It reads the Playwright package versions from `workspace-docker/package-lock.json` and saves them to `playwright-version.txt`.
-4. It saves the policy rules from before you add a mixin (the `sbx policy ls` output) in `policy-before.txt`.
-5. If `ws-clone` doesn't exist, it shows a warning.
+4. Before you add a mixin, it saves the current policy rules (`sbx policy ls`) to `policy-before.txt`.
+5. If `ws-clone` doesn't exist, it prints a warning.
 
 ```bash
 # zsh/bash
@@ -47,7 +47,7 @@ Run the following script from the repository root on HOST. The script performs t
 
 The version of the three packages in `playwright-version.txt` (1.65.0) is the Playwright version that the app uses. The versions of Playwright and the browsers that the mixin installs can differ from it, so you also check them in the E2E steps.
 
-From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
+From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
 ## Compare the default and mixin environments
 
@@ -128,7 +128,7 @@ Record the result as soon as you check it. The following commands are for when t
 
 ### Check writes to source in the mixin environment
 
-Check whether the HOST repository is still connected read-only after you add a mixin.
+Check whether the HOST repository is still mounted read-only after you add a mixin.
 
 ```bash
 # zsh/bash
@@ -172,21 +172,21 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-The following commands are for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. As in the [Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules) lab, decide the verdict from the policy check result and the policy log, not from the exit code of `curl -I`. If the request fails and you can't find a deny decision in the policy log, record `ENVIRONMENT_FAILURE`.
+The following commands are for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. As in the [Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules) lab, base the verdict on the policy check result and the policy log, not on the exit code of `curl -I`. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "Confirmed policy log matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
+./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "Confirmed a policy log entry matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "Confirmed policy log matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
+./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "Confirmed a policy log entry matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
 ```
 
 ### Build your own mixin
 
-You work through this section only in the extended track. `mixins/workshop-greeting.yaml` is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original.
+This section is for the extended track only. `mixins/workshop-greeting.yaml` is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original.
 
 To build a mixin from its source file, you need Docker and Buildx on HOST. Check whether they're installed with the following command.
 
@@ -261,7 +261,7 @@ Compare what each of the two mixins added with the following table. The allowed 
 | Item | `ws-clone` (mise mixin) | `ws-mixin` (Playwright mixin) |
 | --- | --- | --- |
 | Tools added | mise CLI | Playwright and Chromium |
-| Node | The mixin doesn't install it. You install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
+| Node | The mixin doesn't install it; you install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
 | Shells that can find Node | bash (`bash -c`) | `sh -c` can also find it |
 | Allowed hosts added | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
@@ -277,24 +277,24 @@ A mixin adds tools together with the permissions that those tools require. Addin
 
 ## Diagnose failures
 
-The missing browsers in the default environment and the read-only error on source are results to observe. Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`). If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format definition file or `sbx kit add` to avoid the failure.
+The missing browsers in the default environment and the read-only error on source are results to observe. Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`). If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format descriptor file or `sbx kit add` to avoid the failure.
 
 ## Recovery and checkpoints
 
-If your custom mixin doesn't work, copy `mixins/workshop-greeting.yaml` again and start over from the step where you change only one phrase.
+If your custom mixin doesn't work, copy `mixins/workshop-greeting.yaml` again and start over from the step where you change only the text.
 
 ## Clean up
 
 Clean up the sandboxes and workshop rules that you created in the Docker labs, and record all the results at once.
 
-1. Delete the workshop network rule that you added to `ws-mixin`.
+1. Remove the workshop network rule that you added to `ws-mixin`.
 
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-mixin --resource example.com --force
    ```
 
-2. Make sure that you saved the results, and then delete the sandboxes that you created in the labs.
+2. Confirm that you saved the results, and then delete the sandboxes that you created in the labs.
 
    ```bash
    # zsh/bash, PowerShell
@@ -308,7 +308,7 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    sbx rm --force ws-custom
    ```
 
-   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) appears, saying that the commits made inside the sandbox are lost unless you retrieve them. You already retrieved the commits from `ws-clone` in the [Docker sandbox](03-docker-workspaces-and-network.md#retrieve-clone-results) lab, and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
+   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in the [Docker sandbox](03-docker-workspaces-and-network.md#retrieve-clone-results) lab, and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
 
 3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output.
 

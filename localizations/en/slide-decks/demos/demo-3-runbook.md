@@ -5,7 +5,7 @@
 - Without an egress policy, every request goes out.
 - With a default of Deny and an allowlist, requests go out only to the allowed hosts.
 - If a request sent without a token gets 200, the authentication information was injected outside the sandbox.
-- HOST files aren't on the remote sandbox, and remote files remain even after you stop and resume the sandbox.
+- HOST files aren't in the remote sandbox, and remote files remain even after you stop and resume the sandbox.
 
 ## Screen layout
 
@@ -19,7 +19,7 @@ aca sandbox get -l name=ws-aca
 
 Expected result: `Running`
 
-Talking points: This is a microVM in Azure. My PC only sends commands.
+Talking points: This is a microVM in Azure. My machine only sends commands.
 
 ## 2. The sandbox without a policy (26:15–27:15)
 
@@ -47,7 +47,7 @@ aca sandbox egress show -l name=ws-aca
 
 Expected result: Deny as the default action, the list of allowed hosts, and Deny for `example.com`
 
-Send requests to the same four URLs. The script waits 10 seconds before it checks. While it waits, explain that the rules are checked from the top and the first match applies.
+Send requests to the same four URLs. The script waits 10 seconds before it checks. While it waits, explain that the rules are compared in order from the top and the first matching rule applies.
 
 ```bash
 ./scripts/check-aca-egress.sh allow
@@ -55,17 +55,17 @@ Send requests to the same four URLs. The script waits 10 seconds before it check
 
 Expected results (workshop rehearsal):
 
-- `example.com`: Blocked. In the decision records, it matches the deny rule that you added yourself.
+- `example.com`: Blocked. In the decision log, it matches the deny rule that you added yourself.
 - `github.com`, `api.github.com/user`: `HTTP 200`
 - Copilot API: `missing required Copilot-Integration-Id header` (HTTP 400)
-- `matchedRule` in the decision records: `Copilot` for the GitHub and Copilot hosts
+- `matchedRule` in the decision log: `Copilot` for the GitHub and Copilot hosts
 - Token-related environment variable names: `COPILOT_GITHUB_TOKEN`. In the workshop rehearsal, its value was a placeholder, not a PAT.
 
 Talking points: A request sent without a token got 200. The egress proxy outside the sandbox injects the authentication information. Attaching a credential adds a `Copilot` rule that allows the GitHub and Copilot hosts.
 
-## 4. HOST files aren't on the remote sandbox (28:45–29:05)
+## 4. HOST files aren't in the remote sandbox (28:45–29:05)
 
-Check whether the path of the HOST canary file exists on the remote sandbox. `$HOME` expands on HOST.
+Check whether the path of the HOST canary file exists in the remote sandbox. `$HOME` expands on HOST.
 
 ```bash
 aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?"
@@ -73,7 +73,7 @@ aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; ech
 
 Expected result: `exit=1`
 
-Talking points: The policy didn't block this. The HOST files don't exist on the remote sandbox at all. HOST folders aren't connected.
+Talking points: The policy didn't block this. The HOST files don't exist in the remote sandbox at all. HOST folders aren't mounted.
 
 ## 5. Stop and resume (29:05–30:35)
 
@@ -129,4 +129,4 @@ Return to slide 27.
 
 - If `check-aca-egress.sh` runs for more than 30 seconds without finishing, skip to the same step in the backup video `demo-3`.
 - If the stop or resume doesn't finish, skip to Step 5 in the backup video. Don't repeat the same command before the state transition finishes.
-- If only some of the decision records appear, explain the results with the response codes in the output, and check the decision records again after the presentation.
+- If only part of the decision log appears, explain the results with the response codes in the output, and check the decision log again after the presentation.

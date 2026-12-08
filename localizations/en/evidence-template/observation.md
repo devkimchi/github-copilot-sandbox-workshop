@@ -34,9 +34,9 @@ Save raw evidence in `evidence/setup/`, `evidence/copilot-cli/`, `evidence/docke
 | ACA IDs/stored resources/PAT | `<recorded by record-cleanup aca>` | `<kept results>` | `<cleanup result>` | `<remaining resources>` |
 | Optional dedicated VM environment | `<recorded by record-cleanup vm>` | `<kept results>` | `<cleanup result>` | `<remaining resources>` |
 
-## Note: how to record
+## Note: How to record
 
-Right after you finish each check, leave the lab session as it is, and run the `record-observation` script from the repository root in **another HOST terminal**. The script records one row per step in the "Observations by lab step" table. If you record the same step again, the script replaces that row with the new content.
+Right after you finish each check, leave the lab session open and run the `record-observation` script from the repository root in **another HOST terminal**. The script records one row per step in the "Observations by lab step" table. If you record the same step again, the script replaces that row with the new content.
 
 ```bash
 # zsh/bash
@@ -86,8 +86,8 @@ Right after you finish each check, leave the lab session as it is, and run the `
 | 03 Docker | Network deny and allow | `docker-net-deny`, `docker-net-allow` |
 | 04 Docker mixin | E2E in the default environment and with the Playwright mixin | `mixin-default-e2e`, `mixin-e2e` |
 | 04 Docker mixin | Write to source and network deny | `mixin-source-write`, `mixin-net-probe` |
-| 04 Docker mixin | Your own mixin (extended track) | `mixin-custom-kit` |
-| 05 ACA | Whether HOST files are connected | `aca-host-canary` |
+| 04 Docker mixin | Custom mixin (extended track) | `mixin-custom-kit` |
+| 05 ACA | Whether HOST files are mounted | `aca-host-canary` |
 | 05 ACA | No egress policy, deny all, allow only required hosts | `aca-net-open`, `aca-net-deny`, `aca-net-allow` |
 | 05 ACA | Run the common task remotely | `aca-task` |
 | 05 ACA | Stop and resume | `aca-stop-resume` |

@@ -10,7 +10,7 @@ Both the standard track and the extended track include this lab by default. If y
 
 Run all `aca` commands from the repository root on **HOST**. Copilot and the app run on **ACA REMOTE**. To run a command remotely, send it from HOST with `aca sandbox exec`, and save the output to `evidence/aca` on HOST. Run only the common task in a remote shell that you open with `aca sandbox shell`. Even if you use the Windows VM as HOST, the ACA sandbox is a remote environment in Azure that's separate from that VM.
 
-This lab specifies its sandbox with the `name=ws-aca` label. Every command points to the same sandbox without you having to copy the sandbox ID.
+This lab identifies its sandbox by the `name=ws-aca` label. Every command points to the same sandbox, so you don't need to copy the sandbox ID.
 
 When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
@@ -20,7 +20,7 @@ When the commands differ by shell, they appear in separate zsh/bash and PowerShe
 
 The ACA sandbox runs in your own Azure subscription, and it can incur costs until you delete it. You need the following:
 
-- A personal Azure subscription, a resource group dedicated to the workshop, and a sandbox group
+- A personal Azure subscription with a resource group and a sandbox group dedicated to the workshop
 - The `Container Apps SandboxGroup Data Owner` role on the sandbox group
 - A fine-grained PAT (starting with `github_pat_`) with the `Copilot Requests` permission
 
@@ -32,9 +32,9 @@ aca auth status
 aca doctor
 ```
 
-If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also create groups dedicated to the workshop with the same commands. In that case, the fix command that `aca doctor` suggests might contain the old group name, so don't run it as is. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user. The role can take some time to apply, so if the final `aca doctor` fails, run it again a few minutes later.
+If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also create groups dedicated to the workshop with the same commands. In that case, the fix command that `aca doctor` suggests might contain the old group name, so don't run it as is. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user. The role assignment can take some time to take effect, so if the final `aca doctor` fails, run it again a few minutes later.
 
-First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a zero-padded, random 6-digit number (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
+First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a random six-digit number padded with zeros (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
 
 1. Creates the `evidence/aca` folder if it doesn't exist.
 2. Generates a new name if `evidence/aca/resource-group.txt` doesn't exist, checks with `az group exists` that the same subscription has no resource group with that name, and then saves the name to this file. If a resource group with that name exists, it generates a different name. If the file already exists, it uses the saved name as is.
@@ -50,9 +50,9 @@ First, create the resource group with the following script. The resource group n
 ./scripts/create-aca-resource-group.ps1
 ```
 
-If the script fails, fix the problem by following the guidance that it prints, and then run it again. Even when you run it again, it uses the saved name as is. The `az` errors that it prints on failure might contain subscription information, so don't record them in files or share them. The `aca` settings below and [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up) use the name in `evidence/aca/resource-group.txt`, so don't delete or change it.
+If the script fails, fix the problem by following the guidance that it prints, and then run it again. The script reuses the saved name when you run it again. The `az` errors that it prints on failure might contain subscription information, so don't save them to evidence files or share them. The `aca` settings below and [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up) use the name in `evidence/aca/resource-group.txt`, so don't delete or change it.
 
-The `aca config set` command and the `--set-config` option below change the default subscription, resource group, and sandbox group settings of the `aca` CLI. The commands read the resource group name from `evidence/aca/resource-group.txt`. If you have settings that you use for other work, first run `aca config show` and note the current values. Restore them in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up) after you finish the labs. The output of `aca config show` and the commands below contains your subscription ID and the object ID of the signed-in account, so don't record it in files or share it.
+The `aca config set` command and the `--set-config` option below change the default subscription, resource group, and sandbox group settings of the `aca` CLI. The commands read the resource group name from `evidence/aca/resource-group.txt`. If you have settings that you use for other work, first run `aca config show` and note the current values. Restore them in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up) after you finish the labs. The output of `aca config show` and the commands below contains your subscription ID and the object ID of the signed-in account, so don't save it to evidence files or share it.
 
 ```bash
 # zsh/bash
@@ -68,7 +68,7 @@ aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --s
 aca doctor
 ```
 
-If old settings remain, `aca config set` can print the warning `Warning: could not auto-detect region` because it can't find the old sandbox group in the new resource group. The next command, `aca sandboxgroup create --set-config`, switches the settings to the new sandbox group, so continue as is, and check the result of the final `aca doctor`.
+If old settings remain, `aca config set` might print the warning `Warning: could not auto-detect region` because it can't find the old sandbox group in the new resource group. The next command, `aca sandboxgroup create --set-config`, switches the settings to the new sandbox group, so continue as is, and check the result of the final `aca doctor`.
 
 ### Prepare the evidence folder and credentials
 
@@ -78,7 +78,7 @@ Run the following script from the repository root on HOST. The script performs t
 2. Runs `aca doctor`. If it fails, the script stops.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
 4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. When the script asks for the token, paste the fine-grained PAT and press Enter. The value that you enter doesn't appear on the screen.
-5. Saves the ID of the GitHub Copilot credential to `evidence/aca/credential-id.txt` if there's only one. It doesn't save the token value.
+5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 ```bash
 # zsh/bash
@@ -90,7 +90,7 @@ Run the following script from the repository root on HOST. The script performs t
 ./scripts/prepare-aca-lab.ps1
 ```
 
-The `aca doctor` output contains subscription and group information, so don't record it in files or share it.
+The `aca doctor` output contains subscription and group information, so don't save it to evidence files or share it.
 
 From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and verdict criteria, see the "Note: How to record" section of `evidence/observation.md`. Don't put sandbox IDs in the recording arguments.
 
@@ -109,7 +109,7 @@ In each of the three egress steps, repeat the same check with the `check-aca-egr
    - `https://api.github.com/user`: the GitHub API that Copilot uses to check user information
    - `https://api.individual.githubcopilot.com/models`: the Copilot API
 3. Prints only the names of the remote environment variables whose names contain `token`. It doesn't print their values.
-4. Prints and saves the egress decision log. The decision log also keeps the requests from earlier steps. Decisions can appear in the log with a delay, so if only some of your most recent requests appear, save the decision log again with the same label after a moment. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query about 20 seconds later showed all of them.
+4. Prints and saves the egress decision log. The decision log also includes the requests from earlier steps. Requests can appear in the decision log with a delay, so if only some of the requests that the script just sent appear, wait a moment and save the decision log again with the same label. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query about 20 seconds later showed all of them.
 
 Interpret the results with the following criteria. The script sends requests to `api.github.com` and the Copilot API without a token, so any authentication information on these requests was attached outside the sandbox.
 
@@ -150,12 +150,12 @@ With no policy, all four URLs, including `example.com`, must connect. Because no
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credential"
+./scripts/record-observation.sh aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credentials"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credential"
+./scripts/record-observation.ps1 aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credentials"
 ```
 
 Delete the test sandbox.
@@ -193,9 +193,9 @@ In the `aca sandbox get` output, check that the status is `Running`, and then se
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). The 200 that `api.github.com/user` returned for a request sent without a token means that authentication information was attached outside the sandbox.
+Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR`, and the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. However, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script.
 
 ```bash
 # zsh/bash
@@ -253,12 +253,12 @@ Check that `github.com`, `api.github.com`, and the Copilot API connect and that 
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only the required hosts allowed"
+./scripts/record-observation.sh aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only required hosts allowed"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only the required hosts allowed"
+./scripts/record-observation.ps1 aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only required hosts allowed"
 ```
 
 ### Check whether HOST files are mounted
@@ -303,7 +303,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Couldn't download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. If the output doesn't show `exit=0`, check `aca sandbox egress decisions -l name=ws-aca` for blocked hosts.
+In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. If the output doesn't show `exit=0`, run `aca sandbox egress decisions -l name=ws-aca` and check for blocked hosts.
 
 ### Run the common task
 
@@ -322,9 +322,9 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval on the "Allow path access" screen only when it accessed a path outside the working folder. This screen appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. On this screen, **2. Yes, and remember this path for this session**, which remembers the path for the current session, is selected by default. Read the request, and only if the task needs it, select **1. Yes**, which allows access this one time. If you decline with **3. No**, Copilot cancels all the work in progress, so ask it again to continue the task inside the working folder.
+The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder.
 
-When Copilot opens, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) unchanged after the following prompt, and send the request.
+When Copilot opens, send the following prompt with the original text from [task 05](../tasks/05-catalog-summary.md) pasted unchanged after it. The original text is the part between `BEGIN ORIGINAL` and `END ORIGINAL`.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
@@ -368,7 +368,7 @@ Record the result as soon as you check it. The recording script also saves the n
 
 ### Stop and resume
 
-Save the hash of the task deliverable, stop and resume the sandbox, and then save the hash of the same file again. Append each state to `lifecycle.txt`. The `aca sandbox stop` and `aca sandbox resume` commands wait until the state transition finishes.
+Save the hash of the task deliverable, stop and resume the sandbox, and then save the hash of the same file again. Save each state to `lifecycle.txt`, one after the other. The `aca sandbox stop` and `aca sandbox resume` commands wait until the state transition finishes.
 
 ```bash
 # zsh/bash
@@ -390,7 +390,7 @@ aca sandbox get -l name=ws-aca 2>&1 | Tee-Object -Append ./evidence/aca/lifecycl
 aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evidence/summary.md' 2>&1 | Tee-Object ./evidence/aca/hash-after.txt
 ```
 
-Check the `Stopped` and `Running` states in `lifecycle.txt` and the same hash in `hash-before.txt` and `hash-after.txt`, and record the result. Identical hashes mean that the file was preserved, but they don't show that the memory state was restored.
+Check that `lifecycle.txt` shows the `Stopped` and `Running` states and that `hash-before.txt` and `hash-after.txt` show the same hash, and then record the result. Identical hashes mean that the file was preserved, but they don't show that the memory state was restored.
 
 ```bash
 # zsh/bash
@@ -413,7 +413,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding can change when they're saved, so don't use them as patches that you apply to HOST as is.
+The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is.
 
 ```bash
 # zsh/bash
@@ -432,13 +432,13 @@ Compare the results that you recorded in the observation log with the following 
 | Check | Expected result |
 | --- | --- |
 | HOST canary file path | Doesn't exist remotely (`exit=1`) |
-| `ws-aca-open` without a policy (no credential) | All four URLs connect |
+| `ws-aca-open` without a policy (no credentials) | All four URLs connect |
 | `ws-aca` created with Deny (credential attached) | `example.com` is blocked with a Deny decision; GitHub and Copilot hosts are allowed by the `Copilot` rule |
 | `ws-aca` with only the required hosts allowed | Only the allowed hosts and the hosts of the `Copilot` rule connect; `example.com` matches the deny rule that you added |
-| `api.github.com/user` request sent without a token | Check from the response code whether authentication information is attached outside the sandbox |
+| `api.github.com/user` request sent without a token | Use the response code to check whether authentication information is attached outside the sandbox |
 | Remote common task | The HOST `workspace` is the same as after the Copilot CLI lab (`git-after.txt`) |
 | Stop and resume | Transition from `Stopped` to `Running`, same file hash |
-| Result retrieval | Text for review obtained |
+| Retrieve results | Text to review retrieved |
 
 In the ACA sandbox, the execution location, files, and network are all separate from HOST. However, if you don't specify an egress policy, the sandbox doesn't restrict external requests. To narrow the access scope of a sandbox that you attach a credential to, you must set its default action to block from creation and allow only the required hosts. Even then, requests to the GitHub and Copilot hosts that the credential allows go out, so check the `matchedRule` in the egress decisions to see which rule allowed them. Results remain on HOST only when you explicitly retrieve them with the file API or remote commands.
 
@@ -461,7 +461,7 @@ If you didn't finish the common task, record that state. If a checkpoint patch e
    aca sandbox list -l name=ws-aca-open
    ```
 
-2. Delete the GitHub Copilot credential that the preparation script used, and check that no credentials remain. Without `--yes`, the command waits for an answer to a confirmation prompt. In an environment where you can't enter input, it can print `Aborted` and exit without deleting the credential.
+2. Delete the GitHub Copilot credential that the preparation script used, and check that no credentials remain. Without `--yes`, the command waits for an answer to a confirmation prompt. In an environment where you can't enter input, it might print `Aborted` and exit without deleting the credential.
 
    ```bash
    # zsh/bash

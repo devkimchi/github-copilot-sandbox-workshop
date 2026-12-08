@@ -4,7 +4,7 @@ Create a Windows VM in Azure to use instead of your personal computer.
 
 ## Default VM configuration
 
-| Item | Default |
+| Setting | Default |
 | --- | --- |
 | VM size | `Standard_D8s_v5` |
 | Operating system | Windows 11 Enterprise Gen2 (`win11-26h2-ent`) |
@@ -31,19 +31,19 @@ azd auth login
 azd up
 ```
 
-Follow the prompts, and enter the required information.
+Follow the prompts to enter the required information.
 
 ## Install tools on the Windows VM
 
 When the deployment finishes, select **Connect > Bastion** for the VM in the Azure portal. The default administrator account is `workshopuser`, and the password is the one that you entered during deployment.
 
-After you sign in to the VM, open **PowerShell as an administrator**, and run the following script.
+After you sign in to the VM, open **PowerShell as an administrator** and run the following script.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1"
 ```
 
-Or, use the `-Yes` switch to run it right away without confirmation.
+Alternatively, use the `-Yes` switch to run it right away without confirmation prompts.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1" -Yes
@@ -64,7 +64,7 @@ The script installs the following tools in order.
 | Docker Sandboxes | Windows Hypervisor Platform (enabled when you specify `-EnableHypervisorPlatform`), `sbx` (Docker Sandboxes CLI) |
 | Docker Desktop and Linux development environment | WSL2, Ubuntu, Docker Desktop |
 
-After the installation finishes, run the following commands to check the installed tools. The GitHub Copilot app is a desktop app, so check it in the WinGet installation list. For the Visual C++ Redistributable, check that the `vcruntime140.dll` file exists (`True`).
+After the installation finishes, run the following commands to check the installed tools. The GitHub Copilot app is a desktop app, so check for it in the WinGet list of installed packages. For the Visual C++ Redistributable, check that the `vcruntime140.dll` file exists (`True`).
 
 ```powershell
 git --version

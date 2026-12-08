@@ -1,6 +1,6 @@
 # GitHub Copilot sandboxing workshop
 
-How much can you entrust to an AI coding agent? In this workshop, you run the same Tailspin Toys task in three execution environments in turn. You see for yourself how the environments differ in the access they give to files, network, and credentials, and in how you retrieve the results.
+How much can you entrust to an AI coding agent? In this workshop, you run the same Tailspin Toys task in three execution environments, one after another. You see for yourself how the environments differ in file, network, and credential access, and in how you retrieve the results.
 
 1. **Copilot CLI's built-in sandbox**: approvals and least privilege (grants) on your local machine.
 2. **Docker Sandboxes**: Direct and Clone workspaces, network policies, and mixins.
@@ -16,7 +16,7 @@ This workshop is for intermediate and advanced developers who use AI coding tool
 - Grant only the permissions you need, and keep the results as evidence.
 - Compare Docker's Direct and Clone workspaces and a published v3 mixin.
 - Preserve remote state in ACA and retrieve results safely.
-- When the labs end, clean up exactly the resources and credentials you created.
+- After the labs, clean up exactly the resources and credentials you created.
 
 ## Repository structure
 
@@ -33,12 +33,12 @@ This workshop is for intermediate and advanced developers who use AI coding tool
 └── windows-vm/         # Optional Windows VM azd template
 ```
 
-The repository doesn't track `workspace*/` and `evidence/`, which the labs create.
+This repository doesn't track the `workspace*/` and `evidence/` folders that the labs create.
 
-- `workspace*/`: separate Git repositories for the app you complete the task in.
+- `workspace*/`: standalone Git repositories that contain the app for the task.
 - `evidence/`: the folder where you save the output of check commands and the observation log.
 
-`workspace/evidence/summary.md` inside the app is a task deliverable that Copilot writes. The recording scripts fill in the observation log in `evidence/` with the verdicts you pass as arguments, and you write the comparison table yourself.
+The app's `workspace/evidence/summary.md` is a task deliverable that Copilot writes. The recording scripts fill in the observation log in `evidence/` with the verdicts that you decide and pass as arguments. You write the comparison table yourself.
 
 ## Before you begin
 
@@ -47,10 +47,10 @@ Installation and account preparation aren't part of the lab time. Complete the [
 - A personal computer and a personal GitHub account
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
 - An environment that can run Docker Sandboxes
-- A personal Azure subscription whose costs you can cover, and a resource group dedicated to this workshop
+- A personal Azure subscription whose costs you can cover, and a resource group dedicated to the workshop
 - The GitHub Copilot app for step-by-step guidance (agent mode in VS Code if an organization policy blocks the app)
 
-If preparing a local environment is difficult, you can use the [optional Windows VM](windows-vm/README.md). The VM provides an environment for the sandbox labs.
+If preparing a local environment is difficult, you can use the [optional Windows VM](windows-vm/README.md). You use the VM to prepare an environment for the sandbox labs.
 
 ## Create your personal lab repository
 
@@ -58,7 +58,7 @@ Create a separate personal repository from this template. Don't fork the reposit
 
 1. In this repository, select **Use this template > Create a new repository**.
 2. We recommend your **personal account** as the owner and **Private** as the visibility.
-3. Clone the new repository. The cloned folder is the repository root, which `<REPOSITORY_ROOT>` in the lab docs refers to. The `workspace/` folder inside it is a separate Git repository that holds the lab app.
+3. Clone the new repository. The cloned folder is the repository root, and `<REPOSITORY_ROOT>` in the lab docs refers to this folder. The `workspace/` folder inside it is a separate Git repository that holds the lab app.
 
 If you use the GitHub CLI, replace the placeholders in the following commands and run them.
 
@@ -78,9 +78,9 @@ A repository created from the template contains only the files from the default 
 
 ## Run the labs
 
-Start with the [participant guide](../../docs/guide.md). When you paste the guide's start prompt into the GitHub Copilot app, Copilot walks you through the lab docs below one step at a time. Every command you run is in the guide.
+Start with the [participant guide](docs/guide.md). When you paste the guide's start prompt into the GitHub Copilot app, Copilot walks you through the lab docs below one step at a time. Every command you run is in the guide.
 
-The standard track takes 150 minutes, and the extended track takes 180 minutes. The extended track spends its extra 30 minutes on building your own mixin. Both tracks include the ACA sandbox lab by default. If you don't have enough time, you can choose to skip it in the guide's start prompt; the standard track then takes 115 minutes, and the extended track takes 145 minutes.
+The standard track takes 150 minutes, and the extended track takes 180 minutes. The extended track spends its extra 30 minutes on building your own mixin. Both tracks include the ACA sandbox lab by default. If you don't have enough time, you can choose to skip it in the guide's start prompt. The standard track then takes 115 minutes, and the extended track takes 145 minutes.
 
 | Order | Lab doc | Standard | Extended |
 | --- | --- | ---: | ---: |
@@ -98,7 +98,7 @@ Every step uses the same task.
 - Main task: [05. Catalog summary](tasks/05-catalog-summary.md)
 - Alternate task: [02. Sort games](tasks/02-sort-games.md)
 
-Use the [extraction scripts](scripts/README.md) to prepare the app. If you miss a step, see [recovery and patch operations](checkpoints/README.md) to restore the starting state of the next step. If something goes wrong, see [troubleshooting](docs/troubleshooting.md).
+Use the [extraction scripts](scripts/README.md) to prepare the app. If you miss a step, follow [recovery and patch operations](checkpoints/README.md) to return to the starting state of the next step. If you run into a problem, see [troubleshooting](docs/troubleshooting.md).
 
 ## Records and cleanup
 
@@ -111,8 +111,8 @@ Copy the [observation log](evidence-template/observation.md) and the [comparison
 - Don't record tokens, subscription IDs, or customer data, and don't upload them to a public repository.
 - Prepare secret files as dummy files. Don't use real secrets. `.gitignore` is not an access control.
 - Don't push to remotes, create pull requests, deploy the app, or expose ACA ingress in the labs.
-- Don't weaken or bypass organization policies and security standards.
-- Compare GitHub cloud sandbox and Docker cloud only through their descriptions.
+- Don't weaken or bypass organization policies or security standards.
+- Compare GitHub cloud sandbox and Docker cloud by description only.
 
 The template includes [AGENTS.md](AGENTS.md), the repository's instructions for agents. Record your own Copilot global settings and organization policies separately in the observation log.
 
@@ -140,7 +140,7 @@ azd down --environment "<VM_ENV_NAME>"
 
 See [sources](docs/sources.md) for the official sources and pinned revisions.
 
-The workshop materials are licensed under [LICENSE](../../LICENSE). The following materials keep their original notices separately.
+The [LICENSE](../../LICENSE) file applies to the workshop materials. The following materials keep their original notices separately.
 
 - Tailspin Toys original task text: the MIT notice in each task file
 - mixin: [mixins/LICENSE-APACHE-2.0](../../mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](../../mixins/NOTICE)

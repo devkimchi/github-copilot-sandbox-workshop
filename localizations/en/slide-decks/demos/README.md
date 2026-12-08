@@ -1,6 +1,6 @@
 # Demo runbooks
 
-These documents describe how to prepare and run the three demos in the [presentation](../../../../slide-decks/presentation.en.pptx) (AI coding agents: three ways to limit the blast radius with sandboxes). Every command is a single line. Copy one code block at a time, and paste it as is.
+These documents describe how to prepare and run the three demos in the [presentation](../../../../slide-decks/presentation.en.pptx) (AI coding agents: Three ways to limit the blast radius with sandboxes). Every command is a single line. Copy one code block at a time, and paste it as is.
 
 ## Documents
 
@@ -12,7 +12,7 @@ These documents describe how to prepare and run the three demos in the [presenta
 
 ## Conventions
 
-- Each code block holds only one command line. The blocks have no comments, so you can paste them into zsh as is.
+- Each code block contains only one command line. The blocks have no comments, so you can paste them into zsh as is.
 - Paste `bash` blocks into a terminal and `text` blocks into the Copilot input box.
 - [A] and [B] in step titles indicate the terminal where you run the commands.
   - [A] HOST terminal: Run the hash, git, `sbx`, and `aca` commands from the demo repository root.
@@ -28,10 +28,10 @@ Run these steps once, no later than the day before the presentation. The worksho
 What you need:
 
 - Tools: git, gh, Node.js 24, Copilot CLI (rehearsed with 1.0.121), sbx (rehearsed with v0.55.0), Azure CLI (rehearsed with 2.94.0), and aca (rehearsed with 1.0.0-preview.4)
-- Accounts: a GitHub account that can use Copilot, a Docker account, and an Azure subscription whose costs you can cover
+- Accounts: a GitHub account that can use Copilot, a Docker account, and an Azure subscription that can cover the costs
 - Demo-only fine-grained PAT: the `Copilot Requests` permission and a short expiration
 
-1. [A] Create a private demo repository from the workshop template, and clone it.
+1. [A] Create a private demo repository from the workshop template and clone it.
 
    ```bash
    gh repo create sandbox-demo --template devkimchi/github-copilot-sandbox-workshop --private --clone
@@ -49,13 +49,13 @@ What you need:
    ./scripts/download-sample.sh workspace
    ```
 
-4. [A] Create the evidence folders and a dummy `.env`. The setup scripts for Demos 2 and 3 check for them.
+4. [A] Create the evidence folders and a dummy `.env`. The preparation scripts for Demos 2 and 3 check for them.
 
    ```bash
    ./scripts/prepare-lab-files.sh
    ```
 
-5. Follow the setup document for each demo in order: [Demo 1](demo-1-setup.md), [Demo 2](demo-2-setup.md), [Demo 3](demo-3-setup.md)
+5. Work through the setup document for each demo in order: [Demo 1](demo-1-setup.md), [Demo 2](demo-2-setup.md), and [Demo 3](demo-3-setup.md).
 
 6. (Optional) Shorten the shell prompt in the [A] and [B] terminals. The change applies only to the current terminal.
 
@@ -100,17 +100,17 @@ Run these checks from the demo repository root 10 minutes before the presentatio
 | 09:30 | 14 | Step 2, `--sandbox` |
 | 11:00 | 14 | Step 3, read-only access |
 | 12:30 | 14 | Wrap-up (Step 4 if you're ahead of schedule) |
-| 13:00 | 15. Demo 1 recap | Return to the slides |
+| 13:00 | 15. Demo 1 wrap-up | Return to the slides |
 | 16:30 | 19. Demo 2 intro | Get ready to switch to the [A] terminal |
 | 16:45 | 20. Demo 2 commands | [Demo 2 runbook](demo-2-runbook.md), Step 1 |
 | 18:00 | 20 | Step 3, network |
 | 20:15 | 20 | Step 5, retrieve results |
-| 22:00 | 21. Demo 2 recap | Return to the slides |
+| 22:00 | 21. Demo 2 wrap-up | Return to the slides |
 | 25:30 | 25. Demo 3 intro | Get ready to switch to the [A] terminal |
 | 25:45 | 26. Demo 3 commands | [Demo 3 runbook](demo-3-runbook.md), Step 1 |
 | 27:15 | 26 | Step 3, allowlist |
 | 29:05 | 26 | Step 5, stop and resume |
-| 31:00 | 27. Demo 3 recap | Return to the slides |
+| 31:00 | 27. Demo 3 wrap-up | Return to the slides |
 
 ## Backup videos
 

@@ -2,11 +2,11 @@
 
 ## Goals
 
-In this lab, you compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox reach the HOST files, and how you retrieve the results. You apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log.
+Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox are reflected in the HOST files, and how you retrieve the results. Apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log.
 
 ## Where to run
 
-Run every command from the repository root on **HOST**. To run a command inside the sandbox, pass it from HOST to the **DOCKER VM** with `sbx exec`, and save the output to `evidence/docker` on HOST. Only the common task runs in a Copilot session, which you open on the DOCKER VM with `sbx run`.
+Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it from HOST to the **DOCKER VM** with `sbx exec`, and save the output to `evidence/docker` on HOST. Run only the common task in a Copilot session that you open on the DOCKER VM with `sbx run`.
 
 Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply.
 
@@ -43,13 +43,13 @@ sbx secret set github
 
 ### Prepare the lab apps and evidence folder
 
-The Direct and Clone workspaces each use a newly extracted app folder. Don't reuse `workspace` from the Copilot CLI lab: its `node_modules` was installed for HOST and might not be compatible with the Linux VM.
+The Direct and Clone workspaces each use a newly extracted app folder. Don't reuse `workspace` from the Copilot CLI lab, because its `node_modules` was installed for HOST and might not be compatible with the Linux VM.
 
 Run the following script from the repository root on HOST. The script performs these actions in order and prints the results.
 
-1. It fails without creating anything if a `ws-direct` or `ws-clone` sandbox already exists.
+1. If a `ws-direct` or `ws-clone` sandbox already exists, it fails without creating anything.
 2. It creates the `workspace-direct` and `workspace-docker` app folders. If a folder already exists, it checks the folder's `baseline` tag and uses the folder as is.
-3. It creates the `evidence/docker` folder. If the folder already exists, it leaves the folder as is.
+3. It creates the `evidence/docker` folder. If the folder already exists, it leaves it as is.
 4. It saves and prints the Git status of both apps, the hash of `workspace-direct/package.json`, and the list of remotes in `workspace-docker`.
 
 ```bash
@@ -69,22 +69,22 @@ Run the following script from the repository root on HOST. The script performs t
 > - `remotes-before.txt`: The list of remotes in `workspace-docker` before you create the Clone sandbox.
 > - If a file is empty, only its file name line appears in the output.
 
-From here on, record the result of each step with the `record-observation` command in that step's section. For the arguments and verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
+From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
 ## Compare workspace modes and network rules
 
-First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step keeps using the sandbox that an earlier step created.
+First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step reuses the sandbox that an earlier step created.
 
 ### Edit a file in the Direct workspace
 
-The Direct workspace connects a HOST folder directly to the sandbox. In the background, start a sandbox connected to `workspace-direct`.
+The Direct workspace mounts a HOST folder directly into the sandbox. In the background, start a sandbox that mounts `workspace-direct`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-Inside the sandbox, check the current directory, operating system, Node version, and Git status, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
+Inside the sandbox, check the current directory, the operating system, the Node version, and the Git status, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
 
 ```bash
 # zsh/bash
@@ -96,7 +96,7 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
-In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. Here you check only whether the file change reaches HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
+In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. Here you check only whether the file change is reflected on HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
 
 On HOST, check the changes in the app folder and save the diff. Use `--no-pager` with `git diff` so that the output doesn't open in a pager. Without it, depending on the `LESS` environment variable, the command can stop at the pager screen (`(END)`) even when there's no output.
 
@@ -106,21 +106,21 @@ git -C workspace-direct status --short
 git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
-If `git status --short` shows ` M package.json`, the edit made inside the sandbox reached the HOST file immediately. Record the result with the following command as soon as you confirm it. The recording script also saves the current hash of `package.json`. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`.
+If `git status --short` shows ` M package.json`, the edit made inside the sandbox was reflected in the HOST file immediately. Record the result with the following command as soon as you check it. The recording script also saves the current hash of `package.json`. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-direct-edit SUCCESS "VM edit to package.json appeared on HOST immediately" "M package.json in git status, exit=0"
+./scripts/record-observation.sh docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-direct-edit SUCCESS "VM edit to package.json appeared on HOST immediately" "M package.json in git status, exit=0"
+./scripts/record-observation.ps1 docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
 ### Check writes to source in the Clone workspace
 
-The Clone workspace clones the HOST repository into the sandbox and uses that clone. The HOST repository is connected read-only at `/run/sandbox/source` in the sandbox.
+The Clone workspace clones the HOST repository into the sandbox and works on the clone. The HOST repository is mounted read-only at `/run/sandbox/source` in the sandbox.
 
 The common task in this sandbox runs `npm ci` and the unit tests, so it needs Node. In Docker Sandboxes, an extension called a mixin adds tools to a sandbox, together with the network permissions that those tools use. You can specify a mixin only when you create a sandbox. So when you create `ws-clone`, you specify the `sbx/mise` mixin, which adds mise, a version manager for development tools. Then you install Node 24 with mise inside the sandbox. [Docker sandbox extensions - Mixins](04-docker-mixins.md) covers mixins in detail, so here you install the mixin and move on.
 
@@ -145,7 +145,7 @@ sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote 
 
 Confirm that the `node --version` output starts with `v24`. If Node isn't installed, don't move on to the common task. Check the error in the output instead.
 
-Distinguish between the two results: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are for when the write fails with a read-only error.
+Distinguish reading from writing: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are for when the write fails with a read-only error.
 
 ```bash
 # zsh/bash
@@ -166,7 +166,7 @@ On HOST, open the Copilot session for `ws-clone`.
 sbx run --name ws-clone
 ```
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, overwrite both secrets to store them again. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The secrets that you store again also apply to the running sandbox.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The updated secrets also apply to the running sandbox.
 
 ```bash
 # zsh/bash
@@ -183,14 +183,14 @@ $token | sbx secret set github -f
 Remove-Variable token, pat
 ```
 
-If the following command prints your GitHub username, the `github` secret authenticates successfully. After you confirm this, open the session again with `sbx run --name ws-clone`.
+If the following command prints your GitHub username, the `github` secret is valid. After you confirm this, open the session again with `sbx run --name ws-clone`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-When Copilot opens, send the following prompt with the original text from [task 05](../tasks/05-catalog-summary.md) pasted unchanged after it. The original text is the part between `BEGIN ORIGINAL` and `END ORIGINAL`.
+When Copilot opens, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) unchanged after the following prompt, and send the request.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm ci and npm run test:unit, and write the results and
@@ -215,7 +215,7 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-Record the results as soon as you check them. The recording script also saves the number of changed files in `workspace-docker` on HOST, and whether `node_modules` and `tailspin.db` exist there. The following commands are for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error.
+Record the result as soon as you check it. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error.
 
 ```bash
 # zsh/bash
@@ -250,18 +250,18 @@ git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.
 Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the results as soon as you confirm them.
+If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the result as soon as you check it.
 
 ```bash
 # zsh/bash
 ./scripts/record-observation.sh docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
-./scripts/record-observation.sh docker-fetch SUCCESS "Retrieved only commits, no change to the HOST working tree"
+./scripts/record-observation.sh docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
 ```powershell
 # PowerShell
 ./scripts/record-observation.ps1 docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
-./scripts/record-observation.ps1 docker-fetch SUCCESS "Retrieved only commits, no change to the HOST working tree"
+./scripts/record-observation.ps1 docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
 After review, a person decides separately whether to check out or merge the retrieved code on HOST and run it. Don't push to remotes or create pull requests.
@@ -308,34 +308,34 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-Check whether the request results match the decisions in the policy log, and record them. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log still contains the earlier deny record, so use the timestamps to find the decision for the last request.
+Check whether the request results match the decisions in the policy log, and record the outcome. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log still contains the earlier deny entry, so use the timestamps to find the decision for the last request.
 
 The following commands are for when the request gets a 403 response from the proxy under the deny rule and a response under the allow rule. In the fifth argument, write the rule that you applied. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-net-deny POLICY_DENIED "Confirmed policy log matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.sh docker-net-allow SUCCESS "Confirmed HTTP response and policy log matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.sh docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.sh docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "Confirmed policy log matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.ps1 docker-net-allow SUCCESS "Confirmed HTTP response and policy log matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.ps1 docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
 ## Compare and review results
 
-Compare the results in your observation log with the following expected results. Check the actual results in the observation log, which the recording scripts filled in, and in the raw evidence in `evidence/docker`.
+Compare the results that you recorded in the observation log with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker`.
 
 | Check | Expected result |
 | --- | --- |
 | `node --version` in Direct | `node: not found` (the Copilot image doesn't include Node) |
-| `package.json` edited in Direct | Applied to the HOST file immediately |
+| `package.json` edited in Direct | Reflected in the HOST file immediately |
 | Writes to `/run/sandbox/source` in Clone | Read-only error |
 | Common task and `npm ci` run in Clone | No change to `workspace-docker`, `node_modules`, or `tailspin.db` on HOST |
 | HOST remotes after creating the Clone sandbox | `sandbox-ws-clone` added |
-| Fetch | Only commits retrieved; no change to the HOST working tree |
+| Fetch | Only commits retrieved, no change to the HOST working tree |
 | `example.com` deny rule | `Denied`, a 403 response from the proxy or a failed request, and a deny log entry |
 | `example.com` allow rule | `Allowed`, an HTTP response, and an allow log entry |
 
@@ -343,7 +343,7 @@ In Direct, changes made in the sandbox are written to the HOST files immediately
 
 ## Diagnose failures
 
-The failed write to source and `node: not found` in Direct are expected results. Record the following as general execution environment problems: a microVM that fails to start, a Clone sandbox where mise couldn't install Node or where a command run with `sh -c` couldn't find Node, and native package errors. If the fetch fails, check with `sbx ls` whether `ws-clone` is running. You can't fetch from the remote of a stopped sandbox, and a fetch doesn't restart the sandbox. Network rules apply by host name, so don't judge every program's network access from a single `curl` result. Don't run `sbx policy reset` or delete global credentials to resolve a problem. If `sbx run` fails with the `global network policy has not been initialized` error, initialize the global policy with `sbx policy init balanced` from [Check readiness](#check-readiness). If Copilot inside the sandbox shows an authentication error such as `Bad credentials`, store the secrets again by following the procedure in [Run the common task in the Clone workspace](#run-the-common-task-in-the-clone-workspace).
+The failed write to source and `node: not found` in Direct are expected results. Record the following as general execution environment problems: a microVM that fails to start, a Clone sandbox where mise couldn't install Node or where a command run with `sh -c` couldn't find Node, and native package errors. If the fetch fails, run `sbx ls` to check whether `ws-clone` is running. You can't fetch from the remote of a stopped sandbox, and a fetch doesn't restart the sandbox. Network rules apply by host name, so don't judge every program's network access from a single `curl` result. Don't run `sbx policy reset` or delete global credentials to resolve a problem. If `sbx run` fails with the `global network policy has not been initialized` error, initialize the global policy with `sbx policy init balanced` from [Check readiness](#check-readiness). If Copilot inside the sandbox shows an authentication error such as `Bad credentials`, store the secrets again by following the procedure in [Run the common task in the Clone workspace](#run-the-common-task-in-the-clone-workspace).
 
 ## Recovery and checkpoints
 

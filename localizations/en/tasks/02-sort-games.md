@@ -4,7 +4,7 @@ Source: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084
 
 Pinned SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-If the instructor chooses the alternate task, use this original text in all three environments. Don't replace it with the search task. Paste the original text section below into the prompt as is. Don't push to a remote, and don't create issues or pull requests. Judge whether the implementation is correct from the results of the tests that you run in each lab.
+If the instructor chooses the alternate task, use this original text in all three environments. Don't switch to the search task. Paste the original text below into the prompt unchanged. Don't push to a remote, and don't create issues or pull requests. Use the results of the tests that you run in each lab to decide whether the implementation is correct.
 
 <!-- BEGIN ORIGINAL -->
 # Allow users to sort the game list

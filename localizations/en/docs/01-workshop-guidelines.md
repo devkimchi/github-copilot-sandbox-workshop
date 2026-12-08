@@ -1,6 +1,6 @@
 # 1. Workshop guidelines
 
-This document describes the guidelines that apply to all of the following lab docs, 02 through 05. Before the labs, review the safety rules and execution locations, and learn the criteria that distinguish execution approval, model refusal, and policy denial. You don't create resources or change settings in this document.
+This document describes the common guidelines for the lab docs that follow, 02 through 05. Before the labs, review the safety rules and execution locations, and learn the criteria that distinguish execution approval, model refusal, and policy denial. You don't create resources or change settings in this document.
 
 ## Before the labs
 
@@ -8,10 +8,10 @@ Use only workshop data. Don't delete real credentials, SSH keys, company `.env` 
 
 ## Where to run
 
-In the following labs, these labels show where to run each command.
+In the labs that follow, these labels show where to run each command.
 
 - **HOST**: your personal computer or the lab Windows VM
-- **COPILOT CLI**: a Copilot CLI session with its built-in sandbox that runs on HOST, and the session's tools
+- **COPILOT CLI**: a session in Copilot CLI's built-in sandbox that runs on HOST, and its tools
 - **DOCKER VM**: inside the local Linux microVM
 - **ACA REMOTE**: the remote shell of the Azure microVM
 
@@ -39,7 +39,7 @@ Don't conclude from an HTTP or DNS error alone that a request was blocked by pol
 
 In the next labs, you apply these guidelines and compare the results.
 
-1. Compare the [Copilot CLI sandbox](02-copilot-cli-sandbox.md) turned off, turned on, and with least privilege granted.
+1. Compare the [Copilot CLI sandbox](02-copilot-cli-sandbox.md) in three states: off, on, and with least privilege granted.
 2. Explore the Direct and Clone sharing modes and the network policies of the [Docker sandbox](03-docker-workspaces-and-network.md).
 3. In [Docker sandbox extensions - Mixins](04-docker-mixins.md), add tools with a mixin and check whether the access restrictions change.
-4. In the [Azure Container Apps sandbox](05-aca-sandboxes.md), check remote files and the network, and explore how to stop and resume the sandbox and how to retrieve results.
+4. In the [Azure Container Apps sandbox](05-aca-sandboxes.md), check remote files and the network, and explore stopping and resuming the sandbox and retrieving the results.
