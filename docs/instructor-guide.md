@@ -178,6 +178,8 @@ Before an actual run, confirm separate approval for resources, permissions, cost
 - [ ] Run the workshop from start to finish on the actual venue network, and revise the schedule, recordings, and diagnostic table.
 - [ ] After the source flip, run the workshop from setup to cleanup with the English documents, and check that the scripts print their output in English by default.
 - [ ] After setting `.workshop-lang` to `ko`, run the workshop with the Korean documents, and check that the script output and the observation log are in Korean.
+- [ ] In the Korean ACA lab, check that `download-sample.sh` and `restore-checkpoint.sh`, run with `WORKSHOP_LANG=ko`, print Korean in the remote sandbox.
+- [ ] On the lab Windows VM, set the `WORKSHOP_LANG` user environment variable to `ko` as the Korean `windows-vm/README.md` describes, and check that `install-vm-tools.ps1` prints Korean, also after a restart.
 - [ ] With the English `AGENTS.md` at the repository root, check that the guide session answers in the language that the participant uses.
 - [ ] Check that the website publishes the English documents at the root URL and the Korean documents under `/ko/`, and that the language switcher and per-language search work.
 
