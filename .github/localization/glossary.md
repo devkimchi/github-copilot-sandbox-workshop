@@ -43,6 +43,7 @@ Do not translate, respell, or change the capitalization of these items in either
 | 장 (예: 6장) | chapter (for example, Chapter 6) | Numbered H2 sections of the participant guide |
 | 단계, N단계 | step, Step N | Headings: `N단계.` becomes `Step N.` |
 | 선택, 선택 사항 | optional | `(선택)` becomes `(optional)` |
+| 확장 실습 | extended-track lab | The extended-track part of the mixin lab; its template is in `mixins/` |
 
 ## Tasks and sessions
 
@@ -115,6 +116,7 @@ Do not translate, respell, or change the capitalization of these items in either
 | 정책 차단 | policy denial | `POLICY_DENIED`; "blocked by policy" is fine in prose |
 | 허용 설정(grant) | grant | Read-Only or Read/Write path permission |
 | 최소 권한 | least privilege | |
+| 접근 제한 | access restrictions | |
 | 권한 부여 | grant permissions | |
 | 네트워크 정책 | network policy | |
 | 차단 규칙, 허용 규칙 | deny rule, allow rule | |
@@ -137,4 +139,4 @@ Do not translate, respell, or change the capitalization of these items in either
 | 구독 | subscription | |
 | 잔존 자원 | remaining resources | |
 | 리허설 | rehearsal | |
-| 교육용 | training, workshop | 교육용 PAT becomes "workshop PAT"; 교육용 데이터 becomes "training data" |
+| 교육용 | workshop | 교육용 PAT becomes "workshop PAT", 교육용 데이터 "workshop data", and 교육용 폴더 "workshop folder". Avoid "training", which readers can mistake for model training |
