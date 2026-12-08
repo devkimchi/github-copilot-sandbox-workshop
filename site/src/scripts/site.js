@@ -13,19 +13,27 @@ const announce = (message) => {
 };
 
 // 테마: 처음에는 기기 설정을 따르고, 고른 값은 기억한다.
+// 버튼에는 지금 테마가 아니라 누르면 바뀔 테마를 표시한다.
 const themeButton = document.querySelector('[data-theme-toggle]');
+const themeLabel = themeButton?.querySelector('.label');
+const themeNames = { light: '밝은 테마', dark: '다크 테마' };
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const effectiveTheme = () => root.dataset.theme ?? (darkQuery.matches ? 'dark' : 'light');
-const syncTheme = () => themeButton?.setAttribute('aria-pressed', String(effectiveTheme() === 'dark'));
+const otherTheme = () => (effectiveTheme() === 'dark' ? 'light' : 'dark');
+const syncTheme = () => {
+  const target = themeNames[otherTheme()];
+  if (themeLabel) themeLabel.textContent = target;
+  themeButton?.setAttribute('aria-label', `${target}로 바꾸기`);
+};
 if (themeButton) {
-  themeButton.hidden = false;
   syncTheme();
+  themeButton.hidden = false;
   themeButton.addEventListener('click', () => {
-    const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    const next = otherTheme();
     root.dataset.theme = next;
     store('theme', next);
     syncTheme();
-    announce(next === 'dark' ? '다크 테마로 바꿨습니다.' : '라이트 테마로 바꿨습니다.');
+    announce(`${themeNames[next]}로 바꿨습니다.`);
   });
   darkQuery.addEventListener('change', syncTheme);
 }
