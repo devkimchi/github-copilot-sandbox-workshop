@@ -46,6 +46,18 @@ As you work through the guide, look for the **💬 Ask Copilot** boxes. The prom
 
 > **Terminal layout:** Open two terminals at the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
 
+If you use terminals in the GitHub Copilot app, run the following command first each time you open one. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts. Commands that need your confirmation or input, such as `azd down` in the cleanup step, then stop with an error instead of asking you. The command turns the `azd` prompts back on and doesn't affect other tools.
+
+```bash
+# zsh/bash
+export AZD_NON_INTERACTIVE=false
+```
+
+```powershell
+# PowerShell
+$env:AZD_NON_INTERACTIVE = "false"
+```
+
 ---
 
 ## Three execution environments to compare
@@ -2424,7 +2436,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown doesn't delete resources.
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell

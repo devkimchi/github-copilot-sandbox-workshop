@@ -165,7 +165,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown doesn't delete resources.
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell

@@ -23,6 +23,18 @@ Create a Windows VM in Azure to use instead of your personal computer.
 
 ## Provision the Windows VM
 
+If you run the commands in a terminal of the GitHub Copilot app, run the following command first. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts, so `azd up` stops with an error instead of asking for the required information.
+
+```bash
+# zsh/bash
+export AZD_NON_INTERACTIVE=false
+```
+
+```powershell
+# PowerShell
+$env:AZD_NON_INTERACTIVE = "false"
+```
+
 Run the following commands to provision the Windows VM in Azure.
 
 ```bash

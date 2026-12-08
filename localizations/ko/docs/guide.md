@@ -46,6 +46,18 @@ Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저
 
 > **터미널 배치:** 저장소 루트에서 터미널을 두 개 엽니다. 하나는 실습 세션과 샌드박스 명령에, 다른 하나는 `record-observation` 같은 기록 명령에 사용합니다.
 
+GitHub Copilot 앱의 터미널을 사용한다면 터미널을 열 때마다 다음 명령을 먼저 실행합니다. Azure Developer CLI(`azd`)의 일부 버전은 앱의 터미널을 AI 에이전트 환경으로 인식해 질문 없이 실행합니다. 그러면 정리 단계의 `azd down`처럼 확인이나 입력이 필요한 명령이 질문하는 대신 오류로 멈춥니다. 이 명령은 `azd`의 질문을 다시 켜며 다른 도구에는 영향을 주지 않습니다.
+
+```bash
+# zsh/bash
+export AZD_NON_INTERACTIVE=false
+```
+
+```powershell
+# PowerShell
+$env:AZD_NON_INTERACTIVE = "false"
+```
+
 ---
 
 ## 비교하는 세 가지 실행 환경
@@ -2442,7 +2454,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. VM의 자동 종료는 자원 삭제가 아닙니다.
+7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. GitHub Copilot 앱의 터미널에서는 `azd down`이 확인 질문을 할 수 있도록 먼저 `export AZD_NON_INTERACTIVE=false`(zsh/bash) 또는 `$env:AZD_NON_INTERACTIVE = "false"`(PowerShell)를 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. VM의 자동 종료는 자원 삭제가 아닙니다.
 
    ```bash
    # zsh/bash, PowerShell

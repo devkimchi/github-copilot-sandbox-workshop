@@ -167,7 +167,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    ```
 
-7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.
+7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. GitHub Copilot 앱의 터미널에서는 `azd down`이 확인 질문을 할 수 있도록 먼저 `export AZD_NON_INTERACTIVE=false`(zsh/bash) 또는 `$env:AZD_NON_INTERACTIVE = "false"`(PowerShell)를 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.
 
    ```bash
    # zsh/bash, PowerShell

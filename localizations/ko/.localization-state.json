@@ -43,13 +43,13 @@
     },
     "docs/06-review-and-cleanup.md": {
       "source_commit": null,
-      "source_sha256": "980eec7efa87707983264de89cf5709539044f1c5975f0789e47e24eb6d01e7c",
-      "localized_sha256": "73616a56c234d246679b7e43f5f2e00d2238da25a34c4baacc0be06d624d2fa4"
+      "source_sha256": "70794a0f3f822d55c33fbe8b60f0dcdfc0b4b266760c257e86de0f056d48761b",
+      "localized_sha256": "b04970a748cb3a94482ae4d5737b3e0338c5afeb0805433590b69e67c5dccc9c"
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "5e1b94df9a8ac9bec94aff4bb4a5cc01fe51d24b87725219bb72549891bb5535",
-      "localized_sha256": "fc9b6c37a70fe5bca43ea400ddc49f8b8c1589f4fe49bdeccbb9ff6a0aab58af"
+      "source_sha256": "8541fa3c2d6277377efac15c812cc4a43f9f8d0a53fa8ad5187be45b0577c6c9",
+      "localized_sha256": "92c9d703d5c071197fe6501981dbd1a767ac16578e0164fa1c3c3d0a1217b18c"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
@@ -58,8 +58,8 @@
     },
     "docs/sources.md": {
       "source_commit": null,
-      "source_sha256": "ddaa6f955dd8c78225c0d37bb8de8f051ef8d8469cc46f9dc8a55eb93c115b54",
-      "localized_sha256": "a1753a4a02cf5abde0d00f71ebc5aaadad79cec622a910e127d8bb1fc3dadaea"
+      "source_sha256": "db65598320c91eb2d353bfc1e87041921a6cbca6ea3cd5ae3adc6ccf717a541c",
+      "localized_sha256": "d341ecdb2b0a23a304f09f890ae0a6bb3c867902e3326cee22e039d588043431"
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
@@ -148,8 +148,8 @@
     },
     "windows-vm/README.md": {
       "source_commit": null,
-      "source_sha256": "9553153ad0dd960956a0ba3a00bd6f659b9ed1f8fc73325ce608432e8616ceab",
-      "localized_sha256": "8a59a18d23835a5fa5490c9f2016a7f27c889c80b19146cca800885f83cac338"
+      "source_sha256": "722626ab6653528350a4db49ee71c2a1205a134dcf8c2204d505487d0544cd5f",
+      "localized_sha256": "3500db6624f6276c24bcb41817db2c925ee965e421000e78fb28411df2d034fa"
     }
   }
 }
