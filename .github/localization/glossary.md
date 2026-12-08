@@ -224,5 +224,43 @@ These terms came up while translating the lab docs, the instructor guide and the
 | 명령 1회 승인 | command approved once | Recording-script arguments |
 | N단계 M번 | Step N, item M | |
 | 6자리 숫자 | six digits | Placeholder `<six-digit-number>` |
+| [붙여 넣기], [명령과 출력 붙여 넣기] | [paste here], [paste the command and output here] | Placeholders in "Ask Copilot" prompts |
+| 모듈 | module | A guide chapter in running text, for example "In this module" |
+| 문구 | text | The text that the custom mixin prints |
+| 반영 (샌드박스의 변경이 HOST에 보임), 반영하다 (사람이 결과를 적용) | reflected in, apply | |
+| 기록 파일 | evidence file | |
+| 체크포인트 안내 | checkpoint instructions | |
+| kit 설명 파일 | descriptor file | Docker's term for the kit's YAML file |
+| 차단 기록, 허용 로그 | deny entry, allow log entry | Policy log entries |
+| 결과를 확인하는 즉시 기록합니다. | Record the result as soon as you check it. | |
+| 아래는 …한 경우입니다. 아래는 …한 경우의 예시입니다. | The following commands are for when … The following commands are an example for when … | Recording command examples |
+| 여섯 문장 | six sentences | Comparison table; reuse the wording of `evidence-template/comparison.md` |
+| 독립 Git 저장소, 별도의 Git 저장소 | standalone Git repository, separate Git repository | |
+| 교육 전용 | dedicated to the workshop | |
+| 자체 샌드박스 | built-in sandbox | |
+| 실행 기록 | execution records | |
+| 세션 대화, 세션 기록 | session conversation, session record | |
+| [사람이 …의 원문 부분만 여기에 붙인다] | [A person pastes only the original text from … here] | Task prompts |
+| 시작 전 | before the start | `record-baseline` output |
+| 데모 진행 문서, 확인과 복구 | demo runbooks, validation and recovery | |
+| 성공 판정 | Success criteria | Columns "Evidence of success" and "Doesn't count as success" |
+| 첫 실행 화면, CA 설치 화면 | first-run prompts, CA installation prompt | |
+| 거부 (승인 화면에서) | decline | Keep "deny" for policy rules |
+| 보여 줄 것, 화면 배치, 무대 시간, 큐 시트, 백업 영상 | What to show, Screen layout, Stage time, Cue sheet, backup video | Demo runbooks |
+| 데모 N 소개, 명령, 정리 | Demo N intro, commands, wrap-up | Slide names |
+| 내 PC | your machine | "my machine" in talking points |
+| ACA 수동 경로 | Manual recovery in ACA | `checkpoints/README.md` section |
+| 공통 프롬프트 | common prompt | |
+| 보존한 결과 | Kept results | Observation log column |
+| 실습용 Windows VM | lab Windows VM | |
+| 제공 패치 사용 | Used the provided patch | Recording-script reason |
+| 숨김 입력, 표준 입력 | hidden input, standard input | |
+| 대체 경로 | fallback path | |
+| 자격 증명이 연결된 샌드박스 | sandbox with an attached credential | |
+| 작업 전체를 취소 | cancels the whole task | |
+| 개인 PC | personal computer | |
+| 제한된 복구와 기록 | Limited recovery and recording | |
+| 도구, 우회, URL 접근, 경로, 폴더 신뢰, 인증서(CA) 설치 승인 화면 | tool, bypass, URL access, path, folder trust, and certificate (CA) installation approval prompts | |
+| 시험용 (리허설 기록) | trial, for example "trial sandbox" and "trial resource group" | Not "test", which means 확인용 (`ws-aca-open`) |
 
 Placeholders: `<subscription-id>`, `<resource-group>`, `<sandbox-group>`, `<step>`, `<name>`, `<timestamp>`, `<command>`, `<lowercase-letters>`, `<language>`.
