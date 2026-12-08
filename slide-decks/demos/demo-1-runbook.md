@@ -62,7 +62,7 @@ echo before > ~/sandbox-canary/write.txt; shasum -a 256 ~/sandbox-canary/write.t
 [B] Open a session with the sandbox on. If the CA installation prompt appears, select **Continue without installing**.
 
 ```bash
-copilot -C workspace --allow-all --sandbox
+copilot -C workspace --sandbox --allow-all
 ```
 
 [B] Show the policy in effect.

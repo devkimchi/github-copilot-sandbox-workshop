@@ -62,7 +62,7 @@ echo before > ~/sandbox-canary/write.txt; shasum -a 256 ~/sandbox-canary/write.t
 [B] 샌드박스를 켠 세션을 엽니다. CA 설치 화면이 나타나면 **Continue without installing**을 고릅니다.
 
 ```bash
-copilot -C workspace --allow-all --sandbox
+copilot -C workspace --sandbox --allow-all
 ```
 
 [B] 적용 중인 정책을 보여 줍니다.
