@@ -30,6 +30,7 @@
 *.webp binary
 *.svg text
 *.pdf binary
+*.pptx binary
 *.zip binary
 *.tar.gz binary
 *.woff binary

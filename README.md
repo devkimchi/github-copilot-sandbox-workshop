@@ -28,6 +28,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 ├── checkpoints/        # 복구 스크립트와 단계별 패치
 ├── mixins/             # 180분 확장용 mixin 템플릿
 ├── evidence-template/  # 관찰표와 비교표 양식
+├── slide-decks/        # 샌드박스 발표 자료와 데모 진행 문서
 └── windows-vm/         # 선택 사항인 Windows VM azd 템플릿
 ```
 

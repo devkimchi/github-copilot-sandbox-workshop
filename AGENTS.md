@@ -14,6 +14,7 @@
 ├── evidence-template/  # 관찰 기록 양식
 ├── mixins/             # 확장 실습
 ├── scripts/            # 앱 추출 스크립트
+├── slide-decks/        # 발표 자료와 데모 진행 문서
 ├── tasks/              # 과제 원문
 └── windows-vm/         # 선택적 VM 템플릿
 ```
