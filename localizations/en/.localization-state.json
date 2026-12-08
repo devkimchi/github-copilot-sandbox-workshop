@@ -5,6 +5,11 @@
       "source_commit": null,
       "source_sha256": "7d352c4e5dada9333db6753b3d5df3b25335b189c4a3facd167b27516db81892",
       "localized_sha256": "863ef60a5b1aeda426d39f9b6198a8a6c64f5a93bd47da22f08a608f8d03a73c"
+    },
+    "docs/01-workshop-guidelines.md": {
+      "source_commit": "155b0d061e54dce37a0a5b860f96ddf9ddd15e35",
+      "source_sha256": "468dc92b10439d8b6cbe1d83e8e2bcc3e9ef09330f0f8faac3cf06c79543a94a",
+      "localized_sha256": "c5aa5cab91192e0d0b90ad10f5bcaeaf1a60e705fffcde0f8c0d32a9e8c90160"
     }
   }
 }
