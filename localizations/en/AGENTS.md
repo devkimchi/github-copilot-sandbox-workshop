@@ -39,6 +39,7 @@ This repository is a workshop template that compares the file, network, and cred
 - When you change an English source document, update its Korean counterpart in the same change. Then record the new baseline with `python3 .github/scripts/check-localization.py --update localizations/ko/<path>`. CI fails if a recorded baseline doesn't match the source or the localized document.
 - Write the Korean text directly in `localizations/ko/`, following the `localizations` skill's Korean rules (`rules/ko-kr.md`) and `.github/localization/glossary.md`. The skill writes to `localizations/ko-kr/` by default, so don't let it create that directory. Use the `/korean-technical-writing` skill for Korean wording, and write Korean participant-facing documents in the formal 합니다체 register.
 - The Korean localization differs from the English source only where Korean participants need it: the command that sets the script language to `ko`, `WORKSHOP_LANG=ko` in ACA remote and VM commands, and the paths to Korean documents and templates in prompts and commands.
+- Mark each code block that differs on purpose with an HTML comment on the last non-blank line before its opening fence. Use `<!-- l10n: added -->` for a block that only the Korean localization has, and `<!-- l10n: adapted -->` for a block whose commands differ from the English block. The localization check leaves added blocks out of the structure comparison and doesn't compare the commands of adapted blocks. Mark the same block in the Korean `docs/guide.md` and in the Korean lab doc it comes from.
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, the issue and pull request templates, `site/README.md`, and this file are English only.
 - In a guide session, answer in the language that the participant uses.
 
@@ -84,7 +85,7 @@ This repository is a workshop template that compares the file, network, and cred
   pwsh .github/scripts/smoke-record-scripts.ps1
   ```
 
-- Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py`. The site build also checks the links and anchors of published documents. Markdown lint isn't configured yet. When you introduce it, add the command here.
+- Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py --require-complete`. With this option, the check also fails when an English source document has no Korean counterpart or when a Korean document links to an English source document instead of its Korean counterpart. The CI `localization` job runs the same command. The site build also checks the links and anchors of published documents. Markdown lint isn't configured yet. When you introduce it, add the command here.
 - Distinguish static checks from lab rehearsals, and state any validation you couldn't perform.
 - Record rehearsal results, versions, and environments in `docs/instructor-guide.md`.
 
