@@ -24,7 +24,7 @@
     "docs/02-copilot-cli-sandbox.md": {
       "source_commit": null,
       "source_sha256": "1ac8825e29b6f7886d6b8ca7ecb14438199e964ba945fe172035754b0092190d",
-      "localized_sha256": "440ffd26ba6f401f62d9d7968f958f6f225eb84a5388c38737d12b1403e87994"
+      "localized_sha256": "d6c8d0eca34fde2f92ac39936c394af5487b3d8f66f5d61b2c8ae86af953d36a"
     },
     "docs/03-docker-workspaces-and-network.md": {
       "source_commit": null,
@@ -49,7 +49,7 @@
     "docs/guide.md": {
       "source_commit": null,
       "source_sha256": "bb9b6dee9ce1ddab5956f36ef06112dd013e4c7a94a9d21f88e263091016b217",
-      "localized_sha256": "703d0548ab56046cdf248ef33c2d78aa1f4a38d08ecbe3e424c542a1aa459d4c"
+      "localized_sha256": "ffc08cb13589d20855b69eaea87fe3190b77fe862a95e23a6afb31685bb07bea"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
