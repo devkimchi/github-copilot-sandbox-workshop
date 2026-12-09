@@ -75,7 +75,7 @@ switch ($Target) {
             if (Get-Command sbx -CommandType Application -ErrorAction SilentlyContinue) {
                 $names = & sbx ls -q 2>$null
                 if ($LASTEXITCODE -eq 0) {
-                    $left = @($names | Where-Object { $_ -in 'ws-direct', 'ws-clone', 'ws-mixin', 'ws-custom' })
+                    $left = @($names | Where-Object { $_ -in 'ws-direct', 'ws-clone', 'ws-mixin', 'ws-custom', 'sbx-kit-builder' })
                     $Remaining = "$(Get-LogText 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') $(if ($left) { $left -join ',' } else { Get-LogText '없음' 'none' })"
                 }
             }

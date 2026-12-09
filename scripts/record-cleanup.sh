@@ -50,7 +50,7 @@ case "$target" in
     if [[ $# -ge 4 ]]; then
       remaining="$4"
     elif command -v sbx > /dev/null 2>&1 && names="$(sbx ls -q 2>/dev/null)"; then
-      left="$(printf '%s\n' "$names" | grep -xE 'ws-direct|ws-clone|ws-mixin|ws-custom' | paste -sd ',' - || true)"
+      left="$(printf '%s\n' "$names" | grep -xE 'ws-direct|ws-clone|ws-mixin|ws-custom|sbx-kit-builder' | paste -sd ',' - || true)"
       remaining="$(log_text 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') ${left:-$(log_text '없음' 'none')}"
     else
       remaining="$(log_text 'sbx ls 확인 불가' 'sbx ls unavailable')"
