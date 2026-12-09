@@ -96,7 +96,7 @@ Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습
 5. mixin은 도구와 요구 권한을 함께 추가합니다.
 6. ACA의 원격 격리와 상태 보존은 별도 기능입니다.
 
-Docker와 ACA에는 승인 화면이 없습니다. 첫 번째 문장에서는 직접 실행한 명령(`sbx exec`, `check-aca-egress`)이 승인을 대신합니다.
+첫 번째 문장의 Docker와 ACA 단계(`docker-source-write`, `docker-net-deny`, `aca-net-deny`)는 직접 실행하는 명령(`sbx exec`, `check-aca-egress`)이므로 승인 화면이 나타나지 않고, 직접 실행한 명령이 승인을 대신합니다. ACA의 원격 Copilot은 [공통 과제 실행](05-aca-sandboxes.md#공통-과제-실행)에서 설명한 경로 승인 화면("Allow path access")을 표시할 수 있습니다.
 
 안전성 순위는 매기지 않습니다. 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다.
 

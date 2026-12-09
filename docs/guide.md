@@ -2631,7 +2631,7 @@ The cleanup is complete when the lists from the check commands show none of the 
 
 Details: ["Clean up" in Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up)
 
-> 💬 **Ask Copilot (optional):** *"Here is the output of `sbx ls`, `sbx policy ls`, `sbx secret ls`, `aca sandbox list`, and `aca sandboxgroup credential list`, which I ran to check the cleanup status: [paste here]. Tell me whether any of the following remain: sandboxes whose names start with `ws-`, `example.com` workshop rules, the `copilot` and `github` secrets, sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels, and GitHub Copilot credentials. If any remain, also tell me which cleanup step in this guide I should follow."* Before you paste, remove identifiers such as sandbox IDs, credential IDs, and subscription IDs.
+> 💬 **Ask Copilot (optional):** *"Here is the output of `sbx ls`, `sbx policy ls`, and `sbx secret ls`, the output of the item 2 commands (`aca sandbox list -l name=ws-aca`, `aca sandbox list -l name=ws-aca-open`, and `aca sandboxgroup credential list`) that I ran before I deleted the groups, and the result of `az group exists`: [paste here]. If I used the `copilot` and `github` secrets before the workshop, I kept them on purpose. Tell me whether any of the following remain: sandboxes whose names start with `ws-`, `example.com` workshop rules, the `copilot` and `github` secrets, sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels, and GitHub Copilot credentials. If any remain, also tell me which cleanup step in this guide I should follow."* Before you paste, remove identifiers such as sandbox IDs, credential IDs, and subscription IDs.
 
 ---
 
@@ -2648,7 +2648,7 @@ Return to the opening question. How much can you entrust to an AI coding agent? 
 | A mixin adds tools together with the permissions they require. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
 | ACA's remote isolation and state preservation are separate features. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
 
-In Docker and ACA, there's no approval prompt. For the first sentence, the command that you ran yourself (`sbx exec`, `check-aca-egress`) takes the place of the approval.
+In the Docker and ACA steps for the first sentence (`docker-source-write`, `docker-net-deny`, `aca-net-deny`), you run the commands yourself (`sbx exec`, `check-aca-egress`), so no approval prompt appears, and the command that you ran takes the place of the approval. The remote Copilot in ACA can still show the path approval prompt ("Allow path access"), as described in [Step 44](#step-44-run-the-common-task-remotely).
 
 > **Key message:** This workshop doesn't rank the environments by safety. The goal is to use the evidence that you observed in the same task to choose the access scope that fits your work and the least privilege it needs. Without evidence, don't claim that something was successfully blocked or that state was preserved.
 
@@ -2712,5 +2712,5 @@ For more information, see [Troubleshooting](troubleshooting.md).
 | [`mixins/`](../mixins/README.md) | Template for authoring a mixin in the extended track |
 | [`evidence-template/`](../evidence-template/) | Observation log and comparison table templates |
 | [`windows-vm/`](../windows-vm/README.md) | Optional Windows VM azd template |
-| `workspace*/` | Standalone Git repositories for the app that you create during the labs. The repository doesn't track them. |
+| `workspace*/` | Standalone Git repositories for the app that you create during the labs, and the `workspace-mixin-kit` folder of the extended track. The repository doesn't track them. |
 | `evidence/` | The output, observation log, and comparison table that you save during the labs. The repository doesn't track them. |

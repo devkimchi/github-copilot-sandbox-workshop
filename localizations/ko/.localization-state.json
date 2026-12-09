@@ -43,13 +43,13 @@
     },
     "docs/06-review-and-cleanup.md": {
       "source_commit": null,
-      "source_sha256": "8ae35c73f7255e140a61bad27f9ee43be521170814cf0d7a7b37e17f0bb0ff79",
-      "localized_sha256": "0813c50a6ceec9c1d1e85f90cca27c00ba560b143c14e2ea3bf267db29431a89"
+      "source_sha256": "7b42e2e912839c7f8b447c6592239a8db7f39153e9a1eb3ae2a94812c94695d0",
+      "localized_sha256": "b836006bb0dc397c5c60f406fa1b3d68ea1a779eb0eaa600995c73c62720ffac"
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "9a71499942871157d4e1adc3376f51bf25e1c49b5ad1c39b61625c9781e7b6b1",
-      "localized_sha256": "d24abbb9f6d6b29b52d844347393f3769f2b6156b65f4ff0370592b3db33c935"
+      "source_sha256": "bb9b6dee9ce1ddab5956f36ef06112dd013e4c7a94a9d21f88e263091016b217",
+      "localized_sha256": "9352c2a5ad605a521cf445818bff2f6184f054dadd6a02b527101e8f712200f4"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,

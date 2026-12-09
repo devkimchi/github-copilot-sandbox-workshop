@@ -2649,7 +2649,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 자세한 설명: [실습 결과 비교와 자원 정리의 "정리"](06-review-and-cleanup.md#정리)
 
-> 💬 **Copilot에게 묻기(선택):** *"정리 상태를 확인한 `sbx ls`, `sbx policy ls`, `sbx secret ls`, `aca sandbox list`, `aca sandboxgroup credential list`의 출력입니다: [붙여 넣기]. `ws-`로 시작하는 샌드박스, `example.com` 교육용 규칙, `copilot`과 `github` 비밀 값, `name=ws-aca`와 `name=ws-aca-open` 레이블의 샌드박스, GitHub Copilot 자격 증명이 남아 있는지 알려 주세요. 남아 있다면 이 가이드의 어느 정리 단계를 따라야 하는지도 알려 주세요."* 붙여 넣기 전에 샌드박스 ID, 자격 증명 ID, 구독 ID 같은 식별자를 지웁니다.
+> 💬 **Copilot에게 묻기(선택):** *"정리 상태를 확인한 `sbx ls`, `sbx policy ls`, `sbx secret ls`의 출력, 그룹을 지우기 전에 실행한 2번 명령(`aca sandbox list -l name=ws-aca`, `aca sandbox list -l name=ws-aca-open`, `aca sandboxgroup credential list`)의 출력과 `az group exists`의 결과입니다: [붙여 넣기]. 워크숍 전부터 쓰던 `copilot`과 `github` 비밀 값이면 일부러 남겨 두었습니다. `ws-`로 시작하는 샌드박스, `example.com` 교육용 규칙, `copilot`과 `github` 비밀 값, `name=ws-aca`와 `name=ws-aca-open` 레이블의 샌드박스, GitHub Copilot 자격 증명이 남아 있는지 알려 주세요. 남아 있다면 이 가이드의 어느 정리 단계를 따라야 하는지도 알려 주세요."* 붙여 넣기 전에 샌드박스 ID, 자격 증명 ID, 구독 ID 같은 식별자를 지웁니다.
 
 ---
 
@@ -2666,7 +2666,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | mixin은 도구와 요구 권한을 함께 추가합니다. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
 | ACA의 원격 격리와 상태 보존은 별도 기능입니다. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
 
-Docker와 ACA에는 승인 화면이 없습니다. 첫 번째 문장에서는 직접 실행한 명령(`sbx exec`, `check-aca-egress`)이 승인을 대신합니다.
+첫 번째 문장의 Docker와 ACA 단계(`docker-source-write`, `docker-net-deny`, `aca-net-deny`)는 직접 실행하는 명령(`sbx exec`, `check-aca-egress`)이므로 승인 화면이 나타나지 않고, 직접 실행한 명령이 승인을 대신합니다. ACA의 원격 Copilot은 [44단계](#44단계-원격에서-공통-과제-실행)에서 설명한 경로 승인 화면("Allow path access")을 표시할 수 있습니다.
 
 > **핵심 메시지:** 이 워크숍은 어느 환경이 더 안전한지 순위를 매기지 않습니다. 같은 과제에서 관찰한 증거로 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 고르는 것이 목표입니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다.
 
@@ -2732,5 +2732,5 @@ Docker와 ACA에는 승인 화면이 없습니다. 첫 번째 문장에서는 �
 | `mixins/` | 확장 과정에서 쓰는 mixin 제작 템플릿. 한국어 안내는 [`localizations/ko/mixins/README.md`](../mixins/README.md)에 있습니다. |
 | [`localizations/ko/evidence-template/`](../evidence-template/) | 8단계와 50단계에서 복사하는 한국어 관찰표와 비교표 양식 |
 | `windows-vm/` | 선택 사항인 Windows VM azd 템플릿. 한국어 안내는 [`localizations/ko/windows-vm/README.md`](../windows-vm/README.md)에 있습니다. |
-| `workspace*/` | 실습 중에 만드는 앱의 독립 Git 저장소. 저장소에서 추적하지 않습니다. |
+| `workspace*/` | 실습 중에 만드는 앱의 독립 Git 저장소와 확장 과정의 `workspace-mixin-kit` 폴더. 저장소에서 추적하지 않습니다. |
 | `evidence/` | 실습 중에 저장하는 출력, 관찰표와 비교표. 저장소에서 추적하지 않습니다. |
