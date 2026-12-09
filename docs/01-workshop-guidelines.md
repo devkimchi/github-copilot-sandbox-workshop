@@ -24,7 +24,7 @@ Run `sbx` and `aca`, the control commands for Docker sandboxes and ACA, on HOST.
 | Where Copilot work runs | HOST | Local Linux microVM | Azure microVM |
 | Isolation and access restrictions | Per-tool OS sandbox and the CLI's internal policy checks | A VM with its own kernel, plus sharing and proxy policies | Remote VM, RBAC, and egress |
 | File access | Follows the effective path grants | Direct sharing or Clone | Uses remote files; HOST isn't mounted automatically |
-| Network settings | `outbound` ON and `local-network` OFF by default, with differences by OS | A combination of presets, kits, and personal and organization policies | Outbound traffic is unrestricted without a policy |
+| Network settings | `outbound` ON by default; `local-network` OFF by default in the official documentation, but ON with empty personal settings in the macOS and Linux rehearsals | A combination of presets, kits, and personal and organization policies | Outbound traffic is unrestricted without a policy |
 | Work results | Stay on HOST | Direct applies changes to HOST immediately; Clone needs separate retrieval | Retrieved separately, for example with the file API |
 
 ## Approvals and policy denials

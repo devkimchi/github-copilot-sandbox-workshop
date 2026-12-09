@@ -241,7 +241,7 @@ $env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH
 copilot -C workspace --sandbox
 ```
 
-폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다. Linux에서는 Copilot CLI가 자체 인증서 번들만 사용하므로 이 화면이 나타나지 않습니다.
 
 CLI에서 다음 상태와 설정을 확인해 기록합니다.
 
@@ -367,7 +367,7 @@ Join-Path $HOME 'sandbox-canary'
 파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
 
 1. CLI 도구로 `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux 리허설에서는 개인 설정 파일이 아직 없을 때도 켜져 있었습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
@@ -377,10 +377,12 @@ Join-Path $HOME 'sandbox-canary'
 
 이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 거부 선택지로 거부합니다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
-- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](04-docker-mixins.md)에서 확인합니다.
+- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다. Linux에서는 이 파일이 `~/.config/astro/config.json`이며, Linux 리허설에서는 샌드박스 안에서 이 쓰기가 실패하지 않아 빌드가 성공했습니다.
+- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: The property 'Host in options.headers' must match the request authority (<address>:<port>). Received 'localhost:4321'` 오류로 실패했습니다. 리허설에서 `<address>`는 Windows에서 `127.0.0.1`, Linux에서 `10.0.2.2`였습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](04-docker-mixins.md)에서 확인합니다.
 
 Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
+
+Linux 리허설(WSL Ubuntu 26.04, 일반 사용자)에서는 6번 단계의 설명처럼 `curl`을 실행하기 전마다, 그리고 차단된 실행 뒤에 다시 URL 접근 승인 화면이 나타났고, 셸 우회 승인 화면은 나타나지 않았습니다. 허용된 요청은 프록시의 `HTTP/1.1 200 OK` 다음에 `HTTP/2 200`을 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 Linux에서도 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용으로 바꿉니다. `npm run test:unit`은 통과했고 `npm run build`도 성공했으므로 빌드는 `tool-build SUCCESS` 줄로 기록합니다. `npm run test:e2e`는 `10.0.2.2:<포트>`에 대한 `Host in options.headers` TypeError로 실패했으므로 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 네 번째 인자는 실제 출력과 종료 코드로 바꿉니다. 결과가 예시와 다르면(예: 빌드 성공) 판정과 이유도 실제 결과에 맞춥니다.
 
@@ -390,7 +392,7 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 ./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
 ./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ./scripts/record-observation.sh tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: The property 'Host in options.headers' must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
 # 예: 빌드가 성공한 경우
 ./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ```
@@ -401,12 +403,12 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 ./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
 ./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ./scripts/record-observation.ps1 tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: The property 'Host in options.headers' must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
 # 예: 빌드가 성공한 경우
 ./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
 ```
 
-명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. E2E가 실패하면 프록시 설정, 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록합니다. 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
+명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. E2E가 실패하면 프록시 설정, 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록합니다. 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 localhost 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
 
 ### 공통 과제 실행
 

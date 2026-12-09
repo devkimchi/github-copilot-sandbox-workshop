@@ -24,7 +24,7 @@ Docker 샌드박스와 ACA의 제어 명령인 `sbx`와 `aca`는 HOST에서 실�
 | Copilot 작업 실행 위치 | HOST | 로컬 Linux microVM | Azure microVM |
 | 격리와 접근 제한 | 도구별 OS 샌드박스와 CLI 내부 정책 검사 | 별도 커널을 가진 VM과 공유/프록시 정책 | 원격 VM, RBAC와 egress |
 | 파일 접근 | 유효한 경로 허용 설정에 따름 | Direct 공유 또는 Clone | 원격 파일 사용, HOST 자동 마운트 없음 |
-| 네트워크 설정 | `outbound` ON, `local-network` OFF가 기본이며 OS별 차이 있음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
+| 네트워크 설정 | `outbound` ON이 기본, `local-network`는 공식 문서상 OFF가 기본이지만 macOS와 Linux 리허설에서는 개인 설정이 비어 있어도 ON | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
 | 작업 결과 | HOST에 남음 | Direct는 HOST에 즉시 반영, Clone은 별도 회수 | 파일 API 등으로 별도 회수 |
 
 ## 승인과 정책 차단
