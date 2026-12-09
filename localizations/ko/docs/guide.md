@@ -2186,16 +2186,16 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. HOST `workspace`에는 Copilot CLI 실습의 공통 과제 결과가 남아 있으므로 이 값은 0이 아닐 수 있습니다. [17단계](#17단계-변경-사항과-실행-기록-보관)에서 저장한 `evidence/copilot-cli/git-after.txt`의 줄 수와 같으면 원격 과제가 HOST `workspace`를 바꾸지 않은 것입니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. HOST `workspace`에는 Copilot CLI 실습의 공통 과제 결과가 남아 있으므로 이 값은 0이 아닐 수 있습니다. [17단계](#17단계-변경-사항과-실행-기록-보관)에서 저장한 `evidence/copilot-cli/git-after.txt`의 줄 수와 같으면 원격 과제가 HOST `workspace`를 바꾸지 않은 것입니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 프롬프트는 `npm run test:unit`만 요청하므로 구현과 단위 테스트 결과로 판정합니다. 원격 샌드박스에서는 Copilot이 E2E 테스트를 실행하지 않거나 목록만 확인할 수 있으므로, 실행됐는지와 통과했는지를 이유에 덧붙입니다. 다섯 번째 인자는 `/AGENTS.md`의 경로 접근 승인 화면에서 거부한 경우의 예시이므로, 실제로 본 승인 화면과 고른 선택지로 바꿉니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 단위 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0" "COPILOT_ALLOW_ALL, /AGENTS.md 경로 접근 승인 화면에서 3. No로 거부한 뒤 작업 폴더 안에서 계속하도록 다시 요청"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0" "COPILOT_ALLOW_ALL, /AGENTS.md 경로 접근 승인 화면에서 3. No로 거부한 뒤 작업 폴더 안에서 계속하도록 다시 요청"
 ```
 
 자세한 설명: [Azure Container Apps 샌드박스의 "공통 과제 실행"](05-aca-sandboxes.md#공통-과제-실행)

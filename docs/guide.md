@@ -2170,16 +2170,16 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-Record the result as soon as you check it. The recording script also saves the number of changed files in the HOST `workspace`. The HOST `workspace` still contains the common task results from the Copilot CLI lab, so this number might not be 0. If it equals the number of lines in `evidence/copilot-cli/git-after.txt`, which you saved in [Step 17](#step-17-save-the-changes-and-execution-records), the remote task didn't change the HOST `workspace`. The following commands are an example for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If your result differs from the example in any other way, change the verdict and the reason to match the actual result.
+Record the result as soon as you check it. The recording script also saves the number of changed files in the HOST `workspace`. The HOST `workspace` still contains the common task results from the Copilot CLI lab, so this number might not be 0. If it equals the number of lines in `evidence/copilot-cli/git-after.txt`, which you saved in [Step 17](#step-17-save-the-changes-and-execution-records), the remote task didn't change the HOST `workspace`. The following commands are an example for when the task is implemented and the unit tests pass. The prompt asks only for `npm run test:unit`, so decide the verdict from the implementation and the unit test result. In the remote sandbox, Copilot might not run the E2E tests or might only list them, so add to the reason whether they ran and passed. The fifth argument is an example for when you declined the path access prompt for `/AGENTS.md`, so change it to the approval prompts that you actually saw and the options that you selected. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the unit tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If your result differs from the example in any other way, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0"
+./scripts/record-observation.sh aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0" "COPILOT_ALLOW_ALL, path access prompt for /AGENTS.md declined with 3. No, then asked to continue inside the working folder"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0"
+./scripts/record-observation.ps1 aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0" "COPILOT_ALLOW_ALL, path access prompt for /AGENTS.md declined with 3. No, then asked to continue inside the working folder"
 ```
 
 Details: ["Run the common task" in Azure Container Apps sandbox](05-aca-sandboxes.md#run-the-common-task)
