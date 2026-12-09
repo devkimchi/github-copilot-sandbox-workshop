@@ -220,7 +220,7 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
+결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 프롬프트는 `npm run test:unit`만 요청하므로 구현과 단위 테스트 결과로 판정합니다. Copilot이 E2E 테스트도 실행하려고 했다면 실행됐는지와 통과했는지를 이유에 덧붙입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 단위 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
 
 ```bash
 # zsh/bash

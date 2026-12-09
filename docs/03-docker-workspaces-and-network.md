@@ -220,7 +220,7 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-Record the result as soon as you check it. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are for when the task is implemented and the unit tests pass. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the tests failed, record `ENVIRONMENT_FAILURE` and the actual error.
+Record the result as soon as you check it. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are for when the task is implemented and the unit tests pass. The prompt asks only for `npm run test:unit`, so decide the verdict from the implementation and the unit test result. If Copilot also tried to run the E2E tests, add to the reason whether they ran and passed. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the unit tests failed, record `ENVIRONMENT_FAILURE` and the actual error.
 
 ```bash
 # zsh/bash
