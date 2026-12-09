@@ -23,7 +23,7 @@
 
 ## Windows VM 프로비저닝
 
-GitHub Copilot 앱의 터미널에서 명령을 실행한다면 다음 명령을 먼저 실행합니다. Azure Developer CLI(`azd`)의 일부 버전은 앱의 터미널을 AI 에이전트 환경으로 인식해 질문 없이 실행하므로, `azd up`이 필요한 정보를 묻는 대신 오류로 멈춥니다.
+GitHub Copilot 앱의 터미널에서 명령을 실행한다면 다음 명령을 먼저 실행합니다. Windows에서는 앱의 터미널이 Windows PowerShell 5.1로 열리므로 그 전에 `pwsh`를 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. Azure Developer CLI(`azd`)의 일부 버전은 앱의 터미널을 AI 에이전트 환경으로 인식해 질문 없이 실행하므로, `azd up`이 필요한 정보를 묻는 대신 오류로 멈춥니다.
 
 ```bash
 # zsh/bash

@@ -42,21 +42,31 @@ As you work through the guide, look for the **💬 Ask Copilot** boxes. The prom
 
 > **Distinguish the guide session from the lab session.** The guide session is the conversation that walks you through this guide. The **lab session** is the Copilot that you observe in the labs: the Copilot CLI session that you open in a terminal, and Copilot inside the Docker and ACA sandboxes. Enter lab prompts only in the lab session, and paste only the results into the guide session. Don't paste the guide session's start prompt into a lab session. The guide session isn't what you observe in the labs, so don't record it in the observation log.
 
-> **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. Use `/` as the path separator in every shell, and replace `<...>` with your own values.
+> **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. A terminal of the GitHub Copilot app opens Windows PowerShell 5.1, so run `pwsh` first, as described in "Terminal preparation" below. Use `/` as the path separator in every shell, and replace `<...>` with your own values.
 
 > **Terminal layout:** Open two terminals at the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
 
-If you use terminals in the GitHub Copilot app, run the following command first each time you open one. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts. Commands that need your confirmation or input, such as `azd down` in the cleanup step, then stop with an error instead of asking you. The command turns the `azd` prompts back on and doesn't affect other tools.
+**Terminal preparation:** Each time you open a terminal for the labs, prepare it as follows before you run any other command.
 
-```bash
-# zsh/bash
-export AZD_NON_INTERACTIVE=false
-```
+1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. On macOS and Linux, skip this item.
 
-```powershell
-# PowerShell
-$env:AZD_NON_INTERACTIVE = "false"
-```
+   ```powershell
+   # PowerShell
+   pwsh
+   ```
+
+2. Run the commands for your shell. In PowerShell 7, the `[Console]::OutputEncoding` command makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. Run it in every PowerShell 7 terminal that you use for the labs, not only in terminals of the GitHub Copilot app. The `AZD_NON_INTERACTIVE` command is for terminals of the GitHub Copilot app. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts. Commands that need your confirmation or input, such as `azd down` in the cleanup step, then stop with an error instead of asking you. The command turns the `azd` prompts back on and doesn't affect other tools.
+
+   ```bash
+   # zsh/bash
+   export AZD_NON_INTERACTIVE=false
+   ```
+
+   ```powershell
+   # PowerShell
+   [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+   $env:AZD_NON_INTERACTIVE = "false"
+   ```
 
 ---
 

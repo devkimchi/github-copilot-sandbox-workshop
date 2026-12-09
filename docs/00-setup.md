@@ -4,7 +4,7 @@
 
 ## Execution environment
 
-Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux.
+Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1. Each time you open one, run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. In every PowerShell 7 terminal that you use for the labs, also run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. This makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. For the full terminal preparation, see "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide.
 
 ### Prerequisites
 

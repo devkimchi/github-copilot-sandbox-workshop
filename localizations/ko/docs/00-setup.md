@@ -4,7 +4,7 @@
 
 ## 실행 환경
 
-Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다.
+Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 터미널을 열 때마다 `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. 실습에 쓰는 모든 PowerShell 7 터미널에서는 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`도 실행합니다. 그래야 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. 터미널 준비 전체는 참가자 가이드의 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 "터미널 준비"를 참고합니다.
 
 ### 사전 설치 항목
 

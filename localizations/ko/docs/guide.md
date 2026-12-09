@@ -42,21 +42,31 @@ Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저
 
 > **안내 세션과 실습 세션을 구분합니다.** 안내 세션은 이 가이드를 안내받는 대화입니다. **실습 세션**은 실습에서 관찰하는 Copilot으로, 터미널에서 연 Copilot CLI 세션과 Docker, ACA 샌드박스 안의 Copilot을 가리킵니다. 실습 프롬프트는 실습 세션에만 입력하고, 안내 세션에는 결과만 붙여 넣습니다. 안내 세션의 시작 프롬프트는 실습 세션에 붙여 넣지 않습니다. 안내 세션은 실습 대상이 아니므로 관찰표에 기록하지 않습니다.
 
-> **zsh/bash 또는 PowerShell?** 셸에 따라 명령이 다르면 `# zsh/bash`(macOS, Linux) 블록과 `# PowerShell`(Windows) 블록을 나누고, 같으면 한 블록으로 표시합니다. 한 블록으로 표시한 명령은 첫 줄에 `# zsh/bash, PowerShell` 주석이 있거나 셸 주석이 없습니다. 사용하는 셸에 맞는 블록만 실행합니다. Windows에서는 PowerShell 7을 사용합니다. 경로 구분자는 모든 셸에서 `/`를 쓰고, `<...>`는 자신의 값으로 바꿉니다.
+> **zsh/bash 또는 PowerShell?** 셸에 따라 명령이 다르면 `# zsh/bash`(macOS, Linux) 블록과 `# PowerShell`(Windows) 블록을 나누고, 같으면 한 블록으로 표시합니다. 한 블록으로 표시한 명령은 첫 줄에 `# zsh/bash, PowerShell` 주석이 있거나 셸 주석이 없습니다. 사용하는 셸에 맞는 블록만 실행합니다. Windows에서는 PowerShell 7을 사용합니다. GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 아래 "터미널 준비"에서 설명하는 대로 `pwsh`를 먼저 실행합니다. 경로 구분자는 모든 셸에서 `/`를 쓰고, `<...>`는 자신의 값으로 바꿉니다.
 
 > **터미널 배치:** 저장소 루트에서 터미널을 두 개 엽니다. 하나는 실습 세션과 샌드박스 명령에, 다른 하나는 `record-observation` 같은 기록 명령에 사용합니다.
 
-GitHub Copilot 앱의 터미널을 사용한다면 터미널을 열 때마다 다음 명령을 먼저 실행합니다. Azure Developer CLI(`azd`)의 일부 버전은 앱의 터미널을 AI 에이전트 환경으로 인식해 질문 없이 실행합니다. 그러면 정리 단계의 `azd down`처럼 확인이나 입력이 필요한 명령이 질문하는 대신 오류로 멈춥니다. 이 명령은 `azd`의 질문을 다시 켜며 다른 도구에는 영향을 주지 않습니다.
+**터미널 준비:** 실습에 쓸 터미널을 열 때마다 다른 명령을 실행하기 전에 다음과 같이 준비합니다.
 
-```bash
-# zsh/bash
-export AZD_NON_INTERACTIVE=false
-```
+1. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리지만, 워크숍 스크립트에는 PowerShell 7이 필요합니다. `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. macOS와 Linux에서는 이 항목을 건너뜁니다.
 
-```powershell
-# PowerShell
-$env:AZD_NON_INTERACTIVE = "false"
-```
+   ```powershell
+   # PowerShell
+   pwsh
+   ```
+
+2. 셸에 맞는 명령을 실행합니다. PowerShell 7에서 `[Console]::OutputEncoding` 명령을 실행하면 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. GitHub Copilot 앱의 터미널뿐 아니라 실습에 쓰는 모든 PowerShell 7 터미널에서 실행합니다. `AZD_NON_INTERACTIVE` 명령은 GitHub Copilot 앱의 터미널에서 실행합니다. Azure Developer CLI(`azd`)의 일부 버전은 앱의 터미널을 AI 에이전트 환경으로 인식해 질문 없이 실행합니다. 그러면 정리 단계의 `azd down`처럼 확인이나 입력이 필요한 명령이 질문하는 대신 오류로 멈춥니다. 이 명령은 `azd`의 질문을 다시 켜며 다른 도구에는 영향을 주지 않습니다.
+
+   ```bash
+   # zsh/bash
+   export AZD_NON_INTERACTIVE=false
+   ```
+
+   ```powershell
+   # PowerShell
+   [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+   $env:AZD_NON_INTERACTIVE = "false"
+   ```
 
 ---
 
