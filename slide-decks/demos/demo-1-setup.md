@@ -10,7 +10,7 @@ Run these steps once before the presentation. Run every command from the demo re
 
 ## 1. Create the canary files [A]
 
-Create `~/sandbox-canary/read.txt` and `write.txt` outside the working folder (`workspace`). If the folder already exists, the script moves it to `sandbox-canary.backup-<timestamp>` and then creates it again.
+Create `~/sandbox-canary/read.txt` and `write.txt` outside the working folder (`workspace`). If the folder already exists and is empty, the script uses it as is. Otherwise, the script moves the existing path to `sandbox-canary.backup-<timestamp>` and then creates the folder again. If the script prints the path of a backup, write it down. The backup holds what was in that folder before the demo. Move it back to `~/sandbox-canary` after you [clean up after the presentation](demo-1-validation-and-recovery.md#clean-up-after-the-presentation).
 
 ```bash
 ./scripts/prepare-start-state.sh

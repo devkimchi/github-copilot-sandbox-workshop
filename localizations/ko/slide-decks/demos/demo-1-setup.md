@@ -10,7 +10,7 @@
 
 ## 1. 확인용 파일 만들기 [A]
 
-작업 폴더(`workspace`) 밖에 `~/sandbox-canary/read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 스크립트가 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 새로 만듭니다.
+작업 폴더(`workspace`) 밖에 `~/sandbox-canary/read.txt`와 `write.txt`를 만듭니다. 폴더가 이미 있고 비어 있으면 스크립트가 그대로 씁니다. 그렇지 않으면 기존 경로를 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 폴더를 새로 만듭니다. 스크립트가 백업 경로를 출력하면 적어 둡니다. 백업에는 데모 전에 그 폴더에 있던 내용이 들어 있습니다. [발표 뒤 정리](demo-1-validation-and-recovery.md#발표-뒤-정리)를 마친 뒤 백업을 `~/sandbox-canary`로 되돌립니다.
 
 ```bash
 ./scripts/prepare-start-state.sh
