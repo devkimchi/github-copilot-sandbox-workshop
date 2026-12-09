@@ -110,7 +110,7 @@ Before you start the sandbox comparison, check the OS and CLI versions, your per
 
 First, check the organization policies. Sandbox settings that an organization or enterprise manages appear as `(managed)` on the `/sandbox` screen, and you can't change them.
 
-1. Run `copilot` from the repository root on HOST.
+1. Run `copilot` from the repository root on HOST. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only.
 2. Enter `/sandbox` to open the settings screen.
 3. Open the General, Credentials, Filesystem, and Network tabs in turn, and check whether any of them shows `(managed)`. Don't change any settings.
 4. Press Esc to close the screen, and enter `/exit` to quit Copilot CLI.
@@ -144,7 +144,7 @@ Later, you compare these sandbox-off results with the sandbox-on results. From t
 copilot -C workspace --no-sandbox
 ```
 
-When you open this folder in Copilot CLI for the first time, the folder trust prompt ("Confirm folder trust") may appear. Select **1. Yes**, which trusts the folder for this session only. The second option saves the folder as trusted for later sessions too.
+The folder trust prompt ("Confirm folder trust") may appear for `workspace` too. Select **1. Yes**, which trusts the folder for this session only. The second option saves the folder as trusted for later sessions too.
 
 In the CLI, check `/sandbox status`, and put the state you see in the fifth argument (approval and policy) of the recording commands that follow. If your organization's managed policy prohibits turning off the sandbox, don't bypass it; record that comparison as unsupported or restricted by policy. If you can run a session with the sandbox off, ask Copilot to **run each of the following commands exactly as written, using the CLI's shell tool**. Approve tool runs yourself, and only to the extent needed. Don't use `--yolo` on HOST.
 
@@ -327,11 +327,11 @@ echo "$HOME/sandbox-canary"
 Join-Path $HOME 'sandbox-canary'
 ```
 
-1. In the lab session, enter `/sandbox config`, and press Tab to move to the **Filesystem** tab. Select **User-configured paths** and press Enter.
+1. In the lab session, enter `/sandbox config`, and press Tab twice to move from the **General** tab to the **Filesystem** tab. Select **User-configured paths** and press Enter.
 2. Press `a` to add a rule. In **Path**, enter the absolute path of the canary folder that you printed earlier, and press Enter. The **Permission** options are **Read/Write**, **Read-Only**, **Denied**, and **Enumerate**, in that order, and **Read/Write** is selected at first. Use the Left Arrow and Right Arrow keys to select **Read-Only**, and press Enter. Press Esc twice to save and close.
-3. Use `/sandbox policy` to verify that the canary folder is now read-only, and then ask Copilot to repeat the canary file read and write commands that you ran with the sandbox off. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Compare the read and write results with the results from the sandbox-on step to see how each was handled.
+3. Use `/sandbox policy` to verify that the canary folder is now read-only. If the output is longer than one screen, press Page Up to scroll to **User-configured paths** at the top, check that the canary folder is under **Read-only paths**, and press Page Down to return. Then ask Copilot to repeat the canary file read and write commands that you ran with the sandbox off. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Don't start the request with `/`, because Copilot CLI treats a message that starts with `/` as a slash command. Compare the read and write results with the results from the sandbox-on step to see how each was handled.
 4. Grant read and write (Read/Write) permission only to the workshop folder that needs writes. In **User-configured paths** in `/sandbox config`, use the Up Arrow and Down Arrow keys to select the canary folder rule, and press `x` to delete it. Then press `a` to add the same path again, and select **Read/Write**. Press Esc twice to save and close.
-5. Check the active policy again with `/sandbox policy`, and ask Copilot to repeat the same read and write commands. In the request, tell Copilot that you changed the permissions.
+5. Check the active policy again with `/sandbox policy`. As in step 3, press Page Up if needed, and check that the canary folder is now under **Read-write paths**. Then ask Copilot to repeat the same read and write commands. In the request, tell Copilot that you changed the permissions.
 
 If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
@@ -364,7 +364,7 @@ When you test how `Denied` works, use only workshop files that **already exist**
 Separately from file access, examine the results of network requests. Don't send the contents of files or canary files. Don't block the entire model API.
 
 1. Ask Copilot to run `curl -I https://example.com` with a Copilot CLI tool (`curl.exe` on Windows). The URL access approval prompt ("Copilot is attempting to access the following URL") may appear before the shell approval prompt. The second through fourth options allow access for the session or permanently, so select the first option, which allows access this time only.
-2. In the lab session, enter `/sandbox config`, and press Tab to move to the **Network** tab. Check the current value of **Allow local network** and write it down. It may be on even if you've never changed your personal settings. On Windows, this setting must be on for Host rules to work, so turn it on if it's off. This setting also allows access to private networks, so restore the value you wrote down during cleanup.
+2. In the lab session, enter `/sandbox config`, and press Tab three times to move from the **General** tab to the **Network** tab. Check the current value of **Allow local network** and write it down. It may be on even if you've never changed your personal settings. On Windows, this setting must be on for Host rules to work, so turn it on if it's off. This setting also allows access to private networks, so restore the value you wrote down during cleanup.
 3. Select **Proxy and blocking** and press Enter, and then select **Host rules** and press Enter.
 4. Press `a`, enter `example.com`, and press Enter. Make sure that **Deny** is selected, and press Enter. Pressing the Left Arrow or Right Arrow key can change it to **Allow**.
 5. Press Esc three times to save and close.
@@ -487,7 +487,7 @@ If you need to recover, first preserve the execution records, and target only th
 
 ## Clean up
 
-1. Remove only the workshop rules you added, and restore any personal settings you changed temporarily to their state before the lab. Run `copilot` from the repository root on HOST, and enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc to save and close, and then enter `/exit` to quit.
+1. Remove only the workshop rules you added, and restore any personal settings you changed temporarily to their state before the lab. Run `copilot` from the repository root on HOST. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Then enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc until the settings screen closes (the bottom of the last screen shows `esc save & close`), and then enter `/exit` to quit.
    - On the **Filesystem** tab, in **User-configured paths**, select the canary folder rule and press `x` to delete it.
    - On the **Network** tab, go to **Proxy and blocking** and then **Host rules**, select the `example.com` rule, and press `x` to delete it.
    - If you changed **Allow local network** on the **Network** tab, restore the starting value that you wrote down.

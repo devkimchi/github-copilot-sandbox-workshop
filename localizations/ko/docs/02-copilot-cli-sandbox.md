@@ -110,7 +110,7 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 먼저 조직 정책을 확인합니다. 조직이나 엔터프라이즈가 관리하는 샌드박스 설정은 `/sandbox` 화면에 `(managed)`로 표시되며 바꿀 수 없습니다.
 
-1. HOST의 저장소 루트에서 `copilot`을 실행합니다.
+1. HOST의 저장소 루트에서 `copilot`을 실행합니다. 폴더 신뢰 화면("Confirm folder trust")이 나타나면 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다.
 2. `/sandbox`를 입력해 설정 화면을 엽니다.
 3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인합니다. 설정은 바꾸지 않습니다.
 4. Esc로 화면을 닫고 `/exit`로 Copilot CLI를 종료합니다.
@@ -144,7 +144,7 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 copilot -C workspace --no-sandbox
 ```
 
-이 폴더를 Copilot CLI로 처음 열면 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
+`workspace` 폴더에 대해서도 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
 
 CLI에서 `/sandbox status`를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣습니다. 조직의 관리 정책이 샌드박스 해제를 금지하면 우회하지 않고 해당 비교를 미지원 또는 정책 제한으로 기록합니다. 샌드박스를 끈 세션을 실행할 수 있으면 다음 **각 명령을 CLI의 셸 도구로 정확히 실행**하도록 요청합니다. 도구 실행은 사람이 필요한 범위만 승인합니다. HOST에서 `--yolo`는 사용하지 않습니다.
 
@@ -327,11 +327,11 @@ echo "$HOME/sandbox-canary"
 Join-Path $HOME 'sandbox-canary'
 ```
 
-1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
+1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 두 번 눌러 **General** 탭에서 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
 2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
+3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인합니다. 출력이 한 화면보다 길면 Page Up 키로 맨 위의 **User-configured paths**까지 올려 확인용 폴더가 **Read-only paths**에 있는지 확인하고, Page Down 키로 돌아옵니다. 이어서 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 요청 문장을 `/`로 시작하면 Copilot CLI가 슬래시 명령으로 처리하므로 "방금 `/sandbox config`에서 ..."처럼 다른 말로 시작합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
 4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-5. `/sandbox policy`로 적용 중인 정책을 다시 확인하고, 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
+5. `/sandbox policy`로 적용 중인 정책을 다시 확인합니다. 3번 단계처럼 필요하면 Page Up 키로 올려 확인용 폴더가 **Read-write paths**에 있는지 확인합니다. 이어서 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
 
 `/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
@@ -364,7 +364,7 @@ Join-Path $HOME 'sandbox-canary'
 파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
 
 1. CLI 도구로 `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
@@ -487,7 +487,7 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
 
 ## 정리
 
-1. 추가한 교육용 규칙만 제거하고 일시적으로 바꾼 개인 설정을 시작 전 상태로 되돌립니다. HOST의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
+1. 추가한 교육용 규칙만 제거하고 일시적으로 바꾼 개인 설정을 시작 전 상태로 되돌립니다. HOST의 저장소 루트에서 `copilot`을 실행합니다. 폴더 신뢰 화면("Confirm folder trust")이 나타나면 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 그런 다음 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 설정 화면이 닫힐 때까지 Esc를 누른 뒤(마지막 화면 아래에 `esc save & close`가 표시됩니다) `/exit`로 종료합니다.
    - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `x`를 눌러 지웁니다.
    - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
    - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
