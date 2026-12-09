@@ -2538,7 +2538,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
-   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [37단계](#37단계-준비-상태-확인)의 명령이 새 값으로 바꿉니다.
+   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹> --region <지역>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었거나 이전 실습에서 남은 설정만 있었다면(37단계에서 `aca doctor`가 `not found`를 보고한 경우) 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키므로 `aca sandbox list`와 `aca sandboxgroup credential list`가 `Request failed (403 Forbidden)`로 실패합니다. 다시 실습할 때는 [37단계](#37단계-준비-상태-확인)의 명령이 새 값으로 바꿉니다. 그래서 2번의 확인은 그룹을 지우기 전에만 할 수 있습니다.
 
 4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
 
