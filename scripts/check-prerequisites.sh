@@ -270,7 +270,7 @@ check_optional() {
     if note=$(windows_path_note docker); then check_result WARN docker "$note"; fi
     probe docker buildx version
     if (( PROBE_CODE == 0 )); then check_result PASS buildx "$(extract_version "$PROBE_TEXT")"
-    else check_result WARN buildx 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.'; fi
+    else check_result WARN buildx 'Not found. Optional: sbx builds the custom mixin with Docker and Buildx on HOST, or in its sbx-kit-builder sandbox when HOST has no docker command.'; fi
     check_result INFO docker-note 'Docker Desktop and az containerapp do not replace sbx or aca.'
 }
 

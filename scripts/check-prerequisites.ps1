@@ -92,7 +92,7 @@ function Test-WorkshopHypervisor {
     }
     catch {
         $reason = ($_.Exception.Message -replace '\s+', ' ').Trim().TrimEnd('.')
-        Add-Check MANUAL hypervisor-platform "Could not query Windows features ($reason). Open Turn Windows features on or off, and check that Windows Hypervisor Platform or Hyper-V is selected."
+        Add-Check MANUAL hypervisor-platform "Could not query Windows features ($reason). In 'Turn Windows features on or off', check that Windows Hypervisor Platform or Hyper-V is selected."
         return
     }
     finally { Write-Progress -Activity 'Checking prerequisites' -Completed }
@@ -158,7 +158,7 @@ function Test-WorkshopOptional {
     else { Add-Check WARN docker 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.' }
     $buildx = Invoke-ToolProbe docker @('buildx', 'version')
     if ($buildx.Code -eq 0) { Add-Check PASS buildx "$(Get-ToolVersion $buildx.Text)" }
-    else { Add-Check WARN buildx 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.' }
+    else { Add-Check WARN buildx 'Not found. Optional: sbx builds the custom mixin with Docker and Buildx on HOST, or in its sbx-kit-builder sandbox when HOST has no docker command.' }
     Add-Check INFO docker-note 'Docker Desktop and az containerapp do not replace sbx or aca.'
 }
 

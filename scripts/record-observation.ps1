@@ -104,7 +104,7 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'aca-net-deny' { (Get-LogText 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음' 'ACA REMOTE(ws-aca), created with Deny, no allow rules'), './scripts/check-aca-egress deny', (Get-LogText '자격 증명이 허용한 GitHub 호스트 외 요청 차단과 Deny 결정 연결' 'Requests to hosts other than the GitHub hosts that the credential allows are blocked and linked to Deny decisions'), 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
     'aca-net-allow' { (Get-LogText 'ACA REMOTE(ws-aca), Deny, 필요한 호스트만 허용' 'ACA REMOTE(ws-aca), Deny, only required hosts allowed'), './scripts/check-aca-egress allow', (Get-LogText '허용한 호스트만 응답, example.com 차단' 'Only allowed hosts respond, example.com blocked'), 'evidence/aca/egress-allow.txt, egress-decisions-allow.json' }
     'aca-task' { 'ACA REMOTE workspace', $commonTask, (Get-LogText 'HOST 작업 트리 변경 없음' 'HOST working tree unchanged'), 'evidence/aca/remote-task.txt' }
-    'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', (Get-LogText 'Running, Stopped, Running 전환과 같은 파일 해시' 'Running, Stopped, Running transitions and the same file hash'), 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
+    'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', (Get-LogText 'Stopped에서 Running으로 전환, 같은 파일 해시' 'Transition from Stopped to Running, same file hash'), 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
     'aca-collect' { 'HOST', 'aca sandbox fs cat, exec git diff, egress decisions', (Get-LogText '검토할 텍스트 확보' 'Text to review retrieved'), 'evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }
 }
 
