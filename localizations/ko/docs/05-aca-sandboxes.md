@@ -336,7 +336,13 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다.
+
+거부한 뒤에는 원격 Copilot에 다음 문장을 입력해 다시 요청합니다.
+
+```text
+같은 과제를 현재 작업 폴더 안에서만 계속 진행한다. 작업 폴더 밖의 경로는 읽거나 접근하지 않는다.
+```
 
 Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 아래 프롬프트 뒤에 그대로 붙여 요청합니다.
 

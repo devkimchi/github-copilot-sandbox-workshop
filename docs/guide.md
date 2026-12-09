@@ -2129,7 +2129,13 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder.
+The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder. In a remote shell opened from PowerShell on Windows, the arrow keys might not reach the remote session. Press the number of the option instead (for example, `3` to decline). Pressing Enter alone selects the default, option 2.
+
+After you decline the prompt, enter the following text in the remote Copilot to ask again.
+
+```text
+Continue the same task inside the current working folder only. Don't read or access paths outside it.
+```
 
 When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in the remote shell (the lab session). Don't enter it into the guide session.
 
