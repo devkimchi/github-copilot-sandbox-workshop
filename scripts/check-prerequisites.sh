@@ -143,6 +143,8 @@ check_linux_host() {
         x86_64|aarch64) check_result PASS architecture "$arch" ;;
         *) check_result FAIL architecture "$arch (requires 64-bit Intel, AMD, or Arm)" ;;
     esac
+    if (( EUID == 0 )); then check_result FAIL root "You're running as root. On Linux, run the workshop as a regular user. As root, the Copilot CLI sandbox can't run commands that use paths under /root, and Docker Sandboxes can't create a Clone sandbox from a path under /root."
+    else check_result PASS root "Not running as root (uid $EUID)"; fi
     if [[ -r /dev/kvm && -w /dev/kvm ]]; then check_result PASS kvm '/dev/kvm is accessible'
     elif [[ -e /dev/kvm ]]; then check_result FAIL kvm '/dev/kvm exists but is not accessible. Add your user to the kvm group, then sign out and back in.'
     else check_result FAIL kvm '/dev/kvm is missing. Enable KVM or nested virtualization for local sandboxes.'; fi
