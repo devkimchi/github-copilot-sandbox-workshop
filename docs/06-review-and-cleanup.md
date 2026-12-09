@@ -178,15 +178,32 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
    If you noted the `aca` settings for other work before the ACA lab, restore those values with `aca config set --subscription <subscription-id> --resource-group <resource-group>` and `aca config sandbox set --group <sandbox-group> --region <region>`. If you had no `aca` settings before the lab, or only settings left over from an earlier run (`aca doctor` reported `not found` when you prepared the ACA lab), there are no values to restore. In that case, the remaining settings point to the resource group and sandbox group that you deleted, so `aca sandbox list` and `aca sandboxgroup credential list` fail with `Request failed (403 Forbidden)`. When you run the lab again, the commands for [preparing the ACA lab](05-aca-sandboxes.md#check-readiness) replace them with new values. For this reason, you can run the checks in item 2 only before you delete the groups.
 
-4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`.
+4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`. Each confirmation shows the stored value masked, with only its first and last few characters. Don't paste this output into the guide session.
 
    ```bash
    # zsh/bash, PowerShell
    sbx secret rm copilot
    sbx secret rm github
+   sbx secret ls
    ```
 
+   The secrets are deleted when `sbx secret ls` prints `No secrets found` (or only the secrets that you used before the workshop).
+
 5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
+
+   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in the [Clean up](05-aca-sandboxes.md#clean-up) section of the ACA lab and the Docker row that you recorded in the [Clean up](04-docker-mixins.md#clean-up) section of the mixin lab. After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
 
 6. Delete the two canary files that you created in the [Create the canary files and record the starting state](02-copilot-cli-sandbox.md#create-the-canary-files-and-record-the-starting-state) section of the Copilot CLI lab, and then remove `~/sandbox-canary` if it's empty. Don't delete the folder recursively. The second command removes the folder only when it's empty, so if other files remain in the folder, the folder stays.
 
@@ -200,6 +217,18 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   Record the result in the `Recovery and cleanup` table of the observation log. The script replaces the row that you recorded in the [Clean up](02-copilot-cli-sandbox.md#clean-up) section of the Copilot CLI lab, and the remaining resources column is filled in automatically with the number of files left in `~/sandbox-canary`. Run it before you move a backup back, so that the column counts only what the lab left. The sentences in the arguments are examples, so change them to match your actual cleanup results.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
    ```
 
    If the script printed the path of a backup when you created the canary files, move the backup back to `~/sandbox-canary`. Replace `<backup-path>` with that path. If `~/sandbox-canary` still exists, the command doesn't move the backup, so first check the files left in that folder.
@@ -234,6 +263,18 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    ```powershell
    # PowerShell
    ./scripts/record-cleanup.ps1 vm "Windows VM azd environment" "azd down succeeded" "No VM resource group in the Azure portal"
+   ```
+
+   If you didn't use the VM, record that instead, so that the VM row doesn't keep its placeholders.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh vm "Not used" "Not applicable" "Not applicable"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 vm "Not used" "Not applicable" "Not applicable"
    ```
 
 8. In the Azure portal, confirm that no billable resources remain, such as disks, NAT Gateway, and public IP addresses. Don't conclude that there are no costs based only on the exit codes of the cleanup commands.

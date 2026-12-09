@@ -180,15 +180,32 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
 
    ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹> --region <지역>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었거나 이전 실습에서 남은 설정만 있었다면(ACA 실습을 준비할 때 `aca doctor`가 `not found`를 보고한 경우) 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키므로 `aca sandbox list`와 `aca sandboxgroup credential list`가 `Request failed (403 Forbidden)`로 실패합니다. 다시 실습할 때는 [ACA 실습 준비](05-aca-sandboxes.md#준비-상태-확인)의 명령이 새 값으로 바꿉니다. 그래서 2번의 확인은 그룹을 지우기 전에만 할 수 있습니다.
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
+4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다. 확인 질문과 함께 저장된 값이 앞뒤 몇 글자만 남기고 가려진 채로 표시됩니다. 이 출력은 안내 세션에 붙여 넣지 않습니다.
 
    ```bash
    # zsh/bash, PowerShell
    sbx secret rm copilot
    sbx secret rm github
+   sbx secret ls
    ```
 
+   `sbx secret ls`가 `No secrets found`를 출력하거나 워크숍 전부터 쓰던 비밀 값만 보여 주면 비밀 값이 지워진 것입니다.
+
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
+
+   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 ACA 실습의 [정리](05-aca-sandboxes.md#정리)에서 기록한 ACA 행과 mixin 실습의 [정리](04-docker-mixins.md#정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh aca "ws-aca-open, ws-aca 샌드박스, GitHub Copilot 자격 증명, sbxg-sandbox-workshop, 교육 전용 리소스 그룹, 워크숍용 PAT" "48단계에서 샌드박스와 자격 증명 삭제, 샌드박스 그룹과 리소스 그룹 삭제, PAT 삭제" "az group exists: false"
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom(확장 과정), example.com 교육용 규칙, copilot과 github 비밀 값" "sbx rm 성공, 교육용 규칙 제거, 비밀 값 삭제"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 aca "ws-aca-open, ws-aca 샌드박스, GitHub Copilot 자격 증명, sbxg-sandbox-workshop, 교육 전용 리소스 그룹, 워크숍용 PAT" "48단계에서 샌드박스와 자격 증명 삭제, 샌드박스 그룹과 리소스 그룹 삭제, PAT 삭제" "az group exists: false"
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom(확장 과정), example.com 교육용 규칙, copilot과 github 비밀 값" "sbx rm 성공, 교육용 규칙 제거, 비밀 값 삭제"
+   ```
 
 6. Copilot CLI 실습의 [외부 확인용 파일과 시작 상태 기록](02-copilot-cli-sandbox.md#외부-확인용-파일과-시작-상태-기록)에서 만든 확인용 파일 두 개를 지우고, `~/sandbox-canary`가 비어 있으면 폴더도 지웁니다. 폴더를 재귀 삭제하지 않습니다. 두 번째 명령은 폴더가 비어 있을 때만 지우므로 다른 파일이 남아 있으면 폴더는 그대로 남습니다.
 
@@ -202,6 +219,18 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
    if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 Copilot CLI 실습의 [정리](02-copilot-cli-sandbox.md#정리)에서 기록한 행을 새 내용으로 바꾸고, 잔존 자원 칸에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다. 이 칸에 실습에서 남긴 파일만 세어지도록 백업을 되돌리기 전에 실행합니다. 인자의 문장은 예시이므로 실제 정리 결과에 맞춥니다.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙, example.com 차단 규칙과 확인용 파일" "19단계에서 교육용 규칙 제거, 53단계에서 확인용 파일 삭제"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙, example.com 차단 규칙과 확인용 파일" "19단계에서 교육용 규칙 제거, 53단계에서 확인용 파일 삭제"
    ```
 
    확인용 파일을 만들 때 스크립트가 백업 경로를 출력했다면 백업을 `~/sandbox-canary`로 되돌립니다. `<백업 경로>`를 그 경로로 바꿉니다. `~/sandbox-canary`가 아직 있으면 명령이 백업을 옮기지 않으므로 그 폴더에 남은 파일부터 확인합니다.
@@ -236,6 +265,18 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    ```powershell
    # PowerShell
    ./scripts/record-cleanup.ps1 vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ```
+
+   VM을 사용하지 않았다면 VM 행이 자리 표시로 남지 않도록 대신 다음 명령으로 기록합니다.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh vm "사용하지 않음" "해당 없음" "해당 없음"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 vm "사용하지 않음" "해당 없음" "해당 없음"
    ```
 
 8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인합니다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않습니다.
