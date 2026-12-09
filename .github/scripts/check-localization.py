@@ -10,6 +10,8 @@ Run from anywhere inside the repository:
 The default run checks:
 
 * relative links and anchors in every Markdown file that Git tracks or would add
+* unescaped ~ pairs in a paragraph, list item, or table cell, which GitHub and the
+  site render as strikethrough (write range tildes as \\~)
 * that no document links to docs/release-checklist.md
 * for each localizations/<lang>/ tree: structural parity with the source,
   code block fidelity, Hangul left in English text, links that still point to
@@ -48,6 +50,9 @@ CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.IGNORECASE)
 ADMONITION = re.compile(r"^\s*>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]")
 TABLE_ROW = re.compile(r"^\s*\|")
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
+BLOCKQUOTE_PREFIX = re.compile(r"^\s*(?:>\s?)+")
+UNESCAPED_TILDE = re.compile(r"(?<!\\)~")
 # A localized document marks a code block that differs from the source on purpose.
 # "added": the block exists only in the localized document. "adapted": its commands differ.
 L10N_MARKER = re.compile(r"^\s*<!--\s*l10n:\s*(added|adapted)\s*-->\s*$")
@@ -275,6 +280,41 @@ def check_links(repo, report):
                 if fragment not in anchors and fragment.lower() not in anchors:
                     report.error(path, line, "missing anchor: {}".format(url))
     return count
+
+
+def inline_containers(document):
+    """Return (line number, text) for each paragraph, list item, heading, and table cell outside code blocks."""
+    containers = []
+    start, parts, previous = None, [], None
+    for number, raw in document.prose:
+        line = BLOCKQUOTE_PREFIX.sub("", raw)
+        boundary = (not line.strip() or TABLE_ROW.match(line) or LIST_ITEM.match(line)
+                    or ATX_HEADING.match(line) or (previous is not None and number != previous + 1))
+        if boundary and parts:
+            containers.append((start, " ".join(parts)))
+            start, parts = None, []
+        previous = number
+        if not line.strip():
+            continue
+        if TABLE_ROW.match(line):
+            for cell in CODE_SPAN.sub("", line).split("|"):
+                containers.append((number, cell))
+            continue
+        if start is None:
+            start = number
+        parts.append(line)
+    if parts:
+        containers.append((start, " ".join(parts)))
+    return containers
+
+
+def check_tildes(repo, report):
+    """Report unescaped tildes that GitHub and the site pair as strikethrough, such as the two in "1~3 and 4~5"."""
+    for path in repo.files:
+        for line, text in inline_containers(repo.document(path)):
+            visible = CODE_SPAN.sub("", HTML_COMMENT.sub("", text))
+            if len(UNESCAPED_TILDE.findall(visible)) >= 2:
+                report.error(path, line, "two or more unescaped ~ render as strikethrough; write range tildes as \\~")
 
 
 def load_state(directory, report):
@@ -566,6 +606,7 @@ def main():
         return 0
 
     links = check_links(repo, report)
+    check_tildes(repo, report)
     pairs = check_localizations(repo, args.require_complete, report)
     report.print()
     errors = len(report.errors)
