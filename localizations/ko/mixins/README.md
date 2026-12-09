@@ -6,4 +6,4 @@
 
 Docker의 [MOTD 공식 예제](https://github.com/docker/sandbox-kit-spec/blob/f852d816048374eb0fae706836e236ff3416c23f/examples/motd/motd.yaml)를 참고해 이름과 파일 경로, 생성 내용을 바꾼 파생 예시입니다. 원본은 Copyright 2026 Docker, Inc., Apache-2.0이며 [원본 라이선스](../../../mixins/LICENSE-APACHE-2.0)와 [NOTICE](../../../mixins/NOTICE)를 유지합니다. 워크숍 자료의 MIT 라이선스로 원본 라이선스를 대체하지 않습니다.
 
-원본에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 인자는 `sbx run`의 `--kit-arg greeting=<영문 소문자>`로 넘깁니다. OCI publish는 필수가 아닙니다.
+Docker Sandboxes CLI(`sbx`)는 HOST의 Docker와 Buildx로 원본을 빌드하고, HOST에 `docker` 명령이 없으면 `sbx-kit-builder` 샌드박스에서 빌드합니다. 인자는 `sbx run`의 `--kit-arg greeting=<영문 소문자>`로 넘깁니다. OCI publish는 필수가 아닙니다.

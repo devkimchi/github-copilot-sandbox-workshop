@@ -204,11 +204,12 @@ sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 
 이 절은 확장 과정에서만 실습합니다. `mixins/workshop-greeting.yaml`은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿입니다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않습니다.
 
-mixin을 원본 파일에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 다음 명령으로 설치 여부를 확인합니다.
+Docker Sandboxes CLI(`sbx`)는 mixin을 원본 파일에서 빌드합니다. HOST에 Docker와 Buildx가 있으면 그것으로 빌드합니다. WSL에서는 `docker`가 Windows PATH에 있는 Docker Desktop의 Windows 명령일 수 있으며, 이때 빌드는 Windows의 Docker Desktop에서 실행됩니다. HOST에 `docker` 명령이 없으면 `sbx`는 `sbx-kit-builder`라는 빌더 샌드박스에서 mixin을 빌드합니다. 다음 명령으로 어느 쪽인지 확인합니다. `sbx kit builder status`는 빌더 샌드박스의 상태만 보여 주고 빌더 샌드박스를 만들지 않습니다. `Builder: not created`가 출력되면 빌더 샌드박스가 아직 없는 것입니다. 이 결과는 [정리](#정리)에서 사용합니다.
 
 ```bash
 # zsh/bash, PowerShell
 docker buildx version
+sbx kit builder status
 ```
 
 1. 템플릿을 실습용 폴더에 복사합니다. Docker의 kit 예제처럼 폴더 이름과 YAML 파일 이름을 같게 만듭니다. `workspace-mixin-kit`는 저장소에서 추적하지 않는 폴더입니다.
@@ -295,7 +296,7 @@ mixin은 도구와 그 도구가 요구하는 권한을 함께 추가하지만, 
 
 ## 실패 원인 확인
 
-기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다. mixin이 설치한 브라우저와 프로젝트 Playwright의 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다. 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
+기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다. mixin이 설치한 브라우저와 프로젝트 Playwright의 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다. 직접 만든 mixin의 빌드가 실패하면 `sbx`가 사용한 빌더(HOST의 Docker와 Buildx 또는 `sbx kit builder status`), 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
 
 ## 복구와 체크포인트
 
@@ -327,6 +328,15 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    ```
 
    `--clone`으로 만든 샌드박스를 지울 때는 그 안에서 만든 커밋을 회수하지 않으면 사라진다는 경고(`... are lost on removal unless fetched first`)가 출력됩니다. `ws-clone`의 커밋은 [Docker 샌드박스](03-docker-workspaces-and-network.md#clone-결과-회수) 실습에서 이미 회수했고 `ws-mixin`과 `ws-custom`에서는 커밋을 만들지 않았으므로 그대로 진행합니다.
+
+   확장 과정에서 mixin을 직접 만들었다면 `sbx ls`를 실행합니다. 출력에 `sbx-kit-builder`가 있고 워크숍 전에는 이 빌더 샌드박스를 쓰지 않았다면(예: [mixin 직접 만들기](#mixin-직접-만들기)에서 `sbx kit builder status`가 `Builder: not created`를 출력한 경우) mixin을 빌드하려고 `sbx`가 만든 것입니다. 빌드 캐시와 함께 지웁니다.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx kit builder rm --force
+   ```
+
+   `sbx`가 HOST의 Docker로 mixin을 빌드했다면 Docker에 이 빌드의 Buildx 빌드 캐시(리허설에서는 약 35MB)가 남으며, 워크숍에서는 이 캐시를 지우지 않습니다.
 
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다.
 

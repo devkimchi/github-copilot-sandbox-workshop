@@ -1597,11 +1597,12 @@ This step is for the extended track only. In the standard track, skip this step 
 
 [`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
 
-To build a mixin from its source file, you need Docker and Buildx on HOST. Check whether they're installed with the following command.
+The Docker Sandboxes CLI (`sbx`) builds the mixin from its source file. If HOST has Docker and Buildx, `sbx` uses them for the build. In WSL, `docker` can be Docker Desktop's Windows command on the Windows PATH; in that case, the build runs in Docker Desktop on Windows. If HOST has no `docker` command, `sbx` builds the mixin in a builder sandbox named `sbx-kit-builder` instead. Check which applies with the following commands. `sbx kit builder status` only shows the state of the builder sandbox and doesn't create it. If it prints `Builder: not created`, the builder sandbox doesn't exist yet. You use this result when you clean up in [Step 36](#step-36-clean-up).
 
 ```bash
 # zsh/bash, PowerShell
 docker buildx version
+sbx kit builder status
 ```
 
 1. Copy the template to a lab folder. As in Docker's kit examples, give the folder and the YAML file the same name. The repository doesn't track the `workspace-mixin-kit` folder.
@@ -1694,7 +1695,7 @@ If the results differ from what you expect, use the following guidelines to iden
 
 - The missing browsers in the default environment and the read-only error on source are results to observe.
 - Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`).
-- If the build of your custom mixin fails, check Docker and Buildx on HOST, the base image download, and the CPU architecture. Don't switch to a v2-format descriptor file or `sbx kit add` to avoid the failure.
+- If the build of your custom mixin fails, check the builder that `sbx` used (Docker and Buildx on HOST, or `sbx kit builder status`), the base image download, and the CPU architecture. Don't switch to a v2-format descriptor file or `sbx kit add` to avoid the failure.
 - If your custom mixin doesn't work, start over in the earlier "Build your own mixin" step: copy `mixins/workshop-greeting.yaml` again, and change only the text.
 
 Details: ["Compare and review results" in Docker sandbox extensions - Mixins](04-docker-mixins.md#compare-and-review-results), ["Diagnose failures"](04-docker-mixins.md#diagnose-failures), ["Recovery and checkpoints"](04-docker-mixins.md#recovery-and-checkpoints)
@@ -1730,6 +1731,15 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    ```
 
    When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
+
+   If you built your own mixin in the extended track, run `sbx ls`. If the output shows `sbx-kit-builder` and you didn't use this builder sandbox before the workshop (for example, `sbx kit builder status` printed `Builder: not created` in [Step 34](#step-34-optional-extended-track-build-your-own-mixin)), `sbx` created it to build your mixin. Delete it together with its build cache.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx kit builder rm --force
+   ```
+
+   If `sbx` built your mixin with Docker on HOST, Docker keeps the Buildx build cache of the build (about 35 MB in the rehearsal), and the workshop doesn't delete it.
 
 3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output. The arguments are example text, so change them to match the actual results and the resources that you actually created and cleaned up.
 

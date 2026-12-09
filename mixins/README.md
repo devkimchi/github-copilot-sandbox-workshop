@@ -6,4 +6,4 @@ The "Build your own mixin" section of [Docker sandbox extensions - Mixins](../do
 
 This is a derived example based on Docker's [official MOTD example](https://github.com/docker/sandbox-kit-spec/blob/f852d816048374eb0fae706836e236ff3416c23f/examples/motd/motd.yaml), with a different name, file path, and generated content. The original is Copyright 2026 Docker, Inc. and licensed under Apache-2.0. This folder keeps the [original license](LICENSE-APACHE-2.0) and [NOTICE](NOTICE). The MIT license of the workshop materials doesn't replace the original license.
 
-To build the mixin from its source file, you need Docker and Buildx on HOST. Pass the argument to `sbx run` with `--kit-arg greeting=<lowercase-letters>`. OCI publishing isn't required.
+The Docker Sandboxes CLI (`sbx`) builds the mixin from its source file with Docker and Buildx on HOST, or in its `sbx-kit-builder` sandbox if HOST has no `docker` command. Pass the argument to `sbx run` with `--kit-arg greeting=<lowercase-letters>`. OCI publishing isn't required.
