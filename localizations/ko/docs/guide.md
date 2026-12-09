@@ -1003,6 +1003,9 @@ Docker Sandboxes의 Direct 워크스페이스와 Clone 워크스페이스에서 
 
 Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
 
+> [!NOTE]
+> Linux(WSL 포함)에서는 root가 아닌 일반 사용자로 워크숍을 진행하고, 저장소를 `/root` 아래에 두지 않습니다. Docker Sandboxes는 VM 안에서도 워크스페이스의 HOST 경로를 그대로 사용하고, 그 안의 명령은 `/root`에 접근할 수 없는 `agent` 사용자로 실행합니다. 저장소가 `/root` 아래에 있으면 Direct 샌드박스의 `git status`는 `Permission denied`로 실패하고, `sbx run --clone`은 `cannot create sandbox: failed to run sandbox container`로 실패합니다.
+
 ```bash
 # zsh/bash, PowerShell
 sbx version

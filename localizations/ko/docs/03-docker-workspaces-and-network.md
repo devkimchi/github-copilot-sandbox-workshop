@@ -18,6 +18,9 @@ Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령�
 
 Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인합니다. `sbx ls`가 실패하면(예: `not signed in to Docker`) `sbx login`으로 로그인한 뒤 `sbx ls`를 다시 실행합니다. Linux(WSL 포함)에서 키체인을 사용할 수 없으면 `sbx login`은 `warning: no keychain detected` 경고를 출력하고 자격 증명을 파일 권한으로 보호해 디스크에 저장합니다.
 
+> [!NOTE]
+> Linux(WSL 포함)에서는 root가 아닌 일반 사용자로 워크숍을 진행하고, 저장소를 `/root` 아래에 두지 않습니다. Docker Sandboxes는 VM 안에서도 워크스페이스의 HOST 경로를 그대로 사용하고, 그 안의 명령은 `/root`에 접근할 수 없는 `agent` 사용자로 실행합니다. 저장소가 `/root` 아래에 있으면 Direct 샌드박스의 `git status`는 `Permission denied`로 실패하고, `sbx run --clone`은 `cannot create sandbox: failed to run sandbox container`로 실패합니다.
+
 ```bash
 # zsh/bash, PowerShell
 sbx version

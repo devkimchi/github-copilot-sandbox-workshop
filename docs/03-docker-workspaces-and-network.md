@@ -18,6 +18,9 @@ When the commands differ by shell, they appear in separate zsh/bash and PowerShe
 
 Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy. If `sbx ls` fails, for example with `not signed in to Docker`, sign in with `sbx login` and run `sbx ls` again. On Linux, including WSL, if no keychain is available, `sbx login` prints `warning: no keychain detected` and stores the credentials on disk, protected by file permissions.
 
+> [!NOTE]
+> On Linux, including WSL, run the workshop as a regular user, not as root, and don't keep the repository under `/root`. Docker Sandboxes use the workspace's HOST path inside the VM as well, and run commands there as the `agent` user, who can't access `/root`. If the repository is under `/root`, `git status` in the Direct sandbox fails with `Permission denied`, and `sbx run --clone` fails with `cannot create sandbox: failed to run sandbox container`.
+
 ```bash
 # zsh/bash, PowerShell
 sbx version

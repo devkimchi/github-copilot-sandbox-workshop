@@ -989,6 +989,9 @@ Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made in
 
 Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy, and prepare the authentication information that Copilot inside the sandbox uses. Run the commands from the repository root on **HOST**.
 
+> [!NOTE]
+> On Linux, including WSL, run the workshop as a regular user, not as root, and don't keep the repository under `/root`. Docker Sandboxes use the workspace's HOST path inside the VM as well, and run commands there as the `agent` user, who can't access `/root`. If the repository is under `/root`, `git status` in the Direct sandbox fails with `Permission denied`, and `sbx run --clone` fails with `cannot create sandbox: failed to run sandbox container`.
+
 ```bash
 # zsh/bash, PowerShell
 sbx version
