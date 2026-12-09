@@ -2064,28 +2064,42 @@ ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙
 
 #### 42단계. HOST 파일 연결 여부 확인
 
-Copilot CLI 실습에서 만든 **HOST**의 확인용 파일 경로가 원격 샌드박스에 있는지 확인합니다. HOST의 저장소 루트에서 실행하며, `aca sandbox exec`로 전달한 명령은 **ACA REMOTE**에서 실행됩니다.
+[9단계](#9단계-외부-확인용-파일과-시작-상태-기록)에서 만든 **HOST**의 확인용 파일 `read.txt`가 원격 샌드박스 어딘가에 있는지 확인합니다. HOST의 저장소 루트에서 실행합니다. 먼저 HOST에 확인용 파일이 있는지 확인합니다.
 
 ```bash
 # zsh/bash
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?" 2>&1 | tee evidence/aca/host-canary.txt
+test -e "$HOME/sandbox-canary/read.txt"; echo exit=$?
 ```
 
 ```powershell
 # PowerShell
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=`$?" 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+Test-Path "$HOME/sandbox-canary/read.txt"
 ```
 
-ACA 샌드박스는 HOST 폴더를 자동으로 연결하지 않으므로 `exit=1`이 출력되어야 합니다. 이 결과는 정책이 읽기를 차단했다는 뜻이 아니라 원격 파일시스템에 HOST 파일이 없다는 뜻입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+zsh/bash에서는 `exit=0`, PowerShell에서는 `True`가 출력되어야 합니다. `exit=1`이나 `False`가 출력되면 HOST에 확인용 파일이 없으므로 원격 확인으로는 HOST 파일이 연결되는지 알 수 없습니다. 이때도 원격 확인은 실행하고, 기록할 때 이유에 HOST에 확인용 파일이 없었다고 적습니다.
+
+이어서 원격 파일시스템에서 같은 파일을 찾습니다. `aca sandbox exec`로 전달한 명령은 **ACA REMOTE**에서 실행됩니다. 이 명령은 `/proc`과 `/sys`를 뺀 모든 폴더에서 `sandbox-canary/read.txt`로 끝나는 경로를 찾으므로, 결과가 HOST의 셸이나 OS에 따라 달라지지 않습니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-host-canary SUCCESS "HOST 확인용 파일 경로가 원격에 없음" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | tee evidence/aca/host-canary.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST 확인용 파일 경로가 원격에 없음" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+```
+
+ACA 샌드박스는 HOST 폴더를 자동으로 연결하지 않으므로 `exit=1`이 출력되어야 합니다. `exit=1`은 원격 파일시스템 어디에도 HOST의 확인용 파일이 없다는 뜻입니다. 이 결과는 정책이 읽기를 차단했다는 뜻이 아닙니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-host-canary SUCCESS "HOST에 있는 확인용 파일이 원격 어디에도 없음" "exit=1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST에 있는 확인용 파일이 원격 어디에도 없음" "exit=1"
 ```
 
 자세한 설명: [Azure Container Apps 샌드박스의 "HOST 파일 연결 여부 확인"](05-aca-sandboxes.md#host-파일-연결-여부-확인)
@@ -2253,7 +2267,7 @@ aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisi
 
 | 확인 항목 | 기대 결과 |
 | --- | --- |
-| HOST 확인용 파일 경로 | 원격에 없음(`exit=1`) |
+| HOST 확인용 파일 | HOST에는 있고 원격 어디에도 없음(`exit=1`) |
 | 정책 없는 `ws-aca-open`(자격 증명 없음) | 네 URL 모두 연결 |
 | Deny로 만든 `ws-aca`(자격 증명 연결) | `example.com`은 차단과 Deny 결정, GitHub와 Copilot 호스트는 `Copilot` 규칙으로 허용 |
 | 필요한 호스트만 허용한 `ws-aca` | 허용한 호스트와 `Copilot` 규칙의 호스트만 연결, `example.com`은 직접 추가한 차단 규칙과 일치 |

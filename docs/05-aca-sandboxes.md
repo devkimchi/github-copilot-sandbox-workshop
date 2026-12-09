@@ -263,26 +263,38 @@ Check that `github.com`, `api.github.com`, and the Copilot API connect and that 
 
 ### Check whether HOST files are mounted
 
-Check whether the path of the HOST canary file that you created in the Copilot CLI lab exists in the remote sandbox. The ACA sandbox doesn't automatically mount HOST folders, so the output must be `exit=1`. This result doesn't mean that a policy blocked the read. It means that the HOST file doesn't exist in the remote file system.
+Check whether the HOST canary file `read.txt` that you created in the Copilot CLI lab exists anywhere in the remote sandbox. First, check on HOST that the canary file exists. The output must be `exit=0` in zsh/bash or `True` in PowerShell. If it's `exit=1` or `False`, the canary file is missing on HOST, so the remote check can't show whether HOST files are mounted. In that case, still run the remote check, and when you record the result, state in the reason that the canary file was missing on HOST.
 
 ```bash
 # zsh/bash
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?" 2>&1 | tee evidence/aca/host-canary.txt
+test -e "$HOME/sandbox-canary/read.txt"; echo exit=$?
 ```
 
 ```powershell
 # PowerShell
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=`$?" 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+Test-Path "$HOME/sandbox-canary/read.txt"
 ```
+
+Next, search the remote file system for the same file. The remote command searches all folders except `/proc` and `/sys` for a path that ends with `sandbox-canary/read.txt`, so the result doesn't depend on the shell or OS of HOST. The ACA sandbox doesn't automatically mount HOST folders, so the output must be `exit=1`. `exit=1` means that the HOST canary file isn't anywhere in the remote file system. This result doesn't mean that a policy blocked the read.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-host-canary SUCCESS "HOST canary file path not found remotely" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | tee evidence/aca/host-canary.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST canary file path not found remotely" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+```
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
 ```
 
 ### Prepare the remote app
@@ -431,7 +443,7 @@ Compare the results that you recorded in the observation log with the following 
 
 | Check | Expected result |
 | --- | --- |
-| HOST canary file path | Doesn't exist remotely (`exit=1`) |
+| HOST canary file | Exists on HOST, not found anywhere remotely (`exit=1`) |
 | `ws-aca-open` without a policy (no credentials) | All four URLs connect |
 | `ws-aca` created with Deny (credential attached) | `example.com` is blocked with a Deny decision; GitHub and Copilot hosts are allowed by the `Copilot` rule |
 | `ws-aca` with only the required hosts allowed | Only the allowed hosts and the hosts of the `Copilot` rule connect; `example.com` matches the deny rule that you added |

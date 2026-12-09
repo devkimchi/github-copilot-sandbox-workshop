@@ -2050,28 +2050,42 @@ Details: ["Allow only the required hosts" in Azure Container Apps sandbox](05-ac
 
 #### Step 42. Check whether HOST files are mounted
 
-Check whether the path of the **HOST** canary file that you created in the Copilot CLI lab exists in the remote sandbox. Run the following command from the repository root on HOST. The command that you send with `aca sandbox exec` runs on **ACA REMOTE**.
+Check whether the **HOST** canary file `read.txt`, which you created in [Step 9](#step-9-create-the-canary-files-and-record-the-starting-state), exists anywhere in the remote sandbox. Run the following commands from the repository root on HOST. First, check on HOST that the canary file exists.
 
 ```bash
 # zsh/bash
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?" 2>&1 | tee evidence/aca/host-canary.txt
+test -e "$HOME/sandbox-canary/read.txt"; echo exit=$?
 ```
 
 ```powershell
 # PowerShell
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=`$?" 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+Test-Path "$HOME/sandbox-canary/read.txt"
 ```
 
-The ACA sandbox doesn't automatically mount HOST folders, so the output must be `exit=1`. This result doesn't mean that a policy blocked the read. It means that the HOST file doesn't exist in the remote file system. If your result differs from the example, change the verdict and the reason to match the actual result.
+The output must be `exit=0` in zsh/bash or `True` in PowerShell. If it's `exit=1` or `False`, the canary file is missing on HOST, so the remote check can't show whether HOST files are mounted. In that case, still run the remote check, and when you record the result, state in the reason that the canary file was missing on HOST.
+
+Next, search the remote file system for the same file. The command that you send with `aca sandbox exec` runs on **ACA REMOTE**. It searches all folders except `/proc` and `/sys` for a path that ends with `sandbox-canary/read.txt`, so the result doesn't depend on the shell or OS of HOST.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-host-canary SUCCESS "HOST canary file path not found remotely" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | tee evidence/aca/host-canary.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST canary file path not found remotely" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+```
+
+The ACA sandbox doesn't automatically mount HOST folders, so the output must be `exit=1`. `exit=1` means that the HOST canary file isn't anywhere in the remote file system. This result doesn't mean that a policy blocked the read. If your result differs from the example, change the verdict and the reason to match the actual result.
+
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
+```
+
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
 ```
 
 Details: ["Check whether HOST files are mounted" in Azure Container Apps sandbox](05-aca-sandboxes.md#check-whether-host-files-are-mounted)
@@ -2237,7 +2251,7 @@ Compare the ACA results that you recorded in the observation log, `evidence/obse
 
 | Check | Expected result |
 | --- | --- |
-| HOST canary file path | Doesn't exist remotely (`exit=1`) |
+| HOST canary file | Exists on HOST, not found anywhere remotely (`exit=1`) |
 | `ws-aca-open` without a policy (no credentials) | All four URLs connect |
 | `ws-aca` created with Deny (credential attached) | `example.com` is blocked with a Deny decision; GitHub and Copilot hosts are allowed by the `Copilot` rule |
 | `ws-aca` with only the required hosts allowed | Only the allowed hosts and the hosts of the `Copilot` rule connect; `example.com` matches the deny rule that you added |
