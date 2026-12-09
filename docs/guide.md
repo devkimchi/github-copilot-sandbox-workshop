@@ -996,7 +996,7 @@ sbx ls
 sbx policy ls
 ```
 
-If `sbx ls` fails, sign in with `sbx login` and check again.
+If `sbx ls` fails, for example with `not signed in to Docker`, sign in with `sbx login` and run `sbx ls` again. On Linux, including WSL, if no keychain is available, `sbx login` prints `warning: no keychain detected` and stores the credentials on disk, protected by file permissions.
 
 If `sbx policy ls` fails, or shows the `Choose the network policy for sandboxes` prompt, the global network policy isn't initialized yet. In this state, `sbx run` also fails with the `global network policy has not been initialized` error. Run the following command to initialize the policy with `balanced`, a policy that blocks traffic by default and allows common development traffic, such as AI services and package registries. Then run `sbx policy ls` again. You initialize the policy only once, so if `sbx policy ls` succeeds, don't run this command. If the prompt appears, don't choose an option. Press Ctrl+D to cancel it (Ctrl+C alone doesn't close it), and then run the following command.
 
@@ -1016,6 +1016,8 @@ sbx secret ls
 sbx secret set copilot
 sbx secret set github
 ```
+
+On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in [Step 53](#step-53-clean-up-remaining-resources-and-credentials).
 
 If `sbx version`, `sbx ls`, and `sbx policy ls` run without errors and the `copilot` and `github` secrets are stored, move on to the next step.
 

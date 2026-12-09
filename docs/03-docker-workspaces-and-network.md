@@ -16,7 +16,7 @@ When the commands differ by shell, they appear in separate zsh/bash and PowerShe
 
 ### Check readiness
 
-Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy. If `sbx ls` fails, sign in with `sbx login` and check again.
+Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy. If `sbx ls` fails, for example with `not signed in to Docker`, sign in with `sbx login` and run `sbx ls` again. On Linux, including WSL, if no keychain is available, `sbx login` prints `warning: no keychain detected` and stores the credentials on disk, protected by file permissions.
 
 ```bash
 # zsh/bash, PowerShell
@@ -40,6 +40,8 @@ sbx secret ls
 sbx secret set copilot
 sbx secret set github
 ```
+
+On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in the [Clean up](06-review-and-cleanup.md#clean-up) section of the last lab.
 
 ### Prepare the lab apps and evidence folder
 

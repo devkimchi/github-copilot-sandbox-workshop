@@ -16,7 +16,7 @@ Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령�
 
 ### 준비 상태 확인
 
-Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인합니다. `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인합니다. `sbx ls`가 실패하면(예: `not signed in to Docker`) `sbx login`으로 로그인한 뒤 `sbx ls`를 다시 실행합니다. Linux(WSL 포함)에서 키체인을 사용할 수 없으면 `sbx login`은 `warning: no keychain detected` 경고를 출력하고 자격 증명을 파일 권한으로 보호해 디스크에 저장합니다.
 
 ```bash
 # zsh/bash, PowerShell
@@ -40,6 +40,8 @@ sbx secret ls
 sbx secret set copilot
 sbx secret set github
 ```
+
+Linux(WSL 포함)에서 키체인을 사용할 수 없으면 `sbx secret set`도 `no keychain detected` 경고를 출력하고 PAT를 디스크에 저장합니다. 비밀 값은 마지막 실습의 [정리](06-review-and-cleanup.md#정리)에서 지웁니다.
 
 ### 실습 앱과 기록 폴더 준비
 
