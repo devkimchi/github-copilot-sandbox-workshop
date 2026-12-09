@@ -18,7 +18,8 @@ $scripts = [ordered]@{
 }
 foreach ($script in $scripts.GetEnumerator()) {
     $destination = Join-Path $directory $script.Key
-    $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($script.Value))
+    # Drop a UTF-8 BOM from the embedded file. WriteAllText writes its own.
+    $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($script.Value)).TrimStart([char]0xFEFF)
     [IO.File]::WriteAllText($destination, $content, (New-Object Text.UTF8Encoding $true))
     Write-Output "Script staged at $destination. No tools were installed."
 }
