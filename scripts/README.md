@@ -20,7 +20,7 @@ The following scripts don't read the `.workshop-lang` file and check only the `W
 
 ## Check and install prerequisites
 
-Run these scripts from the repository root. The check runs in this order: Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. The installation runs in this order: Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, the scripts also check and install Local sandbox packages. Status and group messages are color-coded by PASS, FAIL, WARN, MANUAL, and INFO.
+Run these scripts from the repository root. They print messages only in English. The check runs in this order: Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and Optional (extended track). The installation runs in this order: Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, the scripts also check and install Local sandbox packages after Docker Sandboxes. The last group of the check, Optional (extended track), checks Docker and Buildx, which sbx can use to build the custom mixin in the extended track of [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md). A `WARN` in this group doesn't block the other labs. Status and group messages are color-coded by PASS, FAIL, WARN, MANUAL, and INFO.
 
 | Script | What it does |
 | --- | --- |

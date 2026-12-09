@@ -9,7 +9,7 @@ $script:WorkshopNodeMinimum = [version]'24.0.0'
 $script:WorkshopNodeMajor = 24
 $script:WorkshopNvmMajor = 2
 $script:CheckFailures = 0
-$script:CheckContext = 'Windows PowerShell 7'
+$script:CheckContext = 'Windows, PowerShell 7'
 
 function Invoke-ToolProbe {
     param([string]$Name, [string[]]$Arguments = @())
@@ -40,6 +40,14 @@ function Write-CheckGroup {
 function Get-ToolVersion {
     param([string]$Text)
     if ($Text -match '(\d+\.\d+(\.\d+)?)') { return [version]$Matches[1] }
+}
+
+# Keeps a prerelease suffix, such as 1.0.0-preview.5, from the first line of the output.
+function Get-FullToolVersion {
+    param([string]$Text)
+    $line = ($Text -split '\r?\n')[0].Trim()
+    if ($line -match '(\d+\.\d+(\.\d+)?(-[0-9A-Za-z.-]+)?)') { return $Matches[1] }
+    return $line
 }
 
 function Test-MinimumVersion {
@@ -124,12 +132,12 @@ function Test-WorkshopAzure {
     }
     finally { $env:AZURE_EXTENSION_USE_DYNAMIC_INSTALL = $saved }
     $aca = Invoke-ToolProbe aca @('--version')
-    if ($aca.Code -eq 0) { Add-Check PASS aca "$(Get-ToolVersion $aca.Text)" } else { Add-Check FAIL aca $aca.Text }
+    if ($aca.Code -eq 0) { Add-Check PASS aca (Get-FullToolVersion $aca.Text) } else { Add-Check FAIL aca $aca.Text }
     Add-Check MANUAL aca-config 'Run aca doctor and aca config show. Confirm the sandbox group, region, and RBAC.'
 }
 
 function Test-WorkshopOptional {
-    Write-CheckGroup 'Optional (180-minute extension)'
+    Write-CheckGroup 'Optional (extended track)'
     $docker = Invoke-ToolProbe docker @('--version')
     if ($docker.Code -eq 0) { Add-Check PASS docker "$(Get-ToolVersion $docker.Text)" }
     else { Add-Check WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.' }
@@ -143,6 +151,8 @@ function Invoke-PrerequisiteMain {
     param([switch]$Help)
     if ($Help) { Write-Host './scripts/check-prerequisites.ps1'; return 0 }
     $script:CheckFailures = 0
+    # install-prerequisites.ps1 changes the label for its own messages before it runs this check.
+    $script:CheckContext = 'Windows, PowerShell 7'
     Update-ProcessPath
     Test-WorkshopHost
     Test-WorkshopCoreTools

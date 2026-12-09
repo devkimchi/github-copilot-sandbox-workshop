@@ -39,6 +39,14 @@ extract_version() {
     [[ "$1" =~ ([0-9]+\.[0-9]+(\.[0-9]+)?) ]] && printf '%s\n' "${BASH_REMATCH[1]}"
 }
 
+# Keeps a prerelease suffix, such as 1.0.0-preview.5, from the first line of the output.
+extract_full_version() {
+    local line="${1%%$'\n'*}"
+    line="${line%$'\r'}"
+    if [[ "$line" =~ ([0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.-]+)?) ]]; then printf '%s\n' "${BASH_REMATCH[1]}"
+    else printf '%s\n' "$line"; fi
+}
+
 version_not_older() {
     local -a actual minimum
     local index
@@ -226,7 +234,7 @@ check_azure() {
     if [[ "$saved_dynamic" == __unset__ ]]; then unset AZURE_EXTENSION_USE_DYNAMIC_INSTALL
     else export AZURE_EXTENSION_USE_DYNAMIC_INSTALL="$saved_dynamic"; fi
     probe aca --version
-    if (( PROBE_CODE == 0 )); then check_result PASS aca "$(extract_version "$PROBE_TEXT")"
+    if (( PROBE_CODE == 0 )); then check_result PASS aca "$(extract_full_version "$PROBE_TEXT")"
     else check_result FAIL aca "${PROBE_TEXT:-exit code $PROBE_CODE}"; fi
     check_result MANUAL aca-config 'Run aca doctor and aca config show. Confirm the sandbox group, region, and RBAC.'
 }
@@ -255,7 +263,7 @@ check_local_sandbox_packages() {
 
 check_optional() {
     local note
-    check_group 'Optional (180-minute extension)'
+    check_group 'Optional (extended track)'
     probe docker --version
     if (( PROBE_CODE == 0 )); then check_result PASS docker "$(extract_version "$PROBE_TEXT")"
     else check_result WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.'; fi

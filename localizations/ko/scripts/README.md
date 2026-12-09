@@ -20,12 +20,12 @@ ACA 샌드박스에서 단독으로 실행하는 `download-sample.sh`와 `checkp
 
 ## 사전 준비 확인과 설치
 
-저장소 루트에서 실행합니다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. Linux에서는 Local sandbox packages도 점검하고 설치합니다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분합니다.
+저장소 루트에서 실행합니다. 두 스크립트는 영어로만 출력하므로 이 절의 그룹 이름도 출력에 나오는 영어 이름 그대로 적습니다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, Optional (extended track) 순으로 진행합니다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. Linux에서는 Docker Sandboxes 다음에 Local sandbox packages도 점검하고 설치합니다. 점검의 마지막 그룹인 Optional (extended track)은 [Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md)의 확장 과정에서 직접 만든 mixin을 sbx가 빌드할 때 쓸 수 있는 Docker와 Buildx를 확인합니다. 이 그룹의 `WARN`은 다른 실습을 막지 않습니다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분합니다.
 
 | 스크립트 | 동작 |
 | --- | --- |
-| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS와 Windows PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 root가 아닌 일반 사용자로 실행했는지와 `bubblewrap`, `slirp4netns`, `iptables`, KVM 접근도 확인합니다. WSL에서는 `az`나 `docker`가 Windows PATH에 있는 Windows 명령이면 알려 줍니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
-| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지(`bubblewrap`, `slirp4netns`, `iptables`)를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. macOS와 Linux에서는 이어서 nvm이나 Node.js를 설치한 뒤 새 터미널을 여는 일, Linux에서 사용자를 `kvm` 그룹에 추가하는 일처럼 남은 수동 작업을 다시 알려 줍니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
+| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS, Windows의 PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 root가 아닌 일반 사용자로 실행했는지와 `bubblewrap`, `slirp4netns`, `iptables`, KVM 접근도 확인합니다. WSL에서는 `az`나 `docker`가 Windows PATH에 있는 Windows 명령이면 알려 줍니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
+| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. GitHub CLI와 Windows의 PowerShell 7도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지(`bubblewrap`, `slirp4netns`, `iptables`)를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. macOS와 Linux에서는 이어서 nvm이나 Node.js를 설치한 뒤 새 터미널을 여는 일, Linux에서 사용자를 `kvm` 그룹에 추가하는 일처럼 남은 수동 작업을 다시 알려 줍니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
 
 ```powershell
 # Windows, PowerShell 7
