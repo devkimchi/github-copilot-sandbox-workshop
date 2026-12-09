@@ -639,7 +639,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 
 ```powershell
 # PowerShell
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
 저장한 세션 기록에 도구의 표준 출력이나 표준 오류가 빠져 있으면 해당 출력을 별도 텍스트 파일로 저장하고 빠진 부분을 표시합니다. 모델이 작성한 설명으로 빈 실행 기록을 채우지 않습니다.
@@ -659,7 +659,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-bef
 ```powershell
 # PowerShell
 Set-Content "$HOME/sandbox-canary/write.txt" 'before'
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-before-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-before-on.txt
 ```
 
 실습 세션을 열었던 터미널의 저장소 루트에서 샌드박스를 켠 새 실습 세션을 엽니다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장합니다.
@@ -726,7 +726,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 ```powershell
 # PowerShell
 # HOST, <REPOSITORY_ROOT>
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-on.txt
 ```
 
 `/sandbox policy npm ci`, `/sandbox policy npm run test:e2e`는 정책에 따른 처리 결과를 예측할 뿐 실제 실행 기록이 아닙니다.
@@ -919,7 +919,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
 git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
 `git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.

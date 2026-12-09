@@ -204,7 +204,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 
 ```powershell
 # PowerShell
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
 If the saved session record is missing a tool's standard output or standard error, save that output to a separate text file and mark the missing part. Don't fill gaps in the execution records with explanations that the model wrote.
@@ -222,7 +222,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-bef
 ```powershell
 # PowerShell
 Set-Content "$HOME/sandbox-canary/write.txt" 'before'
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-before-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-before-on.txt
 ```
 
 From the same location, open a new Copilot CLI session with the sandbox on. Keep this session open until you finish the common task, and save the session conversation at the end.
@@ -289,7 +289,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 ```powershell
 # PowerShell
 # HOST, <REPOSITORY_ROOT>
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-on.txt
 ```
 
 `/sandbox policy npm ci` and `/sandbox policy npm run test:e2e` only predict how the policy would handle those commands. They aren't records of actual runs.
@@ -455,7 +455,7 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
 git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
 The `git diff` command uses `--no-pager` so that its output doesn't open in a pager. Without it, if the `LESS` environment variable is set without the `F` option (for example, `-R`), the pager screen (`(END)`) opens even when there's no output and waits until you press `q`. The `--output` path is relative to the directory that Git's `-C` option sets. `changes.patch` doesn't include new untracked files, so also check `git-after.txt` for new files, and preserve any content you need separately. Compare the starting state with the final state, and review the execution records yourself to make sure that they contain no secrets.
