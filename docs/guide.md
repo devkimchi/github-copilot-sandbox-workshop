@@ -175,7 +175,7 @@ Installation and account preparation aren't part of the lab time. Complete this 
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
 - An environment that can run Docker Sandboxes
 - A personal Azure subscription whose costs you can cover, and a resource group dedicated to the workshop
-- Git and the GitHub CLI (`gh`) to clone the repository. You check and install the other tools in [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample).
+- Git and the GitHub CLI (`gh`) to clone the repository. If `gh` isn't installed, install it first: `sudo apt-get update && sudo apt-get install -y gh` on Ubuntu, `brew install gh` on macOS, or `winget install --id GitHub.cli --exact --source winget` on Windows (the same sources that the installation script in [Step 2](#step-2-install-missing-tools) uses). You check and install the other tools in [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample).
 - The GitHub Copilot app for the guide session
 
 If preparing a local environment is difficult, you can use the [optional Windows VM](../windows-vm/README.md) as HOST.
@@ -190,7 +190,7 @@ If preparing a local environment is difficult, you can use the [optional Windows
 
 1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
 2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
-3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. If `gh` isn't installed, install it first as described in [Before you begin](#before-you-begin). Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login

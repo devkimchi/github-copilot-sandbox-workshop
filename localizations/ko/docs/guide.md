@@ -175,7 +175,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
 - 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
-- 저장소를 복제할 Git과 GitHub CLI(`gh`). 나머지 도구는 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)에서 점검하고 설치합니다.
+- 저장소를 복제할 Git과 GitHub CLI(`gh`). `gh`가 없으면 먼저 설치합니다. Ubuntu에서는 `sudo apt-get update && sudo apt-get install -y gh`, macOS에서는 `brew install gh`, Windows에서는 `winget install --id GitHub.cli --exact --source winget`을 실행합니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트와 같은 설치 출처입니다. 나머지 도구는 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)에서 점검하고 설치합니다.
 - 안내 세션에 사용할 GitHub Copilot 앱
 
 로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](../windows-vm/README.md)을 HOST로 사용할 수 있습니다.
@@ -190,7 +190,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 
 1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭합니다.
 2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다. **Include all branches**는 선택하지 않습니다.
-3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
+3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `gh`가 없으면 [시작하기 전에](#시작하기-전에)의 안내대로 먼저 설치합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login

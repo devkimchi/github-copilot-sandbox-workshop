@@ -26,7 +26,7 @@ On Linux, including WSL, sign in and run the workshop as a regular user, not as 
 
 1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
 2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
-3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. If `gh` isn't installed, install it first: `sudo apt-get update && sudo apt-get install -y gh` on Ubuntu, `brew install gh` on macOS, or `winget install --id GitHub.cli --exact --source winget` on Windows. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login

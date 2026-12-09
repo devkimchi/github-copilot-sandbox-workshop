@@ -26,7 +26,7 @@ Linux(WSL 포함)에서는 root가 아닌 일반 사용자로 로그인해 실�
 
 1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭합니다.
 2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다. **Include all branches**는 선택하지 않습니다.
-3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
+3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `gh`가 없으면 먼저 설치합니다. Ubuntu에서는 `sudo apt-get update && sudo apt-get install -y gh`, macOS에서는 `brew install gh`, Windows에서는 `winget install --id GitHub.cli --exact --source winget`을 실행합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login
