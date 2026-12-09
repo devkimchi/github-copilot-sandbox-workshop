@@ -2598,7 +2598,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | --- | --- |
 | PowerShell 스크립트가 구버전 오류로 실패함 | `$PSVersionTable.PSVersion`으로 버전을 확인합니다. 앱 추출과 복구는 PowerShell 7로 실행하고, 조직의 실행 정책(execution policy)은 우회하지 않습니다. |
 | 앱 추출 중 다운로드 실패 | GitHub 압축본 주소의 리디렉션, `github.com`과 `codeload.github.com` 접근, 사용한 도구와 종료 코드를 확인합니다. 압축본을 받지 못하면 스크립트가 같은 SHA를 `git clone`으로 다시 받습니다. 둘 다 실패하면 실제 네트워크 문제부터 해결하고, 다른 SHA로 바꾸지 않습니다. |
-| Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 dummy 파일로 다시 배치합니다. |
+| Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다. |
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
 | Windows의 Copilot CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | nvm-windows 2.x의 `node.exe`가 shim이어서 생기는 문제입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. 경로 규칙을 넓혀 해결하지 않습니다. |
@@ -2622,14 +2622,16 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 ## 무엇이 어디에 있는지
 
+한국어 문서, 과제와 양식은 `localizations/ko/` 아래에 있고, 스크립트와 실습 폴더는 저장소 루트에 있습니다.
+
 | 폴더 | 내용 |
 | --- | --- |
-| `docs/` | 실습 문서(00~06), [문제 해결](troubleshooting.md), [출처](sources.md), 강사용 자료와 이 가이드 |
-| [`tasks/`](../tasks/) | 고정 SHA 기준의 과제 원문 |
-| [`scripts/`](../scripts/README.md) | 도구 점검과 설치, 앱 추출, 실습 준비와 기록 스크립트 |
-| [`checkpoints/`](../checkpoints/README.md) | 복구 스크립트와 체크포인트 운영 안내 |
-| [`mixins/`](../mixins/README.md) | 확장 과정에서 쓰는 mixin 제작 템플릿 |
-| [`evidence-template/`](../evidence-template/) | 관찰표와 비교표 양식 |
-| [`windows-vm/`](../windows-vm/README.md) | 선택 사항인 Windows VM azd 템플릿 |
+| `localizations/ko/docs/` | 한국어 실습 문서(00~06), [문제 해결](troubleshooting.md), [출처](sources.md), 강사용 자료와 이 가이드. 영어 원문은 저장소 루트의 `docs/`에 있습니다. |
+| [`localizations/ko/tasks/`](../tasks/) | 고정 SHA 기준의 과제 원문 |
+| `scripts/` | 도구 점검과 설치, 앱 추출, 실습 준비와 기록 스크립트. 한국어 안내는 [`localizations/ko/scripts/README.md`](../scripts/README.md)에 있습니다. |
+| `checkpoints/` | 복구 스크립트. 체크포인트 운영 안내는 [`localizations/ko/checkpoints/README.md`](../checkpoints/README.md)에 있습니다. |
+| `mixins/` | 확장 과정에서 쓰는 mixin 제작 템플릿. 한국어 안내는 [`localizations/ko/mixins/README.md`](../mixins/README.md)에 있습니다. |
+| [`localizations/ko/evidence-template/`](../evidence-template/) | 8단계와 50단계에서 복사하는 한국어 관찰표와 비교표 양식 |
+| `windows-vm/` | 선택 사항인 Windows VM azd 템플릿. 한국어 안내는 [`localizations/ko/windows-vm/README.md`](../windows-vm/README.md)에 있습니다. |
 | `workspace*/` | 실습 중에 만드는 앱의 독립 Git 저장소. 저장소에서 추적하지 않습니다. |
 | `evidence/` | 실습 중에 저장하는 출력, 관찰표와 비교표. 저장소에서 추적하지 않습니다. |
