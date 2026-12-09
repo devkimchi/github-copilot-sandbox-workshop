@@ -24,7 +24,7 @@ ACA 샌드박스에서 단독으로 실행하는 `download-sample.sh`와 `checkp
 
 | 스크립트 | 동작 |
 | --- | --- |
-| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS, Windows의 PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 root가 아닌 일반 사용자로 실행했는지와 `bubblewrap`, `slirp4netns`, `iptables`, KVM 접근도 확인합니다. WSL에서는 `az`나 `docker`가 Windows PATH에 있는 Windows 명령이면 알려 줍니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
+| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS, Windows의 PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Windows에서는 Windows Hypervisor Platform이나 Hyper-V가 켜져 있는지도 확인합니다. Linux에서는 root가 아닌 일반 사용자로 실행했는지와 `bubblewrap`, `slirp4netns`, `iptables`, KVM 접근도 확인합니다. WSL에서는 `az`나 `docker`가 Windows PATH에 있는 Windows 명령이면 알려 줍니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
 | `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. GitHub CLI와 Windows의 PowerShell 7도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지(`bubblewrap`, `slirp4netns`, `iptables`)를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. macOS와 Linux에서는 이어서 nvm이나 Node.js를 설치한 뒤 새 터미널을 여는 일, Linux에서 사용자를 `kvm` 그룹에 추가하는 일처럼 남은 수동 작업을 다시 알려 줍니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
 
 ```powershell
@@ -41,7 +41,7 @@ ACA 샌드박스에서 단독으로 실행하는 `download-sample.sh`와 `checkp
 
 Git, GitHub CLI, Azure CLI, Copilot CLI, `sbx`와 `aca`는 설치 시점에 패키지 저장소나 공식 설치 프로그램에서 제공하는 버전을 설치합니다. 기존 설치는 자동 업데이트하지 않으며 필요한 업데이트는 원래 설치 경로로 직접 수행합니다. check 스크립트는 설치 여부와 최소 요구 사항을 검사하며 최신 버전인지 판정하지 않습니다.
 
-Node.js는 macOS와 Linux에서 nvm으로, Windows에서 nvm-windows 2.x로 24.x 최신 버전을 설치합니다. nvm 밖에서 설치한 Node.js는 자동 제거하지 않습니다. Windows는 WinGet, macOS는 Homebrew, Linux는 Ubuntu 계열의 apt를 사용합니다. Windows Hypervisor Platform 활성화와 재부팅은 사람이 직접 합니다. `terminal-output.sh`와 `powershell-bootstrap.ps1`은 공통 출력과 초기화 도우미입니다.
+Node.js는 macOS와 Linux에서 nvm으로, Windows에서 nvm-windows 2.x로 24.x 최신 버전을 설치합니다. nvm 밖에서 설치한 Node.js는 자동 제거하지 않습니다. Windows는 WinGet, macOS는 Homebrew, Linux는 Ubuntu 계열의 apt를 사용합니다. Windows Hypervisor Platform과 Hyper-V가 모두 꺼져 있으면 Windows Hypervisor Platform을 직접 켜고 컴퓨터를 다시 시작합니다. `terminal-output.sh`와 `powershell-bootstrap.ps1`은 공통 출력과 초기화 도우미입니다.
 
 ## 앱 추출
 

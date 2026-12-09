@@ -78,14 +78,29 @@ function Test-WorkshopHost {
     $vcRuntime = Join-Path ([Environment]::SystemDirectory) 'vcruntime140.dll'
     if (Test-Path -LiteralPath $vcRuntime -PathType Leaf) { Add-Check PASS vc-runtime 'Microsoft Visual C++ Redistributable (vcruntime140.dll)' }
     else { Add-Check WARN vc-runtime 'vcruntime140.dll not found. npm run build fails with ERR_DLOPEN_FAILED. Run ./scripts/install-prerequisites.ps1 or install the Microsoft Visual C++ Redistributable (x64): https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist' }
+    Test-WorkshopHypervisor
+}
+
+function Test-WorkshopHypervisor {
+    # Win32_OptionalFeature answers in seconds without elevation. In PowerShell 7,
+    # Get-WindowsOptionalFeature can wait about two minutes and then fail with "Class not registered".
+    $features = [ordered]@{ 'HypervisorPlatform' = 'Windows Hypervisor Platform'; 'Microsoft-Hyper-V-Hypervisor' = 'Hyper-V' }
+    $filter = @($features.Keys | ForEach-Object { "Name='$_'" }) -join ' OR '
+    Write-Progress -Activity 'Checking prerequisites' -Status 'hypervisor-platform: Querying Windows features'
     try {
-        $feature = Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -ErrorAction Stop
-        if ($feature.State -eq 'Enabled') { Add-Check PASS hypervisor-platform 'Enabled' }
-        else { Add-Check FAIL hypervisor-platform "$($feature.State). In an elevated PowerShell, run: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All" }
+        $installed = @(Get-CimInstance -ClassName Win32_OptionalFeature -Filter $filter -OperationTimeoutSec 30 -ErrorAction Stop)
     }
     catch {
-        Add-Check MANUAL hypervisor-platform 'Could not query without elevation. Confirm Windows Hypervisor Platform is enabled.'
+        $reason = ($_.Exception.Message -replace '\s+', ' ').Trim().TrimEnd('.')
+        Add-Check MANUAL hypervisor-platform "Could not query Windows features ($reason). Open Turn Windows features on or off, and check that Windows Hypervisor Platform or Hyper-V is selected."
+        return
     }
+    finally { Write-Progress -Activity 'Checking prerequisites' -Completed }
+    $enabled = @(foreach ($name in $features.Keys) {
+        if ($installed | Where-Object { $_.Name -eq $name -and $_.InstallState -eq 1 }) { $features[$name] }
+    })
+    if ($enabled) { Add-Check PASS hypervisor-platform "$($enabled -join ' and ') enabled" }
+    else { Add-Check WARN hypervisor-platform 'Neither Windows Hypervisor Platform nor Hyper-V is enabled. If sbx can''t start a sandbox, enable Windows Hypervisor Platform in an elevated PowerShell: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All' }
 }
 
 function Test-WorkshopCoreTools {
