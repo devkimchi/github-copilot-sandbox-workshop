@@ -25,7 +25,7 @@ sbx ls
 sbx policy ls
 ```
 
-`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+`sbx policy ls`가 실패하거나 `Choose the network policy for sandboxes` 선택 화면이 나타나면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다. 선택 화면이 나타나면 항목을 고르지 않습니다. Ctrl+D를 눌러 선택 화면을 취소하고(Ctrl+C만으로는 닫히지 않습니다) 다음 명령을 실행합니다.
 
 ```bash
 # zsh/bash, PowerShell
