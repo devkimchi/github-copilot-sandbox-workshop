@@ -149,6 +149,7 @@ The same "failure" can have many different causes. Based on the actual output, r
 | Canary files `~/sandbox-canary/read.txt` and `write.txt` | Step 9 | Step 53 |
 | Canary folder backup `~/sandbox-canary.backup-<timestamp>` (only when `~/sandbox-canary` already had files) | Step 9 | Step 53 (moved back to `~/sandbox-canary`) |
 | Copilot CLI workshop grants and the `example.com` deny rule | Steps 14–15 | Step 19 |
+| Global network policy of Docker Sandboxes (`balanced`), only if it wasn't initialized before | Step 20 | Not deleted. Don't use `sbx policy reset` |
 | `copilot` and `github` secrets in Docker Sandboxes | Step 20 | Step 53 |
 | Lab apps in `workspace-direct/` and `workspace-docker/` | Step 21 | Not deleted. Used to review the results |
 | Docker sandbox `ws-direct` | Step 22 | Step 28 |
@@ -2466,6 +2467,8 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    ```
 
    If the `sbx policy ls` output has a line where `SOURCE` is `local` and `APPLIES TO` starts with `sandbox:ws-`, a workshop rule remains. In the rehearsal, deleting a sandbox also deleted the rules that were added to that sandbox.
+
+   The `default-deny-all` and `local-policy` lines are the global network policy. If you initialized it with `sbx policy init balanced` in [Step 20](#step-20-check-readiness), leave it. It's the default policy for every sandbox, and `sbx policy reset` would also erase rules that you added for other work.
 
 2. Confirm that no ACA sandboxes or GitHub Copilot credentials remain. If any remain, follow the cleanup procedure in [Step 48](#step-48-clean-up).
 

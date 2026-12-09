@@ -149,6 +149,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 53단계 |
 | 확인용 폴더 백업 `~/sandbox-canary.backup-<시각>`(`~/sandbox-canary`에 파일이 있었던 경우만) | 9단계 | 53단계(`~/sandbox-canary`로 되돌림) |
 | Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14~15단계 | 19단계 |
+| Docker Sandboxes의 전역 네트워크 정책 `balanced`(초기화되지 않았던 경우만) | 20단계 | 지우지 않음. `sbx policy reset`을 쓰지 않음 |
 | Docker Sandboxes의 `copilot`, `github` 비밀 값 | 20단계 | 53단계 |
 | `workspace-direct/`, `workspace-docker/` 실습 앱 | 21단계 | 지우지 않음. 결과 검토에 사용 |
 | Docker 샌드박스 `ws-direct` | 22단계 | 28단계 |
@@ -2484,6 +2485,8 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    ```
 
    `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+
+   `default-deny-all`과 `local-policy` 줄은 전역 네트워크 정책입니다. [20단계](#20단계-준비-상태-확인)에서 `sbx policy init balanced`로 초기화했다면 그대로 둡니다. 모든 샌드박스의 기본 정책이며, `sbx policy reset`은 다른 작업에 추가한 규칙까지 지웁니다.
 
 2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [48단계](#48단계-정리)의 정리 절차를 따릅니다.
 
