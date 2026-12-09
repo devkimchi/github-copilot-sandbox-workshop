@@ -1896,7 +1896,7 @@ egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20초쯤 뒤에 다시 조회하자 모든 요청이 보였습니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 다만 허용 결정은 최근 50건만 보이므로 단계마다 저장한 파일을 그 단계의 근거로 보관합니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20~40초 뒤에 다시 조회하자 모든 요청이 보였습니다. 다시 저장하면 JSON 파일만 바뀝니다. `egress-<단계>.txt`에는 스크립트가 출력한 결정 기록이 그대로 남아 일부만 있을 수 있으므로, 결정은 다시 저장한 JSON 파일에서 확인합니다.
 
 결과는 다음 egress 해석 기준 표로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -2110,7 +2110,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 출력 끝에 `exit=0`이 보이면 됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
+출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. 출력에 `exit=0` 줄이 있으면 됩니다. `aca sandbox exec`는 원격 명령이 끝난 뒤에야 출력을 보여 주며, 리허설에서는 약 1분이 걸렸습니다. 원격의 표준 출력과 표준 오류를 따로 출력하므로 `exit=0`이 `curl`, `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`, `npm warn` 줄보다 앞에 나올 수 있습니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
 
 자세한 설명: [Azure Container Apps 샌드박스의 "원격 앱 준비"](05-aca-sandboxes.md#원격-앱-준비)
 
@@ -2231,7 +2231,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-`git diff`에는 새로 만든 파일의 내용이 들어가지 않습니다. `remote-diff-review.txt`의 `git status --short`에서 `??`로 표시된 파일이 필요하면 `aca sandbox fs cat`으로 따로 회수합니다. 회수한 파일은 검토용 텍스트입니다. 저장하는 과정에서 줄바꿈이나 인코딩이 바뀔 수 있으므로 HOST에 그대로 적용하는 패치로 사용하지 않습니다. 세 파일이 `evidence/aca`에 저장되었는지 확인하고 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`git diff`에는 새로 만든 파일의 내용이 들어가지 않습니다. `remote-diff-review.txt`의 `git status --short`에서 `??`로 표시된 파일이 필요하면 `aca sandbox fs cat`으로 따로 회수합니다. 회수한 파일은 검토용 텍스트입니다. 저장하는 과정에서 줄바꿈이나 인코딩이 바뀔 수 있으므로 HOST에 그대로 적용하는 패치로 사용하지 않습니다. `egress-decisions.json`에는 최근 허용 결정 50건만 들어 있고, 대부분 원격 Copilot 세션의 요청입니다. egress 세 단계의 결과는 `egress-decisions-open.json`, `egress-decisions-deny.json`, `egress-decisions-allow.json`에서 확인합니다. 세 파일이 `evidence/aca`에 저장되었는지 확인하고 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash

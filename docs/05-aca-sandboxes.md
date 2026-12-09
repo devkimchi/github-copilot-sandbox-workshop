@@ -109,7 +109,7 @@ In each of the three egress steps, repeat the same check with the `check-aca-egr
    - `https://api.github.com/user`: the GitHub API that Copilot uses to check user information
    - `https://api.individual.githubcopilot.com/models`: the Copilot API
 3. Prints only the names of the remote environment variables whose names contain `token`. It doesn't print their values.
-4. Prints and saves the egress decision log. The decision log also includes the requests from earlier steps. Requests can appear in the decision log with a delay, so if only some of the requests that the script just sent appear, wait a moment and save the decision log again with the same label. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query about 20 seconds later showed all of them.
+4. Prints and saves the egress decision log. The decision log also includes the requests from earlier steps. However, the log shows only the latest 50 allowed decisions, so keep the file that you save in each step as the evidence for that step. Requests can appear in the decision log with a delay, so if only some of the requests that the script just sent appear, wait a moment and save the decision log again with the same label. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. In the rehearsal, the saved log contained only some of the requests, and a query 20 to 40 seconds later showed all of them. Saving the log again replaces only the JSON file. `egress-<step>.txt` keeps the decision log that the script printed, so it can also be partial. Read the decisions from the JSON file that you saved again.
 
 Interpret the results with the following criteria. The script sends requests to `api.github.com` and the Copilot API without a token, so any authentication information on these requests was attached outside the sandbox.
 
@@ -303,7 +303,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. If the output doesn't show `exit=0`, run `aca sandbox egress decisions -l name=ws-aca` and check for blocked hosts.
+In a sandbox with an attached credential, downloading the app archive from GitHub can fail. In the rehearsal, the request that `github.com` redirected to `codeload.github.com` failed with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. The step is complete when the output contains the line `exit=0`. `aca sandbox exec` shows the output only after the remote command finishes, which took about 1 minute in the rehearsal. It prints the remote standard output and standard error separately, so `exit=0` can appear before the `curl`, `Could not download the archive. Retrying with git clone.`, and `npm warn` lines. If the output doesn't show `exit=0`, run `aca sandbox egress decisions -l name=ws-aca` and check for blocked hosts.
 
 ### Run the common task
 
@@ -413,7 +413,7 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is.
+The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is. `egress-decisions.json` contains only the latest 50 allowed decisions, which are mostly requests from the remote Copilot session. For the three egress steps, use `egress-decisions-open.json`, `egress-decisions-deny.json`, and `egress-decisions-allow.json`.
 
 ```bash
 # zsh/bash
