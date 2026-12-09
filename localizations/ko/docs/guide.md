@@ -931,7 +931,7 @@ git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/cha
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
+`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다. 세션 기록의 `/sandbox policy` 출력에는 GitHub 계정 이름(`GitHub credentials for gh on github.com: <account>`)이, 샌드박스 안 git 오류에는 컴퓨터 이름, Windows 사용자 이름과 SID가 들어갈 수 있으므로 기록을 공유하기 전에 지웁니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "변경 사항과 실행 기록 보관"](02-copilot-cli-sandbox.md#변경-사항과-실행-기록-보관)
 
