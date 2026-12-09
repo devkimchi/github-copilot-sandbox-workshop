@@ -62,7 +62,6 @@ git -C "$target" init --initial-branch=main --quiet
 git -C "$target" config core.autocrlf false
 git -C "$target" add -A
 git -C "$target" -c user.name=workshop -c user.email=workshop@example.invalid \
-  -c commit.gpgsign=false commit --quiet -m "Tailspin Toys app files @ $sha" \
-  -m 'Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>'
+  -c commit.gpgsign=false commit --quiet -m "Tailspin Toys app files @ $sha"
 git -C "$target" tag baseline
 printf "$(workshop_text '앱 준비 완료: %s (원본 %s). 의존성 설치와 테스트는 실행하지 않았습니다.\n' "App ready: %s (source %s). The script didn't install dependencies or run tests.\n")" "$target" "$sha"

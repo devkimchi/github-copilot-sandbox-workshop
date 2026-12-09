@@ -68,7 +68,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw (Get-WorkshopText -Ko 'Git 줄 끝 설정 실패' -En 'Failed to configure Git line endings') }
     & git -C $destination add -A
     if ($LASTEXITCODE -ne 0) { throw (Get-WorkshopText -Ko '기준 파일 staging 실패' -En 'Failed to stage the baseline files') }
-    & git -C $destination -c user.name=workshop -c user.email=workshop@example.invalid -c commit.gpgsign=false commit --quiet -m "Tailspin Toys app files @ $sha" -m 'Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>'
+    & git -C $destination -c user.name=workshop -c user.email=workshop@example.invalid -c commit.gpgsign=false commit --quiet -m "Tailspin Toys app files @ $sha"
     if ($LASTEXITCODE -ne 0) { throw (Get-WorkshopText -Ko '기준 커밋 생성 실패' -En 'Failed to create the baseline commit') }
     & git -C $destination tag baseline
     if ($LASTEXITCODE -ne 0) { throw (Get-WorkshopText -Ko 'baseline 태그 생성 실패' -En 'Failed to create the baseline tag') }
