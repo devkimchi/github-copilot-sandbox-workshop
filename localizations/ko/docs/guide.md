@@ -48,7 +48,7 @@ Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저
 
 **터미널 준비:** 실습에 쓸 터미널을 열 때마다 다른 명령을 실행하기 전에 다음과 같이 준비합니다.
 
-1. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리지만, 워크숍 스크립트에는 PowerShell 7이 필요합니다. `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. WSL에서 Linux 경로를 따른다면 `pwsh` 대신 `wsl`을 먼저 실행해 WSL 셸로 들어가고, 저장소 루트로 이동한 뒤 다음 항목의 `# zsh/bash` 블록을 사용합니다. macOS와 Linux에서는 이 항목을 건너뜁니다.
+1. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리지만, 워크숍 스크립트에는 PowerShell 7이 필요합니다. `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. `pwsh`를 찾을 수 없으면 PowerShell 7이 아직 설치되지 않은 것입니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트가 설치하는 것과 같은 패키지를 `winget install --id Microsoft.PowerShell --exact --source winget`으로 설치한 뒤 새 터미널을 엽니다. WSL에서 Linux 경로를 따른다면 `pwsh` 대신 `wsl`을 먼저 실행해 WSL 셸로 들어가고, 저장소 루트로 이동한 뒤 다음 항목의 `# zsh/bash` 블록을 사용합니다. macOS와 Linux에서는 이 항목을 건너뜁니다.
 
    ```powershell
    # PowerShell
@@ -260,11 +260,11 @@ Set-Content -Path ./.workshop-lang -Value ko
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Linux에서 `kvm`이 `FAIL`이면 누락된 도구가 없더라도 다음 단계의 `kvm` 안내를 확인합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
+마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Linux에서 `kvm`이 `FAIL`이면 누락된 도구가 없더라도 다음 단계의 `kvm` 안내를 확인합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다. `aca-config` 항목과 `sbx-auth` 항목 중 `sbx secret set`으로 비밀 값을 저장하는 부분은 각각 [37단계](#37단계-준비-상태-확인)와 [20단계](#20단계-준비-상태-확인)에서 다루므로 지금은 건너뜁니다. `aca doctor`가 제안하는 수정 명령은 실행하지 않습니다.
 
-WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했습니다. Docker Desktop의 `docker`는 Docker Desktop의 WSL 통합이 켜져 있을 때만 Docker 엔진에 연결됩니다.
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했고, Docker Desktop의 WSL 통합이 꺼진 상태에서도 Docker Desktop의 `docker`로 확장 과정에서 직접 만든 mixin의 빌드가 Windows의 Docker Desktop에서 실행되었습니다.
 
-필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽어 그 명령이 실행되지 않습니다.
+필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽을 수 있고, 그러면 그 줄의 명령은 실행되지 않습니다.
 
 ```bash
 git --version
@@ -323,7 +323,7 @@ GitHub 로그인 상태를 확인합니다.
 gh auth status
 ```
 
-Azure에 로그인하고 현재 계정과 구독을 확인합니다.
+Azure에 로그인하고 현재 계정과 구독을 확인합니다. 이미 로그인했다면 `az login`은 건너뜁니다.
 
 ```bash
 az login
@@ -374,7 +374,7 @@ ARM이나 Data plane 항목에 ✓가 표시되지 않으면 `aca auth login`을
 ./scripts/download-sample.ps1
 ```
 
-`앱 준비 완료:`로 시작하는 메시지가 나오면 다운로드가 끝난 것입니다. 스크립트는 의존성 설치와 테스트를 실행하지 않습니다. `workspace`가 이미 있으면 스크립트는 덮어쓰지 않고 오류로 끝납니다. 이때 기존 폴더를 지우지 말고 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에서 "추출 대상 존재" 항목을 확인합니다.
+`앱 준비 완료:`로 시작하는 메시지가 나오면 다운로드가 끝난 것입니다. 스크립트는 `package.json`과 `LICENSE`를 비롯한 필수 파일이 모두 추출되었는지 확인한 뒤에만 이 메시지를 출력합니다. 스크립트는 의존성 설치와 테스트를 실행하지 않습니다. `workspace`가 이미 있으면 스크립트는 덮어쓰지 않고 오류로 끝납니다. 이때 기존 폴더를 지우지 말고 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에서 "추출 대상이 이미 있음" 항목을 확인합니다.
 
 다음 명령으로 `workspace`의 상태를 확인합니다. 이 명령은 zsh/bash와 PowerShell에서 같습니다.
 
@@ -417,7 +417,7 @@ git -C workspace rev-parse --verify baseline
 
 이후 단계에서 명령을 실행할 위치를 구분하는 표기와 결과를 판정할 때 지킬 기준을 익힙니다. 이 단계에서는 명령을 실행하지 않습니다.
 
-**실습 전 확인:** 교육용 데이터만 사용합니다. 실제 자격 증명, SSH 키, 회사 `.env`와 고객 자료를 삭제하지 말고, 처음부터 이런 자료가 없는 별도의 교육용 폴더를 선택합니다. 전역 설정, 조직 정책과 기존 허용 설정(grant)을 먼저 기록합니다.
+**실습 전 확인:** 교육용 데이터만 사용합니다. 실제 자격 증명, SSH 키, 회사 `.env`와 고객 자료를 삭제하지 말고, 처음부터 이런 자료가 없는 별도의 교육용 폴더를 선택합니다. 전역 설정, 조직 정책과 기존 허용 설정(grant)은 첫 샌드박스 비교 전에 [11단계](#11단계-실행-환경-기록)에서 기록합니다.
 
 **실행 위치:** 이후 실습에서는 다음 표기로 명령을 실행할 위치를 구분합니다. 단계 설명과 일부 명령 블록의 주석(예: `# HOST, <REPOSITORY_ROOT>`, `# ACA REMOTE`)도 이 표기를 사용합니다.
 

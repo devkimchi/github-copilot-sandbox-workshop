@@ -4,7 +4,7 @@
 
 ## 실행 환경
 
-Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 터미널을 열 때마다 `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. 실습에 쓰는 모든 PowerShell 7 터미널에서는 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`도 실행합니다. 그래야 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. 터미널 준비 전체는 참가자 가이드의 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 "터미널 준비"를 참고합니다.
+Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 터미널을 열 때마다 `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. `pwsh`를 찾을 수 없으면 `winget install --id Microsoft.PowerShell --exact --source winget`으로 PowerShell 7을 설치한 뒤 새 터미널을 엽니다. 실습에 쓰는 모든 PowerShell 7 터미널에서는 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`도 실행합니다. 그래야 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. 터미널 준비 전체는 참가자 가이드의 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 "터미널 준비"를 참고합니다.
 
 Linux(WSL 포함)에서는 root가 아닌 일반 사용자로 로그인해 실습하고, 저장소도 그 사용자의 홈 폴더 아래에 복제합니다. Windows에서는 WSL(Ubuntu 24.04 이상)에서 Linux 경로를 따라 진행할 수도 있습니다. 이때는 모든 명령을 WSL 셸에서 일반 Linux 사용자로 실행하고, `# zsh/bash` 블록을 사용하며, 저장소를 Linux 파일 시스템(예: `~` 아래)에 복제합니다. GitHub Copilot 앱의 터미널에서는 `wsl`을 먼저 실행합니다.
 
@@ -77,9 +77,9 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 점검 스크립트는 영어로만 출력합니다. 점검 결과는 호스트(`Host`), 기본 도구(`Core tools`), Copilot CLI(`GitHub Copilot CLI`), `Azure Container Apps Sandboxes`, `Docker Sandboxes`, 확장 과정용 선택 도구(`Optional (extended track)`) 순으로 표시합니다. 선택 도구는 [mixin 직접 만들기](04-docker-mixins.md#mixin-직접-만들기)에 쓰는 Docker와 Buildx이며, 여기의 `WARN`은 다른 실습을 막지 않습니다. Linux에서는 선택 도구 앞에서 로컬 샌드박스 패키지(`Local sandbox packages`)도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다.
 
-WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했습니다. Docker Desktop의 `docker`는 Docker Desktop의 WSL 통합이 켜져 있을 때만 Docker 엔진에 연결됩니다.
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했고, Docker Desktop의 WSL 통합이 꺼진 상태에서도 Docker Desktop의 `docker`로 확장 과정에서 직접 만든 mixin의 빌드가 Windows의 Docker Desktop에서 실행되었습니다.
 
-필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽어 그 명령이 실행되지 않습니다.
+필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽을 수 있고, 그러면 그 줄의 명령은 실행되지 않습니다.
 
 ```bash
 git --version
@@ -123,7 +123,7 @@ pwsh --version    # Windows
 
 WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
 
-zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 두 터미널을 모두 닫고 저장소 루트에서 새 터미널을 열거나, 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
+zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 열려 있는 터미널을 닫고 저장소 루트에서 새 터미널을 열거나, 열려 있는 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
 
 Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. 리허설에서 Copilot CLI 실습은 이 권한 없이도 실행되었습니다.
 
@@ -136,6 +136,8 @@ gh auth status
 ```
 
 #### Azure 로그인 및 상태 확인
+
+이미 로그인했다면 `az login`은 건너뜁니다.
 
 ```bash
 az login
@@ -186,7 +188,7 @@ ARM이나 Data plane 항목에 ✓가 표시되지 않으면 `aca auth login`을
 ./scripts/download-sample.ps1
 ```
 
-`workspace`에는 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만듭니다. 원격 저장소는 연결하지 않습니다. 다음 명령으로 상태를 확인합니다.
+`workspace`에는 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만듭니다. 원격 저장소는 연결하지 않습니다. 스크립트는 `package.json`과 `LICENSE`를 비롯한 필수 파일이 모두 추출되었는지 확인한 뒤에만 `앱 준비 완료:`로 시작하는 메시지를 출력합니다. 다음 명령으로 상태를 확인합니다.
 
 ```bash
 git -C workspace status --short

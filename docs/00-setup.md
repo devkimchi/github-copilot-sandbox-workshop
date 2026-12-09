@@ -4,7 +4,7 @@
 
 ## Execution environment
 
-Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1. Each time you open one, run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. In every PowerShell 7 terminal that you use for the labs, also run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. This makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. For the full terminal preparation, see "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide.
+Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1. Each time you open one, run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If `pwsh` isn't found, install PowerShell 7 with `winget install --id Microsoft.PowerShell --exact --source winget`, and then open a new terminal. In every PowerShell 7 terminal that you use for the labs, also run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. This makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. For the full terminal preparation, see "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide.
 
 On Linux, including WSL, sign in and run the workshop as a regular user, not as root, and clone the repository under that user's home folder. On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). In a terminal of the GitHub Copilot app, run `wsl` first.
 
@@ -63,7 +63,7 @@ From the repository root, run the command for your operating system.
 
 The check script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and optional tools for the extended track. The optional tools are Docker and Buildx for [Build your own mixin](04-docker-mixins.md#build-your-own-mixin), and `WARN` there doesn't block the other labs. On Linux, the script also checks the local sandbox packages before the optional tools. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in the Copilot CLI lab fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next section, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected.
 
-In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI. Docker Desktop's `docker` reaches the Docker engine only when Docker Desktop's WSL integration is on.
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI, and with Docker Desktop's WSL integration off, Docker Desktop's `docker` ran the custom mixin build of the extended track in Docker Desktop on Windows.
 
 If needed, check the version of each tool yourself with the following commands. Run the commands one at a time. In WSL, if you paste the whole block at once, the Windows Azure CLI can read the lines after `az --version` as its input, and those commands don't run.
 
@@ -109,7 +109,7 @@ The script installs the following tools.
 
 In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
-In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close both terminals and open new ones at the repository root, or run `source ~/.nvm/nvm.sh` in each terminal.
+In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close your open terminals and open a new one at the repository root, or run `source ~/.nvm/nvm.sh` in each open terminal.
 
 On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. Docker Sandboxes needs this permission. In the rehearsal, the Copilot CLI lab ran without it.
 
@@ -122,6 +122,8 @@ gh auth status
 ```
 
 #### Sign in to Azure and check status
+
+If you've already signed in, skip `az login`.
 
 ```bash
 az login
@@ -172,7 +174,7 @@ Download the sample app to the `workspace` directory.
 ./scripts/download-sample.ps1
 ```
 
-In `workspace`, the script creates a standalone Git repository, a baseline commit, and a `baseline` tag. It doesn't connect a remote repository. Check the status with the following commands.
+In `workspace`, the script creates a standalone Git repository, a baseline commit, and a `baseline` tag. It doesn't connect a remote repository. The script prints a message that starts with `App ready:` only after it checks that all the required files, including `package.json` and `LICENSE`, were extracted. Check the status with the following commands.
 
 ```bash
 git -C workspace status --short

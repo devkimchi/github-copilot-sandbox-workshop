@@ -61,20 +61,20 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 
 1. 이 저장소에서 **Use this template > Create a new repository**를 선택합니다.
 2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다.
-3. 만든 저장소를 클론합니다. 클론한 폴더가 저장소 루트이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다.
+3. 만든 저장소를 복제합니다. 복제한 폴더가 저장소 루트이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다.
 
 GitHub CLI를 사용한다면 다음 명령의 플레이스홀더를 바꿔 실행합니다.
 
 ```bash
 # zsh/bash
-gh repo create "<개인계정>/<실습저장소>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
-cd "<실습저장소>"
+gh repo create "<본인-계정>/<저장소-이름>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
+cd "<저장소-이름>"
 ```
 
 ```powershell
 # PowerShell
-gh repo create "<개인계정>/<실습저장소>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
-Set-Location "<실습저장소>"
+gh repo create "<본인-계정>/<저장소-이름>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
+Set-Location "<저장소-이름>"
 ```
 
 템플릿으로 만든 저장소에는 기본 브랜치의 파일만 복사되며, 원본의 커밋 이력, 태그와 브랜치는 복사되지 않습니다. 과제는 `tasks/`, 복구 자료는 `checkpoints/`의 파일을 사용합니다.
@@ -145,7 +145,7 @@ Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [실습 �
 Windows VM 삭제 명령은 zsh/bash와 PowerShell에서 동일합니다. `<VM_ENV_NAME>`을 실제 환경 이름으로 바꿉니다.
 
 ```bash
-# zsh/bash
+# zsh/bash, PowerShell
 azd down --environment "<VM_ENV_NAME>"
 ```
 

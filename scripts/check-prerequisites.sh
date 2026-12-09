@@ -96,7 +96,7 @@ windows_path_note() {
     [[ "$path" == /mnt/[[:alpha:]]/* ]] || return 1
     case "$1" in
         az) printf '%s\n' 'Windows Azure CLI from the Windows PATH (WSL interop)' ;;
-        docker) printf '%s\n' "Docker Desktop's Windows command from the Windows PATH. Engine commands need Docker Desktop's WSL integration." ;;
+        docker) printf '%s\n' "Docker Desktop's Windows command from the Windows PATH (WSL interop). sbx builds the custom mixin through it in Docker Desktop on Windows." ;;
         *) printf '%s\n' 'Windows command from the Windows PATH (WSL interop)' ;;
     esac
 }
@@ -217,7 +217,7 @@ check_copilot() {
 check_docker_sandboxes() {
     check_group 'Docker Sandboxes'
     minimum_version sbx 0.45.0 sbx --version || true
-    check_result MANUAL sbx-auth 'Run sbx login, then store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh).'
+    check_result MANUAL sbx-auth 'Run sbx login and check it with sbx ls. Store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh) later, in Step 20 of the participant guide.'
 }
 
 check_azure() {
@@ -236,7 +236,7 @@ check_azure() {
     probe aca --version
     if (( PROBE_CODE == 0 )); then check_result PASS aca "$(extract_full_version "$PROBE_TEXT")"
     else check_result FAIL aca "${PROBE_TEXT:-exit code $PROBE_CODE}"; fi
-    check_result MANUAL aca-config 'Run aca doctor and aca config show. Confirm the sandbox group, region, and RBAC.'
+    check_result MANUAL aca-config 'Step 37 of the participant guide creates the sandbox group and checks it with aca doctor. Until then, don'\''t run the fix command that aca doctor suggests.'
 }
 
 check_local_sandbox_packages() {

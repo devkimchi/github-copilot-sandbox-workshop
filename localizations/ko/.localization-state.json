@@ -3,8 +3,8 @@
   "files": {
     "README.md": {
       "source_commit": null,
-      "source_sha256": "82be57b8c2a126551e8ea1721cee7f713d6373de0187620c45ab66c48ae7e548",
-      "localized_sha256": "d8c8195d2e74a82b4562e85210466e064c7eaa46bebdd2f25abd11533f9c6397"
+      "source_sha256": "dfc5926f937b37472ffef27703de9baf833b3cbe41db09da4c96524679934058",
+      "localized_sha256": "c3a5d8922297d17d523bb9d0817c91a431f8b6f90b4a8d8faa6ea0b81a32a71a"
     },
     "checkpoints/README.md": {
       "source_commit": null,
@@ -13,8 +13,8 @@
     },
     "docs/00-setup.md": {
       "source_commit": null,
-      "source_sha256": "ca254d7660745a48939de5fb4885606f9ae4a2e4d83dd4a21e918f7ff4ea7060",
-      "localized_sha256": "7b38edaf133e7187644f677a0533683adc23dc9f37d7d99c315c03c5d32d1113"
+      "source_sha256": "93d537d65f6c7a34936e94a6b24988a78db8808c65c74938c701c1dc4c17e577",
+      "localized_sha256": "1ad7ec5667c43f00f5cdea88ef3bf6db97f615e78b453cc69f67da4e834e7da9"
     },
     "docs/01-workshop-guidelines.md": {
       "source_commit": null,
@@ -48,8 +48,8 @@
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "e5b1005718684a732bafea6431032d9632a3ddd3b88facab876a66d858efb3c6",
-      "localized_sha256": "f5a6452e2d1ecabe544083f89d8854dc2a43beed3488ff809b03aa97d8a9585f"
+      "source_sha256": "9a751eed74359a2bf62ba24e966f947a2d3bc9f6baa053365e9540c3bbcfaf1b",
+      "localized_sha256": "94d290ad15e85ccd8c5eaae0cc13d05ac85f7b2bf8a5899ab259a6b1922d07de"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,

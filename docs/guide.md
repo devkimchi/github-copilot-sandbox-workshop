@@ -48,7 +48,7 @@ As you work through the guide, look for the **💬 Ask Copilot** boxes. The prom
 
 **Terminal preparation:** Each time you open a terminal for the labs, prepare it as follows before you run any other command.
 
-1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If you follow the Linux path in WSL, run `wsl` first instead to enter the WSL shell, go to the repository root, and use the `# zsh/bash` block in the next item. On macOS and Linux, skip this item.
+1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If `pwsh` isn't found, PowerShell 7 isn't installed yet. Install it with `winget install --id Microsoft.PowerShell --exact --source winget`, the same package that the installation script in [Step 2](#step-2-install-missing-tools) installs, and then open a new terminal. If you follow the Linux path in WSL, run `wsl` first instead to enter the WSL shell, go to the repository root, and use the `# zsh/bash` block in the next item. On macOS and Linux, skip this item.
 
    ```powershell
    # PowerShell
@@ -246,9 +246,9 @@ The script shows the results in this order: host, core tools, Copilot CLI, Azure
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | An item you check yourself, such as sign-in, licenses, and permissions |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | Information for reference |
 
-If the `Required failures:` value on the last line is 0, there are no `FAIL` items. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Linux, if `kvm` shows `FAIL`, read the `kvm` note in the next step, even if no tools are missing. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-the-network-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items.
+If the `Required failures:` value on the last line is 0, there are no `FAIL` items. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Linux, if `kvm` shows `FAIL`, read the `kvm` note in the next step, even if no tools are missing. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-the-network-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items. The `aca-config` item and storing secrets with `sbx secret set` in the `sbx-auth` item are covered later, in [Step 37](#step-37-check-readiness) and [Step 20](#step-20-check-readiness), so skip them now. Don't run the fix command that `aca doctor` suggests.
 
-In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI. Docker Desktop's `docker` reaches the Docker engine only when Docker Desktop's WSL integration is on.
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI, and with Docker Desktop's WSL integration off, Docker Desktop's `docker` ran the custom mixin build of the extended track in Docker Desktop on Windows.
 
 If needed, check the version of each tool yourself with the following commands. Run the commands one at a time. In WSL, if you paste the whole block at once, the Windows Azure CLI can read the lines after `az --version` as its input, and those commands don't run.
 
@@ -309,7 +309,7 @@ Check your GitHub sign-in status.
 gh auth status
 ```
 
-Sign in to Azure, and check the current account and subscription.
+Sign in to Azure, and check the current account and subscription. If you've already signed in, skip `az login`.
 
 ```bash
 az login
@@ -360,7 +360,7 @@ Download the lab app sample to the `workspace` folder. In `workspace`, the scrip
 ./scripts/download-sample.ps1
 ```
 
-When a message that starts with `App ready:` appears, the download is complete. The script doesn't install dependencies or run tests. If `workspace` already exists, the script doesn't overwrite it and ends with an error. In that case, don't delete the existing folder. Instead, see the "Extraction target already exists" item in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
+When a message that starts with `App ready:` appears, the download is complete. The script prints this message only after it checks that all the required files, including `package.json` and `LICENSE`, were extracted. The script doesn't install dependencies or run tests. If `workspace` already exists, the script doesn't overwrite it and ends with an error. In that case, don't delete the existing folder. Instead, see the "Extraction target already exists" item in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
 
 Check the status of `workspace` with the following commands. These commands are the same in zsh/bash and PowerShell.
 
@@ -403,7 +403,7 @@ Review the safety rules and execution locations that apply to all the labs that 
 
 Learn the labels that show where to run each command in the following steps, and the criteria to follow when you decide verdicts. You don't run any commands in this step.
 
-**Before the labs:** Use only workshop data. Don't delete real credentials, SSH keys, company `.env` files, or customer data. Instead, choose a separate workshop folder that never contained such data. Record your global settings, organization policies, and existing grants first.
+**Before the labs:** Use only workshop data. Don't delete real credentials, SSH keys, company `.env` files, or customer data. Instead, choose a separate workshop folder that never contained such data. You record your global settings, organization policies, and existing grants in [Step 11](#step-11-record-the-execution-environment), before the first sandbox comparison.
 
 **Where to run:** In the labs that follow, these labels show where to run each command. Step descriptions and the comments in some command blocks (for example, `# HOST, <REPOSITORY_ROOT>` and `# ACA REMOTE`) also use these labels.
 

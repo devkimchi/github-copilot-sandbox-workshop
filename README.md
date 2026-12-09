@@ -131,7 +131,7 @@ Azure costs are charged to your own subscription. When you finish the labs, foll
 The command to delete the Windows VM is the same in zsh/bash and PowerShell. Replace `<VM_ENV_NAME>` with your actual environment name.
 
 ```bash
-# zsh/bash
+# zsh/bash, PowerShell
 azd down --environment "<VM_ENV_NAME>"
 ```
 

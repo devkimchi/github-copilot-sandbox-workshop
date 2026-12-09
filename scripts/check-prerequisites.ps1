@@ -131,7 +131,7 @@ function Test-WorkshopCopilot {
 function Test-WorkshopDockerSandboxes {
     Write-CheckGroup 'Docker Sandboxes'
     $null = Test-MinimumVersion sbx ([version]'0.45.0') sbx @('--version')
-    Add-Check MANUAL sbx-auth 'Run sbx login, then store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh).'
+    Add-Check MANUAL sbx-auth 'Run sbx login and check it with sbx ls. Store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh) later, in Step 20 of the participant guide.'
 }
 
 function Test-WorkshopAzure {
@@ -148,7 +148,7 @@ function Test-WorkshopAzure {
     finally { $env:AZURE_EXTENSION_USE_DYNAMIC_INSTALL = $saved }
     $aca = Invoke-ToolProbe aca @('--version')
     if ($aca.Code -eq 0) { Add-Check PASS aca (Get-FullToolVersion $aca.Text) } else { Add-Check FAIL aca $aca.Text }
-    Add-Check MANUAL aca-config 'Run aca doctor and aca config show. Confirm the sandbox group, region, and RBAC.'
+    Add-Check MANUAL aca-config 'Step 37 of the participant guide creates the sandbox group and checks it with aca doctor. Until then, don''t run the fix command that aca doctor suggests.'
 }
 
 function Test-WorkshopOptional {
