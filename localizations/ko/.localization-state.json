@@ -49,12 +49,12 @@
     "docs/guide.md": {
       "source_commit": null,
       "source_sha256": "bb9b6dee9ce1ddab5956f36ef06112dd013e4c7a94a9d21f88e263091016b217",
-      "localized_sha256": "9352c2a5ad605a521cf445818bff2f6184f054dadd6a02b527101e8f712200f4"
+      "localized_sha256": "703d0548ab56046cdf248ef33c2d78aa1f4a38d08ecbe3e424c542a1aa459d4c"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
       "source_sha256": "9f174d9699f9adee5614e5e8df4defe5b2f63f7eba39b9be938c74499342b73a",
-      "localized_sha256": "8b362f67f20ac52d82e830e2aedbdfa6eafed255c4d16ee26644d66775dab192"
+      "localized_sha256": "cafa797c6a53be5242edc1aeb91d7e3541785c44997ec32b6993509b8f1b373b"
     },
     "docs/sources.md": {
       "source_commit": null,
@@ -64,7 +64,7 @@
     "docs/troubleshooting.md": {
       "source_commit": null,
       "source_sha256": "554aee1bd3a9fe8e51a336407b74c1dba31674f1c758e8679ea8da0b0c2fab52",
-      "localized_sha256": "ea49a664a5ca8c667686e2c1422cb90034472919770d449c501405e77c3532fb"
+      "localized_sha256": "30ddfc166ce607fc2181d8bde66830c4aa88f7f53fb0ffc63052fc2c8cb8fe8a"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,
@@ -84,7 +84,7 @@
     "scripts/README.md": {
       "source_commit": null,
       "source_sha256": "cbd57c8ca17db3d1014a575a3b0c327ae8c712c0a4121c0b6a91cdcd26d30359",
-      "localized_sha256": "18b1f7cd94248064f19f8e8edca3bc731cb945bf6dd4111c347b141245601514"
+      "localized_sha256": "dcdff5cd5934cf4bc3c8331f6a437652769bc2bab82823b98572b29db41a3381"
     },
     "slide-decks/demos/README.md": {
       "source_commit": null,

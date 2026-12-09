@@ -198,6 +198,7 @@ These terms came up while translating the lab docs, the instructor guide and the
 | 기본 동작 | default action | |
 | egress 결정 | egress decisions | |
 | 결정 기록 | decision log | Not "decision records" |
+| 아카이브 | archive | The GitHub archive that `download-sample` downloads; not 압축본 |
 | 확인용 샌드박스 | test sandbox | `ws-aca-open`; not "comparison sandbox" |
 | 실습용 샌드박스, 데모용 샌드박스 | lab sandbox, demo sandbox | |
 | 준비 스크립트 | preparation script | |

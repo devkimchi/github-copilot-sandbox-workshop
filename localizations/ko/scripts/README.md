@@ -57,9 +57,9 @@ bash scripts/download-sample.sh
 
 기본 대상은 현재 폴더 바로 아래 `workspace`입니다. Docker 샌드박스 실습처럼 별도 폴더가 필요하면 `-Target workspace-이름` 또는 첫 번째 인자로 `workspace-이름`을 지정합니다. 기존 대상은 덮어쓰지 않습니다. 다운로드/추출 임시 폴더만 자동 정리합니다. Git 단계에서 실패해 생긴 부분 workspace는 보존하며 오류를 보고합니다. 실패한 대상은 사람이 확인하고 **다른 이름으로 다시 시작**합니다.
 
-고정 SHA `9cd9a450f923c7a084bd47d661877d82ff710826`의 압축본을 받고 명시 목록만 추출합니다. 네트워크에서는 전체 스냅샷 압축본을 받지만 최종 폴더에는 앱 파일만 남습니다. 압축본을 받지 못하면 같은 저장소를 `git clone`으로 받아 고정 SHA를 `git archive`로 묶은 뒤 같은 목록을 추출합니다. 자격 증명을 연결한 ACA 샌드박스처럼 압축본 다운로드가 막힌 환경을 위한 경로입니다. `.github/`, `.vscode/`, `.devcontainer/`와 원본 문서는 제외합니다. 원본 `.gitignore`와 MIT `LICENSE`는 유지합니다.
+고정 SHA `9cd9a450f923c7a084bd47d661877d82ff710826`의 아카이브를 받고 명시 목록만 추출합니다. 네트워크에서는 전체 스냅샷 아카이브를 받지만 최종 폴더에는 앱 파일만 남습니다. 아카이브를 받지 못하면 같은 저장소를 `git clone`으로 받아 고정 SHA를 `git archive`로 묶은 뒤 같은 목록을 추출합니다. 자격 증명을 연결한 ACA 샌드박스처럼 아카이브 다운로드가 막힌 환경을 위한 경로입니다. `.github/`, `.vscode/`, `.devcontainer/`와 원본 문서는 제외합니다. 원본 `.gitignore`와 MIT `LICENSE`는 유지합니다.
 
-새 독립 Git 저장소의 `main`에 기준 커밋과 `baseline` 태그를 만들고 remote는 추가하지 않습니다. 원본 SHA와 로컬 기준 commit SHA는 다르며 참가자끼리 로컬 SHA를 같게 만들 필요는 없습니다. `core.autocrlf=false`는 새 workspace 로컬 설정입니다. 원본 내용은 고정 SHA로 고정하며 압축본의 checksum은 검사하지 않습니다.
+새 독립 Git 저장소의 `main`에 기준 커밋과 `baseline` 태그를 만들고 remote는 추가하지 않습니다. 원본 SHA와 로컬 기준 commit SHA는 다르며 참가자끼리 로컬 SHA를 같게 만들 필요는 없습니다. `core.autocrlf=false`는 새 workspace 로컬 설정입니다. 원본 내용은 고정 SHA로 고정하며 아카이브의 checksum은 검사하지 않습니다.
 
 추출이 끝나면 다음 명령으로 결과를 확인합니다.
 

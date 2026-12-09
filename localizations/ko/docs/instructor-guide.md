@@ -256,6 +256,6 @@
 
 ## 정적 검사 범위
 
-허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`, Markdown 상대 링크, 번역 검사(`python3 .github/scripts/check-localization.py`)와 사이트 빌드(`npm --prefix site run build`)입니다. 사이트 빌드는 발행 문서의 사이트 안 링크와 앵커도 검사하며, npm 패키지를 내려받으므로 먼저 승인을 받습니다. 실행 스크립트 자체를 돌리거나, Tailspin 압축본을 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
+허용 검사는 PowerShell `Parser.ParseFile`, `bash -n`, `az bicep build`, Markdown 상대 링크, 번역 검사(`python3 .github/scripts/check-localization.py`)와 사이트 빌드(`npm --prefix site run build`)입니다. 사이트 빌드는 발행 문서의 사이트 안 링크와 앵커도 검사하며, npm 패키지를 내려받으므로 먼저 승인을 받습니다. 실행 스크립트 자체를 돌리거나, Tailspin 아카이브를 다운로드하거나, Copilot/Docker/ACA/VM 실행과 Azure 배포, 모델 호출을 하지 않습니다.
 
 정적 검사의 실제 결과는 최종 인계에 기록합니다. 이 절의 체크박스는 정적 검사 성공만으로 체크하지 않습니다.
