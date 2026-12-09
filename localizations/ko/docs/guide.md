@@ -835,7 +835,7 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 
 Linux 리허설(WSL Ubuntu 26.04, 일반 사용자)에서는 6번 단계의 설명처럼 `curl`을 실행하기 전마다, 그리고 차단된 실행 뒤에 다시 URL 접근 승인 화면이 나타났고, 셸 우회 승인 화면은 나타나지 않았습니다. 허용된 요청은 프록시의 `HTTP/1.1 200 OK` 다음에 `HTTP/2 200`을 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 Linux에서도 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용으로 바꿉니다. `npm run test:unit`은 통과했고 `npm run build`도 성공했으므로 빌드는 `tool-build SUCCESS` 줄로 기록합니다. `npm run test:e2e`는 `10.0.2.2:<포트>`에 대한 `Host in options.headers` TypeError로 실패했으므로 `ENVIRONMENT_FAILURE`로 기록합니다.
 
-네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
+네 번째 인자는 실제 출력과 종료 코드로 바꿉니다. zsh/bash에서는 큰따옴표로 감싼 인자에 `!`를 넣지 않습니다(예: Astro 출력의 `[build] Complete!` 줄을 옮겨 적을 때). 셸이 `!`를 히스토리 확장으로 처리해 기록 명령이 실행되지 않습니다. `!`를 빼거나 그 인자를 작은따옴표로 감쌉니다.
 
 ```bash
 # zsh/bash

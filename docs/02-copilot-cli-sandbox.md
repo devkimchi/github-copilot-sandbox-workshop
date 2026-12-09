@@ -384,7 +384,7 @@ In the Windows rehearsal, the URL access approval prompt didn't appear. The allo
 
 In the Linux rehearsal (WSL Ubuntu 26.04, regular user), the URL access approval prompt appeared before each `curl` run and again after the blocked run, as step 6 describes, and no shell bypass approval prompt appeared. The allowed request printed the proxy's `HTTP/1.1 200 OK` and then `HTTP/2 200`, and the blocked request ended with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Linux, too, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved. `npm run test:unit` passed, and `npm run build` succeeded, so record the build with the `tool-build SUCCESS` line. `npm run test:e2e` failed with the `Host in options.headers` TypeError for `10.0.2.2:<port>`, so record it as `ENVIRONMENT_FAILURE`.
 
-Replace the fourth argument with the actual output and exit code. If your result differs from the example (for example, the build succeeds), also change the verdict and the reason to match the actual result.
+Replace the fourth argument with the actual output and exit code. If your result differs from the example (for example, the build succeeds), also change the verdict and the reason to match the actual result. In zsh/bash, don't put `!` in a double-quoted argument, for example when you copy Astro's `[build] Complete!` line. The shell treats `!` as history expansion and doesn't run the recording command. Leave out `!`, or put that argument in single quotes.
 
 ```bash
 # zsh/bash
