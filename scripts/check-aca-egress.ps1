@@ -35,17 +35,26 @@ if ($Stage -eq 'allow') {
     Start-Sleep -Seconds 10
 }
 
-$report = & {
-    Get-WorkshopText -Ko "=== 단계: $Stage, 샌드박스: $label ($title) ===" -En "=== Step: $Stage, sandbox: $label ($title) ==="
-    Get-WorkshopText -Ko '--- egress 정책 ---' -En '--- egress policy ---'
-    & aca sandbox egress show -l "name=$label" 2>&1 | ForEach-Object { "$_" }
-    Get-WorkshopText -Ko '--- 원격 요청 결과 ---' -En '--- remote request results ---'
-    & aca sandbox exec -l "name=$label" -c $remote 2>&1 | ForEach-Object { "$_" }
-    Get-WorkshopText -Ko '--- egress 결정 ---' -En '--- egress decisions ---'
-    & aca sandbox egress decisions -l "name=$label" 2>&1 | ForEach-Object { "$_" }
-}
-$report | Tee-Object -FilePath (Join-Path $evidence "egress-$Stage.txt")
+# aca writes UTF-8, including the remote output that it passes through. PowerShell decodes native command output
+# with [Console]::OutputEncoding, so use UTF-8 while reading it, even if the console uses a code page such as 437.
+$previousOutputEncoding = [Console]::OutputEncoding
+try {
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+    $report = & {
+        Get-WorkshopText -Ko "=== 단계: $Stage, 샌드박스: $label ($title) ===" -En "=== Step: $Stage, sandbox: $label ($title) ==="
+        Get-WorkshopText -Ko '--- egress 정책 ---' -En '--- egress policy ---'
+        & aca sandbox egress show -l "name=$label" 2>&1 | ForEach-Object { "$_" }
+        Get-WorkshopText -Ko '--- 원격 요청 결과 ---' -En '--- remote request results ---'
+        & aca sandbox exec -l "name=$label" -c $remote 2>&1 | ForEach-Object { "$_" }
+        Get-WorkshopText -Ko '--- egress 결정 ---' -En '--- egress decisions ---'
+        & aca sandbox egress decisions -l "name=$label" 2>&1 | ForEach-Object { "$_" }
+    }
+    $report | Tee-Object -FilePath (Join-Path $evidence "egress-$Stage.txt")
 
-& aca sandbox egress decisions -l "name=$label" -o json 2>&1 | ForEach-Object { "$_" } |
-    Set-Content -LiteralPath (Join-Path $evidence "egress-decisions-$Stage.json")
+    & aca sandbox egress decisions -l "name=$label" -o json 2>&1 | ForEach-Object { "$_" } |
+        Set-Content -LiteralPath (Join-Path $evidence "egress-decisions-$Stage.json")
+}
+finally {
+    [Console]::OutputEncoding = $previousOutputEncoding
+}
 Write-Output (Get-WorkshopText -Ko "저장했습니다: evidence/aca/egress-$Stage.txt, evidence/aca/egress-decisions-$Stage.json" -En "Saved: evidence/aca/egress-$Stage.txt, evidence/aca/egress-decisions-$Stage.json")
