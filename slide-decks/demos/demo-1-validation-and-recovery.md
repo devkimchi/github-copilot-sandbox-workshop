@@ -67,3 +67,9 @@ Select the canary folder rule in **User-configured paths** on the **Filesystem**
    ```bash
    rmdir ~/sandbox-canary
    ```
+
+4. If Step 1 of [Demo 1 setup](demo-1-setup.md) printed the path of a backup, and the previous step deleted the canary folder, move the backup back.
+
+   ```bash
+   mv <backup-path> ~/sandbox-canary
+   ```

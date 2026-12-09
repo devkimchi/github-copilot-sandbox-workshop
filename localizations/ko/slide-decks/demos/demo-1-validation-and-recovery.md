@@ -67,3 +67,9 @@ copilot -C workspace --sandbox
    ```bash
    rmdir ~/sandbox-canary
    ```
+
+4. [데모 1 준비](demo-1-setup.md)의 1단계에서 백업 경로가 출력됐고 앞 단계에서 확인용 폴더를 지웠다면, 백업을 되돌립니다.
+
+   ```bash
+   mv <백업-경로> ~/sandbox-canary
+   ```
