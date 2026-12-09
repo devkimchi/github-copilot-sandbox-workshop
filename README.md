@@ -50,7 +50,7 @@ Installation and account preparation aren't part of the lab time. Complete the [
 - A personal computer and a personal GitHub account
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
 - An environment that can run Docker Sandboxes
-- A personal Azure subscription whose costs you can cover, and a resource group dedicated to the workshop
+- A personal Azure subscription whose costs you can cover, with permission to create a resource group for the workshop ([Step 37](docs/guide.md#step-37-check-readiness) of the participant guide creates it)
 - The GitHub Copilot app for step-by-step guidance (agent mode in VS Code if an organization policy blocks the app)
 
 If preparing a local environment is difficult, you can use the [optional Windows VM](windows-vm/README.md). You use the VM to prepare an environment for the sandbox labs.

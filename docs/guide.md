@@ -174,7 +174,7 @@ Installation and account preparation aren't part of the lab time. Complete this 
 - On Linux, including WSL, a regular user account, not root. Sign in and run the workshop as that user, and clone the repository under that user's home folder.
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
 - An environment that can run Docker Sandboxes
-- A personal Azure subscription whose costs you can cover, and a resource group dedicated to the workshop
+- A personal Azure subscription whose costs you can cover, with permission to create a resource group for the workshop ([Step 37](#step-37-check-readiness) creates it)
 - Git and the GitHub CLI (`gh`) to clone the repository. If `gh` isn't installed, install it first: `sudo apt-get update && sudo apt-get install -y gh` on Ubuntu, `brew install gh` on macOS, or `winget install --id GitHub.cli --exact --source winget` on Windows (the same sources that the installation script in [Step 2](#step-2-install-missing-tools) uses). You check and install the other tools in [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample).
 - The GitHub Copilot app for the guide session
 

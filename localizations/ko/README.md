@@ -50,7 +50,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에�
 - 개인 PC와 개인 GitHub 계정
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
-- 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
+- 비용을 감당할 수 있는 개인 Azure 구독과 교육용 리소스 그룹을 만들 수 있는 권한(리소스 그룹은 참가자 가이드의 [37단계](docs/guide.md#37단계-준비-상태-확인)에서 만듭니다)
 - 단계별 안내를 받을 GitHub Copilot 앱(조직 정책으로 쓸 수 없으면 VS Code의 에이전트 모드)
 
 로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](windows-vm/README.md)을 사용할 수 있습니다. 이 VM은 샌드박스 실습 환경을 준비하는 데 사용합니다.

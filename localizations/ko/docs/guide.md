@@ -174,7 +174,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 - Linux(WSL 포함)에서는 root가 아닌 일반 사용자 계정. 그 사용자로 로그인해 워크숍을 진행하고, 저장소도 그 사용자의 홈 폴더 아래에 복제합니다.
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
-- 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
+- 비용을 감당할 수 있는 개인 Azure 구독과 교육용 리소스 그룹을 만들 수 있는 권한(리소스 그룹은 [37단계](#37단계-준비-상태-확인)에서 만듭니다)
 - 저장소를 복제할 Git과 GitHub CLI(`gh`). `gh`가 없으면 먼저 설치합니다. Ubuntu에서는 `sudo apt-get update && sudo apt-get install -y gh`, macOS에서는 `brew install gh`, Windows에서는 `winget install --id GitHub.cli --exact --source winget`을 실행합니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트와 같은 설치 출처입니다. 나머지 도구는 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)에서 점검하고 설치합니다.
 - 안내 세션에 사용할 GitHub Copilot 앱
 
