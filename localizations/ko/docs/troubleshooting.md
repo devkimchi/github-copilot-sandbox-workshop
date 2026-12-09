@@ -42,7 +42,7 @@
 | Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치 | 해당 샌드박스의 상태부터 확인합니다. fetch는 VM을 자동으로 시작하지 않습니다 |
 | mixin의 버전이나 기능 충돌 | v3 kit의 `requires`와 `provides`, kit 설명 파일이 워크로드와 맞는지 | 새 이름의 샌드박스로 확인합니다. v2나 이전 형식, `sbx kit add`로 충돌을 우회하지 않습니다 |
 | Playwright mixin을 추가한 뒤에도 E2E 실패 | 프로젝트의 Playwright 1.65.0, 전역과 로컬 패키지, Chromium 릴리스(`Executable doesn't exist`의 경로), mixin이 설치한 Playwright와 브라우저(`sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`) | mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저를 설치하고, 다운로드에 대한 정책 결정은 따로 기록합니다. 브라우저는 실행됐지만 일부 테스트가 `Test timeout of 30000ms exceeded`로 실패하면 [mixin 실습](04-docker-mixins.md#playwright-mixin을-추가한-샌드박스에서-e2e-실행)에서 설명한 대로 E2E 테스트만 한 번 더 실행합니다. 같은 테스트가 다시 시간 초과로 실패하면 `ENVIRONMENT_FAILURE`로 기록하고 이유에 테스트 이름과 시간 초과를 적습니다 |
-| 원본 파일에서 mixin을 빌드하지 못함 | Docker와 Buildx, 기본 이미지 접근, CPU 아키텍처 | 직접 만드는 경로의 문제로 분류합니다. 공개된 mixin을 사용할 때의 조건과 혼동하지 않습니다 |
+| 원본 파일에서 mixin을 빌드하지 못함 | sbx가 사용한 빌더(HOST의 Docker와 Buildx, 또는 HOST에 Docker가 없을 때 쓰는 `sbx-kit-builder` 샌드박스. `sbx kit builder status`로 확인), 기본 이미지 접근, CPU 아키텍처 | 직접 만드는 경로의 문제로 분류합니다. 공개된 mixin을 사용할 때의 조건과 혼동하지 않습니다 |
 | Copilot 인증 실패 | PAT 유형, 만료일과 Copilot Requests 권한, Copilot 사용 자격, 정확한 엔드포인트 | Git이나 gh의 성공을 모델 호출의 성공으로 보지 않습니다 |
 | sbx 인증 오류 | `sbx secret ls`의 `copilot`, `github` 비밀 값 | 본인의 fine-grained PAT만 `sbx secret set copilot`(Copilot)과 `sbx secret set github`(git, gh)로 저장합니다. 강사의 토큰을 공유하지 않습니다 |
 | ACA doctor 또는 RBAC 실패 | 본인의 구독과 그룹, Data Owner 역할, 권한 전파, 이전 설정의 그룹을 찾을 수 없다는(`not found`) 메시지 | 그룹 생성 성공을 데이터 플레인 작업의 성공으로 보지 않습니다. 이전 그룹 이름이 들어 있는 수정 명령을 그대로 실행하지 말고 교육 전용 그룹을 만듭니다 |
