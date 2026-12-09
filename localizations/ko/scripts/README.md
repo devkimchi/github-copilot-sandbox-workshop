@@ -122,7 +122,7 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/prepare-start-state.sh
 ```
 
-스크립트는 `$HOME/sandbox-canary`에 확인용 파일을 만들고, 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮깁니다. `write.txt` 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 내용을 출력합니다. 마지막으로 `record-baseline` 스크립트를 실행합니다. `workspace` 저장소나 `baseline` 태그가 없으면 아무것도 만들지 않고 실패합니다.
+스크립트는 `$HOME/sandbox-canary`에 확인용 파일을 만듭니다. 이 경로가 빈 폴더면 그대로 사용하고, 빈 폴더가 아닌 경로가 이미 있으면 먼저 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 백업 경로를 출력합니다. 백업에는 실습 전에 그 경로에 있던 내용이 들어 있으므로 출력된 경로를 적어 두고, 워크숍을 마칠 때 [정리](../docs/06-review-and-cleanup.md#정리)에서 되돌려 놓습니다. `write.txt` 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 내용을 출력합니다. 마지막으로 `record-baseline` 스크립트를 실행합니다. `workspace` 저장소나 `baseline` 태그가 없으면 아무것도 만들지 않고 실패합니다.
 
 `record-baseline` 스크립트는 `evidence/observation.md`의 `환경과 원자료` 표에서 "CWD와 baseline" 행을 채웁니다. 저장한 파일만 다시 기록할 때는 단독으로 실행합니다.
 

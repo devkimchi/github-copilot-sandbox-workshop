@@ -122,7 +122,7 @@ In the "Create the canary files and record the starting state" section, prepare 
 ./scripts/prepare-start-state.sh
 ```
 
-The script creates the canary files in `$HOME/sandbox-canary`. If that path already exists, the script first moves it to `sandbox-canary.backup-<timestamp>`. It saves the `write.txt` hash and the Git status of `workspace` and the repository root to `evidence/setup/`, and it prints their content. Finally, it runs the `record-baseline` script. If the `workspace` repository or the `baseline` tag doesn't exist, the script fails without creating anything.
+The script creates the canary files in `$HOME/sandbox-canary`. If that path is an empty folder, the script uses it as is. If the path already exists and isn't an empty folder, the script first moves it to `sandbox-canary.backup-<timestamp>` and prints the path of the backup. Write the path down. The backup holds what was in that path before the lab, and you move it back in [Clean up](../docs/06-review-and-cleanup.md#clean-up) at the end of the workshop. The script saves the `write.txt` hash and the Git status of `workspace` and the repository root to `evidence/setup/`, and it prints their content. Finally, it runs the `record-baseline` script. If the `workspace` repository or the `baseline` tag doesn't exist, the script fails without creating anything.
 
 The `record-baseline` script fills in the "CWD and baseline" row of the `Environment and raw evidence` table in `evidence/observation.md`. To record the row again from the saved files only, run the script on its own.
 
