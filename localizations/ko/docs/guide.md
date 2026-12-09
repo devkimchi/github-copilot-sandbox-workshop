@@ -2497,7 +2497,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [37단계](#37단계-준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
+3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 리소스 그룹 이름은 [37단계](#37단계-준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
 
    ```bash
    # zsh/bash
@@ -2509,18 +2509,31 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    Get-Content ./evidence/aca/resource-group.txt
    ```
 
-   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+   파일이 없거나 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되지 않으면 그룹을 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다.
+
+   샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 다음 명령은 `aca` 설정을 쓰므로 먼저 `aca config show`에서 리소스 그룹이 저장한 이름이고 샌드박스 그룹이 `sbxg-sandbox-workshop`인지 확인합니다. 각 명령에 아무 항목도 없어야 합니다. 이 출력은 저장하거나 안내 세션에 붙여 넣지 않습니다.
+
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandbox list
+   aca sandboxgroup snapshot list
+   aca sandboxgroup disk list
+   aca sandboxgroup volume list
+   aca sandboxgroup secret list
+   ```
+
+   항목이 하나라도 있으면 그룹을 지우지 않고, 다른 작업을 위해 만든 자원인지 먼저 확인합니다. 아무 항목도 없으면 다음 명령으로 두 그룹을 지웁니다. 첫 명령은 `aca` 설정 대신 `--resource-group`으로 저장한 리소스 그룹을 지정하므로 다른 리소스 그룹에 있는 같은 이름의 샌드박스 그룹을 지우지 않습니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
 
    ```bash
    # zsh/bash
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group "$(cat evidence/aca/resource-group.txt)" --yes
    az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
    az group exists --name "$(cat evidence/aca/resource-group.txt)"
    ```
 
    ```powershell
    # PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```

@@ -2479,7 +2479,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    aca sandboxgroup credential list
    ```
 
-3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in [Step 37](#step-37-check-readiness). First, check the saved name.
+3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in [Step 37](#step-37-check-readiness). First, check the saved name.
 
    ```bash
    # zsh/bash
@@ -2491,18 +2491,31 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    Get-Content ./evidence/aca/resource-group.txt
    ```
 
-   If the output is a single name that consists of `rg-sandbox-workshop-` and six digits, delete both groups with the following commands. If the file doesn't exist or the output is anything else, don't delete the groups. Instead, see "ACA resource group name file error" in [Troubleshooting](troubleshooting.md). Both delete commands use `--yes` to delete without asking for confirmation, so check the group names again before you run them. To confirm that the resource group is deleted, check that the last command prints `false`.
+   If the file doesn't exist or the output isn't a single name that consists of `rg-sandbox-workshop-` and six digits, don't delete the groups. Instead, see "ACA resource group name file error" in [Troubleshooting](troubleshooting.md).
+
+   Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The following commands use your `aca` settings, so first check that `aca config show` shows the saved name as the resource group and `sbxg-sandbox-workshop` as the sandbox group. Each command must list nothing. Don't save these outputs or paste them into the guide session.
+
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandbox list
+   aca sandboxgroup snapshot list
+   aca sandboxgroup disk list
+   aca sandboxgroup volume list
+   aca sandboxgroup secret list
+   ```
+
+   If a command lists anything, don't delete the groups. First check whether you created that resource for other work. If the commands list nothing, delete both groups with the following commands. The first command specifies the saved resource group with `--resource-group` instead of using your `aca` settings, so it doesn't delete a sandbox group with the same name in another resource group. Both delete commands use `--yes` to delete without asking for confirmation, so check the group names again before you run them. To confirm that the resource group is deleted, check that the last command prints `false`.
 
    ```bash
    # zsh/bash
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group "$(cat evidence/aca/resource-group.txt)" --yes
    az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
    az group exists --name "$(cat evidence/aca/resource-group.txt)"
    ```
 
    ```powershell
    # PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
