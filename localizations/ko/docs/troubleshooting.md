@@ -15,6 +15,7 @@
 | 시작 상태의 단위 테스트 실패 | HOST의 `npm ci`, Node.js 24.x, 원본 파일과 패키지 잠금 파일 | 일반 환경 문제부터 해결합니다. 샌드박스 차단으로 잘못 분류하지 않습니다 |
 | 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant) | 확인용 파일을 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다 |
 | Linux의 CLI 샌드박스에서 명령이 모두 `Cannot start sandboxed command: ... requires 'iptables'`로 실패 | `command -v iptables ip6tables iptables-restore ip6tables-restore` | 샌드박스의 사설 네트워크에 필요한 Linux 패키지가 없습니다. `sudo apt-get install iptables`를 실행하고 실습 세션을 종료한 뒤 다시 엽니다. 해결하기 전의 결과는 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다 |
+| Linux의 CLI 샌드박스에서 명령이 모두 `Bubblewrap: root requires a reserved allocation of at least 65536 IDs in /etc/subuid` 또는 `mapped Bubblewrap UID ... cannot use this grant (Permission denied (os error 13))`로 실패 | `id -u`(`0`이면 root) | root로 실습하고 있습니다. 경로 규칙이나 subuid 범위를 추가해도 해결되지 않습니다. subuid 범위를 추가하면 샌드박스는 `/root` 아래에 접근할 수 없는 매핑된 사용자로 명령을 실행합니다. 세션을 종료하고, 일반 사용자로 그 사용자의 홈 폴더 아래에 있는 저장소에서 실습합니다. root에서 얻은 결과는 `POLICY_DENIED`나 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다 |
 | 샌드박스 미지원 | 실제 OS 빌드나 KB, 백엔드 | `UNSUPPORTED`로 기록합니다. 조직 정책을 우회하지 않고 지원되는 환경을 사용합니다 |
 | 허용 설정(grant)을 추가해도 접근이 거부됨 | 명시적인 Denied 규칙이 우선하는지, 기존 사용자 설정과 조직 정책 | 직접 추가한 교육용 차단 규칙만 지웁니다. 홈 디렉터리 전체를 허용하지 않습니다 |
 | CLI의 네트워크 차단이 일관되지 않음 | 프록시를 쓰는지, Windows에서 Host rules의 한계, localhost와 사설 네트워크의 의미 | 해당 도구와 요청에 대해서만 결론을 내립니다. 통제를 우회하는 실습으로 넓히지 않습니다 |
@@ -29,6 +30,7 @@
 | CLI 정리 중 설정을 편집할 수 없음("Sandboxing is off") | 샌드박스를 끈 세션인지 | **General** 탭에서 **Enable sandbox for this session**을 켠 뒤 편집합니다. 이 항목은 개인 설정에 저장되지 않습니다 |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류 | 원인별로 필요한 최소 범위만 허용합니다. 모든 네트워크를 무조건 허용하지 않습니다 |
 | Docker 시작 실패 | 지원되는 OS와 CPU인지, 하이퍼바이저나 KVM, VM이라면 중첩 가상화 | Docker Desktop의 성공으로 대신 판정하지 않습니다 |
+| Linux에서 `ws-direct`의 `git status`가 `failed to stat '/root/...': Permission denied`로 실패하거나 `sbx run -d --clone`이 `cannot create sandbox: failed to run sandbox container`로 실패 | 저장소가 `/root` 아래에 있는지, `~/.local/state/sandboxes/sandboxes/sandboxd/daemon.log`의 `create sandbox failed` 줄 | 로그에 `could not create leading directories of '/root/...': Permission denied`가 있으면 `/root` 아래의 저장소가 원인입니다. Docker Sandboxes는 VM 안에 같은 경로를 만드는데, 그곳에서 명령을 실행하는 `agent` 사용자는 `/root`에 접근할 수 없습니다. 일반 사용자로 그 사용자의 홈 폴더 아래에 있는 저장소에서 실습합니다 |
 | `sbx run`이 `global network policy has not been initialized`로 실패 | `sbx policy ls`가 실패하는지 | 전역 네트워크 정책을 초기화하지 않은 상태입니다. `sbx policy init balanced`로 한 번 초기화한 뒤 다시 실행합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다 |
 | Docker VM의 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 표시 | `sbx exec ws-clone sh -c 'gh api user --jq .login'`이 본인의 GitHub 사용자 이름을 출력하는지 | 저장한 비밀 값이 인증되지 않은 것입니다. [Docker 샌드박스](03-docker-workspaces-and-network.md#clone-워크스페이스에서-공통-과제-실행)의 명령으로 `copilot`과 `github` 비밀 값을 `-f`로 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다 |
 | Direct에서 네이티브 패키지 오류 | Windows나 macOS HOST의 `node_modules`를 공유하는지 | 깨끗한 `workspace-docker`와 Clone에서는 VM 안에서 `npm ci`를 실행합니다 |
