@@ -161,7 +161,7 @@ install_copilot() {
 }
 
 install_sbx() {
-    local os="$1"
+    local os="$1" message
     if [[ "$os" == Darwin ]]; then
         if ! confirm_install 'Docker Sandboxes: Run brew trust docker/tap and brew install docker/tap/sbx. Network access is required.'; then return 0; fi
         if ! brew trust docker/tap || ! brew install docker/tap/sbx; then
@@ -170,7 +170,9 @@ install_sbx() {
         return 0
     fi
     ensure_apt sbx || return 1
-    if ! confirm_install "Docker Sandboxes: Add Docker's APT repository with sudo, then install docker-sbx. Network access is required and APT repositories will change. Source: https://get.docker.com"; then return 0; fi
+    message="Docker Sandboxes: Add Docker's APT repository with sudo, then install docker-sbx. Network access is required and APT repositories will change. Source: https://get.docker.com"
+    if is_wsl; then message+=$'\n'"On WSL, Docker's installation script prints WSL DETECTED and waits 20 seconds. Don't press Ctrl+C; sbx doesn't need Docker Desktop."; fi
+    if ! confirm_install "$message"; then return 0; fi
     if ! run_remote_installer 'https://get.docker.com' sudo sh REPO_ONLY=1 || ! sudo apt-get install -y docker-sbx; then
         workshop_status_printf '%s\n' '[FAIL] Docker Sandboxes installation failed.' >&2; return 1
     fi
@@ -222,10 +224,11 @@ print_remaining_manual_steps() {
 }
 
 install_tool() {
-    local os="$1" tool="$2" path
+    local os="$1" tool="$2" path note
     path=$(tool_path "$tool")
     if [[ -n "$path" ]]; then
         workshop_status_printf '[INFO] %s: Found on PATH (%s). It will not be installed or updated.\n' "$tool" "$path"
+        if note=$(windows_path_note "$tool"); then workshop_status_printf '[INFO] %s: %s\n' "$tool" "$note"; fi
         return 0
     fi
     case "$os:$tool" in

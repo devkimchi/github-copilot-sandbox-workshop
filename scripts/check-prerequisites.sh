@@ -76,6 +76,23 @@ tool_path() {
     command -v "$1" 2>/dev/null || true
 }
 
+is_wsl() {
+    grep -qi microsoft /proc/version 2>/dev/null
+}
+
+# Prints a note when WSL resolves the tool to a Windows command on the Windows PATH (/mnt/<drive>/...).
+windows_path_note() {
+    local path
+    is_wsl || return 1
+    path=$(tool_path "$1")
+    [[ "$path" == /mnt/[[:alpha:]]/* ]] || return 1
+    case "$1" in
+        az) printf '%s\n' 'Windows Azure CLI from the Windows PATH (WSL interop)' ;;
+        docker) printf '%s\n' "Docker Desktop's Windows command from the Windows PATH. Engine commands need Docker Desktop's WSL integration." ;;
+        *) printf '%s\n' 'Windows command from the Windows PATH (WSL interop)' ;;
+    esac
+}
+
 # Copilot CLI also looks in these folders, which aren't always on the PATH of a regular user.
 sandbox_command_path() {
     local directory
@@ -196,10 +213,12 @@ check_docker_sandboxes() {
 }
 
 check_azure() {
-    local saved_dynamic="${AZURE_EXTENSION_USE_DYNAMIC_INSTALL-__unset__}"
+    local saved_dynamic="${AZURE_EXTENSION_USE_DYNAMIC_INSTALL-__unset__}" az_ready=0 note
     check_group 'Azure Container Apps Sandboxes'
     export AZURE_EXTENSION_USE_DYNAMIC_INSTALL=no
-    if minimum_version az 2.0.0 az --version; then
+    minimum_version az 2.0.0 az --version && az_ready=1
+    if note=$(windows_path_note az); then check_result INFO az "$note"; fi
+    if (( az_ready )); then
         probe az account show --query state --output tsv
         if (( PROBE_CODE == 0 )) && [[ "$PROBE_TEXT" == Enabled ]]; then check_result PASS az-login 'Signed in with an enabled subscription'
         else check_result FAIL az-login "Run az login and select the workshop subscription (exit code $PROBE_CODE)."; fi
@@ -235,10 +254,12 @@ check_local_sandbox_packages() {
 }
 
 check_optional() {
+    local note
     check_group 'Optional (180-minute extension)'
     probe docker --version
     if (( PROBE_CODE == 0 )); then check_result PASS docker "$(extract_version "$PROBE_TEXT")"
     else check_result WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.'; fi
+    if note=$(windows_path_note docker); then check_result WARN docker "$note"; fi
     probe docker buildx version
     if (( PROBE_CODE == 0 )); then check_result PASS buildx "$(extract_version "$PROBE_TEXT")"
     else check_result WARN buildx 'Not found. Required only to build the custom mixin in the 180-minute extension.'; fi
