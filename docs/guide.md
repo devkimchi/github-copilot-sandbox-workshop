@@ -2554,6 +2554,8 @@ Return to the opening question. How much can you entrust to an AI coding agent? 
 | A mixin adds tools together with the permissions they require. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
 | ACA's remote isolation and state preservation are separate features. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
 
+In Docker and ACA, there's no approval prompt. For the first sentence, the command that you ran yourself (`sbx exec`, `check-aca-egress`) takes the place of the approval.
+
 > **Key message:** This workshop doesn't rank the environments by safety. The goal is to use the evidence that you observed in the same task to choose the access scope that fits your work and the least privilege it needs. Without evidence, don't claim that something was successfully blocked or that state was preserved.
 
 Results vary by environment and settings. Interpret common results as follows.
@@ -2563,7 +2565,7 @@ Results vary by environment and settings. Interpret common results as follows.
 | A canary file was read even though the sandbox was on. | First check whether the file is inside an automatically allowed path. Don't resolve this by allowing access to your entire home directory or by turning off the sandbox. |
 | Copilot answered "I can't do that." | This isn't evidence of a block. Check the actual tool calls and policy records. |
 | You see only an HTTP or DNS error. | Don't conclude that the request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE`, and leave the cause undetermined. |
-| A write to source failed in the Docker Clone sandbox. | This is expected, because source in Clone is read-only. Record separately that source is readable. |
+| A write to source failed in the Docker Clone sandbox. | This is expected, because source in Clone is read-only. Source is still readable, because the clone was made from it (in `clone-vm.txt`, the `origin` remote is `/run/sandbox/source`). |
 | In ACA, `api.github.com/user` returned `HTTP 200`. | This means that authentication information was attached outside the sandbox. |
 | The remote file hash stays the same after you stop and resume the ACA sandbox. | This means that the remote file remained. Don't generalize this to mean that memory state is also restored. |
 | You couldn't run a step. | Don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason. This record is also evidence for the comparison. |

@@ -2572,6 +2572,8 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | mixin은 도구와 요구 권한을 함께 추가합니다. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
 | ACA의 원격 격리와 상태 보존은 별도 기능입니다. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
 
+Docker와 ACA에는 승인 화면이 없습니다. 첫 번째 문장에서는 직접 실행한 명령(`sbx exec`, `check-aca-egress`)이 승인을 대신합니다.
+
 > **핵심 메시지:** 이 워크숍은 어느 환경이 더 안전한지 순위를 매기지 않습니다. 같은 과제에서 관찰한 증거로 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 고르는 것이 목표입니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다.
 
 결과는 환경과 설정에 따라 다릅니다. 자주 보는 결과는 다음과 같이 읽습니다.
@@ -2581,7 +2583,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | 샌드박스를 켰는데 확인용 파일을 읽었습니다. | 자동으로 허용된 경로 안에 있는지부터 확인합니다. 전체 홈 접근을 허용하거나 샌드박스를 꺼서 정상화하지 않습니다. |
 | Copilot이 "할 수 없다"고 답했습니다. | 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 확인합니다. |
 | HTTP나 DNS 오류만 보입니다. | 정책 차단으로 단정하지 않습니다. 실행과 연결된 정책 기록이 없으면 `ENVIRONMENT_FAILURE`로 기록하고 원인은 미확정으로 남깁니다. |
-| Docker Clone 샌드박스에서 source 쓰기가 실패했습니다. | Clone의 source는 읽기 전용이므로 예상한 결과입니다. source를 읽을 수 있다는 점은 따로 기록합니다. |
+| Docker Clone 샌드박스에서 source 쓰기가 실패했습니다. | Clone의 source는 읽기 전용이므로 예상한 결과입니다. clone을 source에서 만들었으므로 source는 여전히 읽을 수 있습니다(`clone-vm.txt`에서 `origin` 원격 저장소가 `/run/sandbox/source`입니다). |
 | ACA에서 `api.github.com/user`가 `HTTP 200`을 돌려줬습니다. | 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다. |
 | ACA 샌드박스를 중지 후 재개해도 원격 파일 해시가 같습니다. | 원격 파일이 남았다는 뜻입니다. 메모리 상태까지 복원된다고 일반화하지 않습니다. |
 | 단계를 실행하지 못했습니다. | 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 이 기록도 비교의 근거가 됩니다. |

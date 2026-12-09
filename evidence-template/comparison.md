@@ -1,6 +1,6 @@
 # Access scope comparison
 
-In the "Prepare the comparison table" step of [Compare lab results and clean up resources](../docs/06-review-and-cleanup.md), copy this file to `evidence/comparison.md` and fill it in **yourself**. In each cell, write what you observed, and cite a step name from `evidence/observation.md` or a raw evidence file in `evidence/` as the evidence. You can ask Copilot to summarize the raw evidence, but verify the verdicts and their links to the evidence yourself. Don't record the comparison as a GitHub issue.
+In the "Prepare the comparison table" step of [Compare lab results and clean up resources](../docs/06-review-and-cleanup.md), copy this file to `evidence/comparison.md` and fill it in **yourself**. In each cell, write what you observed, and cite a step name from `evidence/observation.md` or a raw evidence file in `evidence/` as the evidence. You can ask Copilot to summarize the raw evidence, but verify the verdicts and their links to the evidence yourself. If no lab step checks a cell (for example, network or model authentication in Docker Direct), write `Not covered by the labs` instead of leaving it empty. Don't record the comparison as a GitHub issue.
 
 | Comparison item | Copilot built-in sandbox | Docker Direct | Docker Clone/mixin | ACA |
 | --- | --- | --- | --- | --- |

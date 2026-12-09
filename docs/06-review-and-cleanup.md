@@ -76,6 +76,8 @@ In particular, explain the following six sentences, and link each one to your ra
 5. A mixin adds tools together with the permissions they require.
 6. ACA's remote isolation and state preservation are separate features.
 
+In Docker and ACA, there's no approval prompt. For the first sentence, the command that you ran yourself (`sbx exec`, `check-aca-egress`) takes the place of the approval.
+
 Don't rank the environments by safety. Describe the access scope that fits your work and the least privilege it needs.
 
 To ask Copilot for a summary, provide only the raw evidence that you select, with secrets and identifiers removed. You decide the verdicts and write the final comparison table yourself.
