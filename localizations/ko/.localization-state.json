@@ -23,8 +23,8 @@
     },
     "docs/02-copilot-cli-sandbox.md": {
       "source_commit": null,
-      "source_sha256": "d160a8ee464c7fd635cf6f78a937dc363a9ffcdc452e537097ca987488133c9c",
-      "localized_sha256": "5d7290aa3ae74c4c64abf2f4214951d5c5c240b3482b5580aa02b0b4132916fe"
+      "source_sha256": "1ac8825e29b6f7886d6b8ca7ecb14438199e964ba945fe172035754b0092190d",
+      "localized_sha256": "440ffd26ba6f401f62d9d7968f958f6f225eb84a5388c38737d12b1403e87994"
     },
     "docs/03-docker-workspaces-and-network.md": {
       "source_commit": null,
@@ -48,8 +48,8 @@
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "9a751eed74359a2bf62ba24e966f947a2d3bc9f6baa053365e9540c3bbcfaf1b",
-      "localized_sha256": "94d290ad15e85ccd8c5eaae0cc13d05ac85f7b2bf8a5899ab259a6b1922d07de"
+      "source_sha256": "c6199cebeabc2e602d224367b744d50845df608e494d16ff2d207101419f2a11",
+      "localized_sha256": "c8cb6f170d613ee6b859303e61682b57f92117694a132b8eabff89883ac90936"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
@@ -63,8 +63,8 @@
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
-      "source_sha256": "08d51c9f8e781d80a843853e76933de916cf7453c5eac8a39fe2a18c828f6d43",
-      "localized_sha256": "7bafe2e93cc71a98e2a79557cef0825d49544655cac4b77f42f4febd553539bc"
+      "source_sha256": "554aee1bd3a9fe8e51a336407b74c1dba31674f1c758e8679ea8da0b0c2fab52",
+      "localized_sha256": "ea49a664a5ca8c667686e2c1422cb90034472919770d449c501405e77c3532fb"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,

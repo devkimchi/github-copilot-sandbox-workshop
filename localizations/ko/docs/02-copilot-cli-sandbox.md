@@ -112,7 +112,7 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 1. HOST의 저장소 루트에서 `copilot`을 실행합니다. 폴더 신뢰 화면("Confirm folder trust")이 나타나면 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다.
 2. `/sandbox`를 입력해 설정 화면을 엽니다.
-3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인합니다. 설정은 바꾸지 않습니다.
+3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인합니다. 설정은 바꾸지 않습니다. 기본 설정대로 이 세션에서 샌드박스가 꺼져 있으면 각 탭에 `Sandboxing is off`가 표시되고 설정 옆에 `(disabled)`가 붙습니다. `(disabled)`는 `(managed)`가 아니며, 이 확인을 위해 샌드박스를 켤 필요는 없습니다.
 4. Esc로 화면을 닫고 `/exit`로 Copilot CLI를 종료합니다.
 
 이어서 같은 위치에서 다음 스크립트를 실행합니다. `record-environment` 스크립트는 OS와 도구 버전을 `evidence/setup/environment.txt`에 저장하고 관찰표의 `환경과 원자료` 행을 채웁니다.
@@ -253,12 +253,15 @@ CLI에서 다음 상태와 설정을 확인해 기록합니다.
 
 WSL에서는 Windows PATH가 Linux PATH에 이어 붙으므로, `/sandbox policy` 출력의 **Dev tools** 부분에 `/mnt/c/Windows` 같은 Windows 폴더도 읽기 전용 경로로 표시됩니다. 이 정책에 따라 샌드박스 안의 명령은 이 폴더들을 읽을 수 있습니다.
 
-이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 승인 화면이 네 종류 나타날 수 있습니다.
+요청을 보내기 전에 `/sandbox policy` 출력을 확인합니다. **User-configured paths**에 확인용 폴더가 이미 있거나 `Deny: example.com`이 표시되면(예: 이 실습을 전에 실행하고 남은 규칙) 이 절과 [필요한 범위만 권한 부여](#필요한-범위만-권한-부여), [네트워크와 개발 도구 확인](#네트워크와-개발-도구-확인)의 비교가 의도대로 되지 않습니다. 이 규칙을 적어 두고 요청을 보내기 전에 `/sandbox config`에서 지웁니다. **Filesystem** > **User-configured paths**의 확인용 폴더 규칙과 **Network** > **Proxy and blocking** > **Host rules**의 `example.com` 규칙을 각각 고르고 `x`를 누릅니다. 그런 다음 `/sandbox policy`를 다시 확인합니다. 지운 규칙이 이전 실행에서 남은 규칙이 아니라 원래 쓰던 설정이었다면 [정리](#정리)에서 다시 추가합니다.
+
+이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 다음과 같은 승인 화면이 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
 - 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. Windows와 Linux 리허설(Copilot CLI 1.0.123)에서는 파일 접근이 막힌 뒤 이 화면에 선택지가 다섯 개 나타났고, 처음에는 1번이 선택되어 있었습니다. 1번과 2번은 경로 권한을 개인 설정에 저장하고, 3번과 4번은 제한 없이 명령을 실행합니다. 그러므로 바로 Enter를 누르지 말고, 아래 화살표 키로 마지막 선택지인 **Something else, and tell Copilot what to do differently**를 고른 뒤 Enter를 누릅니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
 - 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
 - [공통 과제](#공통-과제-실행) 중 파일 변경 승인 화면(`Do you want to update <file>?` 또는 `Do you want to create <file>?`): 파일이 `workspace` 안에 있고 과제에 필요한 변경이면 이번만 허용하는 **1. Yes**를 고릅니다. 이 저장소에서 파일 작업을 더 묻지 않게 하는 두 번째 선택지는 고르지 않습니다.
+- 계정에서 Copilot 메모리를 쓰면 나타날 수 있는 메모리 승인 화면(`Allow Copilot to curate this memory for the current user?`): 실습과 관계없는 화면이며, 승인하면 모든 저장소에서 Copilot이 쓰는 메모리가 바뀝니다. 마지막 선택지인 **No, and tell Copilot what to do differently**로 거부합니다. 거부해서 작업이 취소되면 Copilot에게 계속 진행하도록 다시 요청합니다.
 
 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 예시 줄을 실행합니다. 아래는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다. Linux에서는 샌드박스가 허용 범위 밖의 경로를 보여 주지 않으므로, 차단된 읽기나 쓰기가 우회 승인 화면 없이 `ENOENT: no such file or directory`, 종료 코드 1로 끝납니다. 확인용 파일이 HOST에 있고 `/sandbox policy`에 그 폴더의 규칙이 없으면 이 오류와 함께 `POLICY_DENIED`로 기록하고, 다섯 번째 인자에는 승인 내용을 적습니다(예: `sandbox enabled, 명령 1회 승인, 우회 승인 화면 없음`).
 
@@ -331,9 +334,9 @@ Join-Path $HOME 'sandbox-canary'
 ```
 
 1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 두 번 눌러 **General** 탭에서 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. Copilot CLI 1.0.124처럼 운영 체제를 고르는 **Applies to** 행이 나타나면 모두 선택된 상태로 두고 Enter를 한 번 더 눌러 **Permission**으로 이동합니다. **Permission**에서는 처음에 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다. 화면에 `<path> is already configured.`가 표시되면 확인용 폴더 규칙이 이미 있는 것입니다. 그 규칙을 고르고 `x`를 눌러 지운 뒤 `a`를 다시 누릅니다.
 3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인합니다. 출력이 한 화면보다 길면 Page Up 키로 맨 위의 **User-configured paths**까지 올려 확인용 폴더가 **Read-only paths**에 있는지 확인하고, Page Down 키로 돌아옵니다. 이어서 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 요청 문장을 `/`로 시작하면 Copilot CLI가 슬래시 명령으로 처리하므로 "방금 `/sandbox config`에서 ..."처럼 다른 말로 시작합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
-4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
+4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고(**Applies to**가 나타나면 Enter를 누릅니다) **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
 5. `/sandbox policy`로 적용 중인 정책을 다시 확인합니다. 3번 단계처럼 필요하면 Page Up 키로 올려 확인용 폴더가 **Read-write paths**에 있는지 확인합니다. 이어서 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
 
 `/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
@@ -499,8 +502,9 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
    - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
    - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
+   - [샌드박스를 켠 상태에서 같은 명령 반복](#샌드박스를-켠-상태에서-같은-명령-반복)에서 원래 쓰던 설정의 규칙을 지웠다면 다시 추가합니다.
 
-   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [실행 환경 기록](#실행-환경-기록)을 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
+   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값(지운 이전 실행의 잔여 규칙은 제외)이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [실행 환경 기록](#실행-환경-기록)을 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
 2. 확인용 파일 `read.txt`와 `write.txt`는 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)의 마지막 정리까지 남겨 둡니다. [Azure Container Apps 샌드박스](05-aca-sandboxes.md#host-파일-연결-여부-확인) 실습에서 HOST 파일이 원격 샌드박스에 보이지 않는지 `read.txt`로 확인합니다.
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만든 설정과 정리 결과로 바꿉니다.
 
