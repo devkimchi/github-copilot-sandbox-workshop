@@ -31,11 +31,16 @@ function Invoke-Step {
     Write-Output "--- $Label ---"
     Push-Location $workspace
     $ErrorActionPreference = 'Continue'
+    # Decode npm output as UTF-8 instead of the console code page, so that symbols such as the
+    # test runner's check marks stay intact on screen and in the saved file.
+    $consoleEncoding = [Console]::OutputEncoding
     try {
+        [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
         npm @NpmArgs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $setup $Log) | Out-Host
         $exitCode = $LASTEXITCODE
     }
     finally {
+        [Console]::OutputEncoding = $consoleEncoding
         $ErrorActionPreference = 'Stop'
         Pop-Location
     }
