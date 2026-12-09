@@ -2596,7 +2596,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| PowerShell 스크립트가 구버전 오류로 실패함 | `$PSVersionTable.PSVersion`으로 버전을 확인합니다. 앱 추출과 복구는 PowerShell 7로 실행하고, 조직의 실행 정책(execution policy)은 우회하지 않습니다. |
+| PowerShell 스크립트가 구버전 오류로 실패함 | `$PSVersionTable.PSVersion`으로 버전을 확인합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로, 그 터미널에서 `pwsh`를 먼저 실행하지 않고 스크립트를 실행했는지도 확인합니다. [여기서 시작하기](#여기서-시작하기-github-copilot-앱의-안내-받기)의 터미널 준비 명령처럼 `pwsh`를 먼저 실행하고, 앱 추출과 복구 같은 워크숍 스크립트는 PowerShell 7로 실행합니다. 조직의 실행 정책(execution policy)은 우회하지 않습니다. |
 | 앱 추출 중 다운로드 실패 | GitHub 압축본 주소의 리디렉션, `github.com`과 `codeload.github.com` 접근, 사용한 도구와 종료 코드를 확인합니다. 압축본을 받지 못하면 스크립트가 같은 SHA를 `git clone`으로 다시 받습니다. 둘 다 실패하면 실제 네트워크 문제부터 해결하고, 다른 SHA로 바꾸지 않습니다. |
 | Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다. |
 | Linux에서 Copilot CLI 샌드박스의 명령이 모두 `Cannot start sandboxed command: ... requires 'iptables'`로 실패 | 샌드박스의 사설 네트워크에 필요한 Linux 패키지가 없습니다. `command -v iptables ip6tables iptables-restore ip6tables-restore`로 확인합니다. `sudo apt-get install iptables`를 실행하고 실습 세션을 종료한 뒤 다시 엽니다. 해결하기 전의 결과는 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다. |

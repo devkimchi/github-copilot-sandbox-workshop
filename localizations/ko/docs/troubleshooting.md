@@ -11,7 +11,7 @@
 | 추출 대상이 이미 있음 | `workspace*` 경로와 기존 내용 | 덮어쓰지 않습니다. 다른 이름으로 시작하고, 부분 결과는 보존합니다 |
 | 추출 중 다운로드 실패 | GitHub 압축본 주소의 리디렉션, `github.com`과 `codeload.github.com`, 도구와 종료 코드, `git clone`으로 다시 시도한다는 출력 | 스크립트가 같은 SHA를 `git clone`으로 다시 받는지 확인합니다. 둘 다 실패하면 실제 네트워크 문제부터 해결합니다. 다른 SHA로 바꾸지 않습니다 |
 | Git 기준 커밋 실패 | Git 설치와 버전, 잠금, 로컬 정책 | 일부만 만들어진 `workspace`를 보존합니다. 원격 저장소나 전역 Git 사용자 정보를 임의로 바꾸지 않습니다 |
-| PowerShell 스크립트가 구버전 오류로 실패 | `$PSVersionTable.PSVersion` | 추출과 복구는 PowerShell 7로 실행합니다. 조직의 실행 정책(execution policy)은 우회하지 않습니다 |
+| PowerShell 스크립트가 구버전 오류로 실패 | `$PSVersionTable.PSVersion`, GitHub Copilot 앱의 터미널(Windows PowerShell 5.1)에서 `pwsh`를 먼저 실행하지 않고 스크립트를 실행했는지 | 추출과 복구 같은 워크숍 스크립트는 PowerShell 7로 실행합니다. GitHub Copilot 앱의 터미널에서는 참가자 가이드 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)의 터미널 준비 명령처럼 `pwsh`를 먼저 실행합니다. 조직의 실행 정책(execution policy)은 우회하지 않습니다 |
 | 시작 상태의 단위 테스트 실패 | HOST의 `npm ci`, Node.js 24.x, 원본 파일과 패키지 잠금 파일 | 일반 환경 문제부터 해결합니다. 샌드박스 차단으로 잘못 분류하지 않습니다 |
 | 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant) | 확인용 파일을 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다 |
 | Linux의 CLI 샌드박스에서 확인용 파일 읽기나 쓰기가 파일이 있는데도 `ENOENT: no such file or directory`로 실패 | HOST에 파일이 있는지(`ls "$HOME/sandbox-canary"`), `/sandbox policy`에 확인용 폴더 규칙이 없는지 | Linux의 샌드박스는 허용 범위 밖의 경로를 보여 주지 않으므로, 차단된 읽기나 쓰기가 우회 승인 화면 없이 `ENOENT`와 종료 코드 1로 끝납니다. `ENVIRONMENT_FAILURE`가 아니라 이 오류와 함께 `POLICY_DENIED`로 기록합니다 |
