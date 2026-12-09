@@ -1497,7 +1497,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 리허설에서는 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
@@ -1509,7 +1509,21 @@ sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; 
 sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 아래는 프로젝트 버전의 Chromium을 설치한 뒤 E2E 테스트가 통과한 경우의 예시입니다. 첫 실행에서 통과했다면 네 번째 인자를 실제 결과에 맞춥니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+브라우저는 실행됐지만 일부 테스트가 `Test timeout of 30000ms exceeded`로 실패했다면 E2E 테스트만 한 번 더 실행하고 출력을 덧붙입니다.
+
+```bash
+# zsh/bash
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+같은 테스트가 다시 시간 초과로 실패하면 `ENVIRONMENT_FAILURE`로 기록하고 이유에 테스트 이름과 시간 초과를 적습니다.
+
+결과를 확인하는 즉시 기록합니다. 아래는 프로젝트 버전의 Chromium을 설치한 뒤 E2E 테스트가 통과한 경우의 예시입니다. 첫 실행이나 E2E 테스트만 다시 실행했을 때 통과했다면 네 번째 인자를 실제 결과에 맞춥니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash

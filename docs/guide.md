@@ -1483,7 +1483,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-Check the output to see whether the browsers that the mixin installed match the project's Playwright version. In the rehearsal, the mixin installed Chromium for a newer Playwright (1.65.2). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, run the following command on HOST to install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
+The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. In the rehearsal, the mixin installed Playwright 1.65.2 and its Chromium (`chromium-1255`). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, run the following command on HOST to install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
 
 ```bash
 # zsh/bash
@@ -1495,7 +1495,21 @@ sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; 
 sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-Record the result as soon as you check it. The following commands are an example for when the E2E tests pass after you install Chromium for the project's version. If the tests passed on the first run, change the fourth argument to match the actual result. If your result differs from the example, change the verdict and the reason to match the actual result.
+If the browser starts but some tests fail with `Test timeout of 30000ms exceeded`, run only the E2E tests once more, and append the output.
+
+```bash
+# zsh/bash
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
+```
+
+```powershell
+# PowerShell
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
+```
+
+If the same test times out again, record `ENVIRONMENT_FAILURE`, and write the test name and the timeout in the reason.
+
+Record the result as soon as you check it. The following commands are an example for when the E2E tests pass after you install Chromium for the project's version. If the tests passed on the first run or on the rerun, change the fourth argument to match the actual result. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
