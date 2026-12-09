@@ -175,16 +175,30 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
 
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-6. Copilot CLI 실습의 정리에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
+6. Copilot CLI 실습의 [외부 확인용 파일과 시작 상태 기록](02-copilot-cli-sandbox.md#외부-확인용-파일과-시작-상태-기록)에서 만든 확인용 파일 두 개를 지우고, `~/sandbox-canary`가 비어 있으면 폴더도 지웁니다. 폴더를 재귀 삭제하지 않습니다. 두 번째 명령은 폴더가 비어 있을 때만 지우므로 다른 파일이 남아 있으면 폴더는 그대로 남습니다.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   확인용 파일을 만들 때 스크립트가 백업 경로를 출력했다면 백업을 `~/sandbox-canary`로 되돌립니다. `<백업 경로>`를 그 경로로 바꿉니다. `~/sandbox-canary`가 아직 있으면 명령이 백업을 옮기지 않으므로 그 폴더에 남은 파일부터 확인합니다.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<백업 경로>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<백업 경로>" "$HOME/sandbox-canary" }
    ```
 
 7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. GitHub Copilot 앱의 터미널에서는 `azd down`이 확인 질문을 할 수 있도록 먼저 `export AZD_NON_INTERACTIVE=false`(zsh/bash) 또는 `$env:AZD_NON_INTERACTIVE = "false"`(PowerShell)를 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.

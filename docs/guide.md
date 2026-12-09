@@ -146,7 +146,8 @@ The same "failure" can have many different causes. Based on the actual output, r
 | Resource | Created in | Cleaned up in |
 | --- | --- | --- |
 | Lab app in `workspace/` | Step 4 | Not deleted. Used to review the results |
-| Canary files `~/sandbox-canary/read.txt` and `write.txt` | Step 9 | Step 19, or Step 53 if they remain |
+| Canary files `~/sandbox-canary/read.txt` and `write.txt` | Step 9 | Step 53 |
+| Canary folder backup `~/sandbox-canary.backup-<timestamp>` (only when `~/sandbox-canary` already had files) | Step 9 | Step 53 (moved back to `~/sandbox-canary`) |
 | Copilot CLI workshop grants and the `example.com` deny rule | Steps 14–15 | Step 19 |
 | `copilot` and `github` secrets in Docker Sandboxes | Step 20 | Step 53 |
 | Lab apps in `workspace-direct/` and `workspace-docker/` | Step 21 | Not deleted. Used to review the results |
@@ -2515,16 +2516,30 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
 5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
 
-6. If you didn't delete the canary files during the Copilot CLI lab cleanup ([Step 19](#step-19-clean-up)), delete only the two files that you created. Don't delete the folder recursively.
+6. Delete the two canary files that you created in [Step 9](#step-9-create-the-canary-files-and-record-the-starting-state), and then remove `~/sandbox-canary` if it's empty. Don't delete the folder recursively. The second command removes the folder only when it's empty, so if other files remain in the folder, the folder stays.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   If Step 9 printed the path of a backup, move the backup back to `~/sandbox-canary`. Replace `<backup-path>` with the path that Step 9 printed. If `~/sandbox-canary` still exists, the command doesn't move the backup, so first check the files left in that folder.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<backup-path>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<backup-path>" "$HOME/sandbox-canary" }
    ```
 
 7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown doesn't delete resources.

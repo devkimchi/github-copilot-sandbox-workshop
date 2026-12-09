@@ -173,16 +173,30 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
 5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
 
-6. If you didn't delete the canary files during the Copilot CLI lab cleanup, delete only the two files that you created. Don't delete the folder recursively.
+6. Delete the two canary files that you created in the [Create the canary files and record the starting state](02-copilot-cli-sandbox.md#create-the-canary-files-and-record-the-starting-state) section of the Copilot CLI lab, and then remove `~/sandbox-canary` if it's empty. Don't delete the folder recursively. The second command removes the folder only when it's empty, so if other files remain in the folder, the folder stays.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   If the script printed the path of a backup when you created the canary files, move the backup back to `~/sandbox-canary`. Replace `<backup-path>` with that path. If `~/sandbox-canary` still exists, the command doesn't move the backup, so first check the files left in that folder.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<backup-path>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<backup-path>" "$HOME/sandbox-canary" }
    ```
 
 7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown doesn't delete resources.

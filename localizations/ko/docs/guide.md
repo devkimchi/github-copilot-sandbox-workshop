@@ -146,7 +146,8 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | 자원 | 만드는 단계 | 정리하는 단계 |
 | --- | --- | --- |
 | `workspace/` 실습 앱 | 4단계 | 지우지 않음. 결과 검토에 사용 |
-| 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 19단계. 남아 있으면 53단계 |
+| 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 53단계 |
+| 확인용 폴더 백업 `~/sandbox-canary.backup-<시각>`(`~/sandbox-canary`에 파일이 있었던 경우만) | 9단계 | 53단계(`~/sandbox-canary`로 되돌림) |
 | Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14~15단계 | 19단계 |
 | Docker Sandboxes의 `copilot`, `github` 비밀 값 | 20단계 | 53단계 |
 | `workspace-direct/`, `workspace-docker/` 실습 앱 | 21단계 | 지우지 않음. 결과 검토에 사용 |
@@ -2533,16 +2534,30 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-6. Copilot CLI 실습의 정리([19단계](#19단계-정리))에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
+6. [9단계](#9단계-외부-확인용-파일과-시작-상태-기록)에서 만든 확인용 파일 두 개를 지우고, `~/sandbox-canary`가 비어 있으면 폴더도 지웁니다. 폴더를 재귀 삭제하지 않습니다. 두 번째 명령은 폴더가 비어 있을 때만 지우므로 다른 파일이 남아 있으면 폴더는 그대로 남습니다.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
+   ```
+
+   9단계에서 백업 경로가 출력되었다면 백업을 `~/sandbox-canary`로 되돌립니다. `<백업 경로>`를 9단계에서 출력된 경로로 바꿉니다. `~/sandbox-canary`가 아직 있으면 명령이 백업을 옮기지 않으므로 그 폴더에 남은 파일부터 확인합니다.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<백업 경로>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<백업 경로>" "$HOME/sandbox-canary" }
    ```
 
 7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. GitHub Copilot 앱의 터미널에서는 `azd down`이 확인 질문을 할 수 있도록 먼저 `export AZD_NON_INTERACTIVE=false`(zsh/bash) 또는 `$env:AZD_NON_INTERACTIVE = "false"`(PowerShell)를 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. VM의 자동 종료는 자원 삭제가 아닙니다.
