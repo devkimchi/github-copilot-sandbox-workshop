@@ -130,22 +130,33 @@ az account show
 
 #### Sign in to GitHub Copilot CLI
 
+If you've already signed in, skip this command.
+
 ```bash
 copilot login
 ```
 
+Check your Copilot CLI sign-in status. Run `copilot`. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Enter `/user show`, check that it prints `Signed in to https://github.com as <your-account>`, and then enter `/exit`. On Linux, including WSL, if no keyring is available, Copilot CLI may not store the token after `copilot login`. It then uses your GitHub CLI sign-in, so keep `gh` signed in.
+
 #### Sign in to Docker Sandboxes
+
+If you've already signed in, skip this command.
 
 ```bash
 sbx login
 ```
 
+Check your Docker Sandboxes sign-in status with `sbx ls`. When you're signed in, it lists your sandboxes or prints `No sandboxes found`. If it prints `not signed in to Docker`, run `sbx login`. On Linux, including WSL, if no keychain is available, `sbx login` and `sbx secret set` print `warning: no keychain detected` and store the credentials on disk, protected by file permissions.
+
 #### Sign in to Azure Container Apps Sandboxes
 
+Check the sign-in status of Azure Container Apps Sandboxes. The ACA CLI uses your Azure CLI sign-in.
+
 ```bash
-aca auth login
 aca auth status
 ```
+
+If the ARM or Data plane item doesn't show ✓, run `aca auth login`, and then run `aca auth status` again. `aca auth login` runs `az login` again, so if you run it, check the selected subscription with `az account show` again.
 
 ## Download the sample
 
@@ -176,10 +187,10 @@ git -C workspace rev-parse --verify baseline
 - [ ] You created a repository from the template under your personal account and cloned it.
 - [ ] The tool check shows no `FAIL` items, and Node.js is 24.x or later.
 - [ ] You checked your sign-in status in the GitHub CLI with `gh auth status`.
-- [ ] You signed in to Copilot CLI.
+- [ ] You checked your Copilot CLI sign-in with `/user show`.
 - [ ] You checked your sign-in and subscription status in the Azure CLI.
-- [ ] You signed in to Docker Sandboxes.
-- [ ] You signed in to the ACA CLI.
+- [ ] You checked your Docker Sandboxes sign-in with `sbx ls`.
+- [ ] You checked your ACA CLI sign-in with `aca auth status`.
 
 ### Sample preparation
 

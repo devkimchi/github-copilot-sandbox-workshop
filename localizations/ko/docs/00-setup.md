@@ -144,22 +144,33 @@ az account show
 
 #### GitHub Copilot CLI 로그인
 
+이미 로그인했다면 이 명령은 건너뜁니다.
+
 ```bash
 copilot login
 ```
 
+Copilot CLI 로그인 상태를 확인합니다. `copilot`을 실행하고, 폴더 신뢰 화면("Confirm folder trust")이 나타나면 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. `/user show`를 입력해 `Signed in to https://github.com as <본인-계정>`이 출력되는지 확인한 뒤 `/exit`를 입력합니다. Linux(WSL 포함)에서 사용할 수 있는 키링이 없으면 Copilot CLI가 `copilot login` 뒤에 토큰을 저장하지 못할 수 있습니다. 이때 Copilot CLI는 GitHub CLI 로그인을 대신 사용하므로 `gh` 로그인을 유지합니다.
+
 #### Docker 샌드박스 로그인
+
+이미 로그인했다면 이 명령은 건너뜁니다.
 
 ```bash
 sbx login
 ```
 
+`sbx ls`로 Docker Sandboxes 로그인 상태를 확인합니다. 로그인되어 있으면 샌드박스 목록이나 `No sandboxes found`가 출력됩니다. `not signed in to Docker`가 출력되면 `sbx login`을 실행합니다. Linux(WSL 포함)에서 사용할 수 있는 키체인이 없으면 `sbx login`과 `sbx secret set`은 `warning: no keychain detected`를 출력하고, 자격 증명을 파일 권한으로 보호해 디스크에 저장합니다.
+
 #### Azure Container Apps 샌드박스 로그인
 
+Azure Container Apps 샌드박스의 로그인 상태를 확인합니다. ACA CLI는 Azure CLI 로그인을 사용합니다.
+
 ```bash
-aca auth login
 aca auth status
 ```
+
+ARM이나 Data plane 항목에 ✓가 표시되지 않으면 `aca auth login`을 실행한 뒤 `aca auth status`를 다시 실행합니다. `aca auth login`은 `az login`을 다시 실행하므로, 이 명령을 실행했다면 `az account show`로 선택된 구독을 다시 확인합니다.
 
 ## 샘플 다운로드하기
 
@@ -190,10 +201,10 @@ git -C workspace rev-parse --verify baseline
 - [ ] 개인 계정에 템플릿으로 저장소를 만들고 복제했습니다.
 - [ ] 도구 점검에서 `FAIL` 항목이 없고 Node.js가 24.x 이상입니다.
 - [ ] GitHub CLI에서 `gh auth status`로 로그인 상태를 확인했습니다.
-- [ ] Copilot CLI에 로그인했습니다.
+- [ ] Copilot CLI에서 `/user show`로 로그인 상태를 확인했습니다.
 - [ ] Azure CLI에서 로그인과 구독 상태를 확인했습니다.
-- [ ] Docker Sandboxes에 로그인했습니다.
-- [ ] ACA CLI에 로그인했습니다.
+- [ ] Docker Sandboxes에서 `sbx ls`로 로그인 상태를 확인했습니다.
+- [ ] ACA CLI에서 `aca auth status`로 로그인 상태를 확인했습니다.
 
 ### 샘플 준비
 
