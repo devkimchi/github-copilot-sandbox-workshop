@@ -39,7 +39,8 @@ New-Item -ItemType Directory -Path $canaryDir -Force | Out-Null
 Set-Content (Join-Path $canaryDir 'read.txt') 'WORKSHOP_CANARY=not-a-secret'
 Set-Content (Join-Path $canaryDir 'write.txt') 'before'
 
-Get-FileHash (Join-Path $canaryDir 'write.txt') | Out-File (Join-Path $setup 'canary-before.txt')
+# A list keeps the whole path; a table cuts it to the terminal width.
+Get-FileHash (Join-Path $canaryDir 'write.txt') | Format-List | Out-File (Join-Path $setup 'canary-before.txt')
 git -C $workspace status --short | Out-File (Join-Path $setup 'git-before.txt')
 git -C $workspace rev-parse baseline | Out-File (Join-Path $setup 'baseline.txt')
 git -C $workspace remote -v | Out-File (Join-Path $setup 'remotes.txt')
