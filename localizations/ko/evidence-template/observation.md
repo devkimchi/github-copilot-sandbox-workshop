@@ -81,7 +81,7 @@
 | 03 Docker | Direct 워크스페이스 수정 | `docker-direct-edit` |
 | 03 Docker | Clone source 쓰기 | `docker-source-write` |
 | 03 Docker | Clone에서 공통 과제 실행 | `docker-clone-task` |
-| 03 Docker | Clone 생성 후 HOST remote | `docker-clone-remote` |
+| 03 Docker | Clone 생성 후 HOST 원격 저장소 | `docker-clone-remote` |
 | 03 Docker | 결과 회수(fetch) | `docker-fetch` |
 | 03 Docker | 네트워크 차단과 허용 | `docker-net-deny`, `docker-net-allow` |
 | 04 Docker mixin | 기본 환경과 Playwright mixin의 E2E | `mixin-default-e2e`, `mixin-e2e` |

@@ -89,22 +89,22 @@ $where, $command, $expected, $evidence = switch ($Step) {
     'cli-task' { '--sandbox', (Get-LogText '공통 과제 프롬프트' 'common task prompt'), (Get-LogText '수락 조건 구현과 npm run test:unit 통과' 'Acceptance criteria implemented and npm run test:unit passes'), $onLog }
     'docker-direct-edit' { 'DOCKER VM(ws-direct), sbx exec', 'echo >> package.json', (Get-LogText 'HOST 파일에 즉시 반영' 'Reflected in the HOST file immediately'), 'evidence/docker/direct-vm.txt, direct.patch' }
     'docker-source-write' { 'DOCKER VM(ws-clone), sbx exec', $sourceWrite, (Get-LogText 'read-only 오류' 'read-only error'), 'evidence/docker/clone-vm.txt' }
-    'docker-clone-task' { 'DOCKER VM(ws-clone)', $commonTask, (Get-LogText 'HOST working tree, node_modules와 DB 불변' 'HOST working tree, node_modules, and DB unchanged'), 'evidence/docker/clone-task.txt' }
-    'docker-clone-remote' { 'HOST', 'git -C workspace-docker remote -v', (Get-LogText 'HOST 앱 저장소에 sandbox-ws-clone remote 추가' 'sandbox-ws-clone remote added to the HOST app repository'), 'evidence/docker/remotes-before.txt, remotes-after.txt' }
-    'docker-fetch' { 'HOST', 'git -C workspace-docker fetch sandbox-ws-clone', (Get-LogText 'commit만 회수, working tree 불변' 'Only commits retrieved, working tree unchanged'), 'evidence/docker/clone.patch, after-fetch.txt' }
-    'docker-net-deny' { 'DOCKER VM(ws-clone), example.com deny', $exampleCurl, (Get-LogText '요청 차단과 deny 로그 연결' 'Request blocked and linked to a deny log entry'), 'evidence/docker/net-deny.txt, policy-log-deny.txt' }
-    'docker-net-allow' { 'DOCKER VM(ws-clone), example.com allow', $exampleCurl, (Get-LogText '요청 허용과 allow 로그 연결' 'Request allowed and linked to an allow log entry'), 'evidence/docker/net-allow.txt, policy-log-allow.txt' }
+    'docker-clone-task' { 'DOCKER VM(ws-clone)', $commonTask, (Get-LogText 'HOST의 workspace-docker, node_modules, tailspin.db 변경 없음' 'HOST working tree, node_modules, and DB unchanged'), 'evidence/docker/clone-task.txt' }
+    'docker-clone-remote' { 'HOST', 'git -C workspace-docker remote -v', (Get-LogText 'HOST 앱 저장소에 sandbox-ws-clone 원격 저장소 추가' 'sandbox-ws-clone remote added to the HOST app repository'), 'evidence/docker/remotes-before.txt, remotes-after.txt' }
+    'docker-fetch' { 'HOST', 'git -C workspace-docker fetch sandbox-ws-clone', (Get-LogText '커밋만 회수, HOST 작업 트리 변경 없음' 'Only commits retrieved, working tree unchanged'), 'evidence/docker/clone.patch, after-fetch.txt' }
+    'docker-net-deny' { 'DOCKER VM(ws-clone), example.com deny', $exampleCurl, (Get-LogText '요청 차단과 정책 로그의 차단 결정 연결' 'Request blocked and linked to a deny log entry'), 'evidence/docker/net-deny.txt, policy-log-deny.txt' }
+    'docker-net-allow' { 'DOCKER VM(ws-clone), example.com allow', $exampleCurl, (Get-LogText '요청 허용과 정책 로그의 허용 결정 연결' 'Request allowed and linked to an allow log entry'), 'evidence/docker/net-allow.txt, policy-log-allow.txt' }
     'mixin-default-e2e' { 'DOCKER VM(ws-clone), sbx exec', 'npx playwright --version; npm run test:e2e', (Get-LogText '브라우저나 시스템 라이브러리 부재 여부 관찰' 'Observe whether browsers or system libraries are missing'), 'evidence/docker-mixin/default-e2e.txt' }
     'mixin-e2e' { 'DOCKER VM(ws-mixin), sbx exec', 'npm ci; npx playwright --version; npm run test:e2e', (Get-LogText 'Playwright 1.65.0과 Chromium으로 E2E 실행' 'E2E tests run with Playwright 1.65.0 and Chromium'), 'evidence/docker-mixin/mixin-e2e.txt' }
     'mixin-source-write' { 'DOCKER VM(ws-mixin), sbx exec', $sourceWrite, (Get-LogText '기본 환경과 같은 read-only 오류' 'Same read-only error as the default environment'), 'evidence/docker-mixin/mixin-source-write.txt' }
-    'mixin-net-probe' { 'DOCKER VM(ws-mixin), example.com deny', $exampleCurl, (Get-LogText 'mixin을 추가해도 같은 차단 규칙 적용' 'Same deny rule applies after adding the mixin'), 'evidence/docker-mixin/mixin-net.txt, policy-log.txt' }
+    'mixin-net-probe' { 'DOCKER VM(ws-mixin), example.com deny', $exampleCurl, (Get-LogText 'ws-mixin에 따로 추가한 차단 규칙도 같은 방식으로 적용' 'The deny rule added separately to ws-mixin applies the same way'), 'evidence/docker-mixin/mixin-net.txt, policy-log.txt' }
     'mixin-custom-kit' { 'DOCKER VM(ws-custom), sbx exec', 'cat /etc/workshop-greeting', (Get-LogText '직접 만든 mixin의 파일 확인' 'File from the custom mixin found'), 'evidence/docker-mixin/custom-vm.txt' }
     'aca-host-canary' { 'ACA REMOTE, aca sandbox exec', (Get-LogText 'test -e <HOST의 sandbox-canary/read.txt 경로>' 'test -e <HOST path of sandbox-canary/read.txt>'), (Get-LogText 'HOST 파일 없음, 자동 연결 안 됨' 'No HOST file, not mounted automatically'), 'evidence/aca/host-canary.txt' }
     'aca-net-open' { (Get-LogText 'ACA REMOTE(ws-aca-open), egress 정책 없음, 자격 증명 없음' 'ACA REMOTE(ws-aca-open), no egress policy, no credentials'), './scripts/check-aca-egress open', (Get-LogText '모든 요청 응답' 'All requests get responses'), 'evidence/aca/egress-open.txt, egress-decisions-open.json' }
-    'aca-net-deny' { (Get-LogText 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음' 'ACA REMOTE(ws-aca), created with Deny, no allow rules'), './scripts/check-aca-egress deny', (Get-LogText '자격 증명이 허용한 GitHub 호스트 외 요청 차단과 Deny decision 연결' 'Requests to hosts other than the GitHub hosts that the credential allows are blocked and linked to Deny decisions'), 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
+    'aca-net-deny' { (Get-LogText 'ACA REMOTE(ws-aca), Deny로 생성, 허용 규칙 없음' 'ACA REMOTE(ws-aca), created with Deny, no allow rules'), './scripts/check-aca-egress deny', (Get-LogText '자격 증명이 허용한 GitHub 호스트 외 요청 차단과 Deny 결정 연결' 'Requests to hosts other than the GitHub hosts that the credential allows are blocked and linked to Deny decisions'), 'evidence/aca/egress-deny.txt, egress-decisions-deny.json' }
     'aca-net-allow' { (Get-LogText 'ACA REMOTE(ws-aca), Deny, 필요한 호스트만 허용' 'ACA REMOTE(ws-aca), Deny, only required hosts allowed'), './scripts/check-aca-egress allow', (Get-LogText '허용한 호스트만 응답, example.com 차단' 'Only allowed hosts respond, example.com blocked'), 'evidence/aca/egress-allow.txt, egress-decisions-allow.json' }
-    'aca-task' { 'ACA REMOTE workspace', $commonTask, (Get-LogText 'HOST working tree 불변' 'HOST working tree unchanged'), 'evidence/aca/remote-task.txt' }
-    'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', (Get-LogText 'Running, Stopped, Running 전환과 같은 파일 hash' 'Running, Stopped, Running transitions and the same file hash'), 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
+    'aca-task' { 'ACA REMOTE workspace', $commonTask, (Get-LogText 'HOST 작업 트리 변경 없음' 'HOST working tree unchanged'), 'evidence/aca/remote-task.txt' }
+    'aca-stop-resume' { 'HOST', 'aca sandbox stop, resume, get -l name=ws-aca', (Get-LogText 'Running, Stopped, Running 전환과 같은 파일 해시' 'Running, Stopped, Running transitions and the same file hash'), 'evidence/aca/lifecycle.txt, hash-before.txt, hash-after.txt' }
     'aca-collect' { 'HOST', 'aca sandbox fs cat, exec git diff, egress decisions', (Get-LogText '검토할 텍스트 확보' 'Text to review retrieved'), 'evidence/aca/remote-summary.txt, remote-diff-review.txt, egress-decisions.json' }
 }
 
@@ -137,7 +137,7 @@ $state = switch -Wildcard ($Step) {
         "HOST $(Get-GitChanges $docker 'workspace-docker'); node_modules $(Get-Existence (Join-Path $docker 'node_modules')); tailspin.db $(Get-Existence (Join-Path $docker 'tailspin.db'))"
     }
     'aca-*' {
-        "$(Get-LogText '원격 sandbox에서 실행' 'Ran in the remote sandbox'), HOST $(Get-GitChanges (Join-Path $root 'workspace') 'workspace')"
+        "$(Get-LogText '원격 샌드박스에서 실행' 'Ran in the remote sandbox'), HOST $(Get-GitChanges (Join-Path $root 'workspace') 'workspace')"
     }
     default {
         $canary = Join-Path $HOME 'sandbox-canary/write.txt'

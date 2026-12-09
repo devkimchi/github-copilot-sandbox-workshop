@@ -76,7 +76,7 @@ switch ($Target) {
                 $names = & sbx ls -q 2>$null
                 if ($LASTEXITCODE -eq 0) {
                     $left = @($names | Where-Object { $_ -in 'ws-direct', 'ws-clone', 'ws-mixin', 'ws-custom' })
-                    $Remaining = "$(Get-LogText 'sbx ls 결과 교육용 sandbox' 'sbx ls workshop sandboxes:') $(if ($left) { $left -join ',' } else { Get-LogText '없음' 'none' })"
+                    $Remaining = "$(Get-LogText 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') $(if ($left) { $left -join ',' } else { Get-LogText '없음' 'none' })"
                 }
             }
         }
