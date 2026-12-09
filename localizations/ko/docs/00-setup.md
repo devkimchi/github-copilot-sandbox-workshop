@@ -123,6 +123,10 @@ pwsh --version    # Windows
 
 WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
 
+zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 두 터미널을 모두 닫고 저장소 루트에서 새 터미널을 열거나, 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
+
+Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. 리허설에서 Copilot CLI 실습은 이 권한 없이도 실행되었습니다.
+
 ### 인증과 권한 확인
 
 #### GitHub 로그인 상태 확인

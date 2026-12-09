@@ -109,6 +109,10 @@ The script installs the following tools.
 
 In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
+In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close both terminals and open new ones at the repository root, or run `source ~/.nvm/nvm.sh` in each terminal.
+
+On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. Docker Sandboxes needs this permission. In the rehearsal, the Copilot CLI lab ran without it.
+
 ### Check authentication and permissions
 
 #### Check GitHub sign-in status
