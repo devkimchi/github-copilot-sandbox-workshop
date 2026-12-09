@@ -6,7 +6,7 @@
 
 Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1. Each time you open one, run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. In every PowerShell 7 terminal that you use for the labs, also run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. This makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. For the full terminal preparation, see "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide.
 
-On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). In a terminal of the GitHub Copilot app, run `wsl` first.
+On Linux, including WSL, sign in and run the workshop as a regular user, not as root, and clone the repository under that user's home folder. On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). In a terminal of the GitHub Copilot app, run `wsl` first.
 
 ### Prerequisites
 

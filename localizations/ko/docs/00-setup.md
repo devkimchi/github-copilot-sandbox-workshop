@@ -6,7 +6,7 @@
 
 Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 터미널을 열 때마다 `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. 실습에 쓰는 모든 PowerShell 7 터미널에서는 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`도 실행합니다. 그래야 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. 터미널 준비 전체는 참가자 가이드의 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 "터미널 준비"를 참고합니다.
 
-Windows에서는 WSL(Ubuntu 24.04 이상)에서 Linux 경로를 따라 진행할 수도 있습니다. 이때는 모든 명령을 WSL 셸에서 일반 Linux 사용자로 실행하고, `# zsh/bash` 블록을 사용하며, 저장소를 Linux 파일 시스템(예: `~` 아래)에 복제합니다. GitHub Copilot 앱의 터미널에서는 `wsl`을 먼저 실행합니다.
+Linux(WSL 포함)에서는 root가 아닌 일반 사용자로 로그인해 실습하고, 저장소도 그 사용자의 홈 폴더 아래에 복제합니다. Windows에서는 WSL(Ubuntu 24.04 이상)에서 Linux 경로를 따라 진행할 수도 있습니다. 이때는 모든 명령을 WSL 셸에서 일반 Linux 사용자로 실행하고, `# zsh/bash` 블록을 사용하며, 저장소를 Linux 파일 시스템(예: `~` 아래)에 복제합니다. GitHub Copilot 앱의 터미널에서는 `wsl`을 먼저 실행합니다.
 
 ### 사전 설치 항목
 

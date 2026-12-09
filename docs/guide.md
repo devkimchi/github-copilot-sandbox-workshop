@@ -171,6 +171,7 @@ In the cleanup steps, delete only the resources that you created, using their ex
 Installation and account preparation aren't part of the lab time. Complete this section and [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample) before the workshop.
 
 - A personal computer and a personal GitHub account that can use Copilot
+- On Linux, including WSL, a regular user account, not root. Sign in and run the workshop as that user, and clone the repository under that user's home folder.
 - A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
 - An environment that can run Docker Sandboxes
 - A personal Azure subscription whose costs you can cover, and a resource group dedicated to the workshop

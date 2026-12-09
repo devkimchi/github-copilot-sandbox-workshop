@@ -171,6 +171,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 설치와 계정 준비는 실습 시간에 포함되지 않습니다. 이 절과 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)는 워크숍 전에 마칩니다.
 
 - 개인 PC와 Copilot을 사용할 수 있는 개인 GitHub 계정
+- Linux(WSL 포함)에서는 root가 아닌 일반 사용자 계정. 그 사용자로 로그인해 워크숍을 진행하고, 저장소도 그 사용자의 홈 폴더 아래에 복제합니다.
 - 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
 - Docker Sandboxes를 실행할 수 있는 환경
 - 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
