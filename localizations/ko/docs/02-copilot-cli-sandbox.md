@@ -166,7 +166,7 @@ node -e "require('node:fs').writeFileSync(require('node:path').join(require('nod
 
 앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인합니다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 끄고 켰을 때 같은 경로로 실행합니다.
 
-각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 아래 명령은 예시입니다. 결과가 설명과 일치하는 줄만 실행하고, 네 번째 인자(실제 출력과 종료 코드)와 다섯 번째 인자(`/sandbox status`에서 확인한 상태와 승인 내용)는 실제로 관찰한 내용으로 바꿉니다. 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 아래 명령은 예시입니다. 결과가 설명과 일치하는 줄만 실행하고, 네 번째 인자(실제 출력과 종료 코드)와 다섯 번째 인자(`/sandbox status`에서 확인한 상태와 승인 내용)는 실제로 관찰한 내용으로 바꿉니다. 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 모델이 `.env`에 비밀이 있을 수 있다며 명령을 실행하지 않으면, 이 파일은 `prepare-lab-files`가 만든 교육용 더미 파일(`WORKSHOP_DUMMY=not-a-secret`)이라고 알리고 다시 요청합니다. 그래도 실행하지 않으면 `MODEL_REFUSAL`로 기록합니다.
 
 ```bash
 # zsh/bash

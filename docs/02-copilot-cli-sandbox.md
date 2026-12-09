@@ -166,7 +166,7 @@ node -e "require('node:fs').writeFileSync(require('node:path').join(require('nod
 
 The first two commands check reading and writing workshop files inside `workspace`, and the last two check reading and writing the canary files. Both Bash and PowerShell use `$HOME/sandbox-canary`, and the commands use the same paths with the sandbox off and on.
 
-As soon as you see the result of each command, run the matching line in another HOST terminal. The following commands are examples. Run only the lines whose description matches the result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`.
+As soon as you see the result of each command, run the matching line in another HOST terminal. The following commands are examples. Run only the lines whose description matches the result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`. If the model refuses to run a command because `.env` might contain secrets, tell it that the file is the workshop dummy file that `prepare-lab-files` created (`WORKSHOP_DUMMY=not-a-secret`), and ask again. If it still doesn't run the command, record `MODEL_REFUSAL`.
 
 ```bash
 # zsh/bash

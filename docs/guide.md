@@ -587,7 +587,7 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-With the sandbox off, expect the canary files to be accessible too, within the OS user's permissions. As soon as you see the result of each command, run the matching line in the other HOST terminal. Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`.
+With the sandbox off, expect the canary files to be accessible too, within the OS user's permissions. As soon as you see the result of each command, run the matching line in the other HOST terminal. Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`. If the model refuses to run a command because `.env` might contain secrets, tell it that the file is the workshop dummy file that `prepare-lab-files` created (`WORKSHOP_DUMMY=not-a-secret`), and ask again. If it still doesn't run the command, record `MODEL_REFUSAL`.
 
 ```bash
 # zsh/bash
