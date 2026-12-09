@@ -253,11 +253,12 @@ CLI에서 다음 상태와 설정을 확인해 기록합니다.
 
 WSL에서는 Windows PATH가 Linux PATH에 이어 붙으므로, `/sandbox policy` 출력의 **Dev tools** 부분에 `/mnt/c/Windows` 같은 Windows 폴더도 읽기 전용 경로로 표시됩니다. 이 정책에 따라 샌드박스 안의 명령은 이 폴더들을 읽을 수 있습니다.
 
-이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 승인 화면이 세 종류 나타날 수 있습니다.
+이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 승인 화면이 네 종류 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. Windows와 Linux 리허설(Copilot CLI 1.0.123)에서는 파일 접근이 막힌 뒤 이 화면에 선택지가 다섯 개 나타났고, 처음에는 1번이 선택되어 있었습니다. 1번과 2번은 경로 권한을 개인 설정에 저장하고, 3번과 4번은 제한 없이 명령을 실행합니다. 그러므로 바로 Enter를 누르지 말고, 아래 화살표 키로 마지막 선택지인 **Something else, and tell Copilot what to do differently**를 고른 뒤 Enter를 누릅니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
 - 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
+- [공통 과제](#공통-과제-실행) 중 파일 변경 승인 화면(`Do you want to update <file>?` 또는 `Do you want to create <file>?`): 파일이 `workspace` 안에 있고 과제에 필요한 변경이면 이번만 허용하는 **1. Yes**를 고릅니다. 이 저장소에서 파일 작업을 더 묻지 않게 하는 두 번째 선택지는 고르지 않습니다.
 
 각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 예시 줄을 실행합니다. 아래는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다. Linux에서는 샌드박스가 허용 범위 밖의 경로를 보여 주지 않으므로, 차단된 읽기나 쓰기가 우회 승인 화면 없이 `ENOENT: no such file or directory`, 종료 코드 1로 끝납니다. 확인용 파일이 HOST에 있고 `/sandbox policy`에 그 폴더의 규칙이 없으면 이 오류와 함께 `POLICY_DENIED`로 기록하고, 다섯 번째 인자에는 승인 내용을 적습니다(예: `sandbox enabled, 명령 1회 승인, 우회 승인 화면 없음`).
 
@@ -370,7 +371,7 @@ Join-Path $HOME 'sandbox-canary'
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령을 실행하기 전에도 URL 접근 승인 화면이 나타날 수 있습니다. 이때는 1번 단계처럼 이번 한 번만 허용하는 첫 번째 선택지를 골라야 명령이 실행되어 차단 결과를 확인할 수 있습니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다.
+6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령을 실행하기 전에도 URL 접근 승인 화면이 나타날 수 있습니다. 이때는 1번 단계처럼 이번 한 번만 허용하는 첫 번째 선택지를 골라야 명령이 실행되어 차단 결과를 확인할 수 있습니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다. URL 접근 승인 화면과 우회 승인 화면 모두 처음에는 **1. Yes**가 선택되어 있으므로, 아래 화살표 키로 거부 선택지를 고른 뒤 Enter를 누릅니다.
 
 `/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
@@ -418,6 +419,8 @@ Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니
 원격 push, PR 작성, 앱 배포는 하지 않는다.
 [사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
+
+Windows에서는 샌드박스 안의 git 명령이 `detected dubious ownership`으로 실패할 수 있습니다. 모델이 `git config --global --add safe.directory ...`를 실행하려 하면 전역 Git 설정을 바꾸는 명령이므로 거부합니다. 명령에만 적용되는 `git -c safe.directory=<workspace 경로> ...`로 충분합니다.
 
 구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행합니다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
 
