@@ -9,6 +9,8 @@ INSTALL_SCRIPTS="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 source "$INSTALL_SCRIPTS/check-prerequisites.sh"
 
 NVM_INSTALL_VERSION=v0.41.0
+TERMINAL_RELOAD_NEEDED=0
+KVM_GROUP_MANUAL='[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in.'
 
 can_prompt() {
     [[ -t 0 && -t 1 && -z "${CI:-}" ]]
@@ -109,6 +111,7 @@ install_nvm() {
     if ! run_remote_installer "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_INSTALL_VERSION/install.sh" user bash NVM_DIR="$nvm_dir" NODE_VERSION= PROFILE="${PROFILE:-}"; then
         workshop_status_printf '%s\n' '[FAIL] nvm installation failed.' >&2; return 1
     fi
+    TERMINAL_RELOAD_NEEDED=1
 }
 
 install_node() {
@@ -132,10 +135,12 @@ install_node() {
             return 0
         fi
         if ! nvm install "$latest"; then workshop_status_printf '%s\n' '[FAIL] Node.js installation failed.' >&2; return 1; fi
+        TERMINAL_RELOAD_NEEDED=1
     fi
     if [[ $(nvm version default 2>/dev/null) != "$latest" ]] &&
         confirm_install "Node.js: Set nvm default to $latest so new terminals use it."; then
         nvm alias default "$latest" || { workshop_status_printf '%s\n' '[FAIL] Could not set the nvm default alias.' >&2; return 1; }
+        TERMINAL_RELOAD_NEEDED=1
     fi
     if ! nvm use "$latest" >/dev/null || [[ $(node --version) != "$latest" ]] || ! npm --version >/dev/null; then
         workshop_status_printf '%s\n' '[FAIL] Could not activate Node.js or verify npm.' >&2; return 1
@@ -195,9 +200,25 @@ install_linux_sandbox_packages() {
     missing_iptables_command >/dev/null && packages+=(iptables)
     if (( ${#packages[@]} )); then apt_install 'Local sandbox packages' "${packages[@]}" || return 1
     else workshop_status_printf '%s\n' '[INFO] bubblewrap, slirp4netns, and iptables: Found on PATH.'; fi
-    if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
-        workshop_status_printf '%s\n' '[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in.'
+    if kvm_access_missing; then workshop_status_printf '%s\n' "$KVM_GROUP_MANUAL"; fi
+}
+
+kvm_access_missing() {
+    [[ -e /dev/kvm ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]
+}
+
+# Repeat these at the very end: the final check loads nvm by itself, and the earlier kvm hint scrolls away.
+print_remaining_manual_steps() {
+    local -a steps=()
+    local step
+    if (( TERMINAL_RELOAD_NEEDED )); then
+        steps+=("[MANUAL] Open new terminals (or run: source \"${NVM_DIR:-$(nvm_directory)}/nvm.sh\") so that node and npm are on PATH.")
     fi
+    if kvm_access_missing; then steps+=("$KVM_GROUP_MANUAL"); fi
+    (( ${#steps[@]} )) || return 0
+    printf '\n'
+    check_group 'Remaining manual steps'
+    for step in "${steps[@]}"; do workshop_status_printf '%s\n' "$step"; done
 }
 
 install_tool() {
@@ -292,6 +313,7 @@ install_prerequisite_main() {
     prepare_azure_login || result=1
     workshop_status_printf '%s\n' '[INFO] Running read-only prerequisite checks from ./scripts/check-prerequisites.sh. Verify MANUAL items yourself.'
     prerequisite_main || result=1
+    print_remaining_manual_steps
     return "$result"
 }
 
