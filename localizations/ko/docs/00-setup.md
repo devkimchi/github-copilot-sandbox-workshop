@@ -114,7 +114,7 @@ pwsh --version    # Windows
 | --- | --- | --- |
 | Windows 호스트 | PowerShell 7.x | Windows에 PowerShell 7이 없으면 WinGet으로 먼저 설치 |
 | Windows 호스트 | Microsoft Visual C++ 재배포 가능 패키지(x64) | `vcruntime140.dll`이 없으면 WinGet으로 설치 |
-| 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt |
+| 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt(`gh`는 Ubuntu 저장소의 버전이라 오래된 버전일 수 있음. 리허설에서는 gh 2.46.0으로 실습이 동작함) |
 | 기본 도구 | nvm, Node.js 24.x 최신 버전 | Windows: WinGet으로 nvm-windows 2.x 설치, macOS와 Linux: nvm 공식 설치 스크립트 |
 | Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS와 Linux: 공식 설치 스크립트 |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: Windows WinGet, macOS Homebrew, Linux 공식 설치 스크립트. ACA CLI: 공식 설치 스크립트 |

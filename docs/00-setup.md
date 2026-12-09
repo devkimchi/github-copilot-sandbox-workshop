@@ -100,7 +100,7 @@ The script installs the following tools.
 | --- | --- | --- |
 | Windows host | PowerShell 7.x | Installed first with WinGet if PowerShell 7 is missing on Windows |
 | Windows host | Microsoft Visual C++ Redistributable (x64) | Installed with WinGet if `vcruntime140.dll` is missing |
-| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt |
+| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt (`gh` is the Ubuntu archive version, which can be older. The labs worked with gh 2.46.0 in the rehearsal) |
 | Core tools | nvm, latest Node.js 24.x | Windows: nvm-windows 2.x with WinGet, macOS and Linux: official nvm installation script |
 | Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS and Linux: official installation script |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: WinGet on Windows, Homebrew on macOS, and the official installation script on Linux. ACA CLI: official installation script |
