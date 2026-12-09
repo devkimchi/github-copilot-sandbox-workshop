@@ -195,7 +195,7 @@ If the following command prints your GitHub username, the `github` secret is val
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-When Copilot opens, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) unchanged after the following prompt, and send the request.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm ci and npm run test:unit, and write the results and
