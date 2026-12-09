@@ -2386,21 +2386,39 @@ When you run code on **HOST**, it runs with your HOST user permissions, even if 
 ```bash
 # zsh/bash, PowerShell
 git --no-pager -C workspace diff --stat baseline
+git -C workspace status --short --untracked-files=all
 git --no-pager -C workspace-direct diff --stat
+git -C workspace-direct status --short --untracked-files=all
 git apply --stat evidence/docker/clone.patch
 ```
 
-The three commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
+The commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. `git diff --stat` shows only changed tracked files. New files appear as `??` lines in the `git status` output. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
 
 - New and changed files
 - Scripts in `package.json`, CI and IDE task settings, and agent configuration files
 - State that doesn't appear in `git diff`, such as `.git/hooks` and ignored files
 
+To check the state that doesn't appear in `git diff`, run the following commands. Ignored files appear as `!!` lines in the `git status` output. In `.git/hooks`, files that don't end with `.sample` are active hooks.
+
+```bash
+# zsh/bash
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+ls workspace/.git/hooks workspace-direct/.git/hooks
+```
+
+```powershell
+# PowerShell
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
+```
+
 Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
 Details: ["Review the retrieved code" in Compare lab results and clean up resources](06-review-and-cleanup.md#review-the-retrieved-code)
 
-> 💬 **Ask Copilot (optional):** *"Here is the output of the three commands that I ran to check the scope of the retrieved changes, and the contents of `evidence/aca/remote-diff-review.txt`: [paste here]. List the new and changed files for each execution environment. Also tell me whether there are any files that I should open and check myself before I run the code on HOST, such as scripts in `package.json`, CI and IDE task settings, and agent configuration files."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of the commands that I ran to check the scope of the retrieved changes, and the contents of `evidence/aca/remote-diff-review.txt`: [paste here]. List the new and changed files for each execution environment. Also tell me whether there are any files that I should open and check myself before I run the code on HOST, such as scripts in `package.json`, CI and IDE task settings, and agent configuration files."*
 
 #### Step 52. Write the comparison table
 

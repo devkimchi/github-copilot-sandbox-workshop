@@ -53,15 +53,33 @@ if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./localizations/ko/ev
 ```bash
 # zsh/bash, PowerShell
 git --no-pager -C workspace diff --stat baseline
+git -C workspace status --short --untracked-files=all
 git --no-pager -C workspace-direct diff --stat
+git -C workspace-direct status --short --untracked-files=all
 git apply --stat evidence/docker/clone.patch
 ```
 
-각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. `--no-pager`는 출력을 페이저로 열지 않고 터미널에 바로 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. `--no-pager`는 출력을 페이저로 열지 않고 터미널에 바로 보여 줍니다. `git diff --stat`은 추적 중인 파일의 변경만 보여 주므로 새로 만든 파일은 `git status` 출력의 `??` 줄에서 확인합니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
 
 - 새로 만든 파일과 변경된 파일
 - `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
 - `.git/hooks`, 무시된 파일처럼 `git diff`에 나타나지 않는 상태
+
+`git diff`에 나타나지 않는 상태는 다음 명령으로 확인합니다. 무시된 파일은 `git status` 출력에서 `!!` 줄로 나타납니다. `.git/hooks`에서 `.sample`로 끝나지 않는 파일은 실제로 동작하는 훅입니다.
+
+```bash
+# zsh/bash
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+ls workspace/.git/hooks workspace-direct/.git/hooks
+```
+
+```powershell
+# PowerShell
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
+```
 
 Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
 

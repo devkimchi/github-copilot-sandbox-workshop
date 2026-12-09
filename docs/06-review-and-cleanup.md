@@ -51,15 +51,33 @@ When you run code on HOST, it runs with your HOST user permissions, even if a sa
 ```bash
 # zsh/bash, PowerShell
 git --no-pager -C workspace diff --stat baseline
+git -C workspace status --short --untracked-files=all
 git --no-pager -C workspace-direct diff --stat
+git -C workspace-direct status --short --untracked-files=all
 git apply --stat evidence/docker/clone.patch
 ```
 
-The commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. The `--no-pager` option shows the output directly in the terminal instead of opening it in a pager. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
+The commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. The `--no-pager` option shows the output directly in the terminal instead of opening it in a pager. `git diff --stat` shows only changed tracked files. New files appear as `??` lines in the `git status` output. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
 
 - New and changed files
 - Scripts in `package.json`, CI and IDE task settings, and agent configuration files
 - State that doesn't appear in `git diff`, such as `.git/hooks` and ignored files
+
+To check the state that doesn't appear in `git diff`, run the following commands. Ignored files appear as `!!` lines in the `git status` output. In `.git/hooks`, files that don't end with `.sample` are active hooks.
+
+```bash
+# zsh/bash
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+ls workspace/.git/hooks workspace-direct/.git/hooks
+```
+
+```powershell
+# PowerShell
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
+```
 
 Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
