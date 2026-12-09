@@ -6,6 +6,8 @@
 
 Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 터미널을 열 때마다 `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. 실습에 쓰는 모든 PowerShell 7 터미널에서는 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`도 실행합니다. 그래야 npm, sbx, aca, mise의 UTF-8 출력을 파일에 저장할 때 PowerShell이 올바르게 읽습니다. 터미널 준비 전체는 참가자 가이드의 [여기서 시작하기](guide.md#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 "터미널 준비"를 참고합니다.
 
+Windows에서는 WSL(Ubuntu 24.04 이상)에서 Linux 경로를 따라 진행할 수도 있습니다. 이때는 모든 명령을 WSL 셸에서 일반 Linux 사용자로 실행하고, `# zsh/bash` 블록을 사용하며, 저장소를 Linux 파일 시스템(예: `~` 아래)에 복제합니다. GitHub Copilot 앱의 터미널에서는 `wsl`을 먼저 실행합니다.
+
 ### 사전 설치 항목
 
 | 도구 | 용도와 준비 방법 |
@@ -75,6 +77,10 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 점검 결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시합니다. Linux에서는 로컬 샌드박스 패키지도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다.
 
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했습니다. Docker Desktop의 `docker`는 Docker Desktop의 WSL 통합이 켜져 있을 때만 Docker 엔진에 연결됩니다.
+
+필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽어 그 명령이 실행되지 않습니다.
+
 ```bash
 git --version
 gh --version
@@ -114,6 +120,8 @@ pwsh --version    # Windows
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: Windows WinGet, macOS Homebrew, Linux 공식 설치 스크립트. ACA CLI: 공식 설치 스크립트 |
 | Docker Sandboxes | Docker Sandboxes CLI (`sbx`) | Windows: WinGet, macOS: Homebrew, Linux: Docker apt 저장소 |
 | Linux 로컬 샌드박스 | bubblewrap, slirp4netns | apt |
+
+WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
 
 ### 인증과 권한 확인
 

@@ -42,13 +42,13 @@ As you work through the guide, look for the **💬 Ask Copilot** boxes. The prom
 
 > **Distinguish the guide session from the lab session.** The guide session is the conversation that walks you through this guide. The **lab session** is the Copilot that you observe in the labs: the Copilot CLI session that you open in a terminal, and Copilot inside the Docker and ACA sandboxes. Enter lab prompts only in the lab session, and paste only the results into the guide session. Don't paste the guide session's start prompt into a lab session. The guide session isn't what you observe in the labs, so don't record it in the observation log.
 
-> **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. A terminal of the GitHub Copilot app opens Windows PowerShell 5.1, so run `pwsh` first, as described in "Terminal preparation" below. Use `/` as the path separator in every shell, and replace `<...>` with your own values.
+> **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. A terminal of the GitHub Copilot app opens Windows PowerShell 5.1, so run `pwsh` first, as described in "Terminal preparation" below. On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). Use `/` as the path separator in every shell, and replace `<...>` with your own values.
 
 > **Terminal layout:** Open two terminals at the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
 
 **Terminal preparation:** Each time you open a terminal for the labs, prepare it as follows before you run any other command.
 
-1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. On macOS and Linux, skip this item.
+1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If you follow the Linux path in WSL, run `wsl` first instead to enter the WSL shell, go to the repository root, and use the `# zsh/bash` block in the next item. On macOS and Linux, skip this item.
 
    ```powershell
    # PowerShell
@@ -245,7 +245,9 @@ The script shows the results in this order: host, core tools, Copilot CLI, Azure
 
 If the `Required failures:` value on the last line is 0, there are no `FAIL` items. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-the-network-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items.
 
-If needed, check the version of each tool yourself with the following commands.
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI. Docker Desktop's `docker` reaches the Docker engine only when Docker Desktop's WSL integration is on.
+
+If needed, check the version of each tool yourself with the following commands. Run the commands one at a time. In WSL, if you paste the whole block at once, the Windows Azure CLI can read the lines after `az --version` as its input, and those commands don't run.
 
 ```bash
 git --version
@@ -281,7 +283,7 @@ Use a script to install the missing tools that the check marked as `FAIL` and th
 ./scripts/install-prerequisites.ps1
 ```
 
-The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap and slirp4netns.
+The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap and slirp4netns. In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
 When the installation finishes, the script runs the check script again. If any `FAIL` items remain, fix those tools or settings, and then run the earlier "Check required tools" step again.
 

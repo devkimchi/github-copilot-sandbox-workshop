@@ -42,13 +42,13 @@ Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저
 
 > **안내 세션과 실습 세션을 구분합니다.** 안내 세션은 이 가이드를 안내받는 대화입니다. **실습 세션**은 실습에서 관찰하는 Copilot으로, 터미널에서 연 Copilot CLI 세션과 Docker, ACA 샌드박스 안의 Copilot을 가리킵니다. 실습 프롬프트는 실습 세션에만 입력하고, 안내 세션에는 결과만 붙여 넣습니다. 안내 세션의 시작 프롬프트는 실습 세션에 붙여 넣지 않습니다. 안내 세션은 실습 대상이 아니므로 관찰표에 기록하지 않습니다.
 
-> **zsh/bash 또는 PowerShell?** 셸에 따라 명령이 다르면 `# zsh/bash`(macOS, Linux) 블록과 `# PowerShell`(Windows) 블록을 나누고, 같으면 한 블록으로 표시합니다. 한 블록으로 표시한 명령은 첫 줄에 `# zsh/bash, PowerShell` 주석이 있거나 셸 주석이 없습니다. 사용하는 셸에 맞는 블록만 실행합니다. Windows에서는 PowerShell 7을 사용합니다. GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 아래 "터미널 준비"에서 설명하는 대로 `pwsh`를 먼저 실행합니다. 경로 구분자는 모든 셸에서 `/`를 쓰고, `<...>`는 자신의 값으로 바꿉니다.
+> **zsh/bash 또는 PowerShell?** 셸에 따라 명령이 다르면 `# zsh/bash`(macOS, Linux) 블록과 `# PowerShell`(Windows) 블록을 나누고, 같으면 한 블록으로 표시합니다. 한 블록으로 표시한 명령은 첫 줄에 `# zsh/bash, PowerShell` 주석이 있거나 셸 주석이 없습니다. 사용하는 셸에 맞는 블록만 실행합니다. Windows에서는 PowerShell 7을 사용합니다. GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리므로 아래 "터미널 준비"에서 설명하는 대로 `pwsh`를 먼저 실행합니다. Windows에서는 WSL(Ubuntu 24.04 이상)에서 Linux 경로를 따라 진행할 수도 있습니다. 이때는 모든 명령을 WSL 셸에서 일반 Linux 사용자로 실행하고, `# zsh/bash` 블록을 사용하며, 저장소를 Linux 파일 시스템(예: `~` 아래)에 복제합니다. 경로 구분자는 모든 셸에서 `/`를 쓰고, `<...>`는 자신의 값으로 바꿉니다.
 
 > **터미널 배치:** 저장소 루트에서 터미널을 두 개 엽니다. 하나는 실습 세션과 샌드박스 명령에, 다른 하나는 `record-observation` 같은 기록 명령에 사용합니다.
 
 **터미널 준비:** 실습에 쓸 터미널을 열 때마다 다른 명령을 실행하기 전에 다음과 같이 준비합니다.
 
-1. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리지만, 워크숍 스크립트에는 PowerShell 7이 필요합니다. `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. macOS와 Linux에서는 이 항목을 건너뜁니다.
+1. Windows에서 GitHub Copilot 앱의 터미널은 Windows PowerShell 5.1로 열리지만, 워크숍 스크립트에는 PowerShell 7이 필요합니다. `pwsh`를 먼저 실행하고 `$PSVersionTable.PSVersion`이 7.x인지 확인합니다. WSL에서 Linux 경로를 따른다면 `pwsh` 대신 `wsl`을 먼저 실행해 WSL 셸로 들어가고, 저장소 루트로 이동한 뒤 다음 항목의 `# zsh/bash` 블록을 사용합니다. macOS와 Linux에서는 이 항목을 건너뜁니다.
 
    ```powershell
    # PowerShell
@@ -259,7 +259,9 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
 
-필요하면 도구별 버전을 다음 명령으로 직접 확인합니다.
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했습니다. Docker Desktop의 `docker`는 Docker Desktop의 WSL 통합이 켜져 있을 때만 Docker 엔진에 연결됩니다.
+
+필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽어 그 명령이 실행되지 않습니다.
 
 ```bash
 git --version
@@ -295,7 +297,7 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
+스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다. WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
 
 설치가 끝나면 스크립트가 점검 스크립트를 다시 실행합니다. `FAIL` 항목이 남아 있으면 해당 도구나 설정을 보완한 뒤 앞의 "필수 도구 점검" 단계를 다시 실행합니다.
 
