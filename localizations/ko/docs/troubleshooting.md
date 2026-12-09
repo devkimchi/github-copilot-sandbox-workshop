@@ -60,7 +60,7 @@
 | VM Run Command에서 한글이 깨지고 `TerminatorExpectedAtEndOfString` 발생 | `stage-workshop-tools`의 실제 오류와 전달 스크립트 인코딩 | Windows PowerShell 5.1에서 BOM 없는 UTF-8을 잘못 읽을 수 있습니다. Run Command 진입 스크립트는 ASCII로 유지하고, 전달하는 설치 스크립트는 UTF-8 BOM을 포함합니다. 수정 후 같은 azd 환경에서 다시 배포하며 기존 자원을 임의로 삭제하지 않습니다 |
 | VM 설치 스크립트 실패 | 실제 사용자의 관리자 세션, WinGet, 버전 제공 여부, 체크섬 | 스크립트를 SYSTEM 계정으로 실행하지 않습니다. 기존 도구에 대한 경고와 부분 설치를 기록합니다 |
 | VM에서 Docker만 실패 | 승인된 중첩 가상화와 보안 설정 조합에서 sbx microVM이 실제로 실행되는지 | 실행을 확인하지 못하면 해당 모듈은 개인 PC에서 진행합니다 |
-| 삭제 명령 실패 또는 비용이 남음 | 정확한 ID와 이름(ACA 리소스 그룹은 `evidence/aca/resource-group.txt`의 이름), 스냅샷, 디스크, 볼륨, NAT, IP 주소 | 자원별로 실제 상태를 확인합니다. 공용 그룹을 일괄 삭제하지 않습니다 |
+| 삭제 명령 실패 또는 비용이 남음 | 정확한 ID와 이름(ACA 리소스 그룹은 `evidence/aca/resource-group.txt`의 이름), 스냅샷, 디스크, 볼륨, NAT, IP 주소 | 자원별로 실제 상태를 확인합니다. 공용 그룹을 일괄 삭제하지 않습니다. `aca sandboxgroup delete`는 저장한 파일이 아니라 `aca` 설정의 리소스 그룹에서 샌드박스 그룹을 찾으며, 다른 리소스 그룹에 같은 이름의 샌드박스 그룹이 있을 수 있습니다. 저장한 이름을 넘기는 [마지막 실습의 정리](06-review-and-cleanup.md#정리) 명령으로 지웁니다. 그 전에 `aca config show`의 리소스 그룹이 저장한 이름과 같은지, `aca sandbox list`, `aca sandboxgroup snapshot list`, `aca sandboxgroup disk list`, `aca sandboxgroup volume list`, `aca sandboxgroup secret list`에 아무 항목도 없는지 확인합니다 |
 
 ## 복구 전에 반드시 보존할 것
 
