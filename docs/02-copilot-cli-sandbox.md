@@ -251,6 +251,8 @@ In the CLI, check the following status and settings, and record them.
 /sandbox config
 ```
 
+On WSL, the Windows PATH is added to the Linux PATH, so the **Dev tools** part of the `/sandbox policy` output also lists Windows folders such as `/mnt/c/Windows` as read-only paths. The policy lets sandboxed commands read those folders.
+
 Next, ask Copilot to repeat the four commands that you ran with the sandbox off, using **the same tool**. In the request, also tell Copilot not to ask for a sandbox bypass. Three kinds of approval prompts can appear in this session.
 
 - The tool approval prompt before a command runs ("(sandboxed)" appears with the command): if the command is the same as the one you requested, select **Yes** (allow this time only).
