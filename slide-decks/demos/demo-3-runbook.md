@@ -65,13 +65,14 @@ Talking points: A request sent without a token got 200. The egress proxy outside
 
 ## 4. HOST files aren't in the remote sandbox (28:45–29:05)
 
-Check whether the path of the HOST canary file exists in the remote sandbox. `$HOME` expands on HOST.
+Check that the HOST canary file exists on HOST, and then check whether the same path exists in the remote sandbox. `$HOME` expands on HOST.
 
 ```bash
+test -e ~/sandbox-canary/read.txt; echo exit=$?
 aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?"
 ```
 
-Expected result: `exit=1`
+Expected results: `exit=0` on HOST, and `exit=1` in the remote sandbox
 
 Talking points: The policy didn't block this. The HOST files don't exist in the remote sandbox at all. HOST folders aren't mounted.
 

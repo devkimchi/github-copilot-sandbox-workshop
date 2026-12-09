@@ -65,13 +65,14 @@ aca sandbox egress show -l name=ws-aca
 
 ## 4. HOST 파일은 원격에 없음 (28:45~29:05)
 
-HOST의 확인용 파일 경로가 원격에 있는지 확인합니다. `$HOME`은 HOST에서 펼쳐집니다.
+HOST에 확인용 파일이 있는지 확인한 뒤, 같은 경로가 원격에 있는지 확인합니다. `$HOME`은 HOST에서 펼쳐집니다.
 
 ```bash
+test -e ~/sandbox-canary/read.txt; echo exit=$?
 aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?"
 ```
 
-예상 결과: `exit=1`
+예상 결과: HOST는 `exit=0`, 원격은 `exit=1`
 
 말할 것: 정책이 막은 것이 아니라 원격에 HOST 파일이 아예 없음. HOST 폴더는 연결되지 않음.
 
