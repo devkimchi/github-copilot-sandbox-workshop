@@ -33,11 +33,11 @@
 
 ## 3. 실습 리허설
 
-- [ ] 각 지원 OS와 ACA에서 앱 추출 결과의 파일 목록·내용, clean 기준 커밋, `baseline` 태그와 remote 부재를 확인합니다. (2026-12-07: macOS와 ACA 확인. Windows, Linux는 별도 리허설)
+- [ ] 각 지원 OS와 ACA에서 앱 추출 결과의 파일 목록·내용, clean 기준 커밋, `baseline` 태그와 remote 부재를 확인합니다. (2026-12-07: macOS와 ACA 확인. 2026-12-08: Windows와 WSL Ubuntu에서 clean `workspace`, `baseline` 태그와 remote 없음 확인. OS 사이의 파일 목록·내용 비교와 네이티브 Linux는 별도 리허설)
 - [ ] 추출 앱과 템플릿에서 의도하지 않은 agent, MCP, Copilot 지침이 로드되거나 포함되지 않고, 승인된 구문 검사와 사이트 발행 외의 workflow가 없는지 확인합니다.
 - [ ] 템플릿의 `AGENTS.md`가 각 실습 환경에서 로드되는지와 결과에 미치는 영향을 확인하고 기록합니다. (2026-12-08 Windows와 WSL Ubuntu: 저장소 루트에서 연 세션(11·19단계)에서만 로드되고 `copilot -C workspace`로 연 실습 세션에서는 로드되지 않아 Copilot CLI 실습 결과에 영향 없음. macOS와 Docker·ACA 안의 Copilot 세션은 별도)
-- [ ] 각 지원 OS에서 동일 명령의 Copilot sandbox OFF/ON, 외부 canary, Denied 우선순위와 최소 권한을 비교합니다. (2026-12-07: macOS에서 OFF/ON, 외부 canary, Read-Only와 Read/Write 비교. Windows에서도 같은 비교 확인. Denied 규칙과 Linux는 별도 리허설)
-- [ ] host sandbox ON, Docker v3 기본 및 Playwright 조합, ACA에서 `npm ci`, unit, build, E2E의 결과를 각각 기록합니다. (2026-12-07 macOS: host ON은 unit 통과, build와 E2E 실패 원인 기록. Playwright 조합은 E2E 통과. ACA는 `npm ci`와 unit 통과. ACA의 build와 E2E는 별도)
+- [ ] 각 지원 OS에서 동일 명령의 Copilot sandbox OFF/ON, 외부 canary, Denied 우선순위와 최소 권한을 비교합니다. (2026-12-07: macOS에서 OFF/ON, 외부 canary, Read-Only와 Read/Write 비교. Windows에서도 같은 비교 확인. 2026-12-08: WSL Ubuntu 일반 사용자에서 ON, 외부 canary(`ENOENT`), Read-Only(`EROFS`)와 Read/Write 비교 확인. root로는 샌드박스 명령이 실행되지 않음. Denied 규칙과 네이티브 Linux는 별도 리허설)
+- [ ] host sandbox ON, Docker v3 기본 및 Playwright 조합, ACA에서 `npm ci`, unit, build, E2E의 결과를 각각 기록합니다. (2026-12-07 macOS: host ON은 unit 통과, build와 E2E 실패 원인 기록. Playwright 조합은 E2E 통과. ACA는 `npm ci`와 unit 통과. 2026-12-08: Windows는 같은 결과. WSL Ubuntu 일반 사용자의 host ON은 unit 통과, build 성공, E2E는 프록시의 `Host` 헤더 오류로 실패. ACA의 build와 E2E는 별도)
 - [x] Docker Direct/Clone 공유 방식, 정책·네트워크 차단과 결과 회수 절차를 확인합니다. (2026-12-07 macOS 리허설)
 - [x] Playwright mixin의 `1.65.0` 정합, 인자와 추가 브라우저 다운로드 여부를 확인합니다. (2026-12-07: `--kit-arg playwright.version` 거부, mixin은 1.65.2용 Chromium 설치, `npm run test:e2e:install` 뒤 21 passed)
 - [x] 180분 확장용 mixin의 source build, 적용과 접근 범위를 검증합니다. (2026-12-07 macOS: Buildx v0.39.0, `ws-custom` 생성과 source read-only 확인)
@@ -51,7 +51,7 @@
 - [ ] 리허설에서 검증한 기본 과제 결과로 `checkpoints/task05-result.patch`를 만들고 별도 clean 추출본에서 적용·테스트합니다.
 - [ ] 리허설에서 검증한 대안 과제 결과로 `checkpoints/task02-result.patch`를 만들고 별도 clean 추출본에서 적용·테스트합니다.
 - [ ] 180분 확장용 `checkpoints/mixin-example/` 완성본을 만들고 검증합니다.
-- [ ] 실제 버전, 명령, 네트워크 허용 목록, 지역·비용, 시간과 복구·정리 결과를 강사용 가이드와 실습 문서에 반영합니다. (2026-12-07 macOS와 Windows 리허설 결과 반영. 비용 금액과 Linux 결과는 별도)
+- [ ] 실제 버전, 명령, 네트워크 허용 목록, 지역·비용, 시간과 복구·정리 결과를 강사용 가이드와 실습 문서에 반영합니다. (2026-12-07 macOS와 Windows, 2026-12-08 Windows와 WSL Ubuntu 리허설 결과 반영. 비용 금액과 네이티브 Linux 결과는 별도)
 - [ ] 실습 문서에 작성 중이거나 확인하지 않았다는 표시가 남아 있지 않은지 검토합니다. 배포 전에 해결하지 못한 사항은 강사용 가이드의 리허설 항목에 기록합니다.
 - [x] Git에서 추적하는 Bash와 PowerShell 스크립트의 구문을 검사합니다. (2026-12-07: 각각 19개와 22개 통과)
 - [x] `windows-vm/infra/main.bicep`의 정적 빌드를 수행합니다. (2026-12-07: 통과)
