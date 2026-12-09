@@ -142,6 +142,8 @@ function Initialize-WorkshopScript {
         return [pscustomobject]@{ Handled = $true; Code = 1 }
     }
     if ($PSVersionTable.PSVersion.Major -lt 7) {
+        $edition = if ($PSVersionTable.PSEdition -eq 'Core') { 'PowerShell' } else { 'Windows PowerShell' }
+        Write-WorkshopMessage "[WARN] This terminal runs $edition $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor). The other workshop scripts need PowerShell 7, so run pwsh first."
         $code = Invoke-WorkshopPowerShell -ScriptPath $ScriptPath -BoundParameters $BoundParameters -RemainingArguments $RemainingArguments
         return [pscustomobject]@{ Handled = $true; Code = $code }
     }
