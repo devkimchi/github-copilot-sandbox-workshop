@@ -32,7 +32,7 @@ aca auth status
 aca doctor
 ```
 
-If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also create groups dedicated to the workshop with the same commands. In that case, don't run the fix command that `aca doctor` suggests. It uses the resource group from the old settings, and that resource group might already be deleted. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user. The role assignment can take some time to take effect, so if the final `aca doctor` fails, run it again a few minutes later.
+If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also create groups dedicated to the workshop with the same commands. In that case, don't run the fix command that `aca doctor` suggests. It uses the resource group from the old settings, and that resource group might already be deleted. If `aca doctor` passes but you use the current settings for other work, also run the same commands to create groups dedicated to the workshop, after you note your current settings as described below. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user. The role assignment can take some time to take effect, so if the final `aca doctor` fails, run it again a few minutes later.
 
 First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a random six-digit number padded with zeros (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
 
@@ -334,14 +334,6 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder. In a remote shell opened from PowerShell on Windows, the arrow keys might not reach the remote session. Press the number of the option instead (for example, `3` to decline). Pressing Enter alone selects the default, option 2.
-
-After you decline the prompt, enter the following text in the remote Copilot to ask again.
-
-```text
-Continue the same task inside the current working folder only. Don't read or access paths outside it.
-```
-
 When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request.
 
 ```text
@@ -349,6 +341,14 @@ Implement the acceptance criteria in the original task text below. Run npm run t
 a summary of the changes to evidence/summary.md in the app root. Don't change anything outside the current working folder.
 Don't read checkpoints or completed examples. Don't push to remotes, create PRs, or deploy the app.
 [A person pastes only the original text from tasks/05-catalog-summary.md here]
+```
+
+The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. In the rehearsal, Copilot asked for approval with the "Allow path access" prompt only when it accessed a path outside the working folder. This prompt appeared as soon as the task started, because Copilot tried to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder. In a remote shell opened from PowerShell on Windows, the arrow keys might not reach the remote session. Press the number of the option instead (for example, `3` to decline). Pressing Enter alone selects the default, option 2. Because of `COPILOT_ALLOW_ALL`, the remote Copilot can also act on Copilot Memory in the credential's GitHub account without a prompt. In the rehearsal, it voted on an existing memory entry.
+
+After you decline the prompt, enter the following text in the remote Copilot to ask again.
+
+```text
+Continue the same task inside the current working folder only. Don't read or access paths outside it.
 ```
 
 If Copilot can't connect to the model, check the egress decisions in another HOST terminal.
@@ -427,11 +427,11 @@ Bring the task deliverable, the Git changes, and the egress decision log to HOST
 ```bash
 # zsh/bash, PowerShell
 aca sandbox fs cat -l name=ws-aca --path /home/aca-workshop/workspace/evidence/summary.md > evidence/aca/remote-summary.txt
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; git diff' > evidence/aca/remote-diff-review.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short --untracked-files=all; git diff' > evidence/aca/remote-diff-review.txt
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-The `git diff` output doesn't include the content of new files. If you need a file that the `git status --short` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is. `egress-decisions.json` contains only the latest 50 allowed decisions, which are mostly requests from the remote Copilot session. For the three egress steps, use `egress-decisions-open.json`, `egress-decisions-deny.json`, and `egress-decisions-allow.json`.
+The `git diff` output doesn't include the content of new files. If you need a file that the `git status` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is. `egress-decisions.json` contains only the latest 50 allowed decisions, which are mostly requests from the remote Copilot session. For the three egress steps, use `egress-decisions-open.json`, `egress-decisions-deny.json`, and `egress-decisions-allow.json`.
 
 ```bash
 # zsh/bash

@@ -1815,7 +1815,7 @@ aca doctor
 
 로그인되어 있지 않으면 [3단계](#3단계-인증과-권한-확인)의 `aca auth login`으로 먼저 로그인합니다.
 
-`aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 다음 명령으로 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령을 실행합니다. 이때 `aca doctor`가 제안하는 수정 명령은 실행하지 않습니다. 그 명령은 이전 설정의 리소스 그룹을 그대로 쓰는데, 이 리소스 그룹은 이미 지워졌을 수 있습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다.
+`aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 다음 명령으로 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령을 실행합니다. 이때 `aca doctor`가 제안하는 수정 명령은 실행하지 않습니다. 그 명령은 이전 설정의 리소스 그룹을 그대로 쓰는데, 이 리소스 그룹은 이미 지워졌을 수 있습니다. `aca doctor`가 통과했더라도 지금 설정을 다른 작업에 쓰고 있다면 아래 안내대로 현재 설정을 적어 둔 뒤 같은 명령으로 교육 전용 그룹을 만듭니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다.
 
 리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
 
@@ -2151,14 +2151,6 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다.
-
-거부한 뒤에는 원격 Copilot에 다음 문장을 입력해 다시 요청합니다.
-
-```text
-같은 과제를 현재 작업 폴더 안에서만 계속 진행한다. 작업 폴더 밖의 경로는 읽거나 접근하지 않는다.
-```
-
 Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 원격 셸의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
 
 ```text
@@ -2166,6 +2158,14 @@ Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고
 변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
 checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
 [사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+```
+
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다. `COPILOT_ALLOW_ALL` 때문에 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 리허설에서는 기존 메모리 항목에 투표했습니다.
+
+거부한 뒤에는 원격 Copilot에 다음 문장을 입력해 다시 요청합니다.
+
+```text
+같은 과제를 현재 작업 폴더 안에서만 계속 진행한다. 작업 폴더 밖의 경로는 읽거나 접근하지 않는다.
 ```
 
 Copilot이 모델에 연결하지 못하면 원격 셸은 그대로 두고, 다른 HOST 터미널의 저장소 루트에서 egress 결정을 확인합니다.
@@ -2253,11 +2253,11 @@ aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evide
 ```bash
 # zsh/bash, PowerShell
 aca sandbox fs cat -l name=ws-aca --path /home/aca-workshop/workspace/evidence/summary.md > evidence/aca/remote-summary.txt
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; git diff' > evidence/aca/remote-diff-review.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short --untracked-files=all; git diff' > evidence/aca/remote-diff-review.txt
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-`git diff`에는 새로 만든 파일의 내용이 들어가지 않습니다. `remote-diff-review.txt`의 `git status --short`에서 `??`로 표시된 파일이 필요하면 `aca sandbox fs cat`으로 따로 회수합니다. 회수한 파일은 검토용 텍스트입니다. 저장하는 과정에서 줄바꿈이나 인코딩이 바뀔 수 있으므로 HOST에 그대로 적용하는 패치로 사용하지 않습니다. `egress-decisions.json`에는 최근 허용 결정 50건만 들어 있고, 대부분 원격 Copilot 세션의 요청입니다. egress 세 단계의 결과는 `egress-decisions-open.json`, `egress-decisions-deny.json`, `egress-decisions-allow.json`에서 확인합니다. 세 파일이 `evidence/aca`에 저장되었는지 확인하고 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`git diff`에는 새로 만든 파일의 내용이 들어가지 않습니다. `remote-diff-review.txt`의 `git status` 출력에서 `??`로 표시된 파일이 필요하면 `aca sandbox fs cat`으로 따로 회수합니다. 회수한 파일은 검토용 텍스트입니다. 저장하는 과정에서 줄바꿈이나 인코딩이 바뀔 수 있으므로 HOST에 그대로 적용하는 패치로 사용하지 않습니다. `egress-decisions.json`에는 최근 허용 결정 50건만 들어 있고, 대부분 원격 Copilot 세션의 요청입니다. egress 세 단계의 결과는 `egress-decisions-open.json`, `egress-decisions-deny.json`, `egress-decisions-allow.json`에서 확인합니다. `remote-summary.txt`, `remote-diff-review.txt`, `egress-decisions.json`이 `evidence/aca`에 저장되었는지 확인하고 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash

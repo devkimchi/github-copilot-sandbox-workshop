@@ -38,8 +38,8 @@
     },
     "docs/05-aca-sandboxes.md": {
       "source_commit": null,
-      "source_sha256": "1835ad5b4e709901d246762e37b1fee9fe1a42092cab979900a2dd1e0773a49a",
-      "localized_sha256": "593cd1836c044c828cafcb47b2da55bff5e64d9776f37db157acbf64e88a6ba5"
+      "source_sha256": "97849984113d8c4332e78c604ae4e3dc63adbb8d588cf95f0d4bd9eab844f772",
+      "localized_sha256": "7cfa3b221179fe9fff19efb49c0e8b41b005c8b3db6d4542495a50d109da3d40"
     },
     "docs/06-review-and-cleanup.md": {
       "source_commit": null,
@@ -48,8 +48,8 @@
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "5f7484287b3d7943e6f54a987c45471ca48dbcc1399eaeed0d52151d259642a2",
-      "localized_sha256": "f488f2bdb481b273ea1e530588a64c329d90e6af61bcf6026176d386c9dee1a3"
+      "source_sha256": "9a71499942871157d4e1adc3376f51bf25e1c49b5ad1c39b61625c9781e7b6b1",
+      "localized_sha256": "d24abbb9f6d6b29b52d844347393f3769f2b6156b65f4ff0370592b3db33c935"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
