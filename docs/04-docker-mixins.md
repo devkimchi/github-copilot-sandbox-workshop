@@ -67,7 +67,7 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
 
-`ws-clone` contains the commit from the common task, so it can have more E2E tests than `ws-mixin`, which you create in the next section from `main` of `workspace-docker` on HOST. When you compare the two environments, compare the browser errors and the `exit=` values, not the number of tests.
+`ws-clone` contains the commit from the common task, so it can have more E2E tests than `ws-mixin`, which you create in the next section from `main` of `workspace-docker` on HOST. When you compare the two environments, compare the browser errors and the `exit=` values, not the number of tests. The E2E output in this section and the next can also contain many `Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.` lines. They don't affect the result, so ignore them.
 
 If the output shows `npx: not found`, Node is missing. In the reason for `ENVIRONMENT_FAILURE`, record this as a cause separate from missing browsers.
 
@@ -75,12 +75,12 @@ Record the result as soon as you check it. The following commands are for when t
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Browser executable not found error, nonzero exit code"
+./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Executable doesn't exist error, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Browser executable not found error, nonzero exit code"
+./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Executable doesn't exist error, exit=1"
 ```
 
 ### Run E2E tests in the sandbox with the Playwright mixin
@@ -104,7 +104,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. In the rehearsal, the mixin installed Playwright 1.65.2 and its Chromium (`chromium-1255`). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
+The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. In the rehearsal, the mixin installed Playwright 1.65.2 and its Chromium (`chromium-1255`), and the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. The project's Playwright can't use the mixin's Chromium, because that Chromium is for a different version and because a command run with `sh -c` doesn't look in `/opt/ms-playwright`. If the run fails like this, install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
 
 ```bash
 # zsh/bash
@@ -268,7 +268,7 @@ Compare the results that you recorded in the observation log with the following 
 | Check | Expected result |
 | --- | --- |
 | E2E in the default environment | Fails if browsers or system libraries are missing |
-| E2E in the mixin environment | Runs with Playwright 1.65.0 and Chromium (if the browser version differs, runs after `test:e2e:install`) |
+| E2E in the mixin environment | Runs with Playwright 1.65.0 and Chromium after `test:e2e:install` |
 | Writes to source in the mixin environment | The same read-only error as in the default environment |
 | Policy rules after adding a mixin | Only the rules that the mixin declares are added; you must apply the workshop deny rule separately |
 | Custom mixin | `/etc/workshop-greeting` is created; writes to source fail with a read-only error |

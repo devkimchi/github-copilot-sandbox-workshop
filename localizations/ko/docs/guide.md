@@ -1332,7 +1332,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. `curl` 출력의 첫 상태 줄(차단 규칙에서는 `HTTP/1.1 200 OK`, 허용 규칙에서는 `HTTP/1.0 200 Connection established`)은 샌드박스 프록시가 연결 요청에 돌려준 응답이므로 그다음 상태 줄로 요청 결과를 판단합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그는 샌드박스 이름별로 기록을 남깁니다. 앞의 차단 기록이 남아 있고, `ws-clone`을 지우고 다시 만들었다면(예: 이전 실행이나 [27단계](#27단계-결과-검토)의 복구) 이전 샌드박스의 기록도 함께 보이며 같은 항목의 횟수가 합쳐집니다. 그러므로 `LAST SEEN` 시각과 `sbx policy deny`가 출력한 규칙 ID로 마지막 요청의 결정을 확인합니다.
+요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. `curl` 출력의 첫 상태 줄(차단 규칙에서는 `HTTP/1.1 200 OK`, 허용 규칙에서는 `HTTP/1.0 200 Connection established`)은 샌드박스 프록시가 연결 요청에 돌려준 응답이므로 그다음 상태 줄로 요청 결과를 판단합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그는 샌드박스 이름별로 기록을 남깁니다. 앞의 차단 기록이 남아 있고, `ws-clone`을 지우고 다시 만들었다면(예: 이전 실행이나 [27단계](#27단계-결과-검토)의 복구) 이전 샌드박스의 기록도 함께 보이며 같은 항목의 횟수가 합쳐집니다. `policy-log-deny.txt`에서는 `sbx policy deny`가 출력한 규칙 ID로 차단 결정을 찾고, `policy-log-allow.txt`에서는 `LAST SEEN` 시각으로 마지막 요청의 결정을 찾습니다.
 
 아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우의 예시입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
@@ -1464,7 +1464,7 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
 
-`ws-clone`에는 공통 과제 커밋이 있어, 다음 단계에서 HOST `workspace-docker`의 `main`을 복제해 만드는 `ws-mixin`보다 E2E 테스트가 많을 수 있습니다. 두 환경을 비교할 때는 테스트 수가 아니라 브라우저 오류와 `exit=` 값을 비교합니다.
+`ws-clone`에는 공통 과제 커밋이 있어, 다음 단계에서 HOST `workspace-docker`의 `main`을 복제해 만드는 `ws-mixin`보다 E2E 테스트가 많을 수 있습니다. 두 환경을 비교할 때는 테스트 수가 아니라 브라우저 오류와 `exit=` 값을 비교합니다. 이 단계와 다음 단계의 E2E 출력에는 `Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.` 줄이 여러 번 나올 수 있습니다. 결과에는 영향이 없으므로 무시합니다.
 
 출력에 `npx: not found`가 보이면 Node가 없는 상태이므로 브라우저 부재와 구분해 `ENVIRONMENT_FAILURE`의 이유에 적습니다.
 
@@ -1472,12 +1472,12 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "브라우저 실행 파일 없음 오류, exit 코드 0 아님"
+./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "Executable doesn't exist 오류, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "브라우저 실행 파일 없음 오류, exit 코드 0 아님"
+./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "Executable doesn't exist 오류, exit=1"
 ```
 
 자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "기본 환경에서 E2E 실행"](04-docker-mixins.md#기본-환경에서-e2e-실행)
@@ -1503,7 +1503,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 리허설에서는 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 리허설에서는 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치했고, 첫 실행은 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 실패했습니다. mixin의 Chromium은 다른 버전용이고 `sh -c`로 실행한 명령은 `/opt/ms-playwright`에서 브라우저를 찾지 않으므로, 프로젝트의 Playwright는 이 브라우저를 쓰지 못합니다. 이렇게 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
@@ -1685,7 +1685,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | 기본 환경의 E2E | 브라우저나 시스템 라이브러리가 없으면 실패 |
-| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행(브라우저 버전이 다르면 `test:e2e:install` 뒤 실행) |
+| mixin 환경의 E2E | `test:e2e:install` 뒤 Playwright 1.65.0과 Chromium으로 실행 |
 | mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |

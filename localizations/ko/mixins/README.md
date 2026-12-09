@@ -1,6 +1,6 @@
 # 확장 과정용 mixin 제작 템플릿
 
-[Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md)의 "mixin 직접 만들기" 절에서 사용합니다. 참가자는 이 파일을 실습용 폴더에 복사해 생성할 파일의 문구를 직접 고칩니다. 기본 과정은 공개된 Playwright mixin만 사용합니다.
+[Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md)의 "mixin 직접 만들기" 절에서 사용합니다. 참가자는 이 파일을 실습용 폴더에 복사해 생성할 파일의 문구를 직접 고칩니다. 기본 과정은 공개된 mixin(`sbx/mise`, `sbx/playwright`)만 사용합니다.
 
 `workshop-greeting.yaml`은 `schemaVersion: "3"`, `kind: mixin`, `provides`, `buildArg`로 넘기는 인자와 인라인 `build`를 보여 줍니다. `greeting` 인자는 영문 소문자만 받습니다. 내용은 `/etc/workshop-greeting`에 만들며 시작 명령을 교체하지 않습니다. 자격 증명이나 실행 중 네트워크 권한은 추가하지 않습니다. 빌드에는 기본 이미지 다운로드가 필요합니다.
 

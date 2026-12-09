@@ -28,13 +28,13 @@
     },
     "docs/03-docker-workspaces-and-network.md": {
       "source_commit": null,
-      "source_sha256": "5d16fe046f3170327aa9cb17612aeb6afd2a1d08b881aabead95bb1d68f9557f",
-      "localized_sha256": "6d5f1a67aaa33c17a6ab12f31803de6c1dc01f3d98706c5f1421e8b261e56147"
+      "source_sha256": "78b777b075e62d42661d41bc70a82b9c388c387bc80af9d948064e934d994483",
+      "localized_sha256": "20a17c107df5d2e6c2755199054b35929662f9effb517279c6ee1ddc55d67c35"
     },
     "docs/04-docker-mixins.md": {
       "source_commit": null,
-      "source_sha256": "98df4dffb25cf0b3c8bb621b70c921ffafc9eba8585ff2cd7641666378332ec1",
-      "localized_sha256": "30f314b3857f4d2e18d518e61d296a8baceb232bf1a6b001e47f1e128f7d682c"
+      "source_sha256": "dfee2379c1d2b92c4b223be23ba74fcd424aba5c17eb1d55c74ed7cdeeb19f78",
+      "localized_sha256": "38fb43e130c93d164f1d662119b642ba6ca38bc70563f6ade261bd86b86361da"
     },
     "docs/05-aca-sandboxes.md": {
       "source_commit": null,
@@ -48,8 +48,8 @@
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "c6199cebeabc2e602d224367b744d50845df608e494d16ff2d207101419f2a11",
-      "localized_sha256": "c8cb6f170d613ee6b859303e61682b57f92117694a132b8eabff89883ac90936"
+      "source_sha256": "5f7484287b3d7943e6f54a987c45471ca48dbcc1399eaeed0d52151d259642a2",
+      "localized_sha256": "f488f2bdb481b273ea1e530588a64c329d90e6af61bcf6026176d386c9dee1a3"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
@@ -78,8 +78,8 @@
     },
     "mixins/README.md": {
       "source_commit": null,
-      "source_sha256": "c33f63bd4d2a3f374bfce7f0c7e6ffab08df1d837fcafdf08b3d50dc4da35256",
-      "localized_sha256": "2a5f1797111f9c1c5ce57e417db1f85a2a2fe28fbeac9d90c8bc82d3ade30830"
+      "source_sha256": "d7f4e2b156a28790452f930e7094ea429afd1084adcf85ce130b4c47b57d53ec",
+      "localized_sha256": "d0b2515a9ab3aee09a32193a12edc6f944504d3850f0db127f2a272e41301e42"
     },
     "scripts/README.md": {
       "source_commit": null,

@@ -1,6 +1,6 @@
 # Template for authoring a mixin in the extended track
 
-The "Build your own mixin" section of [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md) uses this template. Participants copy this file to a lab folder and edit it themselves to change the text of the file that the mixin creates. The standard track uses only the published Playwright mixin.
+The "Build your own mixin" section of [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md) uses this template. Participants copy this file to a lab folder and edit it themselves to change the text of the file that the mixin creates. The standard track uses only published mixins (`sbx/mise` and `sbx/playwright`).
 
 `workshop-greeting.yaml` shows `schemaVersion: "3"`, `kind: mixin`, `provides`, an argument with a buildArg, and an inline build. The greeting argument accepts only lowercase English letters. The mixin writes the content to `/etc/workshop-greeting` and doesn't replace the startup command. It doesn't add credentials or runtime network capabilities. The build requires downloading a base image.
 
