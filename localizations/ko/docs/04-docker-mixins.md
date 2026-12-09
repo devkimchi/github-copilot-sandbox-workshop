@@ -23,7 +23,7 @@ sbx ls
 
 mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit입니다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만듭니다.
 
-Docker 샌드박스 실습에서 `ws-clone`에 추가한 `sbx/mise` mixin이 첫 번째 예입니다. 이 mixin은 mise CLI를 설치하고, bash 셸에서 mise로 설치한 도구를 찾을 수 있게 연결하며, GitHub 허용 호스트 4개(`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`)를 추가합니다. Node 같은 도구 자체는 미리 설치하지 않으므로 앞 실습에서 `mise use -g node@24`로 직접 설치했습니다. 이 실습에서 추가할 Playwright mixin은 Playwright와 브라우저를 설치하고 Node가 없으면 Node도 설치합니다. 브라우저 다운로드에 필요한 호스트도 함께 허용합니다.
+Docker 샌드박스 실습에서 `ws-clone`에 추가한 `sbx/mise` mixin이 첫 번째 예입니다. 이 mixin은 mise CLI를 설치하고, bash 셸에서 mise로 설치한 도구를 찾을 수 있게 연결합니다. Node 같은 도구 자체는 미리 설치하지 않으므로 앞 실습에서 `mise use -g node@24`로 직접 설치했습니다. kit 정책에는 GitHub 허용 호스트 4개(`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`)도 선언하지만, Docker 샌드박스 실습의 [준비 상태 확인](03-docker-workspaces-and-network.md#준비-상태-확인)에서 확인한 `balanced` 전역 정책이 이미 모든 샌드박스에 이 호스트를 허용합니다. 이 실습에서 추가할 Playwright mixin은 Playwright와 브라우저를 설치하고 Node가 없으면 Node도 설치합니다. Chromium에 필요한 시스템 라이브러리도 설치하며, kit 정책에는 브라우저 다운로드 호스트를 선언합니다.
 
 ### 기록 폴더와 시작 상태 준비
 
@@ -102,7 +102,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. mixin이 Playwright 브라우저 다운로드 호스트를 허용하므로 `ws-mixin`에서는 설치할 수 있습니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
@@ -263,17 +263,19 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | 추가하는 도구 | mise CLI | Playwright와 Chromium |
 | Node | mixin이 설치하지 않음. `mise use -g node@24`로 직접 설치 | Node가 없으면 mixin이 설치(기본 24) |
 | Node를 찾을 수 있는 셸 | bash(`bash -c`) | `sh -c`에서도 찾음 |
-| 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| kit이 선언하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
-자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 추가한 호스트가 남습니다.
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 선언한 호스트가 남습니다. 두 결과에 모두 있는 항목(리허설에서는 10개)은 `sbx/copilot` 에이전트 kit의 규칙입니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx policy inspect <POLICY>
 ```
 
-mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
+kit이 선언한 호스트가 모두 새로 허용되는 것은 아닙니다. `balanced` 전역 정책에서는 GitHub 호스트 4개(규칙 `default-code-and-containers`)와 `cdn.playwright.dev`, `storage.googleapis.com`(규칙 `default-cloud-infrastructure`)이 이미 모든 샌드박스에 허용됩니다. 이 표의 kit 호스트 가운데 새로 허용되는 것은 `playwright.download.prss.microsoft.com`뿐이며, 이 호스트도 `ws-mixin`에서만 허용됩니다. 전역 정책의 규칙은 sbx 버전에 따라 바뀔 수 있습니다. 자신의 환경에서 호스트를 허용한 규칙은 샌드박스를 지우기 전에 `sbx policy check network --sandbox ws-clone cdn.playwright.dev`처럼 확인합니다. 출력에 호스트를 허용한 규칙이 나타납니다.
+
+mixin은 도구와 그 도구가 요구하는 권한을 함께 추가하지만, 그 권한 가운데 일부는 전역 정책이 이미 허용하고 있을 수 있습니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
 
 ## 실패 원인 확인
 

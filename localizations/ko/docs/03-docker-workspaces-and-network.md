@@ -373,4 +373,4 @@ Direct에서 수정한 `workspace-direct`는 다음 실습에 사용하지 않�
    sbx policy ls
    ```
 
-`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.
+`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄(예: `network: 14 allow`)은 샌드박스를 만들 때 사용한 kit(`sbx/copilot` 에이전트와 `sbx/mise` mixin)의 규칙입니다. 이 줄은 mixin 실습의 [정리](04-docker-mixins.md#정리)에서 `ws-clone`을 지우면 사라지므로 그대로 둡니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.

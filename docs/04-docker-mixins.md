@@ -23,7 +23,7 @@ sbx ls
 
 A mixin is a v3 kit that adds tools to an existing workload, together with the access permissions that those tools require. If you reopen a sandbox that you already created, it uses the same kit as when you first created it. For this reason, you create a sandbox with a new name for each mixin.
 
-The `sbx/mise` mixin that you added to `ws-clone` in the Docker sandbox lab is the first example. This mixin installs the mise CLI, configures the bash shell to find the tools that you install with mise, and adds four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`). It doesn't preinstall the tools themselves, such as Node, so in the previous lab you installed Node yourself with `mise use -g node@24`. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also allows the hosts needed to download the browsers.
+The `sbx/mise` mixin that you added to `ws-clone` in the Docker sandbox lab is the first example. This mixin installs the mise CLI and configures the bash shell to find the tools that you install with mise. It doesn't preinstall the tools themselves, such as Node, so in the previous lab you installed Node yourself with `mise use -g node@24`. Its kit policy also declares four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`), but the `balanced` global policy from [Check readiness](03-docker-workspaces-and-network.md#check-readiness) in the Docker sandbox lab already allows these hosts for every sandbox. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also installs the system libraries that Chromium needs, and its kit policy declares the browser download hosts.
 
 ### Prepare the evidence folder and starting state
 
@@ -102,7 +102,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-Check the output to see whether the browsers that the mixin installed match the project's Playwright version. In the rehearsal, the mixin installed Chromium for a newer Playwright (1.65.2). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, install Chromium for the project's version and run the same E2E command again. The mixin allows the Playwright browser download hosts, so you can install the browser in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
+Check the output to see whether the browsers that the mixin installed match the project's Playwright version. In the rehearsal, the mixin installed Chromium for a newer Playwright (1.65.2). As a result, the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. If the run fails like this because the browser version doesn't match, install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
 
 ```bash
 # zsh/bash
@@ -263,17 +263,19 @@ Compare what each of the two mixins added with the following table. The allowed 
 | Tools added | mise CLI | Playwright and Chromium |
 | Node | The mixin doesn't install it; you install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
 | Shells that can find Node | bash (`bash -c`) | `sh -c` can also find it |
-| Allowed hosts added | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| Allowed hosts that the kit declares | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
 
-To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Clean up](#clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin added remain.
+To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Clean up](#clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin declares remain. The entries that appear in both results (10 in the rehearsal) are the rules of the `sbx/copilot` agent kit.
 
 ```bash
 # zsh/bash, PowerShell
 sbx policy inspect <POLICY>
 ```
 
-A mixin adds tools together with the permissions that those tools require. Adding a tool doesn't mean that writes to HOST files or all network requests are allowed.
+Not every host that a kit declares is newly allowed. Under the `balanced` global policy, the four GitHub hosts (rule `default-code-and-containers`) and `cdn.playwright.dev` and `storage.googleapis.com` (rule `default-cloud-infrastructure`) are already allowed for every sandbox. Of the kit hosts in this table, only `playwright.download.prss.microsoft.com` is newly allowed, and only in `ws-mixin`. The rules of the global policy can change with the sbx version. To check which rule allows a host in your environment, run `sbx policy check network --sandbox ws-clone cdn.playwright.dev` before you delete the sandboxes. The output shows the rule that allows the host.
+
+A mixin adds tools together with the permissions that those tools require, but the global policy may already allow some of those permissions. Adding a tool doesn't mean that writes to HOST files or all network requests are allowed.
 
 ## Diagnose failures
 
