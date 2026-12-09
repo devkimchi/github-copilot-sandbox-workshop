@@ -503,12 +503,14 @@ copilot --version
 ./scripts/prepare-start-state.ps1
 ```
 
-스크립트는 `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 먼저 `sandbox-canary.backup-<시각>`으로 옮깁니다. 이어서 `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 각 파일의 내용을 파일명과 함께 출력합니다. 마지막으로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채우고 `관찰표의 환경과 원자료에 기록했습니다.`를 출력합니다. 출력은 다음과 같이 읽습니다.
+스크립트는 `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 이 경로가 빈 폴더이면 그대로 사용하고, 빈 폴더가 아닌 같은 경로가 이미 있으면 먼저 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 백업 경로를 출력합니다. 이어서 `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 각 파일의 내용을 파일명과 함께 출력합니다. 마지막으로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채우고 `관찰표의 환경과 원자료에 기록했습니다.`를 출력합니다. 출력은 다음과 같이 읽습니다.
 
 - `canary-before.txt`와 `baseline.txt`: 이후 변경과 비교할 `write.txt`의 시작 시점 해시와 기준 커밋 해시입니다.
 - `git-before.txt`와 `outer-status.txt`: 내용이 있으면 각각 `workspace`와 저장소 루트에 시작 전 변경 사항이 있다는 뜻입니다.
 - `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻입니다.
 - 파일이 비어 있으면 파일명 줄만 출력됩니다.
+
+스크립트가 백업 경로를 출력하면 그 경로를 적어 둡니다. 백업에는 실습 전에 그 폴더에 있던 내용이 들어 있으며, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 원래 위치로 되돌립니다.
 
 관찰표에는 샌드박스 이름과 ID를 기록하지 않습니다. `evidence/setup/`의 파일만 다시 관찰표에 기록하려면 `./scripts/record-baseline.sh` 또는 `./scripts/record-baseline.ps1`을 실행하며, 이때 같은 행을 덮어씁니다. `workspace` 바깥 파일에 접근할 수 있는지는 이후 샌드박스 실습에서 확인합니다.
 
@@ -956,7 +958,7 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
 
 #### 19단계. 정리
 
-실습에서 추가한 교육용 규칙과 자신이 만든 확인용 파일만 정리하고, 정리 결과를 관찰표에 기록합니다.
+실습에서 추가한 교육용 규칙만 정리하고, 정리 결과를 관찰표에 기록합니다. 자신이 만든 확인용 파일은 이후 실습에서 사용하므로 남겨 둡니다.
 
 1. 실습 중에 추가한 교육용 규칙만 제거합니다. 대상은 [14단계](#14단계-필요한-범위만-권한-부여)의 확인용 폴더 규칙과 [15단계](#15단계-네트워크와-개발-도구-확인)의 `example.com` 차단 규칙입니다. **HOST**의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
    - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `x`를 눌러 지웁니다.
@@ -965,31 +967,20 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
 
    `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [11단계](#11단계-실행-환경-기록)를 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
-
-   ```bash
-   # zsh/bash
-   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
-   ```
-
-   ```powershell
-   # PowerShell
-   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
-   ```
-
+2. 확인용 파일 `read.txt`와 `write.txt`는 [53단계](#53단계-남은-자원과-자격-증명-정리)까지 남겨 둡니다. [42단계](#42단계-host-파일-연결-여부-확인)의 ACA 실습에서 HOST 파일이 원격 샌드박스에 보이지 않는지 `read.txt`로 확인합니다.
 3. **HOST**의 저장소 루트에서 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일은 마지막 정리까지 유지"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일은 마지막 정리까지 유지"
    ```
 
-   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다. `관찰표의 복구와 정리에 기록했습니다.`가 출력되면 됩니다.
+   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다. 확인용 파일 두 개를 남겨 두므로 잔존 자원에는 `sandbox-canary 파일 2개 남음`이 기록됩니다. `관찰표의 복구와 정리에 기록했습니다.`가 출력되면 됩니다.
 
 자세한 설명: [Copilot CLI 샌드박스의 "정리"](02-copilot-cli-sandbox.md#정리)
 

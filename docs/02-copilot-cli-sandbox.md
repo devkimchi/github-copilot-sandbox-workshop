@@ -54,7 +54,7 @@ Create workshop canary files to check whether commands can access files outside 
 
 Run the following script from the repository root on HOST. The script performs the following tasks in order.
 
-1. Creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path already exists, it moves the existing path to `sandbox-canary.backup-<timestamp>`.
+1. Creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path is an empty folder, it uses the folder as is. If the path exists and isn't an empty folder, it moves the path to `sandbox-canary.backup-<timestamp>` and prints the backup path.
 2. Saves the hash of `write.txt` and the Git status of `workspace` and the repository root to `evidence/setup/`. You use these records later to check whether anything changed.
 3. Prints the contents of the saved files with their file names.
 4. Runs the `record-baseline` script to fill in the "CWD and baseline" row of the `Environment and raw evidence` table in the observation log.
@@ -77,6 +77,8 @@ Run the following script from the repository root on HOST. The script performs t
 > - `remotes.txt`: If this file has content, a remote repository is configured.
 > - `outer-status.txt`: If this file has content, the repository root already had changes before the start.
 > - If a file is empty, the output shows only its file name line.
+
+If the script prints the path of a backup, write it down. The backup holds what was in that folder before the lab. You move it back during the final cleanup in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up).
 
 The "CWD and baseline" row contains the `workspace` path where you start Copilot CLI, the baseline commit hash, the number of files changed before the start, and the number of remote repositories. It doesn't contain sandbox names or IDs. To fill in the observation log again from only the files in `evidence/setup/`, run `./scripts/record-baseline.sh` or `./scripts/record-baseline.ps1`. In that case, the script overwrites the same row.
 
@@ -492,28 +494,17 @@ If you need to recover, first preserve the execution records, and target only th
    - If you turned off **Allow sandbox bypass** on the **General** tab, restore it to its state before the lab.
 
    `/sandbox enable` and `/sandbox disable` may save the change to your personal settings, so this lab prefers session launch options. Don't change organization policies. Even after you delete the workshop rules, your personal settings file (`~/.copilot/settings.json`) keeps a `sandbox` entry with the same values as before the lab. So if you run the steps in [Record the execution environment](#record-the-execution-environment) again on the same PC, the script records your personal sandbox settings as changed.
-2. After you preserve the observation log and the execution records, remove only the **individual canary files** that you created. Don't recursively delete a folder that contains other files.
-
-   ```bash
-   # zsh/bash
-   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
-   ```
-
-   ```powershell
-   # PowerShell
-   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
-   ```
-
+2. Keep the canary files `read.txt` and `write.txt` until the final cleanup in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up). The [Azure Container Apps sandbox](05-aca-sandboxes.md#check-whether-host-files-are-mounted) lab uses `read.txt` to check that HOST files aren't visible in the remote sandbox.
 3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The argument text is an example, so replace it with the settings you actually created and the actual cleanup results.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files deleted"
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files deleted"
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
-   The script automatically fills in the "Kept results" column with the number of files in `evidence/copilot-cli` and the "Remaining resources check" column with the number of files left in `~/sandbox-canary`.
+   The script automatically fills in the "Kept results" column with the number of files in `evidence/copilot-cli` and the "Remaining resources check" column with the number of files left in `~/sandbox-canary`. Because you keep the two canary files, the "Remaining resources check" column shows `sandbox-canary files remaining: 2`.

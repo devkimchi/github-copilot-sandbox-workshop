@@ -54,7 +54,7 @@ Copilot CLI는 다음에 시작할 때 스스로 업데이트될 수 있으므�
 
 HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행합니다.
 
-1. `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮깁니다.
+1. `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 이 경로가 빈 폴더이면 그대로 사용하고, 빈 폴더가 아닌 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 백업 경로를 출력합니다.
 2. `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장합니다. 이 기록은 이후 변경 여부를 비교하는 데 사용합니다.
 3. 저장한 파일의 내용을 파일명과 함께 출력합니다.
 4. `record-baseline` 스크립트로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채웁니다.
@@ -77,6 +77,8 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 > - `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻입니다.
 > - `outer-status.txt`: 내용이 있으면 저장소 루트에 시작 전 변경 사항이 있다는 뜻입니다.
 > - 파일이 비어 있으면 파일명 줄만 출력됩니다.
+
+스크립트가 백업 경로를 출력하면 그 경로를 적어 둡니다. 백업에는 실습 전에 그 폴더에 있던 내용이 들어 있으며, [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)의 마지막 정리에서 원래 위치로 되돌립니다.
 
 관찰표에는 Copilot CLI를 시작할 `workspace` 경로, 기준 커밋 해시, 시작 전 변경 파일 수와 원격 저장소 수가 들어갑니다. sandbox 이름과 ID는 기록하지 않습니다. `evidence/setup/`의 파일만 다시 관찰표에 기록하려면 `./scripts/record-baseline.sh` 또는 `./scripts/record-baseline.ps1`을 실행합니다. 이 경우 같은 행을 덮어씁니다.
 
@@ -492,28 +494,17 @@ Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 �
    - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
 
    `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [실행 환경 기록](#실행-환경-기록)을 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
-
-   ```bash
-   # zsh/bash
-   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
-   ```
-
-   ```powershell
-   # PowerShell
-   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
-   ```
-
+2. 확인용 파일 `read.txt`와 `write.txt`는 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md#정리)의 마지막 정리까지 남겨 둡니다. [Azure Container Apps 샌드박스](05-aca-sandboxes.md#host-파일-연결-여부-확인) 실습에서 HOST 파일이 원격 샌드박스에 보이지 않는지 `read.txt`로 확인합니다.
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만든 설정과 정리 결과로 바꿉니다.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일은 마지막 정리까지 유지"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
+   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일은 마지막 정리까지 유지"
    ```
 
-   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다.
+   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다. 확인용 파일 두 개를 남겨 두므로 잔존 자원에는 `sandbox-canary 파일 2개 남음`이 기록됩니다.
