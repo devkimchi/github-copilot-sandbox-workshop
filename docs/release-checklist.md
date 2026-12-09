@@ -35,7 +35,7 @@
 
 - [ ] 각 지원 OS와 ACA에서 앱 추출 결과의 파일 목록·내용, clean 기준 커밋, `baseline` 태그와 remote 부재를 확인합니다. (2026-12-07: macOS와 ACA 확인. Windows, Linux는 별도 리허설)
 - [ ] 추출 앱과 템플릿에서 의도하지 않은 agent, MCP, Copilot 지침이 로드되거나 포함되지 않고, 승인된 구문 검사와 사이트 발행 외의 workflow가 없는지 확인합니다.
-- [ ] 템플릿의 `AGENTS.md`가 각 실습 환경에서 로드되는지와 결과에 미치는 영향을 확인하고 기록합니다.
+- [ ] 템플릿의 `AGENTS.md`가 각 실습 환경에서 로드되는지와 결과에 미치는 영향을 확인하고 기록합니다. (2026-12-08 Windows와 WSL Ubuntu: 저장소 루트에서 연 세션(11·19단계)에서만 로드되고 `copilot -C workspace`로 연 실습 세션에서는 로드되지 않아 Copilot CLI 실습 결과에 영향 없음. macOS와 Docker·ACA 안의 Copilot 세션은 별도)
 - [ ] 각 지원 OS에서 동일 명령의 Copilot sandbox OFF/ON, 외부 canary, Denied 우선순위와 최소 권한을 비교합니다. (2026-12-07: macOS에서 OFF/ON, 외부 canary, Read-Only와 Read/Write 비교. Windows에서도 같은 비교 확인. Denied 규칙과 Linux는 별도 리허설)
 - [ ] host sandbox ON, Docker v3 기본 및 Playwright 조합, ACA에서 `npm ci`, unit, build, E2E의 결과를 각각 기록합니다. (2026-12-07 macOS: host ON은 unit 통과, build와 E2E 실패 원인 기록. Playwright 조합은 E2E 통과. ACA는 `npm ci`와 unit 통과. ACA의 build와 E2E는 별도)
 - [x] Docker Direct/Clone 공유 방식, 정책·네트워크 차단과 결과 회수 절차를 확인합니다. (2026-12-07 macOS 리허설)
@@ -44,7 +44,7 @@
 - [x] ACA의 인증·권한과 egress, 실행 중지·재개 후 동일 파일 상태 및 결과 회수를 확인합니다. (2026-12-07 리허설, Korea Central)
 - [ ] sandbox ON에서 부모 실습 문서와 `checkpoints/` 접근 여부를 확인합니다. 패치가 읽히면 강사 시점 배포로 운영 방식을 바꿉니다.
 - [ ] 선택한 Windows VM 경로에서 배포, 도구 설치, 재부팅, 모듈별 실행과 정리를 확인합니다. Trusted Launch를 낮추지 않고 Docker 중첩 가상화를 검증하며 실패하면 개인 PC 경로를 안내합니다.
-- [ ] 현장과 같은 네트워크에서 전체 시간표를 확인하고 cleanup 후 잔존 자원과 비용을 확인합니다.
+- [ ] 현장과 같은 네트워크에서 전체 시간표를 확인하고 cleanup 후 잔존 자원과 비용을 확인합니다. (2026-12-08: Windows에서 53단계 정리 뒤 디스크·스냅샷·볼륨·비밀·역할 할당이 남지 않았고, Windows와 WSL Ubuntu 모두 `az group exists`는 `false`. 같은 구독의 다른 리소스 그룹에 같은 이름의 샌드박스 그룹이 있었음. 현장 네트워크의 전체 시간표와 비용 금액은 별도)
 
 ## 4. 체크포인트와 자료 수정
 
