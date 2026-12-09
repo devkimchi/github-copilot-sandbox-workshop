@@ -1432,7 +1432,7 @@ Use `ws-clone`, which has only the mise mixin, as the default environment, and r
 
 #### Step 30. Run E2E tests in the default environment
 
-`ws-clone` has only the Node that you installed with mise in the previous module. You didn't install the Playwright browsers. Run the E2E tests and check whether they fail because browsers or system libraries are missing. Run the command from the repository root on **HOST**. The `sbx exec` command sends the tests to the **DOCKER VM**. The tests use the Node that you installed with mise, so run them with `bash -c`.
+`ws-clone` has only the Node that you installed with mise in the previous module. The lab commands didn't install the Playwright browsers. Even if Copilot downloaded a browser into the project folder (for example, under `node_modules/.cache`) during the common task, `npm run test:e2e` here looks for the browsers in Playwright's default location, so it doesn't use that browser. Run the E2E tests and check whether they fail because browsers or system libraries are missing. Run the command from the repository root on **HOST**. The `sbx exec` command sends the tests to the **DOCKER VM**. The tests use the Node that you installed with mise, so run them with `bash -c`.
 
 ```bash
 # zsh/bash
@@ -1443,6 +1443,8 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 # PowerShell
 sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
+
+`ws-clone` contains the commit from the common task, so it can have more E2E tests than `ws-mixin`, which you create in the next step from `main` of `workspace-docker` on HOST. When you compare the two environments, compare the browser errors and the `exit=` values, not the number of tests.
 
 If the output shows `npx: not found`, Node is missing. In the reason for `ENVIRONMENT_FAILURE`, record this as a cause separate from missing browsers.
 

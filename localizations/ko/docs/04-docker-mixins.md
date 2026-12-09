@@ -55,7 +55,7 @@ mise mixin만 추가한 `ws-clone`을 기본 환경으로 삼아 E2E 테스트�
 
 ### 기본 환경에서 E2E 실행
 
-`ws-clone`에는 앞 실습에서 mise로 설치한 Node만 있고 Playwright 브라우저는 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
+`ws-clone`에는 앞 실습에서 mise로 설치한 Node만 있고, 실습 명령으로는 Playwright 브라우저를 설치하지 않았습니다. 공통 과제에서 Copilot이 프로젝트 폴더 안(예: `node_modules/.cache` 아래)에 브라우저를 내려받았더라도 여기서 실행하는 `npm run test:e2e`는 Playwright의 기본 위치에서 브라우저를 찾으므로 그 브라우저를 사용하지 않습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
 
 ```bash
 # zsh/bash
@@ -66,6 +66,8 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 # PowerShell
 sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
+
+`ws-clone`에는 공통 과제 커밋이 있어, 다음 절에서 HOST `workspace-docker`의 `main`을 복제해 만드는 `ws-mixin`보다 E2E 테스트가 많을 수 있습니다. 두 환경을 비교할 때는 테스트 수가 아니라 브라우저 오류와 `exit=` 값을 비교합니다.
 
 출력에 `npx: not found`가 보이면 Node가 없는 상태이므로 브라우저 부재와 구분해 `ENVIRONMENT_FAILURE`의 이유에 적습니다.
 
