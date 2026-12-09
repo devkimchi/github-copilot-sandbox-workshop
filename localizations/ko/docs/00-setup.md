@@ -37,7 +37,7 @@ cd "<저장소-이름>"
 > [!NOTE]
 > 복제한 폴더가 **저장소 루트**이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 이후 명령은 별도 안내가 없으면 저장소 루트에서 실행합니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
 
-스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다.
+스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다. 단, 도구 점검과 설치 스크립트(`check-prerequisites`, `install-prerequisites`)는 영어로만 출력합니다.
 
 <!-- l10n: added -->
 ```bash
@@ -75,7 +75,7 @@ Set-Content -Path ./.workshop-lang -Value ko
 | ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
 | ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
 
-점검 결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시합니다. Linux에서는 로컬 샌드박스 패키지도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다.
+점검 스크립트는 영어로만 출력합니다. 점검 결과는 호스트(`Host`), 기본 도구(`Core tools`), Copilot CLI(`GitHub Copilot CLI`), `Azure Container Apps Sandboxes`, `Docker Sandboxes`, 확장 과정용 선택 도구(`Optional (extended track)`) 순으로 표시합니다. 선택 도구는 [mixin 직접 만들기](04-docker-mixins.md#mixin-직접-만들기)에 쓰는 Docker와 Buildx이며, 여기의 `WARN`은 다른 실습을 막지 않습니다. Linux에서는 선택 도구 앞에서 로컬 샌드박스 패키지(`Local sandbox packages`)도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다.
 
 WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했습니다. Docker Desktop의 `docker`는 Docker Desktop의 WSL 통합이 켜져 있을 때만 Docker 엔진에 연결됩니다.
 
@@ -112,7 +112,7 @@ pwsh --version    # Windows
 
 | 구분 | 설치 도구 | 설치 방법 |
 | --- | --- | --- |
-| Windows 호스트 | PowerShell 7.x | Windows PowerShell 7이 없으면 WinGet으로 먼저 설치 |
+| Windows 호스트 | PowerShell 7.x | Windows에 PowerShell 7이 없으면 WinGet으로 먼저 설치 |
 | Windows 호스트 | Microsoft Visual C++ 재배포 가능 패키지(x64) | `vcruntime140.dll`이 없으면 WinGet으로 설치 |
 | 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt |
 | 기본 도구 | nvm, Node.js 24.x 최신 버전 | Windows: WinGet으로 nvm-windows 2.x 설치, macOS와 Linux: nvm 공식 설치 스크립트 |

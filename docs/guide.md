@@ -234,7 +234,7 @@ Use a read-only script to check the tools that the labs need and your sign-in st
 ./scripts/check-prerequisites.ps1
 ```
 
-The script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, it also checks the local sandbox packages. The result labels mean the following.
+The script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and optional tools for the extended track. The optional tools are Docker and Buildx for [Step 34](#step-34-optional-extended-track-build-your-own-mixin), and `WARN` there doesn't block the other labs. On Linux, the script also checks the local sandbox packages before the optional tools. The result labels mean the following.
 
 | Result | Meaning and follow-up |
 | --- | --- |

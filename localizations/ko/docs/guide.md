@@ -201,7 +201,7 @@ cd "<저장소-이름>"
 > [!NOTE]
 > 복제한 폴더가 **저장소 루트**입니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
 
-스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다.
+스크립트는 기본적으로 영어로 출력합니다. 저장소 루트에서 다음 명령을 실행해 스크립트의 출력 언어를 한국어로 설정합니다. 설정은 저장소 루트의 `.workshop-lang` 파일에 저장되며, 이후에 실행하는 스크립트에 계속 적용됩니다. 단, 도구 점검과 설치 스크립트(`check-prerequisites`, `install-prerequisites`)는 영어로만 출력합니다.
 
 <!-- l10n: added -->
 ```bash
@@ -248,7 +248,7 @@ Set-Content -Path ./.workshop-lang -Value ko
 ./scripts/check-prerequisites.ps1
 ```
 
-결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시되며, Linux에서는 로컬 샌드박스 패키지도 확인합니다. 결과 표시의 의미는 다음과 같습니다.
+점검 스크립트는 영어로만 출력합니다. 결과는 호스트(`Host`), 기본 도구(`Core tools`), Copilot CLI(`GitHub Copilot CLI`), `Azure Container Apps Sandboxes`, `Docker Sandboxes`, 확장 과정용 선택 도구(`Optional (extended track)`) 순으로 표시됩니다. 선택 도구는 [34단계](#34단계선택-확장-과정-mixin-직접-만들기)에 쓰는 Docker와 Buildx이며, 여기의 `WARN`은 다른 실습을 막지 않습니다. Linux에서는 선택 도구 앞에서 로컬 샌드박스 패키지(`Local sandbox packages`)도 확인합니다. 결과 표시의 의미는 다음과 같습니다.
 
 | 결과 | 의미와 후속 조치 |
 | --- | --- |
