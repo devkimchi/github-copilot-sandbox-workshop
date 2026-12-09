@@ -24,6 +24,8 @@ node --version
 copilot --version
 ```
 
+Copilot CLI can update itself the next time it starts, so the version that you record in [Record the execution environment](#record-the-execution-environment) can be newer than the one that you see here.
+
 ### Prepare the lab files and evidence folders
 
 Create `workspace/.env`, which you use to check file reads, and prepare the evidence folders for the observation log. On **HOST**, run the following script from the **repository root**. The script performs the following tasks in order and prints the results.

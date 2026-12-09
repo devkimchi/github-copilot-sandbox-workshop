@@ -451,7 +451,7 @@ node --version
 copilot --version
 ```
 
-The step is complete when each of the three commands prints a version and the Node.js version is 24.x or later. If a command isn't found or the Node.js version is earlier than 24.x, go back to [Step 1](#step-1-check-required-tools) to check the tools, and fix the problem with the installation script in [Step 2](#step-2-install-missing-tools).
+The step is complete when each of the three commands prints a version and the Node.js version is 24.x or later. If a command isn't found or the Node.js version is earlier than 24.x, go back to [Step 1](#step-1-check-required-tools) to check the tools, and fix the problem with the installation script in [Step 2](#step-2-install-missing-tools). Copilot CLI can update itself the next time it starts, so the version that [Step 11](#step-11-record-the-execution-environment) records can be newer than the one that you see here.
 
 Details: ["Check readiness" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#check-readiness)
 
