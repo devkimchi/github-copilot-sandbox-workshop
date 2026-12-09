@@ -14,6 +14,7 @@
 | PowerShell 스크립트가 구버전 오류로 실패 | `$PSVersionTable.PSVersion` | 추출과 복구는 PowerShell 7로 실행합니다. 조직의 실행 정책(execution policy)은 우회하지 않습니다 |
 | 시작 상태의 단위 테스트 실패 | HOST의 `npm ci`, Node.js 24.x, 원본 파일과 패키지 잠금 파일 | 일반 환경 문제부터 해결합니다. 샌드박스 차단으로 잘못 분류하지 않습니다 |
 | 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant) | 확인용 파일을 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다 |
+| Linux의 CLI 샌드박스에서 명령이 모두 `Cannot start sandboxed command: ... requires 'iptables'`로 실패 | `command -v iptables ip6tables iptables-restore ip6tables-restore` | 샌드박스의 사설 네트워크에 필요한 Linux 패키지가 없습니다. `sudo apt-get install iptables`를 실행하고 실습 세션을 종료한 뒤 다시 엽니다. 해결하기 전의 결과는 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다 |
 | 샌드박스 미지원 | 실제 OS 빌드나 KB, 백엔드 | `UNSUPPORTED`로 기록합니다. 조직 정책을 우회하지 않고 지원되는 환경을 사용합니다 |
 | 허용 설정(grant)을 추가해도 접근이 거부됨 | 명시적인 Denied 규칙이 우선하는지, 기존 사용자 설정과 조직 정책 | 직접 추가한 교육용 차단 규칙만 지웁니다. 홈 디렉터리 전체를 허용하지 않습니다 |
 | CLI의 네트워크 차단이 일관되지 않음 | 프록시를 쓰는지, Windows에서 Host rules의 한계, localhost와 사설 네트워크의 의미 | 해당 도구와 요청에 대해서만 결론을 내립니다. 통제를 우회하는 실습으로 넓히지 않습니다 |
