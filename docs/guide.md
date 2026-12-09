@@ -284,7 +284,7 @@ Use a script to install the missing tools that the check marked as `FAIL` and th
 ./scripts/install-prerequisites.ps1
 ```
 
-The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap and slirp4netns. In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
+The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap, slirp4netns, and iptables. In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
 When the installation finishes, the script runs the check script again. If any `FAIL` items remain, fix those tools or settings, and then run the earlier "Check required tools" step again.
 

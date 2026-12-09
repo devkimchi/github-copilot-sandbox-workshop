@@ -298,7 +298,7 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다. WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
+스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap, slirp4netns, iptables도 설치합니다. WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Windows용 Docker Desktop을 권장한 뒤, Ctrl+C로 중단할 수 있도록 20초 동안 기다립니다. Ctrl+C를 누르지 않습니다. sbx에는 Docker Desktop이 필요하지 않습니다.
 
 설치가 끝나면 스크립트가 점검 스크립트를 다시 실행합니다. `FAIL` 항목이 남아 있으면 해당 도구나 설정을 보완한 뒤 앞의 "필수 도구 점검" 단계를 다시 실행합니다.
 

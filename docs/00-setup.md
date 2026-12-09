@@ -105,7 +105,7 @@ The script installs the following tools.
 | Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS and Linux: official installation script |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: WinGet on Windows, Homebrew on macOS, and the official installation script on Linux. ACA CLI: official installation script |
 | Docker Sandboxes | Docker Sandboxes CLI (`sbx`) | Windows: WinGet, macOS: Homebrew, Linux: Docker apt repository |
-| Linux local sandbox | bubblewrap, slirp4netns | apt |
+| Linux local sandbox | bubblewrap, slirp4netns, iptables | apt |
 
 In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
