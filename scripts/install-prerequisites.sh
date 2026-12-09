@@ -192,8 +192,9 @@ install_linux_sandbox_packages() {
     local -a packages=()
     command -v bwrap >/dev/null 2>&1 || packages+=(bubblewrap)
     command -v slirp4netns >/dev/null 2>&1 || packages+=(slirp4netns)
+    missing_iptables_command >/dev/null && packages+=(iptables)
     if (( ${#packages[@]} )); then apt_install 'Local sandbox packages' "${packages[@]}" || return 1
-    else workshop_status_printf '%s\n' '[INFO] bubblewrap and slirp4netns: Found on PATH.'; fi
+    else workshop_status_printf '%s\n' '[INFO] bubblewrap, slirp4netns, and iptables: Found on PATH.'; fi
     if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
         workshop_status_printf '%s\n' '[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in.'
     fi

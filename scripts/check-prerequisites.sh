@@ -76,6 +76,25 @@ tool_path() {
     command -v "$1" 2>/dev/null || true
 }
 
+# Copilot CLI also looks in these folders, which aren't always on the PATH of a regular user.
+sandbox_command_path() {
+    local directory
+    command -v "$1" 2>/dev/null && return 0
+    for directory in /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin; do
+        if [[ -x "$directory/$1" ]]; then printf '%s\n' "$directory/$1"; return 0; fi
+    done
+    return 1
+}
+
+# Prints the first missing command that the Copilot CLI sandbox needs for its private network.
+missing_iptables_command() {
+    local name
+    for name in iptables ip6tables iptables-restore ip6tables-restore; do
+        if ! sandbox_command_path "$name" >/dev/null; then printf '%s\n' "$name"; return 0; fi
+    done
+    return 1
+}
+
 nvm_directory() {
     if [[ -n "${NVM_DIR:-}" ]]; then printf '%s\n' "$NVM_DIR"
     elif [[ -n "${XDG_CONFIG_HOME:-}" && -s "$XDG_CONFIG_HOME/nvm/nvm.sh" ]]; then printf '%s/nvm\n' "$XDG_CONFIG_HOME"
@@ -192,7 +211,7 @@ check_azure() {
 }
 
 check_local_sandbox_packages() {
-    local version
+    local version missing
     [[ "$(uname -s)" == Linux ]] || return 0
     check_group 'Local sandbox packages'
     minimum_version bwrap 0.5.0 bwrap --version
@@ -202,6 +221,14 @@ check_local_sandbox_packages() {
         check_result PASS slirp4netns "$version"
     else
         check_result FAIL slirp4netns "${PROBE_TEXT:-Could not read the version}"
+    fi
+    if missing=$(missing_iptables_command); then
+        check_result FAIL iptables "$missing not found. The Copilot CLI sandbox needs iptables, ip6tables, iptables-restore, and ip6tables-restore for its private network. Run ./scripts/install-prerequisites.sh."
+    else
+        probe "$(sandbox_command_path iptables)" --version
+        version=$(extract_version "$PROBE_TEXT")
+        if (( PROBE_CODE == 0 )) && [[ -n "$version" ]]; then check_result PASS iptables "$version"
+        else check_result FAIL iptables "${PROBE_TEXT:-Could not read the version}"; fi
     fi
 }
 
