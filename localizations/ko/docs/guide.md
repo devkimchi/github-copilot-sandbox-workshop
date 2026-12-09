@@ -155,7 +155,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | Docker 샌드박스 `ws-direct` | 22단계 | 28단계 |
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
 | Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
-| 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스). 폴더는 지우지 않음 |
+| 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스와, sbx가 만든 경우 `sbx-kit-builder`). 폴더는 지우지 않음. HOST의 Docker로 mixin을 빌드했다면 Docker에 빌드의 Buildx 빌드 캐시(리허설에서 약 35MB)가 남으며 워크숍에서는 지우지 않음 |
 | ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
 | ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
 | ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |

@@ -155,7 +155,7 @@ The same "failure" can have many different causes. Based on the actual output, r
 | Docker sandbox `ws-direct` | Step 22 | Step 28 |
 | Docker sandbox `ws-clone` and the `example.com` rule | Steps 23 and 26 | Step 28 (rule), Step 36 (sandbox) |
 | Docker sandbox `ws-mixin` and the `example.com` deny rule | Steps 31 and 33 | Step 36 |
-| `workspace-mixin-kit/` and Docker sandbox `ws-custom` in the extended track | Step 34 | Step 36 (sandbox). The folder isn't deleted |
+| `workspace-mixin-kit/` and Docker sandbox `ws-custom` in the extended track | Step 34 | Step 36 (sandbox, and `sbx-kit-builder` if sbx created it). The folder isn't deleted. If Docker on HOST built the mixin, Docker keeps the Buildx build cache of the build (about 35 MB in the rehearsal), and the workshop doesn't delete it |
 | ACA resource group `rg-sandbox-workshop-<six-digit-number>` (name saved in `evidence/aca/resource-group.txt`) and sandbox group `sbxg-sandbox-workshop` | Step 37 | Step 53 |
 | GitHub Copilot credential of the ACA sandbox group | Step 38 | Step 48 |
 | ACA sandbox `ws-aca-open` | Step 39 | Step 39 |
