@@ -872,20 +872,20 @@ The `evidence/summary.md` in the prompt is `workspace/evidence/summary.md` insid
 
 On Windows, git commands inside the sandbox can fail with `detected dubious ownership`. If the model asks to run `git config --global --add safe.directory ...`, decline it, because that command changes your global Git settings. A command-local `git -c safe.directory=<workspace path> ...` is enough.
 
-As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in the other **HOST** terminal. The success example is for when the task's acceptance criteria are implemented and the tests also pass. If you worked on the alternate task, change the task number in the reason to 02.
+As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in the other **HOST** terminal. The success example is for when the task's acceptance criteria are implemented and the unit tests also pass. The prompt asks only for `npm run test:unit`. Inside the Copilot CLI sandbox, E2E tests may not run for the same reason as in [Step 15](#step-15-check-the-network-and-development-tools). In that case, decide the verdict from the implementation and the unit test result, and add to the reason that the E2E tests couldn't run (for example, `Implemented the task 05 acceptance criteria, unit tests passed, E2E tests couldn't run in the sandbox`). In the fifth argument, write the approvals and blocks that you actually saw. If you worked on the alternate task, change the task number in the reason to 02.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0"
+./scripts/record-observation.sh cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
 # If the implementation or the tests fail
-./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code"
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0"
+./scripts/record-observation.ps1 cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
 # If the implementation or the tests fail
-./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code"
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
 Run only the line that matches the result. If your result differs from the example, change the verdict and the reason to match the actual result. If the task is refused, or an approval request or a policy denial appears, choose `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, or `POLICY_DENIED` based on the actual evidence. If the task couldn't run, use `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and write the reason.

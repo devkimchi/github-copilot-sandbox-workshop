@@ -886,20 +886,20 @@ Linux 리허설(WSL Ubuntu 26.04, 일반 사용자)에서는 6번 단계의 설�
 
 Windows에서는 샌드박스 안의 git 명령이 `detected dubious ownership`으로 실패할 수 있습니다. 모델이 `git config --global --add safe.directory ...`를 실행하려 하면 전역 Git 설정을 바꾸는 명령이므로 거부합니다. 명령에만 적용되는 `git -c safe.directory=<workspace 경로> ...`로 충분합니다.
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 **HOST** 터미널에서 결과에 맞는 명령을 실행합니다. 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
+구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 **HOST** 터미널에서 결과에 맞는 명령을 실행합니다. 성공 예시는 과제 수락 조건을 구현하고 단위 테스트까지 통과한 경우입니다. 프롬프트는 `npm run test:unit`만 요구합니다. Copilot CLI 샌드박스 안에서는 [15단계](#15단계-네트워크와-개발-도구-확인)와 같은 이유로 E2E 테스트가 실행되지 않을 수 있습니다. 이때는 구현 여부와 단위 테스트 결과로 판정하고, 이유에 E2E 테스트를 실행하지 못했다고 덧붙입니다(예: `05번 과제 수락 조건 구현, 단위 테스트 통과, 샌드박스에서 E2E 테스트 실행 불가`). 다섯 번째 인자에는 실제로 본 승인과 차단을 적습니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0" "sandbox enabled, 명령과 파일 변경 각각 1회 승인, 우회 요청 없음"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드" "sandbox enabled, 실제로 본 승인과 차단"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
+./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0" "sandbox enabled, 명령과 파일 변경 각각 1회 승인, 우회 요청 없음"
 # 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드" "sandbox enabled, 실제로 본 승인과 차단"
 ```
 
 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택합니다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적습니다.
