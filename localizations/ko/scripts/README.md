@@ -170,7 +170,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
 ```
 
-보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록합니다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록합니다. `vm`은 자동으로 확인하지 않으므로 인자로 넘깁니다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않습니다.
+보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록합니다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 샌드박스 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)과 mixin 빌더 샌드박스(`sbx-kit-builder`)를, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록합니다. `vm`은 자동으로 확인하지 않으므로 인자로 넘깁니다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않습니다.
 
 ## Docker와 ACA 실습 준비
 

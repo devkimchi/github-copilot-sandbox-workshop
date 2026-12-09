@@ -170,7 +170,7 @@ After you clean up a lab, overwrite the row for the target in the `Recovery and 
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<resources-and-settings-you-created>" "<cleanup-or-recovery-commands-and-actual-results>" ["<remaining-resources-check>"]
 ```
 
-In the "Kept results" cell, the script automatically records the number of files in the `evidence/` folder for the target. If you omit the remaining resources check, the script records the following instead: for `copilot`, the number of files left in `~/sandbox-canary`; for `docker`, the workshop names (`ws-direct`, `ws-clone`, `ws-mixin`, and `ws-custom`) in the `sbx ls -q` output; and for `aca`, the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The script doesn't check `vm` automatically, so pass your check result as an argument. Don't put sandbox IDs, subscription IDs, or tokens in the arguments.
+In the "Kept results" cell, the script automatically records the number of files in the `evidence/` folder for the target. If you omit the remaining resources check, the script records the following instead: for `copilot`, the number of files left in `~/sandbox-canary`; for `docker`, the names of the workshop sandboxes (`ws-direct`, `ws-clone`, `ws-mixin`, and `ws-custom`) and the mixin builder sandbox (`sbx-kit-builder`) in the `sbx ls -q` output; and for `aca`, the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The script doesn't check `vm` automatically, so pass your check result as an argument. Don't put sandbox IDs, subscription IDs, or tokens in the arguments.
 
 ## Prepare the Docker and ACA labs
 

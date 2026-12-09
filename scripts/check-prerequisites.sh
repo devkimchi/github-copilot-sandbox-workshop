@@ -266,11 +266,11 @@ check_optional() {
     check_group 'Optional (extended track)'
     probe docker --version
     if (( PROBE_CODE == 0 )); then check_result PASS docker "$(extract_version "$PROBE_TEXT")"
-    else check_result WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.'; fi
+    else check_result WARN docker 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.'; fi
     if note=$(windows_path_note docker); then check_result WARN docker "$note"; fi
     probe docker buildx version
     if (( PROBE_CODE == 0 )); then check_result PASS buildx "$(extract_version "$PROBE_TEXT")"
-    else check_result WARN buildx 'Not found. Required only to build the custom mixin in the 180-minute extension.'; fi
+    else check_result WARN buildx 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.'; fi
     check_result INFO docker-note 'Docker Desktop and az containerapp do not replace sbx or aca.'
 }
 

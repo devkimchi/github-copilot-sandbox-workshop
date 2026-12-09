@@ -140,10 +140,10 @@ function Test-WorkshopOptional {
     Write-CheckGroup 'Optional (extended track)'
     $docker = Invoke-ToolProbe docker @('--version')
     if ($docker.Code -eq 0) { Add-Check PASS docker "$(Get-ToolVersion $docker.Text)" }
-    else { Add-Check WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.' }
+    else { Add-Check WARN docker 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.' }
     $buildx = Invoke-ToolProbe docker @('buildx', 'version')
     if ($buildx.Code -eq 0) { Add-Check PASS buildx "$(Get-ToolVersion $buildx.Text)" }
-    else { Add-Check WARN buildx 'Not found. Required only to build the custom mixin in the 180-minute extension.' }
+    else { Add-Check WARN buildx 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.' }
     Add-Check INFO docker-note 'Docker Desktop and az containerapp do not replace sbx or aca.'
 }
 
