@@ -84,7 +84,15 @@ $Policy = "$settings, $org"
 New-Item -ItemType Directory -Path $setup -Force | Out-Null
 
 $runtime = [System.Runtime.InteropServices.RuntimeInformation]
-$os = "$($runtime::OSDescription.Trim()), $($runtime::OSArchitecture), HOST PowerShell $($PSVersionTable.PSVersion)"
+$osDescription = $runtime::OSDescription.Trim()
+# OSDescription shows Windows 11 as "Microsoft Windows 10.0.<build>". On Windows, record the product
+# and the build the way check-prerequisites.ps1 does, and keep OSDescription in the raw file.
+$osName = $osDescription
+if ($IsWindows) {
+    $build = [Environment]::OSVersion.Version.Build
+    $osName = if ($build -ge 22000) { "Windows 11 (build $build)" } else { "Windows (build $build)" }
+}
+$os = "$osName, $($runtime::OSArchitecture), HOST PowerShell $($PSVersionTable.PSVersion)"
 
 function Get-ToolVersion([string]$Name) {
     if (-not (Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue)) {
@@ -101,7 +109,9 @@ function Get-ToolVersion([string]$Name) {
 $versions = foreach ($tool in 'copilot', 'node', 'npm', 'git', 'sbx', 'aca') { Get-ToolVersion $tool }
 
 $policyLabel = Get-LogText '시작 전 설정과 조직 정책' 'Initial settings and organization policy'
-@("OS: $os") + $versions + @("${policyLabel}: $Policy") |
+$osLines = @("OS: $os")
+if ($osName -ne $osDescription) { $osLines += "OSDescription: $osDescription" }
+$osLines + $versions + @("${policyLabel}: $Policy") |
     Set-Content -LiteralPath $raw
 
 function ConvertTo-Cell([string]$Value) {
