@@ -88,7 +88,7 @@
   - ACA: 이전 `aca` 설정이 남아 있으면 `aca config set`이 `Warning: could not auto-detect region`(HTTP 404)을 출력했지만, `aca sandboxgroup create --set-config` 뒤 `aca doctor`가 9/9로 통과했습니다. `aca config set`의 출력에는 구독 ID가, `aca sandboxgroup create`의 출력에는 로그인한 계정의 개체 ID가 있었습니다. 원격 Copilot의 상태 표시줄은 `Manual Approval`이었지만 셸 명령은 승인 없이 실행됐습니다.
 - 그 밖의 관찰
   - `sbx policy log`에는 앞서 지운 같은 이름 샌드박스의 기록도 남고, 같은 항목은 시각만 갱신되고 횟수가 누적됐습니다. 26단계 안내대로 시각을 보고 마지막 요청의 결정을 구분했습니다.
-  - `ws-clone`의 Copilot 세션은 mise로 설치한 Node로 `npm ci`와 단위 테스트를 통과했습니다. 이 세션의 Playwright 브라우저 다운로드는 HTTP 403으로 막혔습니다(mise mixin의 허용 호스트에는 Playwright 다운로드 호스트가 없음).
+  - `ws-clone`의 Copilot 세션은 mise로 설치한 Node로 `npm ci`와 단위 테스트를 통과했습니다. 이 세션의 Playwright 브라우저 다운로드는 HTTP 403으로 막혔습니다(mise mixin의 허용 호스트에는 Playwright 다운로드 호스트가 없음). (2026-12-08 메모: sbx 0.55.2의 balanced 전역 정책에서는 `playwright.download.prss.microsoft.com`만 차단되고 `cdn.playwright.dev`와 `storage.googleapis.com`은 모든 샌드박스에 허용됐습니다. Windows와 WSL 리허설에서는 `ws-clone`의 Copilot이 `cdn.playwright.dev`에서 Chromium을 내려받았고, Copilot이 실행한 E2E 테스트는 통과했습니다.)
   - 원격 Copilot은 작업 폴더 밖의 `/AGENTS.md`를 읽으려 했고, 거부하자 진행 중인 작업 전체가 취소되어 작업 폴더 안에서 계속하도록 다시 요청했습니다. 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리 항목에 투표했습니다.
   - HOST의 Copilot CLI 실습 세션(`workspace`)은 시작할 때 "No Copilot instructions found for this repository"를 표시했습니다.
   - 자격 증명을 만든 출력에 `"deletable": false`가 있었지만 48단계의 `--yes` 삭제는 성공했습니다.
@@ -168,7 +168,7 @@
   - 첫 `--sandbox` 세션을 시작할 때 `~/.copilot/sandbox-granted-git-roots.jsonl`에 `workspace` 줄이 추가됐고, 이 줄은 19단계 정리 뒤에도 남았습니다(WSL에서도 같음).
   - 한국어 실행에서 리허설 도구가 읽은 한국어 Copilot CLI 화면에는 이전 출력 조각이 남거나 줄이 겹쳐 보였지만, 저장한 파일은 정상이었습니다.
 - 앞선 리허설에서 확인하지 못한 항목 중 Windows 두 번째 리허설과 macOS 세 번째 리허설의 문서 수정을 반영한 문서로 처음부터 다시 실행하는 리허설(Windows)과 Windows에서 `git --no-pager` 명령과 28단계의 확인 방법을 확인했습니다. 영어 문서를 원본으로 바꾼 뒤 처음 실행한 리허설이기도 합니다. `.workshop-lang`이 없을 때 스크립트는 영어로 출력했고, `.workshop-lang`을 `ko`로 정하면 영어로만 출력하는 `check-prerequisites`와 `install-prerequisites`, `prepare-start-state`의 백업 메시지를 빼고 한국어로 출력했습니다.
-- 리허설에서 확인하지 못한 항목: Windows의 인증서(CA) 설치 화면, 앱 터미널에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력에 PAT를 붙여 넣는 경우, `install-prerequisites.ps1`과 3단계의 로그인 명령, 템플릿으로 저장소 만들기와 안내 세션, 💬 Copilot에게 묻기 상자, Docker Sandboxes의 하이퍼바이저 요구 사항과 Windows 하이퍼바이저 플랫폼과 Hyper-V가 모두 꺼진 PC, 한국어 로캘 Windows(콘솔 코드 페이지 949), 사람이 보는 앱 터미널에서도 한국어 Copilot CLI 화면에 이전 출력 조각이 남는지, 53단계에서 다른 작업에 쓰는 `aca` 설정 복원과 GitHub의 PAT 삭제, Azure portal 확인, `~/.copilot/sandbox-granted-git-roots.jsonl`이 무엇을 허용하는지와 정리할 때 그 `workspace` 줄을 지워야 하는지입니다.
+- 리허설에서 확인하지 못한 항목: Windows의 인증서(CA) 설치 화면, 앱 터미널에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력에 PAT를 붙여 넣는 경우, `install-prerequisites.ps1`과 3단계의 로그인 명령, 템플릿으로 저장소 만들기와 안내 세션, 💬 Copilot에게 묻기 상자, Docker Sandboxes의 하이퍼바이저 요구 사항과 Windows 하이퍼바이저 플랫폼과 Hyper-V가 모두 꺼진 PC, 한국어 로캘 Windows(콘솔 코드 페이지 949), 사람이 보는 앱 터미널에서도 한국어 Copilot CLI 화면에 이전 출력 조각이 남는지, 53단계에서 다른 작업에 쓰는 `aca` 설정 복원과 GitHub의 PAT 삭제, Azure portal 확인, `~/.copilot/sandbox-granted-git-roots.jsonl`이 무엇을 허용하는지와 정리할 때 그 `workspace` 줄을 지워야 하는지, 이 리허설 뒤 고친 절차(아래 통과 조건 참고)입니다.
 
 ### 2026-12-08 리허설(WSL Ubuntu)
 
@@ -189,7 +189,7 @@
   - root로는 설치 스크립트의 `sudo`가 암호 없이 실행되고 `kvm` 항목이 통과했으며, Copilot CLI 설치기는 `copilot`을 `/usr/local/bin`에 설치하면서 소유자를 존재하지 않는 uid·gid 1001로 남겼습니다.
   - `ws-mixin` 생성은 3분 55초(Playwright 설치 214초)와 2분 40초로 Windows의 약 두 배였고, 31단계는 `npm ci`(3분)를 포함해 약 11~13분 걸렸습니다.
 - 앞선 리허설에서 확인하지 못한 항목 중 Linux 실행을 일부 확인했습니다. WSL Ubuntu에서 root로 Copilot CLI 샌드박스를 뺀 1~53단계를 실행했고, 일반 사용자로 Copilot CLI 실습을 실행했습니다. Linux의 bash 5.3에서 `create-aca-resource-group.sh`도 확인했습니다.
-- 리허설에서 확인하지 못한 항목: WSL이 아닌 네이티브 Ubuntu(24.04 이상)와 WSL 커널에는 없는 AppArmor의 비특권 사용자 네임스페이스 제한, sudo 권한이 있는 일반 사용자(첫 실행 사용자 만들기, 설치 스크립트의 sudo 암호 입력, `~/.local/bin`에 설치되는 Copilot CLI, `kvm` 그룹 추가 뒤 다시 로그인), 홈 폴더 아래 저장소에서 일반 사용자로 진행하는 12단계와 20~53단계, 브라우저와 장치 코드 로그인 흐름(키 저장소가 없을 때 `copilot login`이 토큰을 평문으로 저장할지 묻는 화면 포함), WSL 폴더(`\\wsl.localhost\...`)를 연결한 안내 세션, WSL 안의 Linux Azure CLI와 오래된 Windows Azure CLI의 출력(CR 줄 끝), Docker가 없는 HOST에서 처음 하는 소스 mixin 빌드(가이드 밖 확인에서 `sbx kit builder history ls`가 `sbx-kit-builder`를 만들었고, 그 뒤 `PATH`에 `docker`가 없는 빌드가 이 빌더를 사용함), Docker Desktop을 멈춘 상태의 빌드와 `sbx kit builder rm --force`, 네트워크 정책 선택 화면을 취소하지 않고 **2. Balanced**를 고르는 경우, WSL 참가자에게 mixin 20분이 충분한지, 빈 캐시 폴더와 `~/.copilot/sandbox-granted-git-roots.jsonl`의 `workspace` 줄이 이후 실행에 주는 영향, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차입니다.
+- 리허설에서 확인하지 못한 항목: WSL이 아닌 네이티브 Ubuntu(24.04 이상)와 WSL 커널에는 없는 AppArmor의 비특권 사용자 네임스페이스 제한, sudo 권한이 있는 일반 사용자(첫 실행 사용자 만들기, 설치 스크립트의 sudo 암호 입력, `~/.local/bin`에 설치되는 Copilot CLI, `kvm` 그룹 추가 뒤 다시 로그인), 홈 폴더 아래 저장소에서 일반 사용자로 진행하는 12단계와 20~53단계, 브라우저와 장치 코드 로그인 흐름(키 저장소가 없을 때 `copilot login`이 토큰을 평문으로 저장할지 묻는 화면 포함), WSL 폴더(`\\wsl.localhost\...`)를 연결한 안내 세션, WSL 안의 Linux Azure CLI와 오래된 Windows Azure CLI의 출력(CR 줄 끝), Docker가 없는 HOST에서 처음 하는 소스 mixin 빌드(가이드 밖 확인에서 `sbx kit builder history ls`가 `sbx-kit-builder`를 만들었고, 그 뒤 `PATH`에 `docker`가 없는 빌드가 이 빌더를 사용함), Docker Desktop을 멈춘 상태의 빌드와 `sbx kit builder rm --force`, 네트워크 정책 선택 화면을 취소하지 않고 **2. Balanced**를 고르는 경우, WSL 참가자에게 mixin 20분이 충분한지, 빈 캐시 폴더와 `~/.copilot/sandbox-granted-git-roots.jsonl`의 `workspace` 줄이 이후 실행에 주는 영향, zsh/bash에서 비밀 값을 `-f`로 다시 저장하고 ACA 자격 증명을 다시 만드는 복구 절차, 이 리허설 뒤 고친 절차(아래 통과 조건 참고)입니다.
 
 ## 리허설 필수 통과 조건
 
@@ -197,7 +197,11 @@
 
 - [ ] 각 지원 OS에서 동일 명령의 OFF/ON 결과, 실제 도구와 bypass 없음 확인 (2026-12-07 macOS와 Windows, 2026-12-08 Windows. 2026-12-08 WSL Ubuntu: 샌드박스를 끈 상태는 root로, 켠 상태는 `iptables`를 설치한 일반 사용자로 확인. root로는 샌드박스를 켜면 명령이 실행되지 않음. 네이티브 Linux는 확인하지 않음)
 - [ ] 자동 grant 밖의 외부 canary와 Denied 우선순위, 최소 Read-Only/Read-Write 차이 확인 (2026-12-07 macOS와 Windows, 2026-12-08 Windows와 WSL Ubuntu 일반 사용자: canary, Read-Only, Read/Write 확인. Linux에서는 canary 차단이 `ENOENT`, Read-Only 쓰기가 `EROFS`. Denied 우선순위는 확인하지 않음)
+- [ ] WSL이 아닌 네이티브 Ubuntu 24.04 이상에서 2단계가 `iptables`를 설치하는지, 저장소를 복제하기 전에 `gh`를 설치할 수 있는지, Copilot CLI 실습 결과(`ENOENT`와 `EROFS` 차단, `curl` 종료 코드 7, 빌드, E2E 오류)가 AppArmor의 비특권 사용자 네임스페이스 제한이 있는 상태에서도 WSL과 같은지 확인
+- [ ] sudo 권한이 있는 Linux 일반 사용자로 1~3단계(설치 스크립트의 sudo 암호 입력, `~/.local/bin`의 Copilot CLI, `kvm` 그룹 추가 뒤 다시 로그인. WSL에서는 모든 터미널을 닫고 Windows에서 `wsl --terminate <배포판>`을 실행하는 방법)와, 홈 폴더 아래 저장소에서 Docker·mixin 실습(20~36단계) 확인
+- [ ] WSL에서 WSL 폴더(`\\wsl.localhost\...`)를 연결한 GitHub Copilot 앱 안내 세션, WSL 안에 설치한 Linux Azure CLI로 하는 실습, Windows PATH의 오래된 Windows Azure CLI 출력(CR 줄 끝) 확인
 - [x] Copilot CLI `/sandbox config`에서 추가한 경로 규칙과 Host rules가 실행 중인 실습 세션에 바로 적용되는지, Windows에서 **Allow local network**를 켠 뒤 `example.com` 차단이 동작하는지 확인 (2026-12-07 Windows)
+- [ ] macOS와 1.0.123 이후 Copilot CLI 버전에서 Copilot CLI 실습의 승인 화면(우회 승인 화면의 기본 선택, 파일 변경 승인 화면)과 화면 조작(`/sandbox config`가 열리는 탭, Esc 횟수, `/sandbox policy` 스크롤)을 확인하고 버전별 선택지 기록 (2026-12-08: Windows와 WSL Ubuntu의 1.0.123에서 확인)
 - [ ] host ON, Docker v3 기본, Playwright 조합, ACA에서 `npm ci`, unit, build와 E2E 각각 기록 (2026-12-08: host ON은 Windows와 WSL Ubuntu 일반 사용자에서 unit 통과. build는 Windows에서 Astro 사용 통계 파일 때문에 막히고 Linux에서 성공했으며, E2E는 둘 다 프록시의 `Host` TypeError로 실패. Docker 기본은 브라우저가 없어 E2E 실패, Playwright 조합은 E2E 통과, ACA는 `npm ci`와 unit 통과. ACA의 build와 E2E는 기록하지 않음)
 - [x] Playwright mixin이 설치한 browser와 프로젝트 Playwright 1.65.0의 정합, 추가 다운로드 필요 여부 확인 (2026-12-07: 1.65.2용 Chromium 설치, `npm run test:e2e:install` 필요)
 - [x] Docker Clone에서 Copilot 세션이 mise로 설치한 Node를 사용하는지, 공통 과제와 `bash -c` 단위 테스트 재실행 결과 확인 (2026-12-07 Windows)
@@ -212,17 +216,23 @@
 - [ ] sandbox ON에서 부모 실습 문서와 `checkpoints/` 접근 확인. 패치가 읽히면 **강사 시점 배포로 운영 변경**
 - [ ] 바깥 저장소의 `workspace*/`와 `evidence/` 추적 제외, 참가자 전역 설정 영향 기록
 - [ ] Copilot 모델 인증과 Git/gh 인증을 분리하고 필요한 service만 설정
+- [ ] 키 저장소가 없는 Linux에서 대화형 `copilot login`이 토큰을 평문으로 저장할지 묻는 화면 확인, Copilot CLI 버전별 `/user show` 출력 기록, 53단계에 `sbx logout`을 넣으면 무엇을 지우는지 확인
 - [ ] `latest` v3 workload/mixin 조합, 지원 CPU architecture와 설치 시간 확인
+- [ ] `check-prerequisites.ps1`의 `hypervisor-platform` `WARN`을 `FAIL`로 바꾸기 전에 Windows에서 Docker Sandboxes의 하이퍼바이저 요구 사항(Windows 하이퍼바이저 플랫폼 또는 Hyper-V)과, 둘 다 꺼진 PC에서 점검과 `sbx`의 결과 확인 (2026-12-08: Windows 하이퍼바이저 플랫폼이 꺼지고 Hyper-V가 켜진 PC에서 sbx v0.55.2 동작)
 - [x] clean 앱에서 Direct 즉시 전파와 Clone read-only source, VM/host 양쪽 remote와 fetch/diff 확인 (2026-12-07 macOS)
-- [ ] 각 network 요청의 허용/차단 decision과 실제 결과 연결, OS별 한계 기록
+- [ ] 각 네트워크 요청의 허용/차단 결정과 실제 결과 연결, OS별 한계 기록
 - [x] 직접 제작 mixin의 source build/인자/파일과 기존 접근 범위 비교, OCI publish 없이 수행 (2026-12-07 macOS)
+- [ ] Docker가 없는 HOST에서 34단계의 첫 소스 mixin 빌드(`sbx-kit-builder` 생성과 시간), Docker Desktop을 멈춘 상태의 빌드, `sbx kit builder rm --force`로 하는 정리 확인
 - [x] ACA `check-aca-egress`의 세 단계(정책 없음, 모두 차단, 필요한 호스트만 허용) 결과와 원격 Copilot 인증, 모델 호출 확인 (2026-12-07)
 - [x] ACA `name=ws-aca` 샌드박스의 Running/Stopped/Running과 원격 같은 파일 hash 확인 (2026-12-07)
+- [ ] ACA 실습에서 `find`로 `*/sandbox-canary/read.txt`를 찾는 42단계 원격 검사(Windows와 Linux에서 `copilot` 이미지의 결과, 실행 시간, `-quit` 지원. 데모 3 진행 문서는 이 실행 시간을 모르므로 더 빠른 원격 `test -e` 검사를 유지), 19단계부터 53단계까지 확인용 파일을 남기는 흐름(`record-cleanup copilot` 행, 53단계 6번의 확인용 파일과 빈 폴더 삭제, 9단계 백업 되돌리기), Windows의 44단계에서 경로 승인 화면의 **1. Yes**를 숫자 키 `1`로 고르는 경우와 거부한 뒤 가이드의 문장으로 다시 요청하는 경우(영어와 한국어) 확인
 - [x] ACA `create-aca-resource-group` 스크립트(Bash, PowerShell)가 `rg-sandbox-workshop-`과 0으로 채운 6자리 숫자로 된 이름을 만들어 `evidence/aca/resource-group.txt`에 저장하고, [참가자 가이드](guide.md) 37단계의 `aca config set`부터 53단계의 `az group delete`, `az group exists`까지 같은 이름을 쓰는지 확인 (2026-12-07: Windows의 PowerShell 스크립트, macOS의 Bash 스크립트(zsh, bash 3.2)와 PowerShell 7.7.0 스크립트 통과. 2026-12-08: Windows의 PowerShell 스크립트와, WSL interop으로 Windows Azure CLI를 쓰는 WSL Ubuntu의 bash 5.3에서 Bash 스크립트 통과. Bash 스크립트의 이름 파일은 LF로 끝나는 한 줄)
 - [x] 같은 구독의 서로 다른 리소스 그룹에 같은 이름의 샌드박스 그룹 `sbxg-sandbox-workshop`을 만들 수 있는지, `aca sandboxgroup delete`가 `aca` 설정의 리소스 그룹에 있는 샌드박스 그룹만 지우는지 확인 (2026-12-07 macOS: 시험용 리소스 그룹의 같은 이름 그룹은 남음)
+- [ ] 53단계에서 `--resource-group`(aca 1.0.0-preview.5의 `aca sandboxgroup delete --help`에 있는 옵션)을 붙인 `aca sandboxgroup delete`, 아무것도 출력하지 않아야 하는 목록 명령, `sbx secret ls` 확인, `record-cleanup` 예시와, 다른 작업에 쓰는 `aca` 설정을 `aca config set`과 `aca config sandbox set --group <sandbox-group> --region <region>`으로 복원하는 경로 확인 (2026-12-08: Windows에서 삭제 전에 부가 확인한 그룹의 샌드박스, 스냅샷, 디스크, 볼륨, 비밀 목록은 비어 있었고, `sbx secret rm` 뒤 `sbx secret ls`는 `No secrets found`를 출력)
 - [ ] Windows Terminal에서 `sbx secret set`과 `prepare-aca-lab.ps1`의 숨김 입력으로 저장한 PAT가 인증되는지 확인. 실패하면 표준 입력 저장을 기본 절차로 바꿈 (2026-12-07 Windows 두 번째: 클래식 콘솔에서 키 입력한 PAT는 둘 다 인증됨. Windows Terminal에서 붙여 넣는 경우는 확인하지 못함)
 - [ ] zsh/bash에서 `sbx secret set ... -f`로 비밀 값을 다시 저장하고, ACA 자격 증명을 지운 뒤 `prepare-aca-lab.sh`로 다시 만드는 복구 절차 확인
-- [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인 (2026-12-08 Windows와 WSL Ubuntu: 51단계의 `git diff --stat`은 `git status --short --untracked-files=all`이 보여 준 새 파일 `__workshop-inside.txt`와 `evidence/summary.md`를 보여 주지 않았고, 활성 훅은 없었음. Windows에서는 콘솔 코드 페이지 437 때문에 파이프로 받은 UTF-8 출력이 깨졌고, LF 줄 끝은 유지됨)
+- [ ] 결과 파일 회수와 untracked/ignored/실행 코드 검토, 문자 인코딩/줄바꿈 한계 확인 (2026-12-08 Windows와 WSL Ubuntu: 51단계의 `git diff --stat`은 `git status --short --untracked-files=all`이 보여 준 새 파일 `__workshop-inside.txt`와 `evidence/summary.md`를 보여 주지 않았고, 활성 훅은 없었음. 51단계에 리허설 뒤 추가한 `git status` 명령과 `.git/hooks` 목록 확인은 부가 확인으로만 실행함. Windows에서는 콘솔 코드 페이지 437 때문에 파이프로 받은 UTF-8 출력이 깨졌고, LF 줄 끝은 유지됨)
+- [ ] Windows의 GitHub Copilot 앱 터미널에서 1단계가 Windows PowerShell 5.1로 실행 중이라고 경고하는지, "여기서 시작하기"의 터미널 준비 명령을 실행한 뒤 영어와 한국어 실행 모두에서 10, 23, 30, 31, 34, 39~44단계의 원자료가 한국어 줄까지 올바른 UTF-8로 저장되는지, 스크립트가 콘솔 인코딩을 되돌리는지 확인 (`run-host-tests.ps1`의 변경은 코드 페이지 437 콘솔에서 가짜 npm 스크립트로만 확인함). 한국어 로캘 Windows(콘솔 코드 페이지 949)도 확인
 - [ ] 중복 이름/자원 없이 cleanup 후 snapshot/disk/volume와 비용 자원 잔존 확인 (2026-12-08 Windows: 53단계 뒤 디스크, 스냅샷, 볼륨, 비밀, 역할 할당이 남지 않았고 `az group exists`는 `false`. WSL Ubuntu: `az group exists`는 `false`. 같은 구독의 다른 리소스 그룹에 같은 이름의 샌드박스 그룹이 있어 중복 이름이 없는 실행은 아니었음)
 - [ ] VM 선택 경로는 별도 승인 후 배포/Bastion/도구/재부팅/모듈별 통과/회수/VM 환경 삭제 확인
 - [ ] 승인된 VM 보안 유형을 낮추지 않고 실제 Docker 중첩 microVM을 확인. 미통과면 개인 PC 경로 안내
