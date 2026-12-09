@@ -313,7 +313,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. `curl` 출력의 첫 상태 줄(차단 규칙에서는 `HTTP/1.1 200 OK`, 허용 규칙에서는 `HTTP/1.0 200 Connection established`)은 샌드박스 프록시가 연결 요청에 돌려준 응답이므로 그다음 상태 줄로 요청 결과를 판단합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그는 샌드박스 이름별로 기록을 남깁니다. 앞의 차단 기록이 남아 있고, `ws-clone`을 지우고 다시 만들었다면(예: 이전 실행이나 [복구와 체크포인트](#복구와-체크포인트)의 복구) 이전 샌드박스의 기록도 함께 보이며 같은 항목의 횟수가 합쳐집니다. 그러므로 `LAST SEEN` 시각과 `sbx policy deny`가 출력한 규칙 ID로 마지막 요청의 결정을 확인합니다.
 
 아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 

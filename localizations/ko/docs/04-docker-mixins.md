@@ -172,7 +172,7 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우입니다. [Docker 샌드박스](03-docker-workspaces-and-network.md#네트워크-규칙-확인) 실습과 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정합니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우입니다. [Docker 샌드박스](03-docker-workspaces-and-network.md#네트워크-규칙-확인) 실습과 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정하고, 정책 로그에서는 `sbx policy deny`가 출력한 규칙 ID와 요청 시각이 같은 기록을 찾습니다. 이전에 만든 `ws-mixin`의 기록도 함께 보일 수 있습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 ```bash
 # zsh/bash

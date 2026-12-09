@@ -1326,7 +1326,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. `curl` 출력의 첫 상태 줄(차단 규칙에서는 `HTTP/1.1 200 OK`, 허용 규칙에서는 `HTTP/1.0 200 Connection established`)은 샌드박스 프록시가 연결 요청에 돌려준 응답이므로 그다음 상태 줄로 요청 결과를 판단합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그는 샌드박스 이름별로 기록을 남깁니다. 앞의 차단 기록이 남아 있고, `ws-clone`을 지우고 다시 만들었다면(예: 이전 실행이나 [27단계](#27단계-결과-검토)의 복구) 이전 샌드박스의 기록도 함께 보이며 같은 항목의 횟수가 합쳐집니다. 그러므로 `LAST SEEN` 시각과 `sbx policy deny`가 출력한 규칙 ID로 마지막 요청의 결정을 확인합니다.
 
 아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우의 예시입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
@@ -1573,7 +1573,7 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-`mixin-net.txt`의 규칙 목록을 `policy-before.txt`와 비교하고, 요청 결과와 정책 로그의 차단 결정이 일치하는지 확인합니다. [26단계](#26단계-네트워크-규칙-확인)와 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정합니다. 아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우의 예시입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+`mixin-net.txt`의 규칙 목록을 `policy-before.txt`와 비교하고, 요청 결과와 정책 로그의 차단 결정이 일치하는지 확인합니다. [26단계](#26단계-네트워크-규칙-확인)와 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정하고, 정책 로그에서는 `sbx policy deny`가 출력한 규칙 ID와 요청 시각이 같은 기록을 찾습니다. 이전에 만든 `ws-mixin`의 기록도 함께 보일 수 있습니다. 아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우의 예시입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
 
 ```bash
 # zsh/bash

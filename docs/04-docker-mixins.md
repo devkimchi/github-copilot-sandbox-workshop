@@ -172,7 +172,7 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-The following commands are for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. As in the [Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules) lab, base the verdict on the policy check result and the policy log, not on the exit code of `curl -I`. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`.
+The following commands are for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. As in the [Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules) lab, base the verdict on the policy check result and the policy log, not on the exit code of `curl -I`, and in the policy log, find the entry with the rule ID that `sbx policy deny` printed and the time of your request. Entries from an earlier `ws-mixin` can also appear. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
