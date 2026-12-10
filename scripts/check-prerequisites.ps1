@@ -125,7 +125,7 @@ function Test-WorkshopCopilot {
     Write-CheckGroup 'GitHub Copilot CLI'
     $probe = Invoke-ToolProbe copilot @('--version')
     if ($probe.Code -eq 0) { Add-Check PASS copilot "$(Get-ToolVersion $probe.Text)" } else { Add-Check FAIL copilot $probe.Text }
-    Add-Check MANUAL copilot-auth 'Confirm the Copilot license and sign in with /login in copilot, or prepare a fine-grained PAT with Copilot Requests.'
+    Add-Check MANUAL copilot-auth 'Confirm the Copilot license, then sign in with copilot login and check it with /user show in copilot. The Docker and ACA labs also need a fine-grained PAT with Copilot Requests.'
 }
 
 function Test-WorkshopDockerSandboxes {

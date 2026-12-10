@@ -94,6 +94,18 @@ expect_row() {
 }
 count_rows() { PREFIX="$2" awk 'index($0, ENVIRON["PREFIX"]) == 1 { n++ } END { print n + 0 }' "$1"; }
 
+# stub <name>: writes an executable /bin/sh stub of a command, with the body from standard input, to
+# $work/stubs/<name>/<name>. A case that runs with that folder first on the PATH uses the stub.
+stub() {
+  mkdir -p "$work/stubs/$1"
+  { printf '#!/bin/sh\n'; cat; } > "$work/stubs/$1/$1"
+  chmod +x "$work/stubs/$1/$1"
+}
+# Copilot CLI prints its version with a trailing period.
+stub copilot <<'EOF'
+if [ "$1" = --version ]; then echo 'GitHub Copilot CLI 9.9.9.'; else echo '{}'; fi
+EOF
+
 for log in ko en; do
   cross="$(other "$log")"
   copy="$work/$log/repo"
@@ -140,11 +152,12 @@ for log in ko en; do
   expect_first "$out.out" "$(t "$log" '관찰표의 환경과 원자료에 기록했습니다.' 'Recorded in the Environment and raw evidence table of the observation log.')" "[$log log] record-baseline confirms"
   expect_row "$log_file" "| $(t "$log" 'CWD와 baseline, sandbox 이름/ID(비공개 보관)' 'CWD and baseline, sandbox name/ID (kept private)') | CWD " "$(t "$log" '; workspace 시작 전 변경 1개; 원격 1개; 저장소 루트 변경 0개; sandbox 이름/ID는 비공개 보관 |' '; workspace changes before the start: 1; remotes: 1; repository root changes: 0; sandbox names/IDs kept private |')" "[$log log] baseline row"
 
-  run "$log/environment" "$cross" scripts/record-environment.sh
+  PATH="$work/stubs/copilot:$PATH" run "$log/environment" "$cross" scripts/record-environment.sh
   expect_status 0 "[$log log] record-environment runs"
   expect_first "$out.out" "$(t "$cross" '관찰표의 환경과 원자료에 기록했습니다.' 'Recorded in the Environment and raw evidence table of the observation log.')" "[$log log] record-environment confirms in $cross"
   expect_row "$log_file" "| $(t "$log" 'OS/build와 실행 위치' 'OS/build and execution location') | " "$(t "$log" ', 커널 ' ', kernel ')" "[$log log] OS row"
   expect_row "$log_file" "| $(t "$log" 'Copilot/Node/Git/sbx/aca 버전' 'Copilot/Node/Git/sbx/aca versions') | " '| evidence/setup/environment.txt |' "[$log log] version row"
+  expect_row "$log_file" "| $(t "$log" 'Copilot/Node/Git/sbx/aca 버전' 'Copilot/Node/Git/sbx/aca versions') | " '| GitHub Copilot CLI 9.9.9; ' "[$log log] version row drops the trailing period"
   expect_row "$log_file" "| $(t "$log" '시작 전 설정과 조직 정책' 'Initial settings and organization policy') | " "$(t "$log" '조직 정책 확인하지 않음' 'Organization policy not checked') | evidence/setup/environment.txt |" "[$log log] policy row without a terminal"
   expect_no_text "$log_file" "$(t "$log" '<record-environment가 기록>' '<recorded by record-environment>')" "[$log log] environment placeholders replaced"
   expect_text "$copy/evidence/setup/environment.txt" "$(t "$log" '시작 전 설정과 조직 정책: ' 'Initial settings and organization policy: ')" "[$log log] raw environment file"

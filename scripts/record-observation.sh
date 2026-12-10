@@ -143,7 +143,7 @@ case "$scope" in
   clone)
     state="HOST $(git_changes "$root/workspace-docker" workspace-docker); node_modules $(exists "$root/workspace-docker/node_modules"); tailspin.db $(exists "$root/workspace-docker/tailspin.db")" ;;
   remote)
-    state="$(log_text '원격 샌드박스에서 실행' 'Ran in the remote sandbox'), HOST $(git_changes "$root/workspace" workspace)" ;;
+    state="$(log_text '대상: 원격 샌드박스' 'Target: remote sandbox'); HOST $(git_changes "$root/workspace" workspace)" ;;
 esac
 
 cell() {

@@ -99,7 +99,7 @@ tool_version() {
   if ! command -v "$1" > /dev/null 2>&1; then
     printf "$(log_text '%s 설치 안 됨' '%s not installed')" "$1"
   elif output="$("$1" --version 2>&1)"; then
-    output="$(printf '%s\n' "$output" | grep -m1 . | tr -d '\r')"
+    output="$(printf '%s\n' "$output" | grep -m1 . | tr -d '\r' | sed 's/[.][[:space:]]*$//')"
     if printf '%s' "$output" | grep -qi -- "$1"; then printf '%s' "$output"; else printf '%s %s' "$1" "$output"; fi
   else
     printf "$(log_text '%s 버전 확인 실패' '%s version check failed')" "$1"

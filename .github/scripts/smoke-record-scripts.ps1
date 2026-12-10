@@ -78,7 +78,8 @@ function New-Copy([string]$Path) {
 }
 
 # Runs a script from $script:copy in a new pwsh process with $script:caseHome and the given WORKSHOP_LANG.
-function Invoke-Case([string]$Name, [AllowEmptyString()][string]$Language, [string]$Script, [string[]]$Arguments = @(), [string]$WorkingDirectory = $repo) {
+# -Environment sets more environment variables, for example a PATH that starts with a stub folder.
+function Invoke-Case([string]$Name, [AllowEmptyString()][string]$Language, [string]$Script, [string[]]$Arguments = @(), [string]$WorkingDirectory = $repo, [hashtable]$Environment = @{}) {
     $info = [System.Diagnostics.ProcessStartInfo]::new($pwsh)
     foreach ($item in @('-NoLogo', '-NoProfile', '-NonInteractive', '-File', $runner, (Join-Path $script:copy $Script)) + $Arguments) {
         $info.ArgumentList.Add($item)
@@ -93,6 +94,7 @@ function Invoke-Case([string]$Name, [AllowEmptyString()][string]$Language, [stri
     $info.Environment['HOME'] = $script:caseHome
     $info.Environment['USERPROFILE'] = $script:caseHome
     if ($Language) { $info.Environment['WORKSHOP_LANG'] = $Language } else { [void]$info.Environment.Remove('WORKSHOP_LANG') }
+    foreach ($key in $Environment.Keys) { $info.Environment[$key] = $Environment[$key] }
     $process = [System.Diagnostics.Process]::Start($info)
     $process.StandardInput.Close()
     $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -138,7 +140,26 @@ function Get-RowCount([string]$Path, [string]$Prefix) {
 }
 function Read-Lines([string]$Path) { [IO.File]::ReadAllLines($Path) }
 
+# Writes a stub of a command to $work/stubs/<name> and returns a PATH that starts with that folder:
+# a .cmd file with the -Cmd lines on Windows, or a /bin/sh script with the -Sh lines elsewhere.
+function New-Stub([string]$Name, [string[]]$Cmd, [string[]]$Sh) {
+    $folder = Join-Path $work "stubs/$Name"
+    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    if ($IsWindows) {
+        [IO.File]::WriteAllText((Join-Path $folder "$Name.cmd"), "$($Cmd -join "`r`n")`r`n", [Text.Encoding]::ASCII)
+    }
+    else {
+        $path = Join-Path $folder $Name
+        [IO.File]::WriteAllText($path, "#!/bin/sh`n$($Sh -join "`n")`n", [Text.UTF8Encoding]::new($false))
+        & chmod 755 $path
+    }
+    "$folder$([IO.Path]::PathSeparator)$env:PATH"
+}
+
 try {
+    # Copilot CLI prints its version with a trailing period.
+    $copilotPath = New-Stub copilot -Cmd '@echo off', 'if "%~1"=="--version" (echo GitHub Copilot CLI 9.9.9.) else (echo {})' -Sh 'if [ "$1" = --version ]; then echo "GitHub Copilot CLI 9.9.9."; else echo "{}"; fi'
+
     foreach ($log in 'ko', 'en') {
         $cross = Get-OtherLanguage $log
         $script:copy = Join-Path $work "$log/repo"
@@ -184,11 +205,12 @@ try {
         Assert-First $script:result.Out (T $log '관찰표의 환경과 원자료에 기록했습니다.' 'Recorded in the Environment and raw evidence table of the observation log.') "[$log log] record-baseline confirms"
         Assert-Row $logFile "| $(T $log 'CWD와 baseline, sandbox 이름/ID(비공개 보관)' 'CWD and baseline, sandbox name/ID (kept private)') | CWD " (T $log '; workspace 시작 전 변경 1개; 원격 1개; 저장소 루트 변경 0개; sandbox 이름/ID는 비공개 보관 |' '; workspace changes before the start: 1; remotes: 1; repository root changes: 0; sandbox names/IDs kept private |') "[$log log] baseline row"
 
-        Invoke-Case "$log-environment" $cross 'scripts/record-environment.ps1'
+        Invoke-Case "$log-environment" $cross 'scripts/record-environment.ps1' -Environment @{ PATH = $copilotPath }
         Assert-Status 0 "[$log log] record-environment runs"
         Assert-First $script:result.Out (T $cross '관찰표의 환경과 원자료에 기록했습니다.' 'Recorded in the Environment and raw evidence table of the observation log.') "[$log log] record-environment confirms in $cross"
         Assert-Row $logFile "| $(T $log 'OS/build와 실행 위치' 'OS/build and execution location') | " ', HOST PowerShell ' "[$log log] OS row"
         Assert-Row $logFile "| $(T $log 'Copilot/Node/Git/sbx/aca 버전' 'Copilot/Node/Git/sbx/aca versions') | " '| evidence/setup/environment.txt |' "[$log log] version row"
+        Assert-Row $logFile "| $(T $log 'Copilot/Node/Git/sbx/aca 버전' 'Copilot/Node/Git/sbx/aca versions') | " '| GitHub Copilot CLI 9.9.9; ' "[$log log] version row drops the trailing period"
         Assert-Row $logFile "| $(T $log '시작 전 설정과 조직 정책' 'Initial settings and organization policy') | " "$(T $log '조직 정책 확인하지 않음' 'Organization policy not checked') | evidence/setup/environment.txt |" "[$log log] policy row without a terminal"
         Assert-NotContains (Read-Lines $logFile) (T $log '<record-environment가 기록>' '<recorded by record-environment>') "[$log log] environment placeholders replaced"
         Assert-Contains (Read-Lines (Join-Path $setup 'environment.txt')) (T $log '시작 전 설정과 조직 정책: ' 'Initial settings and organization policy: ') "[$log log] raw environment file"

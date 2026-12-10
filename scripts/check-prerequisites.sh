@@ -199,7 +199,7 @@ check_core_tools() {
             check_result WARN node-manager "${node_path:-node} is not managed by nvm. The workshop installs Node.js through nvm."
         fi
     else
-        check_result INFO node-install "Run bash scripts/install-prerequisites.sh to install the latest Node.js $WORKSHOP_NODE_MAJOR.x with nvm."
+        check_result INFO node-install "Run ./scripts/install-prerequisites.sh to install the latest Node.js $WORKSHOP_NODE_MAJOR.x with nvm."
     fi
     probe npm --version
     if (( PROBE_CODE == 0 )); then check_result PASS npm "$PROBE_TEXT"
@@ -211,7 +211,7 @@ check_copilot() {
     probe copilot --version
     if (( PROBE_CODE == 0 )); then check_result PASS copilot "$(extract_version "$PROBE_TEXT")"
     else check_result FAIL copilot "${PROBE_TEXT:-exit code $PROBE_CODE}"; fi
-    check_result MANUAL copilot-auth 'Confirm the Copilot license and sign in with /login in copilot, or prepare a fine-grained PAT with Copilot Requests.'
+    check_result MANUAL copilot-auth 'Confirm the Copilot license, then sign in with copilot login and check it with /user show in copilot. The Docker and ACA labs also need a fine-grained PAT with Copilot Requests.'
 }
 
 check_docker_sandboxes() {

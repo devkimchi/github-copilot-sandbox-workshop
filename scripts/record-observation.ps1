@@ -137,7 +137,7 @@ $state = switch -Wildcard ($Step) {
         "HOST $(Get-GitChanges $docker 'workspace-docker'); node_modules $(Get-Existence (Join-Path $docker 'node_modules')); tailspin.db $(Get-Existence (Join-Path $docker 'tailspin.db'))"
     }
     'aca-*' {
-        "$(Get-LogText '원격 샌드박스에서 실행' 'Ran in the remote sandbox'), HOST $(Get-GitChanges (Join-Path $root 'workspace') 'workspace')"
+        "$(Get-LogText '대상: 원격 샌드박스' 'Target: remote sandbox'); HOST $(Get-GitChanges (Join-Path $root 'workspace') 'workspace')"
     }
     default {
         $canary = Join-Path $HOME 'sandbox-canary/write.txt'

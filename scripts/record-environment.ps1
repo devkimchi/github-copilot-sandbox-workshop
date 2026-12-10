@@ -102,7 +102,7 @@ function Get-ToolVersion([string]$Name) {
     if ($LASTEXITCODE -ne 0) {
         return Get-LogText "$Name 버전 확인 실패" "$Name version check failed"
     }
-    $first = @($output | Where-Object { $_.Trim() }) | Select-Object -First 1
+    $first = (@($output | Where-Object { $_.Trim() }) | Select-Object -First 1) -replace '\.\s*$', ''
     if ("$first" -match [regex]::Escape($Name)) { return "$first".Trim() }
     return "$Name $first".Trim()
 }
