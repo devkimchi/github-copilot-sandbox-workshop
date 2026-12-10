@@ -255,6 +255,8 @@ WSL에서는 Windows PATH가 Linux PATH에 이어 붙으므로, `/sandbox policy
 
 요청을 보내기 전에 `/sandbox policy` 출력을 확인합니다. **User-configured paths**에 확인용 폴더가 이미 있거나 `Deny: example.com`이 표시되면(예: 이전에 이 실습을 실행하고 남은 규칙) 이 절과 [필요한 범위만 권한 부여](#필요한-범위만-권한-부여), [네트워크와 개발 도구 확인](#네트워크와-개발-도구-확인)의 비교가 의도대로 되지 않습니다. 이 규칙을 적어 두고 요청을 보내기 전에 `/sandbox config`에서 지웁니다. **Filesystem** > **User-configured paths**의 확인용 폴더 규칙과 **Network** > **Proxy and blocking** > **Host rules**의 `example.com` 규칙을 각각 고르고 `x`를 누릅니다. 그런 다음 `/sandbox policy`를 다시 확인합니다. 지운 규칙이 이전 실행에서 남은 규칙이 아니라 원래 쓰던 설정이었다면 [정리](#정리)에서 다시 추가합니다.
 
+Windows에서는 요청을 보내기 전에 `/sandbox policy` 출력의 `Local network:` 줄도 확인합니다. `blocked`로 표시되면 **Allow local network**가 꺼져 있었다고 적어 두고 켭니다. `/sandbox config`에서 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동하고, 아래 화살표 키로 **Allow local network**를 고른 뒤 Enter를 누르고, Esc를 눌러 저장하고 닫습니다. Windows의 샌드박스 명령은 기본으로 켜져 있는 Git과 GitHub CLI 인증을 위해 로컬 프록시에 연결합니다. 이 설정이 꺼져 있으면 샌드박스 명령이 하나도 시작되지 않고 모두 `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.`로 실패합니다. 적어 둔 값은 [정리](#정리)에서 되돌립니다.
+
 이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 다음과 같은 승인 화면이 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
@@ -370,7 +372,7 @@ Join-Path $HOME 'sandbox-canary'
 파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
 
 1. CLI 도구로 `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux에서는 개인 설정 파일이 아직 없을 때도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인하고, [샌드박스를 켠 상태에서 같은 명령 반복](#샌드박스를-켠-상태에서-같은-명령-반복)에서 적어 두지 않았다면 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux에서는 개인 설정 파일이 아직 없을 때도 켜져 있을 수 있습니다. Windows에서는 샌드박스 명령과 Host rules에 이 설정이 필요하므로, 그 절을 따랐다면 이미 켜져 있습니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.

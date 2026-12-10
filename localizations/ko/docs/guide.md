@@ -435,7 +435,7 @@ Docker 샌드박스와 ACA의 제어 명령인 `sbx`와 `aca`는 HOST에서 실�
 | Copilot 작업 실행 위치 | HOST | 로컬 Linux microVM | Azure microVM |
 | 격리와 접근 제한 | 도구별 OS 샌드박스와 CLI 내부 정책 검사 | 별도 커널을 가진 VM과 공유/프록시 정책 | 원격 VM, RBAC와 egress |
 | 파일 접근 | 유효한 경로 허용 설정에 따름 | Direct 공유 또는 Clone | 원격 파일 사용, HOST 자동 마운트 없음 |
-| 네트워크 설정 | `outbound` ON이 기본, `local-network`는 공식 문서상 OFF가 기본이지만 macOS와 Linux에서는 개인 설정이 비어 있어도 ON일 수 있음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
+| 네트워크 설정 | `outbound` ON이 기본, `local-network`는 공식 문서상 OFF가 기본이지만 개인 설정이 비어 있어도 ON일 수 있음. Windows에서는 OFF이면 샌드박스 명령이 시작되지 않음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
 | 작업 결과 | HOST에 남음 | Direct는 HOST에 즉시 반영, Clone은 별도 회수 | 파일 API 등으로 별도 회수 |
 
 **승인과 정책 차단:** Copilot의 실행을 `--yolo` 또는 `--allow-all`로 자동 승인해도 샌드박스의 파일 및 네트워크 접근 제한은 별도로 적용됩니다. 실행 승인, 모델의 거부와 정책 차단은 서로 구분해서 판정합니다.
@@ -694,6 +694,8 @@ WSL에서는 Windows PATH가 Linux PATH에 이어 붙으므로, `/sandbox policy
 
 요청을 보내기 전에 `/sandbox policy` 출력을 확인합니다. **User-configured paths**에 확인용 폴더가 이미 있거나 `Deny: example.com`이 표시되면(예: 이전에 이 실습을 실행하고 남은 규칙) 이 단계와 [14단계](#14단계-필요한-범위만-권한-부여), [15단계](#15단계-네트워크와-개발-도구-확인)의 비교가 의도대로 되지 않습니다. 이 규칙을 적어 두고 요청을 보내기 전에 `/sandbox config`에서 지웁니다. **Filesystem** > **User-configured paths**의 확인용 폴더 규칙과 **Network** > **Proxy and blocking** > **Host rules**의 `example.com` 규칙을 각각 고르고 `x`를 누릅니다. 그런 다음 `/sandbox policy`를 다시 확인합니다. 지운 규칙이 이전 실행에서 남은 규칙이 아니라 원래 쓰던 설정이었다면 [19단계](#19단계-정리)에서 다시 추가합니다.
 
+Windows에서는 요청을 보내기 전에 `/sandbox policy` 출력의 `Local network:` 줄도 확인합니다. `blocked`로 표시되면 **Allow local network**가 꺼져 있었다고 적어 두고 켭니다. `/sandbox config`에서 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동하고, 아래 화살표 키로 **Allow local network**를 고른 뒤 Enter를 누르고, Esc를 눌러 저장하고 닫습니다. Windows의 샌드박스 명령은 기본으로 켜져 있는 Git과 GitHub CLI 인증을 위해 로컬 프록시에 연결합니다. 이 설정이 꺼져 있으면 샌드박스 명령이 하나도 시작되지 않고 모두 `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.`로 실패합니다. 적어 둔 값은 [19단계](#19단계-정리)에서 되돌립니다.
+
 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 다음과 같은 승인 화면이 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
@@ -822,7 +824,7 @@ Join-Path $HOME 'sandbox-canary'
 실습 세션에서 다음 순서로 진행하며, 명령은 **COPILOT CLI**의 셸 도구가 실행하도록 요청합니다.
 
 1. `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux에서는 개인 설정 파일이 아직 없을 때도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인하고, [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)에서 적어 두지 않았다면 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux에서는 개인 설정 파일이 아직 없을 때도 켜져 있을 수 있습니다. Windows에서는 샌드박스 명령과 Host rules에 이 설정이 필요하므로, 13단계를 따랐다면 이미 켜져 있습니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
@@ -2731,6 +2733,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 | 앱 추출 중 다운로드 실패 | GitHub 아카이브 주소의 리디렉션, `github.com`과 `codeload.github.com` 접근, 사용한 도구와 종료 코드를 확인합니다. 아카이브를 받지 못하면 스크립트가 같은 SHA를 `git clone`으로 다시 받습니다. 둘 다 실패하면 실제 네트워크 문제부터 해결하고, 다른 SHA로 바꾸지 않습니다. |
 | Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 더미 파일로 다시 배치합니다. |
 | Linux에서 Copilot CLI 샌드박스의 명령이 모두 `Cannot start sandboxed command: ... requires 'iptables'`로 실패 | 샌드박스의 사설 네트워크에 필요한 Linux 패키지가 없습니다. `command -v iptables ip6tables iptables-restore ip6tables-restore`로 확인합니다. `sudo apt-get install iptables`를 실행하고 실습 세션을 종료한 뒤 다시 엽니다. 해결하기 전의 결과는 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다. |
+| Windows에서 Copilot CLI 샌드박스의 명령이 모두 `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.`로 실패 | Windows의 샌드박스 명령은 Git과 GitHub CLI 인증을 위해 로컬 프록시에 연결하므로, **Allow local network**가 꺼져 있으면 시작되지 않습니다. `/sandbox policy`의 `Local network:` 줄이 `blocked`인지 확인합니다. 현재 값을 적어 두고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)에서 설명한 대로 **Allow local network**를 켠 뒤, 명령을 다시 실행하도록 Copilot에게 요청합니다. 오류가 남으면 실습 세션을 종료하고 다시 엽니다. 값은 [19단계](#19단계-정리)에서 되돌립니다. 해결하기 전의 결과는 `POLICY_DENIED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다. |
 | Linux에서 Copilot CLI 샌드박스의 명령이 모두 `Bubblewrap: root requires a reserved allocation of at least 65536 IDs in /etc/subuid` 또는 `mapped Bubblewrap UID ... cannot use this grant (Permission denied (os error 13))`로 실패 | root로 실습하고 있습니다(`id -u`가 `0`을 출력). 경로 규칙이나 subuid 범위를 추가해도 해결되지 않습니다. subuid 범위를 추가하면 샌드박스는 `/root` 아래에 접근할 수 없는 매핑된 사용자로 명령을 실행합니다. 실습 세션을 종료하고, 일반 사용자로 그 사용자의 홈 폴더 아래에 있는 저장소에서 실습합니다. root에서 얻은 결과는 `POLICY_DENIED`나 `UNSUPPORTED`가 아니라 `ENVIRONMENT_FAILURE`로 기록합니다. |
 | 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
 | E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
