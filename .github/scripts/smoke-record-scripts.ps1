@@ -159,6 +159,23 @@ function New-Stub([string]$Name, [string[]]$Cmd, [string[]]$Sh) {
 try {
     # Copilot CLI prints its version with a trailing period.
     $copilotPath = New-Stub copilot -Cmd '@echo off', 'if "%~1"=="--version" (echo GitHub Copilot CLI 9.9.9.) else (echo {})' -Sh 'if [ "$1" = --version ]; then echo "GitHub Copilot CLI 9.9.9."; else echo "{}"; fi'
+    # sbx ls -q lists no sandboxes, and SMOKE_SBX selects what sbx secret ls prints, in the table format of sbx.
+    $secretLists = [ordered]@{
+        present = 'SCOPE        TYPE      NAME      SECRET', '(global)     service   github    (stored)', '(global)     service   openai    (stored)', '(global)     service   copilot   (stored)', 'ws-clone     service   github    (stored)'
+        scoped = 'SCOPE        TYPE      NAME      SECRET', '(global)     service   openai    (stored)', 'ws-clone     service   copilot   (stored)', 'ws-clone     service   github    (stored)'
+        absent = 'No secrets found', '    try: sbx secret set SERVICE'
+    }
+    $sbxCmd = @('@echo off', 'if "%~1 %~2"=="ls -q" exit /b 0', 'if not "%~1 %~2"=="secret ls" exit /b 1', 'goto %SMOKE_SBX%')
+    $sbxSh = @('if [ "$1 $2" = "ls -q" ]; then exit 0; fi', 'if [ "$1 $2" != "secret ls" ]; then exit 1; fi', 'case "$SMOKE_SBX" in')
+    foreach ($mode in $secretLists.Keys) {
+        $lines = @($secretLists[$mode])
+        $sbxCmd += @(":$mode") + @($lines | ForEach-Object { "echo $_" }) + 'exit /b 0'
+        $quoted = @($lines | ForEach-Object { "'$_'" }) -join ' '
+        $sbxSh += "  $mode) printf '%s\n' $quoted ;;"
+    }
+    $sbxCmd += ':failing', 'echo error: stub failure 1>&2', 'exit /b 1'
+    $sbxSh += '  *) echo "error: stub failure" >&2; exit 1 ;;', 'esac'
+    $sbxPath = New-Stub sbx -Cmd $sbxCmd -Sh $sbxSh
 
     foreach ($log in 'ko', 'en') {
         $cross = Get-OtherLanguage $log
@@ -221,6 +238,16 @@ try {
         Assert-Contains (Read-Lines $logFile) "| $(T $log 'Copilot 교육용 grant/deny' 'Copilot workshop grant/deny') | grant | $(T $log 'evidence/copilot-cli 파일 1개' 'evidence/copilot-cli files: 1') | removed | $(T $log 'sandbox-canary 파일 2개 남음' 'sandbox-canary files remaining: 2') |" "[$log log] copilot cleanup row"
         Invoke-Case "$log-cleanup-docker" $log 'scripts/record-cleanup.ps1' @('docker', 'ws-direct', 'sbx rm', 'none left')
         Assert-Contains (Read-Lines $logFile) "| $(T $log 'Docker 이름/정책' 'Docker names/policies') | ws-direct | $(T $log 'evidence/docker 없음; evidence/docker-mixin 없음' 'evidence/docker absent; evidence/docker-mixin absent') | sbx rm | none left |" "[$log log] docker cleanup row"
+        # Without the fourth argument, the docker row also reports the global copilot and github secrets.
+        foreach ($mode in 'present', 'scoped', 'absent', 'failing') {
+            Invoke-Case "$log-cleanup-docker-$mode" $log 'scripts/record-cleanup.ps1' @('docker', 'ws-direct', 'sbx rm') -Environment @{ PATH = $sbxPath; SMOKE_SBX = $mode }
+            $secrets = switch ($mode) {
+                'present' { T $log 'sbx secret ls 결과 copilot/github 비밀 값: copilot,github' 'sbx secret ls copilot/github: copilot,github' }
+                'failing' { T $log 'sbx secret ls 확인 불가' 'sbx secret ls unavailable' }
+                default { T $log 'sbx secret ls 결과 copilot/github 비밀 값: 없음' 'sbx secret ls copilot/github: none' }
+            }
+            Assert-Contains (Read-Lines $logFile) "| sbx rm | $(T $log 'sbx ls 결과 남은 교육용 샌드박스: 없음' 'sbx ls workshop sandboxes: none'); $secrets |" "[$log log] docker cleanup row with sbx secret ls ($mode)"
+        }
         Invoke-Case "$log-cleanup-aca" $log 'scripts/record-cleanup.ps1' @('aca', 'ws-aca', 'aca delete', 'none left')
         Assert-Row $logFile "| $(T $log 'ACA ID/저장 자원/PAT' 'ACA IDs/stored resources/PAT') | ws-aca | " '| aca delete | none left |' "[$log log] aca cleanup row"
         Invoke-Case "$log-cleanup-vm" $cross 'scripts/record-cleanup.ps1' @('vm', 'VM', 'azd down')

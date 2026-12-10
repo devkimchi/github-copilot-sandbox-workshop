@@ -105,6 +105,17 @@ stub() {
 stub copilot <<'EOF'
 if [ "$1" = --version ]; then echo 'GitHub Copilot CLI 9.9.9.'; else echo '{}'; fi
 EOF
+# sbx ls -q lists no sandboxes, and SMOKE_SBX selects what sbx secret ls prints, in the table format of sbx.
+stub sbx <<'EOF'
+if [ "$1 $2" = "ls -q" ]; then exit 0; fi
+if [ "$1 $2" != "secret ls" ]; then exit 1; fi
+case "$SMOKE_SBX" in
+  present) printf '%s\n' 'SCOPE        TYPE      NAME      SECRET' '(global)     service   github    (stored)' '(global)     service   openai    (stored)' '(global)     service   copilot   (stored)' 'ws-clone     service   github    (stored)' ;;
+  scoped) printf '%s\n' 'SCOPE        TYPE      NAME      SECRET' '(global)     service   openai    (stored)' 'ws-clone     service   copilot   (stored)' 'ws-clone     service   github    (stored)' ;;
+  absent) printf '%s\n' 'No secrets found' '    try: sbx secret set SERVICE' ;;
+  *) echo "error: stub failure" >&2; exit 1 ;;
+esac
+EOF
 
 for log in ko en; do
   cross="$(other "$log")"
@@ -168,6 +179,16 @@ for log in ko en; do
   expect_text "$log_file" "| $(t "$log" 'Copilot 교육용 grant/deny' 'Copilot workshop grant/deny') | grant | $(t "$log" 'evidence/copilot-cli 파일 1개' 'evidence/copilot-cli files: 1') | removed | $(t "$log" 'sandbox-canary 파일 2개 남음' 'sandbox-canary files remaining: 2') |" "[$log log] copilot cleanup row"
   run "$log/cleanup-docker" "$log" scripts/record-cleanup.sh docker 'ws-direct' 'sbx rm' 'none left'
   expect_text "$log_file" "| $(t "$log" 'Docker 이름/정책' 'Docker names/policies') | ws-direct | $(t "$log" 'evidence/docker 없음; evidence/docker-mixin 없음' 'evidence/docker absent; evidence/docker-mixin absent') | sbx rm | none left |" "[$log log] docker cleanup row"
+  # Without the fourth argument, the docker row also reports the global copilot and github secrets.
+  for mode in present scoped absent failing; do
+    SMOKE_SBX="$mode" PATH="$work/stubs/sbx:$PATH" run "$log/cleanup-docker-$mode" "$log" scripts/record-cleanup.sh docker 'ws-direct' 'sbx rm'
+    case "$mode" in
+      present) secrets="$(t "$log" 'sbx secret ls 결과 copilot/github 비밀 값: copilot,github' 'sbx secret ls copilot/github: copilot,github')" ;;
+      failing) secrets="$(t "$log" 'sbx secret ls 확인 불가' 'sbx secret ls unavailable')" ;;
+      *) secrets="$(t "$log" 'sbx secret ls 결과 copilot/github 비밀 값: 없음' 'sbx secret ls copilot/github: none')" ;;
+    esac
+    expect_text "$log_file" "| sbx rm | $(t "$log" 'sbx ls 결과 남은 교육용 샌드박스: 없음' 'sbx ls workshop sandboxes: none'); $secrets |" "[$log log] docker cleanup row with sbx secret ls ($mode)"
+  done
   run "$log/cleanup-aca" "$log" scripts/record-cleanup.sh aca 'ws-aca' 'aca delete' 'none left'
   expect_row "$log_file" "| $(t "$log" 'ACA ID/저장 자원/PAT' 'ACA IDs/stored resources/PAT') | ws-aca | " '| aca delete | none left |' "[$log log] aca cleanup row"
   run "$log/cleanup-vm" "$cross" scripts/record-cleanup.sh vm 'VM' 'azd down'

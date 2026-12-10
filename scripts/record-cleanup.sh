@@ -34,6 +34,28 @@ count_files() {
   fi
 }
 
+# Prints the global copilot and github secrets in the sbx secret ls table, separated by commas. Finds
+# the SCOPE and NAME columns from the header. Fails if sbx secret ls fails or prints neither a table
+# header nor "No secrets found".
+global_secrets() {
+  sbx secret ls 2>/dev/null | awk '
+    { sub(/\r$/, "") }
+    /^No secrets found/ { known = 1; next }
+    {
+      scope_field = 0; name_field = 0
+      for (i = 1; i <= NF; i++) { if ($i == "SCOPE") scope_field = i; else if ($i == "NAME") name_field = i }
+      if (scope_field && name_field) { scope = scope_field; name = name_field; known = 1; next }
+    }
+    scope && $scope == "(global)" && ($name == "copilot" || $name == "github") { found[$name] = 1 }
+    END {
+      if (!known) exit 1
+      if ("copilot" in found) list = "copilot"
+      if ("github" in found) list = list (list == "" ? "" : ",") "github"
+      print list
+    }
+  '
+}
+
 case "$target" in
   copilot)
     label="$(log_text 'Copilot 교육용 grant/deny' 'Copilot workshop grant/deny')"
@@ -49,11 +71,18 @@ case "$target" in
     kept="$(count_files docker); $(count_files docker-mixin)"
     if [[ $# -ge 4 ]]; then
       remaining="$4"
-    elif command -v sbx > /dev/null 2>&1 && names="$(sbx ls -q 2>/dev/null)"; then
-      left="$(printf '%s\n' "$names" | grep -xE 'ws-direct|ws-clone|ws-mixin|ws-custom|sbx-kit-builder' | paste -sd ',' - || true)"
-      remaining="$(log_text 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') ${left:-$(log_text '없음' 'none')}"
     else
-      remaining="$(log_text 'sbx ls 확인 불가' 'sbx ls unavailable')"
+      if command -v sbx > /dev/null 2>&1 && names="$(sbx ls -q 2>/dev/null)"; then
+        left="$(printf '%s\n' "$names" | grep -xE 'ws-direct|ws-clone|ws-mixin|ws-custom|sbx-kit-builder' | paste -sd ',' - || true)"
+        remaining="$(log_text 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') ${left:-$(log_text '없음' 'none')}"
+      else
+        remaining="$(log_text 'sbx ls 확인 불가' 'sbx ls unavailable')"
+      fi
+      if command -v sbx > /dev/null 2>&1 && secrets="$(global_secrets)"; then
+        remaining="$remaining; $(log_text 'sbx secret ls 결과 copilot/github 비밀 값:' 'sbx secret ls copilot/github:') ${secrets:-$(log_text '없음' 'none')}"
+      else
+        remaining="$remaining; $(log_text 'sbx secret ls 확인 불가' 'sbx secret ls unavailable')"
+      fi
     fi ;;
   aca)
     label="$(log_text 'ACA ID/저장 자원/PAT' 'ACA IDs/stored resources/PAT')"

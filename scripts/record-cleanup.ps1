@@ -56,6 +56,32 @@ function ConvertFrom-JsonList([string[]]$Text) {
     return $value
 }
 
+# Returns the global copilot and github secrets in the sbx secret ls table, separated by commas. Finds
+# the SCOPE and NAME columns from the header. Returns $null if sbx secret ls fails or prints neither a
+# table header nor "No secrets found".
+function Get-GlobalSecrets {
+    $lines = @(& sbx secret ls 2>$null)
+    if ($LASTEXITCODE -ne 0) { return $null }
+    $known = $false
+    $scope = -1
+    $name = -1
+    $found = @()
+    foreach ($line in $lines) {
+        $fields = @("$line".Trim() -split '\s+')
+        if ("$line".StartsWith('No secrets found', [StringComparison]::Ordinal)) { $known = $true }
+        elseif ($fields -ccontains 'SCOPE' -and $fields -ccontains 'NAME') {
+            $scope = [array]::IndexOf($fields, 'SCOPE')
+            $name = [array]::IndexOf($fields, 'NAME')
+            $known = $true
+        }
+        elseif ($scope -ge 0 -and $fields.Count -gt [Math]::Max($scope, $name) -and $fields[$scope] -ceq '(global)' -and $fields[$name] -cin 'copilot', 'github') {
+            $found += $fields[$name]
+        }
+    }
+    if (-not $known) { return $null }
+    (@('copilot', 'github') | Where-Object { $_ -in $found }) -join ','
+}
+
 $hasRemaining = $PSBoundParameters.ContainsKey('Remaining')
 switch ($Target) {
     'copilot' {
@@ -72,13 +98,19 @@ switch ($Target) {
         $kept = "$(Get-FileCount 'docker'); $(Get-FileCount 'docker-mixin')"
         if (-not $hasRemaining) {
             $Remaining = Get-LogText 'sbx ls 확인 불가' 'sbx ls unavailable'
+            $secretState = Get-LogText 'sbx secret ls 확인 불가' 'sbx secret ls unavailable'
             if (Get-Command sbx -CommandType Application -ErrorAction SilentlyContinue) {
                 $names = & sbx ls -q 2>$null
                 if ($LASTEXITCODE -eq 0) {
                     $left = @($names | Where-Object { $_ -in 'ws-direct', 'ws-clone', 'ws-mixin', 'ws-custom', 'sbx-kit-builder' })
                     $Remaining = "$(Get-LogText 'sbx ls 결과 남은 교육용 샌드박스:' 'sbx ls workshop sandboxes:') $(if ($left) { $left -join ',' } else { Get-LogText '없음' 'none' })"
                 }
+                $secrets = Get-GlobalSecrets
+                if ($null -ne $secrets) {
+                    $secretState = "$(Get-LogText 'sbx secret ls 결과 copilot/github 비밀 값:' 'sbx secret ls copilot/github:') $(if ($secrets) { $secrets } else { Get-LogText '없음' 'none' })"
+                }
             }
+            $Remaining = "$Remaining; $secretState"
         }
     }
     'aca' {
