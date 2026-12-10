@@ -28,8 +28,8 @@
     },
     "docs/03-docker-workspaces-and-network.md": {
       "source_commit": null,
-      "source_sha256": "2e74541ea04b2c9742cd11596860248fc48ce6b574c4de704d7692a17398410e",
-      "localized_sha256": "147f65ea89e8f2899612e7861484433c1d16c7cbfc317136b65e568e49486fa8"
+      "source_sha256": "482774a87ea36b9744dc38e5ee8ac340d235fd9f1e8866daa52bbb50b0af51ec",
+      "localized_sha256": "b97a1963cfd962c43d1f85047470f52795a9aed52d8993138fe94beae7a21ab5"
     },
     "docs/04-docker-mixins.md": {
       "source_commit": null,
@@ -38,8 +38,8 @@
     },
     "docs/05-aca-sandboxes.md": {
       "source_commit": null,
-      "source_sha256": "00aa5dd7d96c14c38f654aa3546a55e723f6fe65c8ac48c382cfe6e8ca4e3683",
-      "localized_sha256": "f5cce229de9cfdf9d86bca656946b1312ab06bee8d3fe9004f8b1f2d50e3e7d8"
+      "source_sha256": "1bca1cd9d04a89ea210194f4d1d532dea6f4f0762b037ce4566f1b595338e2d4",
+      "localized_sha256": "03778a085ac31204b6c420d4beb3a7235308ca38cc1e2d900bc253638f6b7c79"
     },
     "docs/06-review-and-cleanup.md": {
       "source_commit": null,
@@ -48,13 +48,13 @@
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "2fce25211d4bfdd44e6dda95aeac9a6ed6ad7d95e07f76e67a0fe933d1c85b66",
-      "localized_sha256": "76a1f23995383cfefd33809f9d1ba14c01ccb4a07579548208c61917add78309"
+      "source_sha256": "e9d00f90be7a7c7aee9029859dd5757ec0759b9b0d7a9d64397fc0be3e002e15",
+      "localized_sha256": "6d8c450f6395abbbe0739fded9ec1374b63913553eea401c329a72a842bc43e4"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
-      "source_sha256": "d858a102eac98073d7fdda536e74fc7998463903bda7757b250dc64b914a714c",
-      "localized_sha256": "18df8c713447c6979f6f9c4c672824441799cdaa64b48308d9d569cd71c06c63"
+      "source_sha256": "2319fd272c33b4a92f7d6231fcfcc1cccc8806bb6ea3a6bf4371c2782e2cf188",
+      "localized_sha256": "8218d461568afc4e3a8123712d247086f854b0921fa2bc97fbfc07192022b951"
     },
     "docs/sources.md": {
       "source_commit": null,
@@ -63,8 +63,8 @@
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
-      "source_sha256": "560c380bd14dd634463662c8c8816df263bacf067301cdddc4b8c65b2c8cb55a",
-      "localized_sha256": "42be939debe36fa6cf6fc2adcbae53f8ce0e64a457e59572470c20788748dc2c"
+      "source_sha256": "24844edd39cee1cc5a2d9aff596749a934a167b8baa8a1485726a05451537be9",
+      "localized_sha256": "4fa1f0a8a0685e16c5947dc38e04317a025d391b90d529ef28ea28df24b88d82"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,
@@ -113,13 +113,13 @@
     },
     "slide-decks/demos/demo-2-setup.md": {
       "source_commit": null,
-      "source_sha256": "078b547585d6d5223f062488b14f54c1f420f2e91bef9becc2e0e7cb9ec418da",
-      "localized_sha256": "9e71378d60719272a1944174dba0676b645828ab62750c77fe3f52c43c043244"
+      "source_sha256": "5e90c656c3ca08823c18176396abd22ac537b058a7719330814ed4a97015e56c",
+      "localized_sha256": "a1dde6ac7fbfd55c7b32299be4a3e8486e132d4bd65a54c39c3d8bd007485d5a"
     },
     "slide-decks/demos/demo-2-validation-and-recovery.md": {
       "source_commit": null,
-      "source_sha256": "4313e13e53c426d0afb26dc2cd52967544dd4a0d99f563979e1592af881331c6",
-      "localized_sha256": "8151344508d49efbd070f828699af1168f605cdc2648f7c47fe21fc07ad7bc95"
+      "source_sha256": "08847426f727727fce2da7de8e885af9ea3f481739b23297876420bc5ab43aaa",
+      "localized_sha256": "a67dfbc51fcd5713c8b5ff2f48a090a9157048b14497319f584c3d49d5e30479"
     },
     "slide-decks/demos/demo-3-runbook.md": {
       "source_commit": null,
@@ -128,8 +128,8 @@
     },
     "slide-decks/demos/demo-3-setup.md": {
       "source_commit": null,
-      "source_sha256": "bf0678432503194383c78ecfe653db4481f13b1c6fa4d8f9c8f2cc910eac3ebf",
-      "localized_sha256": "82917303a3e8cc0aed48086ccd2bc3f184b3309da3dbdeffd869ba62e70cf6f7"
+      "source_sha256": "1ca754bd21201620fdcb2b5422350eae236b822801963e1fd5e1c14bdef4ba3b",
+      "localized_sha256": "fc62744483ce6d8577f6b897908f1e78c47c5c8f03a79f0f81c1e77d7fac2a4b"
     },
     "slide-decks/demos/demo-3-validation-and-recovery.md": {
       "source_commit": null,
