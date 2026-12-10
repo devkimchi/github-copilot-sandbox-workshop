@@ -92,7 +92,7 @@ Expected result: Your GitHub username. If you see `Bad credentials`, follow [Sto
 
 ## 5. Run the task inside the VM
 
-Create the commit ahead of time so that you can retrieve it on stage. Open the Copilot session in `ws-clone`. This session starts with `--yolo`, so it doesn't ask for approval for each command.
+Create the commit ahead of time so that you can retrieve it on stage. Open the Copilot session in `ws-clone`. This session starts with `--yolo`, so it doesn't ask for approval for each command. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
 ```bash
 sbx run --name ws-clone

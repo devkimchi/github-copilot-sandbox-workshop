@@ -8,7 +8,7 @@ Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made in
 
 Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it from HOST to the **DOCKER VM** with `sbx exec`, and save the output to `evidence/docker` on HOST. Run only the common task in a Copilot session that you open on the DOCKER VM with `sbx run`.
 
-Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply.
+Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
 When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 

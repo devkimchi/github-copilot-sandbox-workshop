@@ -8,7 +8,7 @@ Docker Sandboxes의 Direct와 Clone 워크스페이스에서 샌드박스 안의
 
 모든 명령은 **HOST**의 저장소 루트에서 실행합니다. 샌드박스 안에서 실행할 명령은 HOST에서 `sbx exec`로 **DOCKER VM**에 전달하고, 출력은 HOST의 `evidence/docker`에 저장합니다. 공통 과제만 `sbx run`으로 연 DOCKER VM의 Copilot 세션에서 실행합니다.
 
-Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
+Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다. `--yolo` 때문에 Copilot은 `copilot` 비밀 값의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
 셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
 

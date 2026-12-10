@@ -1191,7 +1191,7 @@ Assign the common task to Copilot inside `ws-clone`, commit the results to the c
 sbx run --name ws-clone
 ```
 
-Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply.
+Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
 If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Step 20](#step-20-check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter.
 

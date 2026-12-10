@@ -92,7 +92,7 @@ sbx exec ws-clone sh -c 'gh api user --jq .login'
 
 ## 5. VM 안에서 과제 실행
 
-무대에서 회수할 커밋을 미리 만듭니다. `ws-clone`의 Copilot 세션을 엽니다. 이 세션은 `--yolo`로 시작하므로 명령마다 승인을 묻지 않습니다.
+무대에서 회수할 커밋을 미리 만듭니다. `ws-clone`의 Copilot 세션을 엽니다. 이 세션은 `--yolo`로 시작하므로 명령마다 승인을 묻지 않습니다. `--yolo` 때문에 Copilot은 `copilot` 비밀 값의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
 ```bash
 sbx run --name ws-clone

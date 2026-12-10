@@ -1205,7 +1205,7 @@ sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote 
 sbx run --name ws-clone
 ```
 
-Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
+Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다. `--yolo` 때문에 Copilot은 `copilot` 비밀 값의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [20단계](#20단계-준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다.
 
