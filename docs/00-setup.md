@@ -65,7 +65,7 @@ The check script shows the results in this order: host, core tools, Copilot CLI,
 
 In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. You can run the ACA lab with the Windows Azure CLI. Even with Docker Desktop's WSL integration off, Docker Desktop's `docker` can run the custom mixin build of the extended track in Docker Desktop on Windows.
 
-If needed, check the version of each tool yourself with the following commands. Run the commands one at a time. In WSL, if you paste the whole block at once, the Windows Azure CLI can read the lines after `az --version` as its input, and those commands don't run.
+If needed, check the version of each tool yourself with the following commands. Run the commands one at a time, and type the next command only after the previous one finishes. In WSL, the Windows Azure CLI reads what you type while `az --version` runs, so a command that you type during that time doesn't run.
 
 ```bash
 git --version
@@ -111,7 +111,7 @@ In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker De
 
 In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close your open terminals and open a new one at the repository root, or run `source ~/.nvm/nvm.sh` in each open terminal.
 
-On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. Docker Sandboxes needs this permission. The Copilot CLI lab runs without it.
+On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. In WSL, open new WSL terminals instead of signing out. Terminals that were open before the command don't get the permission, so close them. If you also have to open new terminals for nvm, run this command first so that you open new terminals only once. Docker Sandboxes needs this permission. The Copilot CLI lab runs without it.
 
 ### Check authentication and permissions
 

@@ -264,7 +264,7 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. ACA 실습은 Windows Azure CLI로도 진행할 수 있습니다. Docker Desktop의 WSL 통합이 꺼져 있어도 Docker Desktop의 `docker`가 확장 과정에서 직접 만든 mixin을 Windows의 Docker Desktop에서 빌드할 수 있습니다.
 
-필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽을 수 있고, 그러면 그 줄의 명령은 실행되지 않습니다.
+필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행하고, 앞의 명령이 끝난 뒤에 다음 명령을 입력합니다. WSL에서는 `az --version`이 실행되는 동안 입력한 내용을 Windows Azure CLI가 읽으므로, 그동안 입력한 명령은 실행되지 않습니다.
 
 ```bash
 git --version
@@ -306,7 +306,7 @@ pwsh --version    # Windows
 
 zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 두 터미널을 모두 닫고 저장소 루트에서 새 터미널을 열거나, 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
 
-Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. Copilot CLI 실습은 이 권한 없이도 실행됩니다.
+Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. WSL에서는 로그아웃하는 대신 새 WSL 터미널을 엽니다. 명령을 실행하기 전에 열려 있던 터미널에는 이 권한이 적용되지 않으므로 그 터미널은 닫습니다. nvm 때문에도 터미널을 새로 열어야 한다면 이 명령을 먼저 실행해 터미널을 한 번만 새로 엽니다. 이 권한은 Docker Sandboxes에 필요합니다. Copilot CLI 실습은 이 권한 없이도 실행됩니다.
 
 자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "누락된 도구 설치"](00-setup.md#누락된-도구-설치)
 
