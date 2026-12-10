@@ -337,9 +337,9 @@ Join-Path $HOME 'sandbox-canary'
 
 1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 두 번 눌러 **General** 탭에서 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
 2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. Copilot CLI 1.0.124에서처럼 운영 체제를 고르는 **Applies to** 행이 나타나면 모두 선택된 상태로 두고 Enter를 한 번 더 눌러 **Permission**으로 이동합니다. **Permission**에서는 처음에 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다. 화면에 `<path> is already configured.`가 표시되면 확인용 폴더 규칙이 이미 있는 것입니다. 그 규칙을 고르고 `x`를 눌러 지운 뒤 `a`를 다시 누릅니다.
-3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인합니다. 출력이 한 화면보다 길면 Page Up 키로 맨 위의 **User-configured paths**까지 올려 확인용 폴더가 **Read-only paths**에 있는지 확인하고, Page Down 키로 돌아옵니다. 이어서 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 요청 문장을 `/`로 시작하면 Copilot CLI가 슬래시 명령으로 처리하므로 "방금 `/sandbox config`에서 ..."처럼 다른 말로 시작합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
+3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인합니다. 출력이 한 화면보다 길면 **User-configured paths**가 맨 위에 보일 때까지 Page Up 키를 누르고(출력이 길면 여러 번 누릅니다. 예를 들어 WSL에서는 Windows PATH 폴더도 표시됩니다), 확인용 폴더가 **Read-only paths**에 있는지 확인한 뒤, 맨 아래로 돌아올 때까지 Page Down 키를 누릅니다. 이어서 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 요청 문장을 `/`로 시작하면 Copilot CLI가 슬래시 명령으로 처리하므로 "방금 `/sandbox config`에서 ..."처럼 다른 말로 시작합니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
 4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고(**Applies to**가 나타나면 Enter를 누릅니다) **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-5. `/sandbox policy`로 적용 중인 정책을 다시 확인합니다. 3번 단계처럼 필요하면 Page Up 키로 올려 확인용 폴더가 **Read-write paths**에 있는지 확인합니다. 이어서 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
+5. `/sandbox policy`로 적용 중인 정책을 다시 확인합니다. 3번 단계처럼 필요한 만큼 Page Up 키를 눌러 확인용 폴더가 **Read-write paths**에 있는지 확인합니다. 이어서 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
 
 `/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
@@ -472,7 +472,7 @@ git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/cha
 Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서도 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고 실행 기록에 비밀이 없는지 사람이 검토합니다. 세션 기록의 `/sandbox policy` 출력에는 GitHub 계정 이름(`GitHub credentials for gh on github.com: <account>`)이, 샌드박스 안 git 오류에는 컴퓨터 이름, Windows 사용자 이름과 SID가 들어갈 수 있으므로 기록을 공유하기 전에 지웁니다.
+`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서도 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 새 폴더는 `?? evidence/`처럼 한 줄로만 표시되며, 새 파일은 [회수한 코드 검토](06-review-and-cleanup.md#회수한-코드-검토)에서 하나씩 확인합니다. 시작 상태와 최종 상태를 비교하고 실행 기록에 비밀이 없는지 사람이 검토합니다. 세션 기록의 `/sandbox policy` 출력에는 GitHub 계정 이름(`GitHub credentials for gh on github.com: <account>`)이, 샌드박스 안 git 오류에는 컴퓨터 이름, Windows 사용자 이름과 SID가 들어갈 수 있으므로 기록을 공유하기 전에 지웁니다.
 
 ## 결과 비교 및 검토
 
