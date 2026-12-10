@@ -12,7 +12,7 @@
 
 ## Common problems
 
-- Copilot or gh shows `Bad credentials` or `Authentication token found but could not be validated`. Store the secrets again, overwriting the old values: when `PAT:` appears, paste the PAT. The new values also apply to sandboxes that are already running.
+- Copilot or gh shows `Bad credentials` or `Authentication token found but could not be validated`. Store the secrets again, overwriting the old values: when `PAT:` appears, paste the PAT. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste. The new values also apply to sandboxes that are already running.
 
   ```bash
   printf 'PAT: '; read -rs pat; echo

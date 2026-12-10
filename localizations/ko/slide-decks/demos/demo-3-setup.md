@@ -51,7 +51,7 @@ aca doctor
 
 ## 3. 자격 증명
 
-샌드박스 그룹에 GitHub Copilot 자격 증명을 만들고 ID를 `evidence/aca/credential-id.txt`에 저장합니다. `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 보이지 않습니다.
+샌드박스 그룹에 GitHub Copilot 자격 증명을 만들고 ID를 `evidence/aca/credential-id.txt`에 저장합니다. `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 입력한 값은 화면에 보이지 않습니다.
 
 ```bash
 ./scripts/prepare-aca-lab.sh

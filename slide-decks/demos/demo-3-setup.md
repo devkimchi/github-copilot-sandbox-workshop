@@ -51,7 +51,7 @@ The role can take some time to become effective. If the command fails, run it ag
 
 ## 3. Credentials
 
-Create a GitHub Copilot credential in the sandbox group, and save its ID to `evidence/aca/credential-id.txt`. When `PAT:` appears, paste the PAT, and then press Enter. The value that you enter doesn't appear on screen.
+Create a GitHub Copilot credential in the sandbox group, and save its ID to `evidence/aca/credential-id.txt`. When `PAT:` appears, paste the PAT, and then press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste. The value that you enter doesn't appear on screen.
 
 ```bash
 ./scripts/prepare-aca-lab.sh

@@ -12,7 +12,7 @@
 
 ## 자주 생기는 문제
 
-- Copilot이나 gh가 `Bad credentials` 또는 `Authentication token found but could not be validated`를 표시합니다. 비밀 값을 덮어써 다시 저장합니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다.
+- Copilot이나 gh가 `Bad credentials` 또는 `Authentication token found but could not be validated`를 표시합니다. 비밀 값을 덮어써 다시 저장합니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다.
 
   ```bash
   printf 'PAT: '; read -rs pat; echo

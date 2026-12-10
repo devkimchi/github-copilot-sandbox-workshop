@@ -38,7 +38,7 @@ sbx policy init balanced
 
 ## 2. 비밀 값 저장
 
-샌드박스 안의 Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. 목록에 없는 것만 저장합니다. 먼저 PAT를 변수에 받습니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. 그다음 없는 비밀 값마다 표준 입력으로 전달하고 변수를 지웁니다.
+샌드박스 안의 Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. 목록에 없는 것만 저장합니다. 먼저 PAT를 변수에 받습니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 그다음 없는 비밀 값마다 표준 입력으로 전달하고 변수를 지웁니다.
 
 ```bash
 sbx secret ls

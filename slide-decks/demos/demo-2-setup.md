@@ -38,7 +38,7 @@ sbx policy init balanced
 
 ## 2. Store the secrets
 
-Copilot inside the sandbox uses the `copilot` secret, and git and gh use the `github` secret. Store only the secrets that aren't in the list. First, read the PAT into a variable: when `PAT:` appears, paste the PAT. Then pass it to each missing secret through standard input, and delete the variable.
+Copilot inside the sandbox uses the `copilot` secret, and git and gh use the `github` secret. Store only the secrets that aren't in the list. First, read the PAT into a variable: when `PAT:` appears, paste the PAT. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste. Then pass it to each missing secret through standard input, and delete the variable.
 
 ```bash
 sbx secret ls
