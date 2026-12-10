@@ -180,8 +180,8 @@ export const DOCS = [
     source: 'docs/instructor-guide.md', slug: 'docs/instructor-guide', group: 'instructors', tocDepth: 3,
     label: { ko: '강사용 운영 가이드', en: 'Instructor guide' },
     description: {
-      ko: '수업 운영, 리허설, 자료 배포 기준을 담은 강사용 운영 가이드입니다.',
-      en: 'The instructor guide with the criteria for running the workshop, rehearsals, and distributing materials.',
+      ko: '수업 운영, 워크숍 준비, 자료 배포 기준을 담은 강사용 운영 가이드입니다.',
+      en: 'The instructor guide with the criteria for running the workshop, preparing for it, and distributing materials.',
     },
   },
 ];

@@ -53,8 +53,8 @@
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
-      "source_sha256": "2319fd272c33b4a92f7d6231fcfcc1cccc8806bb6ea3a6bf4371c2782e2cf188",
-      "localized_sha256": "8218d461568afc4e3a8123712d247086f854b0921fa2bc97fbfc07192022b951"
+      "source_sha256": "c62b7c7347fb9d4e80f5d510e0fb64c3ffe9ffd01728e37a7818594eb46f5181",
+      "localized_sha256": "83dc54c90f32a0ad489162a0c6270677b166aed52e26f0b742cb81e7496f900e"
     },
     "docs/sources.md": {
       "source_commit": null,
@@ -88,8 +88,8 @@
     },
     "slide-decks/demos/README.md": {
       "source_commit": null,
-      "source_sha256": "68762eaf3aa3ce9aa8e09508be06c958aa7dd6eff8e5e3de3ab6dddd209c08aa",
-      "localized_sha256": "3b0669ac045938c872a6c5707679faf6046c71e82bd140702cc7da82eb62a9e7"
+      "source_sha256": "01d7820ebdb0e87d11b80e4c472a4b5c837516341e1faa49048bddefde2f0ce3",
+      "localized_sha256": "ce2e2050329e6bdeffb28473f7dafac8eb03cd2c791adb4d5e556ed7d5d72b17"
     },
     "slide-decks/demos/demo-1-runbook.md": {
       "source_commit": null,

@@ -90,7 +90,7 @@ English drafts differ from their sources only by translation. After the source f
 
 ### Repository constraints
 
-- Do not add draft markers such as TBD, TODO, "unverified", or "draft". The source records unconfirmed values as rehearsal items in the instructor guide; translate them in place.
+- Do not add draft markers such as TBD, TODO, "unverified", or "draft".
 - Do not add facts, results, version claims, steps, or recommendations that the source does not contain. Translate rehearsal records (dates, operating systems, counts) faithfully.
 - Keep third-party license notices, pinned sources, and quoted original text verbatim, such as the text between `BEGIN ORIGINAL` and `END ORIGINAL` and the MIT notice in `tasks/`.
 

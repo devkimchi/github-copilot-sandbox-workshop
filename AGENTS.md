@@ -29,7 +29,7 @@ This repository is a workshop template that compares the file, network, and cred
 - Write participant-facing documents (`README.md`, `docs/`, `scripts/README.md`, `checkpoints/README.md`, `evidence-template/`, `mixins/README.md`, the instructions in `tasks/`, and `windows-vm/README.md`) in the second person, with procedures in the imperative. Style edits must not change code, commands, prompt blocks pasted into Copilot, or quoted original text.
 - `docs/guide.md` carries the commands of `docs/00-setup.md` through `docs/06-review-and-cleanup.md` verbatim. When you change a command or procedure in a lab doc, update the same step in `docs/guide.md`. The same rule applies to the Korean localization.
 - Work within the requested scope, and preserve the existing lab flow and participant records.
-- Don't leave markers in lab docs that say content is in progress or unverified. In lab docs, don't state a value that a rehearsal hasn't confirmed as if it were confirmed; record it as a rehearsal item in `docs/instructor-guide.md` instead. Don't guess actual results or whether something succeeds.
+- Don't leave markers in lab docs that say content is in progress or unverified. In lab docs, don't state a value that a rehearsal hasn't confirmed as if it were confirmed. Don't guess actual results or whether something succeeds.
 - Keep pinned sources and third-party license notices.
 - Write code comments and internal metadata, such as package descriptions, in English. Keep user-facing script messages and site text available in both English and Korean.
 
@@ -88,7 +88,6 @@ This repository is a workshop template that compares the file, network, and cred
 
 - Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py --require-complete`. With this option, the check also fails when an English source document has no Korean counterpart or when a Korean document links to an English source document instead of its Korean counterpart. The CI `localization` job runs the same command. The site build also checks the links and anchors of published documents. Markdown lint isn't configured yet. When you introduce it, add the command here.
 - Distinguish static checks from lab rehearsals, and state any validation you couldn't perform.
-- Record rehearsal results, versions, and environments in `docs/instructor-guide.md`.
 
 ## Safety and approval
 
@@ -106,4 +105,4 @@ This repository is a workshop template that compares the file, network, and cred
 ## Release preparation
 
 - `.github/workflows/site.yml` builds the published documents on the default branch and publishes the website to GitHub Pages, with English at the root URL and Korean under `/ko/`. The workflow runs only in the original repository (`devkimchi/github-copilot-sandbox-workshop`) and skips its jobs in repositories created from the template.
-- This file is also included in participants' template repositories. In rehearsals, check and record whether these instructions load and how they affect lab results.
+- This file is also included in participants' template repositories. In rehearsals, check whether these instructions load and how they affect lab results.
