@@ -53,7 +53,6 @@ Korean technical writing omits subjects, places long modifiers before nouns, end
 
 - The source flip is complete. The English documents at the repository root are the source, and the Korean localization is in `localizations/ko/` at the same relative paths. These rules record how the English text was translated from the Korean documents. They stay here until they move into the `localizations` skill. Use them to review English text, and use the `localizations` skill's Korean rules and `AGENTS.md` to update the Korean localization.
 - Before the flip, English drafts lived in `localizations/en/` and their baselines in `localizations/en/.localization-state.json`. The Korean baselines are now in `localizations/ko/.localization-state.json`.
-- Do not translate `docs/release-checklist.md`, and do not link to it from any document.
 - `AGENTS.md` is English only after the source flip, so it has no Korean counterpart.
 
 ### Markdown and structure
@@ -71,7 +70,6 @@ Korean technical writing omits subjects, places long modifiers before nouns, end
 - Link to the counterpart in the same language. Before the flip, a draft could link to a source document temporarily until its target was translated. The checker lists such links, and `--require-complete` fails on them.
 - Translate heading anchors with their headings, and update every in-page and cross-document anchor to the English slug. Slugs follow GitHub: lowercase, punctuation other than hyphens and underscores removed, spaces replaced with hyphens, and `-1`, `-2` appended to repeated headings. A link to a document in another language keeps that document's anchor.
 - Keep external URLs unchanged. Translate link text and image alt text.
-- Never link to `docs/release-checklist.md`.
 
 ### Code blocks, commands, and prompts
 
@@ -133,7 +131,7 @@ Tier B scale:
 | # | Criterion | Passes (5) when... | Fails (<5) when... |
 | :-- | :--- | :--- | :--- |
 | 1 | **Accuracy** | Meaning matches the source; every number, name, condition, negation, and modality is preserved; nothing is added or omitted. | Any mistranslation, flipped negation, changed obligation, fabricated or dropped fact, or altered number or name. |
-| 2 | **Markdown and structural integrity** | Heading levels and order, tables, lists, and admonitions match the source; every link and anchor resolves; no link points to `docs/release-checklist.md`. | Any broken link or anchor, missing or extra heading, corrupted table, or changed admonition. |
+| 2 | **Markdown and structural integrity** | Heading levels and order, tables, lists, and admonitions match the source; every link and anchor resolves. | Any broken link or anchor, missing or extra heading, corrupted table, or changed admonition. |
 | 3 | **Code, command, and prompt integrity** | Only the translatable parts of code blocks changed; line counts match; shell markers, IDs, verdicts, and paths are untouched. | Any changed command, option, path, identifier, verdict, or shell marker, or a line count mismatch. |
 | 4 | **Language completeness** | No Hangul remains in visible English text, other than the language switcher label "한국어" after the source flip. | Any untranslated Korean prose, comment, placeholder, prompt, or alt text. |
 | 5 | **Repository fidelity** | No draft markers or invented facts; UI labels, execution location labels, step headings, and the Copilot prompt box follow the conventions above. | Any draft marker, invented result or claim, or changed label that the site or the reader depends on. |

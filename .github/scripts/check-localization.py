@@ -12,7 +12,6 @@ The default run checks:
 * relative links and anchors in every Markdown file that Git tracks or would add
 * unescaped ~ pairs in a paragraph, list item, or table cell, which GitHub and the
   site render as strikethrough (write range tildes as \\~)
-* that no document links to docs/release-checklist.md
 * for each localizations/<lang>/ tree: structural parity with the source,
   code block fidelity, Hangul left in English text, links that still point to
   a source document that has a localized counterpart, and the fingerprints
@@ -63,7 +62,6 @@ FREE_TEXT_BLOCKS = {"", "text", "plaintext", "markdown", "md"}
 
 LOCALIZATIONS = "localizations"
 STATE_FILE = ".localization-state.json"
-RELEASE_CHECKLIST = "docs/release-checklist.md"
 GUIDE = "docs/guide.md"
 LAB_DOC = re.compile(r"^docs/0\d-[^/]+\.md$")
 # The language switcher is the only Hangul allowed in English text.
@@ -111,7 +109,7 @@ def in_scope(path):
     if not path.endswith(".md"):
         return False
     if len(parts) == 2 and parts[0] in ("docs", "tasks", "evidence-template"):
-        return path != RELEASE_CHECKLIST
+        return True
     return len(parts) == 3 and parts[0] == "slide-decks" and parts[1] == "demos"
 
 
@@ -270,8 +268,6 @@ def check_links(repo, report):
             if target == ".." or target.startswith("../"):
                 report.error(path, line, "link leaves the repository: {}".format(url))
                 continue
-            if target == RELEASE_CHECKLIST:
-                report.error(path, line, "do not link to {}: {}".format(RELEASE_CHECKLIST, url))
             if not exists(target):
                 report.error(path, line, "missing link target: {}".format(url))
                 continue
