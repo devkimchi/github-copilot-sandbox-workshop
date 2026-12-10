@@ -19,7 +19,6 @@ These documents describe how to prepare and run the three demos in the [presenta
   - [B] Copilot terminal: Run Copilot CLI from the demo repository root. You use this terminal only in Demo 1.
 - Replace `<...>` with the actual value before you paste a command. The commands you use on stage have no placeholders.
 - These documents include no commands that print token values on screen.
-- The expected results are based on the workshop rehearsal on 2026-12-07. After the presentation rehearsal, replace the values marked "Confirm ... in the rehearsal" with the actual output.
 
 ## Common setup
 
