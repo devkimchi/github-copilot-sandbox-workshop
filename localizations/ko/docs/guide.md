@@ -156,7 +156,9 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
 | Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
 | 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스와, sbx가 만든 경우 `sbx-kit-builder`). 폴더는 지우지 않음. HOST의 Docker로 mixin을 빌드했다면 Docker에 빌드의 Buildx 빌드 캐시(예: 약 35MB)가 남으며 워크숍에서는 지우지 않음 |
+| Docker Sandboxes 이미지 캐시(에이전트와 mixin 이미지) | 22, 23, 31, 34단계 | 지우지 않음. 디스크 공간을 수 GB 차지할 수 있으며 `sbx df`로 확인. 정책과 비밀 값을 지우고 로그아웃까지 하는 `sbx reset`으로 지우지 않음 |
 | ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
+| `aca` 설정(구독, 리소스 그룹, 샌드박스 그룹, 지역) | 37단계 | 53단계(적어 둔 값으로 되돌림). 되돌릴 값이 없으면 지운 그룹을 가리키는 값이 남음 |
 | ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
 | ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |
 | ACA 샌드박스 `ws-aca` | 40단계 | 48단계 |
@@ -2475,6 +2477,8 @@ git -C workspace-direct status --short --ignored
 Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
 ```
 
+`workspace`에서는 실습 자체가 무시 대상인 `.env`([8단계](#8단계-실습-파일과-기록-폴더-준비)), `node_modules/`(`npm ci`), `tailspin.db`, `.astro/`, `dist/`, `test-results/`(빌드와 E2E 실행)를 만듭니다. 그 밖의 `!!` 항목이 있으면 HOST에서 코드를 실행하기 전에 열어서 확인합니다.
+
 Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
 
 자세한 설명: [실습 결과 비교와 자원 정리의 "회수한 코드 검토"](06-review-and-cleanup.md#회수한-코드-검토)
@@ -2594,7 +2598,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 [48단계](#48단계-정리)에서 기록한 ACA 행과 [36단계](#36단계-정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
+   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 [48단계](#48단계-정리)에서 기록한 ACA 행과 [36단계](#36단계-정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다. [20단계](#20단계-준비-상태-확인)에서 전역 네트워크 정책을 초기화했다면 Docker 행에 그 정책을 남겨 두었다고 함께 적습니다.
 
    ```bash
    # zsh/bash

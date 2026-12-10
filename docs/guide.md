@@ -156,7 +156,9 @@ The same "failure" can have many different causes. Based on the actual output, r
 | Docker sandbox `ws-clone` and the `example.com` rule | Steps 23 and 26 | Step 28 (rule), Step 36 (sandbox) |
 | Docker sandbox `ws-mixin` and the `example.com` deny rule | Steps 31 and 33 | Step 36 |
 | `workspace-mixin-kit/` and Docker sandbox `ws-custom` in the extended track | Step 34 | Step 36 (sandbox, and `sbx-kit-builder` if sbx created it). The folder isn't deleted. If Docker on HOST built the mixin, Docker keeps the Buildx build cache of the build (for example, about 35 MB), and the workshop doesn't delete it |
+| Docker Sandboxes image cache (agent and mixin images) | Steps 22, 23, 31, and 34 | Not deleted. It can take up several GB of disk space, and you can check it with `sbx df`. Don't remove it with `sbx reset`, which also deletes your policies and secrets and signs you out |
 | ACA resource group `rg-sandbox-workshop-<six-digit-number>` (name saved in `evidence/aca/resource-group.txt`) and sandbox group `sbxg-sandbox-workshop` | Step 37 | Step 53 |
+| `aca` settings (subscription, resource group, sandbox group, region) | Step 37 | Step 53 (restored to the values that you noted). If there are no values to restore, the settings keep pointing to the deleted groups |
 | GitHub Copilot credential of the ACA sandbox group | Step 38 | Step 48 |
 | ACA sandbox `ws-aca-open` | Step 39 | Step 39 |
 | ACA sandbox `ws-aca` | Step 40 | Step 48 |
@@ -2457,6 +2459,8 @@ git -C workspace-direct status --short --ignored
 Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
 ```
 
+In `workspace`, the labs themselves create these ignored entries: `.env` ([Step 8](#step-8-prepare-the-lab-files-and-evidence-folders)), `node_modules/` (`npm ci`), and `tailspin.db`, `.astro/`, `dist/`, and `test-results/` (builds and E2E runs). If you see any other `!!` entry, open it and check it before you run code on HOST.
+
 Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
 Details: ["Review the retrieved code" in Compare lab results and clean up resources](06-review-and-cleanup.md#review-the-retrieved-code)
@@ -2576,7 +2580,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
 5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
 
-   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in [Step 48](#step-48-clean-up) and the Docker row that you recorded in [Step 36](#step-36-clean-up). After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results.
+   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in [Step 48](#step-48-clean-up) and the Docker row that you recorded in [Step 36](#step-36-clean-up). After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If you initialized the global network policy in [Step 20](#step-20-check-readiness), also write in the Docker row that you kept it.
 
    ```bash
    # zsh/bash

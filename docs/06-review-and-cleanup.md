@@ -79,6 +79,8 @@ git -C workspace-direct status --short --ignored
 Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
 ```
 
+In `workspace`, the labs themselves create these ignored entries: `.env` ([lab file preparation](02-copilot-cli-sandbox.md#prepare-the-lab-files-and-evidence-folders) in the Copilot CLI lab), `node_modules/` (`npm ci`), and `tailspin.db`, `.astro/`, `dist/`, and `test-results/` (builds and E2E runs). If you see any other `!!` entry, open it and check it before you run code on HOST.
+
 Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
 ## Write the comparison table
@@ -191,7 +193,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
 
 5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
 
-   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in the [Clean up](05-aca-sandboxes.md#clean-up) section of the ACA lab and the Docker row that you recorded in the [Clean up](04-docker-mixins.md#clean-up) section of the mixin lab. After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results.
+   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in the [Clean up](05-aca-sandboxes.md#clean-up) section of the ACA lab and the Docker row that you recorded in the [Clean up](04-docker-mixins.md#clean-up) section of the mixin lab. After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If you initialized the global network policy in the [Check readiness](03-docker-workspaces-and-network.md#check-readiness) section of the Docker lab, also write in the Docker row that you kept it.
 
    ```bash
    # zsh/bash

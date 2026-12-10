@@ -81,6 +81,8 @@ git -C workspace-direct status --short --ignored
 Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
 ```
 
+`workspace`에서는 실습 자체가 무시 대상인 `.env`(Copilot CLI 실습의 [실습 파일 준비](02-copilot-cli-sandbox.md#실습-파일과-기록-폴더-준비)), `node_modules/`(`npm ci`), `tailspin.db`, `.astro/`, `dist/`, `test-results/`(빌드와 E2E 실행)를 만듭니다. 그 밖의 `!!` 항목이 있으면 HOST에서 코드를 실행하기 전에 열어서 확인합니다.
+
 Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
 
 ## 비교표 작성
@@ -193,7 +195,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
 
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 ACA 실습의 [정리](05-aca-sandboxes.md#정리)에서 기록한 ACA 행과 mixin 실습의 [정리](04-docker-mixins.md#정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
+   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 ACA 실습의 [정리](05-aca-sandboxes.md#정리)에서 기록한 ACA 행과 mixin 실습의 [정리](04-docker-mixins.md#정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다. Docker 실습의 [준비 상태 확인](03-docker-workspaces-and-network.md#준비-상태-확인)에서 전역 네트워크 정책을 초기화했다면 Docker 행에 그 정책을 남겨 두었다고 함께 적습니다.
 
    ```bash
    # zsh/bash
