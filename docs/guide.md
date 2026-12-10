@@ -1028,17 +1028,19 @@ sbx secret ls
 If either name is missing from the output, store only the missing secrets. First, run the following command by itself.
 
 > [!IMPORTANT]
-> When `PAT:` appears, paste your own fine-grained PAT, which you prepared before you began, only into that prompt, and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT into the guide session.
+> When `PAT:` appears, paste your own fine-grained PAT, which you prepared before you began, only into that prompt, and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character. Don't paste the PAT into the guide session.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
+
+The command prints the number of characters that it read. A fine-grained PAT has 93 characters. If the command prints a different number, run it again, and paste the PAT once.
 
 Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
 
@@ -1195,19 +1197,19 @@ sbx run --name ws-clone
 
 Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Step 20](#step-20-check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Step 20](#step-20-check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
 
-Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+If the command doesn't print `93 characters`, run it again. Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
 
 ```bash
 # zsh/bash
@@ -1891,11 +1893,11 @@ Create the evidence folder for the ACA lab, and prepare the GitHub Copilot crede
 1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
 2. Runs `aca doctor` and stops if it fails.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
-4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. It passes the PAT that you enter to `aca` through standard input without the whitespace before and after it.
+4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. It passes the PAT that you enter to `aca` through standard input without the whitespace before and after it. If the value isn't a single fine-grained PAT that starts with `github_pat_`, it stops without creating the credential.
 5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 > [!IMPORTANT]
-> When the script shows `PAT:`, paste the fine-grained PAT only into that prompt and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT anywhere else, including the guide session.
+> When the script shows `PAT:`, paste the fine-grained PAT only into that prompt and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character. Don't paste the PAT anywhere else, including the guide session.
 
 ```bash
 # zsh/bash
@@ -2023,7 +2025,7 @@ In the `aca sandbox get` output, check that the status is `Running`, and then se
 
 Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. For example, `example.com` returns HTTP 403, `github.com` and `api.github.com/user` return HTTP 200, and the Copilot API returns `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. If this happens, delete `ws-aca` and the credential before you record the result, and run the preparation script again. The script asks for the PAT again and creates a new credential. Enter the PAT only at the `PAT:` prompt of the preparation script, and don't paste it into the guide session.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. If this happens, delete `ws-aca` and the credential before you record the result, and run the preparation script again. The script asks for the PAT again and creates a new credential. Enter the PAT only at the `PAT:` prompt of the preparation script, as in [Step 38](#step-38-prepare-the-evidence-folder-and-credentials), and don't paste it into the guide session.
 
 ```bash
 # zsh/bash

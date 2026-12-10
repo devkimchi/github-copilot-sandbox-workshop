@@ -77,7 +77,7 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행합니다. 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
-4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 스크립트가 `PAT:`를 표시하면 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. 스크립트는 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `aca`에 전달합니다.
+4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 스크립트가 `PAT:`를 표시하면 fine-grained PAT를 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 이 프롬프트에서 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력됩니다. 입력한 값은 화면에 표시되지 않으며, PowerShell에서는 글자마다 별표(`*`)가 표시됩니다. 스크립트는 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `aca`에 전달합니다. 입력한 값이 `github_pat_`로 시작하는 fine-grained PAT 하나가 아니면 자격 증명을 만들지 않고 멈춥니다.
 5. GitHub Copilot 자격 증명이 하나이면 그 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하지 않습니다.
 
 ```bash

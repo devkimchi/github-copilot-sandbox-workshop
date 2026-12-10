@@ -77,7 +77,7 @@ Run the following script from the repository root on HOST. The script performs t
 1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
 2. Runs `aca doctor`. If it fails, the script stops.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
-4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. When the script shows `PAT:`, paste the fine-grained PAT and press Enter. The value that you enter doesn't appear on the screen. The script passes the PAT to `aca` through standard input without the whitespace before and after it.
+4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. When the script shows `PAT:`, paste the fine-grained PAT and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character. The script passes the PAT to `aca` through standard input without the whitespace before and after it. If the value isn't a single fine-grained PAT that starts with `github_pat_`, the script stops without creating the credential.
 5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 ```bash

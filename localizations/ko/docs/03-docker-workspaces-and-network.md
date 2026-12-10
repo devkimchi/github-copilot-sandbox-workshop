@@ -42,17 +42,19 @@ sbx policy init balanced
 sbx secret ls
 ```
 
-결과에 두 이름이 없으면 없는 것만 저장합니다. 먼저 다음 명령만 따로 실행합니다. `PAT:`가 표시되면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.
+결과에 두 이름이 없으면 없는 것만 저장합니다. 먼저 다음 명령만 따로 실행합니다. `PAT:`가 표시되면 사전 준비에서 만든 fine-grained PAT를 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 이 프롬프트에서 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력됩니다. 입력한 값은 화면에 표시되지 않으며, PowerShell에서는 글자마다 별표(`*`)가 표시됩니다.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
+
+명령은 읽은 글자 수를 출력합니다. fine-grained PAT는 93자입니다. 다른 숫자가 나오면 명령을 다시 실행하고 PAT를 한 번만 붙여 넣습니다.
 
 그다음 아래 명령을 실행합니다. 이 명령은 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `sbx secret set`에 전달하고 변수를 지웁니다. 이미 저장된 비밀 값의 줄은 건너뜁니다.
 
@@ -198,19 +200,19 @@ HOST에서 `ws-clone`의 Copilot 세션을 엽니다.
 sbx run --name ws-clone
 ```
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [준비 상태 확인](#준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여넣고 Enter를 누릅니다.
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [준비 상태 확인](#준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
 
-그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+`93 characters`가 출력되지 않으면 명령을 다시 실행합니다. 그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
 
 ```bash
 # zsh/bash

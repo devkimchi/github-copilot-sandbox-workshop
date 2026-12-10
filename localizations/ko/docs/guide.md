@@ -1042,17 +1042,19 @@ sbx secret ls
 결과에 두 이름이 없으면 없는 것만 저장합니다. 먼저 다음 명령만 따로 실행합니다.
 
 > [!IMPORTANT]
-> `PAT:`가 표시되면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 입력 프롬프트에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
+> `PAT:`가 표시되면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 입력 프롬프트에만 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 이 프롬프트에서 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력됩니다. 입력한 값은 화면에 표시되지 않으며, PowerShell에서는 글자마다 별표(`*`)가 표시됩니다. PAT를 안내 세션에 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
+
+명령은 읽은 글자 수를 출력합니다. fine-grained PAT는 93자입니다. 다른 숫자가 나오면 명령을 다시 실행하고 PAT를 한 번만 붙여 넣습니다.
 
 그다음 아래 명령을 실행합니다. 이 명령은 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `sbx secret set`에 전달하고 변수를 지웁니다. 이미 저장된 비밀 값의 줄은 건너뜁니다.
 
@@ -1209,19 +1211,19 @@ sbx run --name ws-clone
 
 Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다. `--yolo` 때문에 Copilot은 `copilot` 비밀 값의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [20단계](#20단계-준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다.
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [20단계](#20단계-준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
 
-그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+`93 characters`가 출력되지 않으면 명령을 다시 실행합니다. 그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
 
 ```bash
 # zsh/bash
@@ -1905,11 +1907,11 @@ ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilo
 1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행하고, 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
-4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 입력한 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `aca`에 전달합니다.
+4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 입력한 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `aca`에 전달합니다. 입력한 값이 `github_pat_`로 시작하는 fine-grained PAT 하나가 아니면 자격 증명을 만들지 않고 멈춥니다.
 5. GitHub Copilot 자격 증명이 하나이면 그 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하지 않습니다.
 
 > [!IMPORTANT]
-> 스크립트가 `PAT:`를 표시하면 fine-grained PAT를 그 입력에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT는 안내 세션을 비롯한 다른 곳에 붙여 넣지 않습니다.
+> 스크립트가 `PAT:`를 표시하면 fine-grained PAT를 그 입력에만 붙여 넣고 Enter를 누릅니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여 넣습니다. 이 프롬프트에서 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력됩니다. 입력한 값은 화면에 표시되지 않으며, PowerShell에서는 글자마다 별표(`*`)가 표시됩니다. PAT는 안내 세션을 비롯한 다른 곳에 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash
@@ -2037,7 +2039,7 @@ aca sandbox get -l name=ws-aca
 
 `example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 예를 들어 `example.com`은 HTTP 403, `github.com`과 `api.github.com/user`는 HTTP 200, Copilot API는 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줍니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
 
-`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다. PAT는 준비 스크립트의 `PAT:` 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다. PAT는 [38단계](#38단계-기록-폴더와-자격-증명-준비)에서처럼 준비 스크립트의 `PAT:` 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash

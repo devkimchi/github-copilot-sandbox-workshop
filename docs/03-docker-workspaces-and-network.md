@@ -42,17 +42,19 @@ Copilot inside the sandbox authenticates with the `copilot` secret stored in Doc
 sbx secret ls
 ```
 
-If either name is missing from the output, store only the missing secrets. First, run the following command by itself. When `PAT:` appears, paste the fine-grained PAT that you created during setup, and press Enter. The value that you enter doesn't appear on the screen.
+If either name is missing from the output, store only the missing secrets. First, run the following command by itself. When `PAT:` appears, paste the fine-grained PAT that you created during setup, and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
+
+The command prints the number of characters that it read. A fine-grained PAT has 93 characters. If the command prints a different number, run it again, and paste the PAT once.
 
 Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
 
@@ -198,19 +200,19 @@ On HOST, open the Copilot session for `ws-clone`.
 sbx run --name ws-clone
 ```
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Check readiness](#check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Check readiness](#check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste.
 
 ```bash
 # zsh/bash
-printf 'PAT: '; read -rs pat; echo
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
 ```
 
-Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+If the command doesn't print `93 characters`, run it again. Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
 
 ```bash
 # zsh/bash
