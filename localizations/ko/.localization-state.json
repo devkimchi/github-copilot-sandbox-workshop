@@ -63,8 +63,8 @@
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
-      "source_sha256": "24844edd39cee1cc5a2d9aff596749a934a167b8baa8a1485726a05451537be9",
-      "localized_sha256": "4fa1f0a8a0685e16c5947dc38e04317a025d391b90d529ef28ea28df24b88d82"
+      "source_sha256": "418af8431c7126c769b4d78b0d268fcc8c1af3870dc6298e5289786b097790ec",
+      "localized_sha256": "f3068670ba05c8892f4ebd5754c100592979e01354ac09a19dd3b9633eb91971"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,
