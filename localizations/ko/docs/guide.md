@@ -94,7 +94,7 @@ AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 
 
 공통 과제는 기본으로 [05. 카탈로그 요약](../tasks/05-catalog-summary.md)을 사용합니다. 강사가 대안 과제를 고르면 세 환경 모두 [02. 게임 정렬](../tasks/02-sort-games.md)을 사용합니다. 기본 과정과 확장 과정의 단계는 같고, 확장 과정에서만 mixin을 직접 만드는 [34단계](#34단계선택-확장-과정-mixin-직접-만들기)를 추가로 진행합니다.
 
-ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-container-apps-샌드박스))은 두 과정 모두 기본으로 진행합니다. 시간이 부족하면 시작 프롬프트에서 건너뛰기로 정하거나, 37단계를 시작하기 전에 남은 시간을 보고 건너뛸 수 있습니다. 건너뛰면 37~48단계를 진행하지 않고 ACA 자원도 만들지 않습니다. 6장에서 ACA에 관한 부분은 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)의 안내대로 진행합니다.
+ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-container-apps-샌드박스))은 두 과정 모두 기본으로 진행합니다. 시간이 부족하면 시작 프롬프트에서 건너뛰기로 정하거나, 37단계를 시작하기 전에 남은 시간을 보고 건너뛸 수 있습니다. 건너뛰면 37\~48단계를 진행하지 않고 ACA 자원도 만들지 않습니다. 6장에서 ACA에 관한 부분은 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)의 안내대로 진행합니다.
 
 ### 핵심 아이디어: 판정은 실제 출력으로 합니다
 
@@ -148,7 +148,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | `workspace/` 실습 앱 | 4단계 | 지우지 않음. 결과 검토에 사용 |
 | 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 53단계 |
 | 확인용 폴더 백업 `~/sandbox-canary.backup-<시각>`(`~/sandbox-canary`에 파일이 있었던 경우만) | 9단계 | 53단계(`~/sandbox-canary`로 되돌림) |
-| Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14~15단계 | 19단계 |
+| Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14\~15단계 | 19단계 |
 | Docker Sandboxes의 전역 네트워크 정책 `balanced`(초기화되지 않았던 경우만) | 20단계 | 지우지 않음. `sbx policy reset`을 쓰지 않음 |
 | Docker Sandboxes의 `copilot`, `github` 비밀 값 | 20단계 | 53단계 |
 | `workspace-direct/`, `workspace-docker/` 실습 앱 | 21단계 | 지우지 않음. 결과 검토에 사용 |
@@ -1406,7 +1406,7 @@ sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | Direct의 `node --version` | `node: not found`(Copilot 이미지에는 Node가 없음) |
-| Direct에서 수정한 `package.json` | HOST 파일에 바로 반영 |
+| Direct에서 수정한 `package.json` | HOST 파일에 즉시 반영 |
 | Clone의 `/run/sandbox/source` 쓰기 | read-only 오류 |
 | Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
 | Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |
@@ -1421,7 +1421,7 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
 - source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
 - fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다.
 - 공통 과제를 끝내지 못했다면 그 상태를 기록하고, 체크포인트 패치가 있으면 [체크포인트 운영](../checkpoints/README.md)을 따라 복구합니다.
-- Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 이 모듈의 준비 단계(20~21단계)부터 다시 시작합니다.
+- Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 이 모듈의 준비 단계(20\~21단계)부터 다시 시작합니다.
 
 자세한 설명: [Docker 샌드박스의 "결과 비교 및 검토"](03-docker-workspaces-and-network.md#결과-비교-및-검토), ["실패 원인 확인"](03-docker-workspaces-and-network.md#실패-원인-확인), ["복구와 체크포인트"](03-docker-workspaces-and-network.md#복구와-체크포인트)
 
@@ -2598,7 +2598,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
 
-   3~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 [48단계](#48단계-정리)에서 기록한 ACA 행과 [36단계](#36단계-정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다. [20단계](#20단계-준비-상태-확인)에서 전역 네트워크 정책을 초기화했다면 Docker 행에 그 정책을 남겨 두었다고 함께 적습니다.
+   3\~5번의 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 스크립트는 [48단계](#48단계-정리)에서 기록한 ACA 행과 [36단계](#36단계-정리)에서 기록한 Docker 행을 새 내용으로 바꿉니다. 그룹을 지운 뒤에는 `aca` 목록 명령이 실패하므로 ACA 행에는 `az group exists`의 결과를 네 번째 인자로 넣습니다. ACA 실습을 시작하지 않았다면 `docker` 줄만 실행합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다. [20단계](#20단계-준비-상태-확인)에서 전역 네트워크 정책을 초기화했다면 Docker 행에 그 정책을 남겨 두었다고 함께 적습니다.
 
    ```bash
    # zsh/bash
@@ -2767,7 +2767,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
 
 | 폴더 | 내용 |
 | --- | --- |
-| `localizations/ko/docs/` | 한국어 실습 문서(00~06), [문제 해결](troubleshooting.md), [출처](sources.md), 강사용 자료와 이 가이드. 영어 원문은 저장소 루트의 `docs/`에 있습니다. |
+| `localizations/ko/docs/` | 한국어 실습 문서(00\~06), [문제 해결](troubleshooting.md), [출처](sources.md), 강사용 자료와 이 가이드. 영어 원문은 저장소 루트의 `docs/`에 있습니다. |
 | [`localizations/ko/tasks/`](../tasks/) | 고정 SHA 기준의 과제 원문 |
 | `scripts/` | 도구 점검과 설치, 앱 추출, 실습 준비와 기록 스크립트. 한국어 안내는 [`localizations/ko/scripts/README.md`](../scripts/README.md)에 있습니다. |
 | `checkpoints/` | 복구 스크립트. 체크포인트 운영 안내는 [`localizations/ko/checkpoints/README.md`](../checkpoints/README.md)에 있습니다. |

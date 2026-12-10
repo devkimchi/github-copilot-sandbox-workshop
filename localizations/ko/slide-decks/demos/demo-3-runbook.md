@@ -1,4 +1,4 @@
-# 데모 3 진행: Azure Container Apps 샌드박스 (25:45~31:00)
+# 데모 3 진행: Azure Container Apps 샌드박스 (25:45\~31:00)
 
 ## 보여 줄 것
 
@@ -11,7 +11,7 @@
 
 [A] HOST 터미널 하나를 크게 씁니다. 데모 저장소 루트에서 시작합니다.
 
-## 1. 상태 확인 (25:45~26:15)
+## 1. 상태 확인 (25:45\~26:15)
 
 ```bash
 aca sandbox get -l name=ws-aca
@@ -21,7 +21,7 @@ aca sandbox get -l name=ws-aca
 
 말할 것: Azure에 있는 microVM. 내 PC는 명령만 보냄.
 
-## 2. 정책이 없는 샌드박스 (26:15~27:15)
+## 2. 정책이 없는 샌드박스 (26:15\~27:15)
 
 자격 증명도 egress 정책도 없는 `ws-aca-open`에서 네 URL에 토큰 없이 요청합니다.
 
@@ -37,7 +37,7 @@ aca sandbox get -l name=ws-aca
 
 말할 것: 정책이 없으면 다 나감. 자격 증명이 없으니 인증 정보도 붙지 않음.
 
-## 3. 기본 Deny와 허용 목록 (27:15~28:45)
+## 3. 기본 Deny와 허용 목록 (27:15\~28:45)
 
 `ws-aca`에 걸어 둔 정책을 보여 줍니다.
 
@@ -63,7 +63,7 @@ aca sandbox egress show -l name=ws-aca
 
 말할 것: 토큰 없이 보낸 요청에 200이 왔음. 인증 정보는 샌드박스 밖의 egress 프록시가 주입함. 자격 증명을 연결하면 GitHub와 Copilot 호스트를 허용하는 `Copilot` 규칙이 더해짐.
 
-## 4. HOST 파일은 원격에 없음 (28:45~29:05)
+## 4. HOST 파일은 원격에 없음 (28:45\~29:05)
 
 HOST에 확인용 파일이 있는지 확인한 뒤, 같은 경로가 원격에 있는지 확인합니다. `$HOME`은 HOST에서 펼쳐집니다.
 
@@ -76,7 +76,7 @@ aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; ech
 
 말할 것: 정책이 막은 것이 아니라 원격에 HOST 파일이 아예 없음. HOST 폴더는 연결되지 않음.
 
-## 5. 중지와 재개 (29:05~30:35)
+## 5. 중지와 재개 (29:05\~30:35)
 
 결과 파일의 해시를 확인합니다.
 
@@ -116,7 +116,7 @@ aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evide
 
 말할 것: 상태가 남음. 남는다는 것은 데이터도 남는다는 뜻이므로 수명 주기와 삭제를 관리해야 함.
 
-## 6. 결과 회수 (30:35~31:00)
+## 6. 결과 회수 (30:35\~31:00)
 
 ```bash
 aca sandbox fs cat -l name=ws-aca --path /home/aca-workshop/workspace/evidence/summary.md | head -n 15

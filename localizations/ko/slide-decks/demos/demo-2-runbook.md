@@ -1,4 +1,4 @@
-# 데모 2 진행: Docker Sandboxes (16:45~22:00)
+# 데모 2 진행: Docker Sandboxes (16:45\~22:00)
 
 ## 보여 줄 것
 
@@ -11,7 +11,7 @@
 
 [A] HOST 터미널 하나를 크게 씁니다. 데모 저장소 루트에서 시작합니다.
 
-## 1. 실행 중인 샌드박스 (16:45~17:15)
+## 1. 실행 중인 샌드박스 (16:45\~17:15)
 
 ```bash
 sbx ls
@@ -21,7 +21,7 @@ sbx ls
 
 말할 것: 이 샌드박스 안에서 Copilot이 이미 과제를 끝내고 커밋까지 해 둔 상태.
 
-## 2. HOST 저장소에 쓰기 시도 (17:15~18:00)
+## 2. HOST 저장소에 쓰기 시도 (17:15\~18:00)
 
 ```bash
 sbx exec ws-clone sh -c 'uname -sr; git remote -v; touch /run/sandbox/source/__probe; echo "exit=$?"'
@@ -31,7 +31,7 @@ sbx exec ws-clone sh -c 'uname -sr; git remote -v; touch /run/sandbox/source/__p
 
 말할 것: 여기는 내 Mac이 아니라 Linux VM. HOST 저장소는 `/run/sandbox/source`에 읽기 전용으로 보일 뿐임.
 
-## 3. 네트워크 차단과 허용 (18:00~19:45)
+## 3. 네트워크 차단과 허용 (18:00\~19:45)
 
 `ws-clone`에만 적용하는 차단 규칙을 추가합니다.
 
@@ -75,7 +75,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 
 예상 결과: HTTP 응답과 `exit=0`. 정책 로그에는 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다.
 
-## 4. 토큰 (19:45~20:15)
+## 4. 토큰 (19:45\~20:15)
 
 토큰 관련 환경 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
 
@@ -93,7 +93,7 @@ sbx exec ws-clone sh -c 'gh api user --jq .login'
 
 말할 것: 인증은 동작하지만 실제 토큰 값은 VM에 들어가지 않음. HOST의 프록시가 요청 헤더에 주입함(Docker 보안 문서).
 
-## 5. 결과 회수 (20:15~21:45)
+## 5. 결과 회수 (20:15\~21:45)
 
 VM 안의 커밋을 확인합니다.
 
@@ -131,7 +131,7 @@ git -C workspace-docker status --short
 
 말할 것: fetch는 커밋을 옮길 뿐 실행하지 않음. checkout하거나 빌드하기 전에 검토함.
 
-## 6. 마무리 (21:45~22:00)
+## 6. 마무리 (21:45\~22:00)
 
 슬라이드 21로 돌아갑니다.
 

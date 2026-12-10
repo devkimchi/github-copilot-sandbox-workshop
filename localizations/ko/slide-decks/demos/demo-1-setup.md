@@ -6,7 +6,7 @@
 
 - macOS 15 이상. 로컬 샌드박스는 macOS에서 Seatbelt를 씁니다.
 - Copilot CLI에 로그인한 상태
-- [공통 준비](README.md#공통-준비) 1~4단계 완료
+- [공통 준비](README.md#공통-준비) 1\~4단계 완료
 
 ## 1. 확인용 파일 만들기 [A]
 

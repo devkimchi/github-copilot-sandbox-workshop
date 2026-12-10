@@ -375,7 +375,7 @@ sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 | 확인 항목 | 기대 결과 |
 | --- | --- |
 | Direct의 `node --version` | `node: not found`(Copilot 이미지에는 Node가 없음) |
-| Direct에서 수정한 `package.json` | HOST 파일에 바로 반영 |
+| Direct에서 수정한 `package.json` | HOST 파일에 즉시 반영 |
 | Clone의 `/run/sandbox/source` 쓰기 | read-only 오류 |
 | Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
 | Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |

@@ -410,7 +410,7 @@
 
 원격 공개 전에 MIT 라이선스의 권리자/라이선스와 제3자 고지를 확인합니다. public template 플래그 설정 후 **별도 개인 계정의 새 private 저장소**를 만들어 기본 브랜치 파일만으로 안내를 진행할 수 있는지 확인합니다. fork를 요구하거나 템플릿 원격에 참가자 push를 요청하지 않습니다.
 
-웹사이트는 기본 브랜치의 `README.md`, `docs/guide.md`, 실습 문서(`docs/00-setup.md`~`docs/06-review-and-cleanup.md`), `docs/troubleshooting.md`와 이 가이드를 `site/`의 Astro 사이트로 빌드해 GitHub Pages에 발행합니다. 저장소 루트의 영어 문서는 루트 URL에, `localizations/ko/`의 한국어 번역은 `/ko/` 아래에 발행합니다. 기본 브랜치에 반영하면 `.github/workflows/site.yml`이 빌드와 배포를 실행하므로 기본 브랜치 반영이 곧 공개 배포입니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다. 템플릿으로 만든 저장소에서는 이 workflow의 job을 건너뜁니다.
+웹사이트는 기본 브랜치의 `README.md`, `docs/guide.md`, 실습 문서(`docs/00-setup.md`\~`docs/06-review-and-cleanup.md`), `docs/troubleshooting.md`와 이 가이드를 `site/`의 Astro 사이트로 빌드해 GitHub Pages에 발행합니다. 저장소 루트의 영어 문서는 루트 URL에, `localizations/ko/`의 한국어 번역은 `/ko/` 아래에 발행합니다. 기본 브랜치에 반영하면 `.github/workflows/site.yml`이 빌드와 배포를 실행하므로 기본 브랜치 반영이 곧 공개 배포입니다. 처음 발행하기 전에 저장소의 Pages 빌드 유형을 GitHub Actions로 설정합니다. 템플릿으로 만든 저장소에서는 이 workflow의 job을 건너뜁니다.
 
 ## 정적 검사 범위
 

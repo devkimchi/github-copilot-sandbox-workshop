@@ -6,9 +6,9 @@
 
 | 데모 | 무대 시간 | 준비 | 진행 | 확인과 복구 |
 | --- | --- | --- | --- | --- |
-| 1. GitHub Copilot 로컬 샌드박스 | 08:15~13:00 | [준비](demo-1-setup.md) | [진행](demo-1-runbook.md) | [확인과 복구](demo-1-validation-and-recovery.md) |
-| 2. Docker Sandboxes | 16:45~22:00 | [준비](demo-2-setup.md) | [진행](demo-2-runbook.md) | [확인과 복구](demo-2-validation-and-recovery.md) |
-| 3. Azure Container Apps 샌드박스 | 25:45~31:00 | [준비](demo-3-setup.md) | [진행](demo-3-runbook.md) | [확인과 복구](demo-3-validation-and-recovery.md) |
+| 1. GitHub Copilot 로컬 샌드박스 | 08:15\~13:00 | [준비](demo-1-setup.md) | [진행](demo-1-runbook.md) | [확인과 복구](demo-1-validation-and-recovery.md) |
+| 2. Docker Sandboxes | 16:45\~22:00 | [준비](demo-2-setup.md) | [진행](demo-2-runbook.md) | [확인과 복구](demo-2-validation-and-recovery.md) |
+| 3. Azure Container Apps 샌드박스 | 25:45\~31:00 | [준비](demo-3-setup.md) | [진행](demo-3-runbook.md) | [확인과 복구](demo-3-validation-and-recovery.md) |
 
 ## 사용 규칙
 

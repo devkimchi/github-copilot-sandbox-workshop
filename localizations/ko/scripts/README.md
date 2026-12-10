@@ -77,7 +77,7 @@ git status --short --ignored
 
 ## 관찰 기록
 
-Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행합니다. `evidence/observation.md`의 "실습 단계별 관찰" 표에 단계마다 행 하나를 기록합니다. 같은 단계의 행이 있으면 그 행을 바꾸고, 없으면 표 끝에 추가합니다.
+Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)\~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행합니다. `evidence/observation.md`의 "실습 단계별 관찰" 표에 단계마다 행 하나를 기록합니다. 같은 단계의 행이 있으면 그 행을 바꾸고, 없으면 표 끝에 추가합니다.
 
 ```powershell
 ./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]

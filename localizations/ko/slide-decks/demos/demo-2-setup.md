@@ -6,7 +6,7 @@
 
 - Docker Sandboxes CLI(`sbx`)와 Docker 로그인
 - 데모 전용 fine-grained PAT
-- [공통 준비](README.md#공통-준비) 1~4단계 완료. 앱 준비 스크립트가 `evidence/observation.md`를 확인합니다.
+- [공통 준비](README.md#공통-준비) 1\~4단계 완료. 앱 준비 스크립트가 `evidence/observation.md`를 확인합니다.
 
 ## 1. sbx 상태 확인
 
