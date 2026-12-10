@@ -11,9 +11,17 @@ for tool in aca node; do
   command -v "$tool" > /dev/null 2>&1 || { printf "$(workshop_text '%s 명령을 찾을 수 없습니다. 사전 준비를 먼저 마치세요.\n' 'The %s command was not found. Complete the setup first.\n')" "$tool" >&2; exit 1; }
 done
 
+# In WSL, aca can start the Windows Azure CLI through interop, and that process reads piped standard input
+# to its end. So read a piped PAT before the first aca command, and run aca without standard input.
+piped_token=''
+trap 'unset piped_token token' EXIT
+if [[ ! -t 0 ]]; then
+  IFS= read -r piped_token || true
+fi
+
 # Prints the aca credentials whose type contains "copilot" as "id<TAB>name<TAB>state" lines.
 copilot_credentials() {
-  aca sandboxgroup credential list -o json | node -e '
+  aca sandboxgroup credential list -o json < /dev/null | node -e '
     let text = "";
     process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => {
       const value = JSON.parse(text.trim() || "[]");
@@ -33,13 +41,13 @@ else
 fi
 
 printf -- '--- %s ---\n' 'aca --version'
-aca --version | tee "$evidence/aca-version.txt"
+aca --version < /dev/null | tee "$evidence/aca-version.txt"
 
 printf -- '--- %s ---\n' 'aca doctor'
-aca doctor || { printf '%s\n' "$(workshop_text 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.' 'Fix the items that failed in aca doctor, and run the script again.')" >&2; exit 1; }
+aca doctor < /dev/null || { printf '%s\n' "$(workshop_text 'aca doctor에서 실패한 항목을 해결한 뒤 다시 실행하세요.' 'Fix the items that failed in aca doctor, and run the script again.')" >&2; exit 1; }
 
 for name in ws-aca ws-aca-open; do
-  sandboxes="$(aca sandbox list -l "name=$name" -o json)" || { printf '%s\n' "$(workshop_text '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' 'Could not list the sandboxes. Check the aca doctor results.')" >&2; exit 1; }
+  sandboxes="$(aca sandbox list -l "name=$name" -o json < /dev/null)" || { printf '%s\n' "$(workshop_text '샌드박스 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' 'Could not list the sandboxes. Check the aca doctor results.')" >&2; exit 1; }
   if printf '%s' "$sandboxes" | grep -q '"id"'; then
     printf "$(workshop_text 'name=%s 레이블의 샌드박스가 이미 있습니다. 필요한 결과를 회수한 뒤 aca sandbox delete -l name=%s --yes 명령으로 지우고 다시 실행하세요.\n' 'A sandbox with the name=%s label already exists. Retrieve the results you need, delete it with aca sandbox delete -l name=%s --yes, and run the script again.\n')" "$name" "$name" >&2
     exit 1
@@ -57,14 +65,17 @@ if [[ -z "$credentials" ]]; then
     printf '\n'
   else
     printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 없어 표준 입력으로 받은 PAT로 새로 만듭니다.' 'No GitHub Copilot credential exists, so the script creates one with the PAT from standard input.')"
-    IFS= read -r token || true
+    token="$piped_token"
   fi
+  unset piped_token
   token="${token#"${token%%[![:space:]]*}"}"
   token="${token%"${token##*[![:space:]]}"}"
   [[ -n "$token" ]] || { printf '%s\n' "$(workshop_text 'PAT가 입력되지 않았습니다. 스크립트를 다시 실행하고 PAT: 입력 프롬프트에 PAT를 붙여넣으세요.' 'No PAT was entered. Run the script again, and paste the PAT at the PAT: prompt.')" >&2; exit 1; }
   printf '%s' "$token" | aca sandboxgroup credential create --type github-copilot || { unset token; printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명을 만들지 못했습니다.' 'Could not create the GitHub Copilot credential.')" >&2; exit 1; }
   unset token
   credentials="$(copilot_credentials)"
+else
+  unset piped_token
 fi
 count="$(printf '%s\n' "$credentials" | grep -c . || true)"
 if [[ "$count" -ne 1 ]]; then
