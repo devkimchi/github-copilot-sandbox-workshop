@@ -77,7 +77,7 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 점검 스크립트는 영어로만 출력합니다. 점검 결과는 호스트(`Host`), 기본 도구(`Core tools`), Copilot CLI(`GitHub Copilot CLI`), `Azure Container Apps Sandboxes`, `Docker Sandboxes`, 확장 과정용 선택 도구(`Optional (extended track)`) 순으로 표시합니다. 선택 도구는 [mixin 직접 만들기](04-docker-mixins.md#mixin-직접-만들기)에 쓰는 Docker와 Buildx이며, 여기의 `WARN`은 다른 실습을 막지 않습니다. Linux에서는 선택 도구 앞에서 로컬 샌드박스 패키지(`Local sandbox packages`)도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다.
 
-WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했고, Docker Desktop의 WSL 통합이 꺼진 상태에서도 Docker Desktop의 `docker`로 확장 과정에서 직접 만든 mixin의 빌드가 Windows의 Docker Desktop에서 실행되었습니다.
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. ACA 실습은 Windows Azure CLI로도 진행할 수 있습니다. Docker Desktop의 WSL 통합이 꺼져 있어도 Docker Desktop의 `docker`가 확장 과정에서 직접 만든 mixin을 Windows의 Docker Desktop에서 빌드할 수 있습니다.
 
 필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽을 수 있고, 그러면 그 줄의 명령은 실행되지 않습니다.
 
@@ -114,7 +114,7 @@ pwsh --version    # Windows
 | --- | --- | --- |
 | Windows 호스트 | PowerShell 7.x | Windows에 PowerShell 7이 없으면 WinGet으로 먼저 설치 |
 | Windows 호스트 | Microsoft Visual C++ 재배포 가능 패키지(x64) | `vcruntime140.dll`이 없으면 WinGet으로 설치 |
-| 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt(`gh`는 Ubuntu 저장소의 버전이라 오래된 버전일 수 있음. 리허설에서는 gh 2.46.0으로 실습이 동작함) |
+| 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt(`gh`는 Ubuntu 저장소의 버전이라 오래된 버전일 수 있음. 실습은 gh 2.46.0으로도 동작함) |
 | 기본 도구 | nvm, Node.js 24.x 최신 버전 | Windows: WinGet으로 nvm-windows 2.x 설치, macOS와 Linux: nvm 공식 설치 스크립트 |
 | Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS와 Linux: 공식 설치 스크립트 |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: Windows WinGet, macOS Homebrew, Linux 공식 설치 스크립트. ACA CLI: 공식 설치 스크립트 |
@@ -125,7 +125,7 @@ WSL에서는 Docker 설치 스크립트가 `WSL DETECTED`를 출력하고 Window
 
 zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 열려 있는 터미널을 닫고 저장소 루트에서 새 터미널을 열거나, 열려 있는 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
 
-Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. 리허설에서 Copilot CLI 실습은 이 권한 없이도 실행되었습니다.
+Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. Copilot CLI 실습은 이 권한 없이도 실행됩니다.
 
 ### 인증과 권한 확인
 

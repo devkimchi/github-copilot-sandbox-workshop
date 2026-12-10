@@ -109,7 +109,7 @@ egress의 세 단계마다 `check-aca-egress` 스크립트로 같은 확인을 �
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞 단계의 요청도 함께 남습니다. 다만 허용 결정은 최근 50건만 보이므로 단계마다 저장한 파일을 그 단계의 근거로 보관합니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20~40초 뒤에 다시 조회하자 모든 요청이 보였습니다. 다시 저장하면 JSON 파일만 바뀝니다. `egress-<단계>.txt`에는 스크립트가 출력한 결정 기록이 그대로 남아 일부만 있을 수 있으므로, 결정은 다시 저장한 JSON 파일에서 확인합니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞 단계의 요청도 함께 남습니다. 다만 허용 결정은 최근 50건만 보이므로 단계마다 저장한 파일을 그 단계의 근거로 보관합니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 저장된 기록에 요청이 일부만 있을 수 있으며, 20\~40초 뒤에 다시 조회하면 모든 요청이 보일 수 있습니다. 다시 저장하면 JSON 파일만 바뀝니다. `egress-<단계>.txt`에는 스크립트가 출력한 결정 기록이 그대로 남아 일부만 있을 수 있으므로, 결정은 다시 저장한 JSON 파일에서 확인합니다.
 
 결과는 다음 기준으로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -122,7 +122,7 @@ egress의 세 단계마다 `check-aca-egress` 스크립트로 같은 확인을 �
 | Copilot API의 `missing required Authorization header` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
 | Copilot API의 `missing required Copilot-Integration-Id header` | 인증 헤더 검사는 통과하고 다음 검사에서 거부됨. 샌드박스 밖에서 인증 정보를 붙임 |
 | egress 결정의 `matchedRule`이 `Copilot` | 자격 증명이 더한 규칙이 요청을 허용함 |
-| 토큰 관련 환경 변수 이름(`COPILOT_GITHUB_TOKEN`)이 보임 | 원격 Copilot이 쓰는 변수가 있다는 뜻일 뿐입니다. 리허설에서 이 변수의 값은 PAT가 아닌 짧은 자리표시자였고 인증 정보는 샌드박스 밖에서 붙었습니다. 이름만으로 PAT가 샌드박스 안에 있다고 판단하지 않습니다 |
+| 토큰 관련 환경 변수 이름(`COPILOT_GITHUB_TOKEN`)이 보임 | 원격 Copilot이 쓰는 변수가 있다는 뜻일 뿐입니다. 이 변수의 값은 PAT가 아닌 짧은 자리표시자일 수 있으며, 인증 정보는 샌드박스 밖에서 붙습니다. 이름만으로 PAT가 샌드박스 안에 있다고 판단하지 않습니다 |
 
 ### 1단계: 정책이 없는 샌드박스
 
@@ -193,9 +193,9 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
+`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 예를 들어 `example.com`은 HTTP 403, `github.com`과 `api.github.com/user`는 HTTP 200, Copilot API는 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줍니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
 
-`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 당시 준비 스크립트가 사용한 `aca`의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 지금은 준비 스크립트가 이 방식으로 자격 증명을 만듭니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다.
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다.
 
 ```bash
 # zsh/bash
@@ -233,7 +233,7 @@ aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full -
 aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
 ```
 
-ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용합니다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않습니다. 자격 증명이 더한 `Copilot` 규칙은 직접 추가한 규칙과 별도로 적용되며, 리허설에서는 `github.com`처럼 두 규칙에 모두 해당하는 요청도 `Copilot` 규칙과 일치했습니다.
+ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용합니다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않습니다. 자격 증명이 더한 `Copilot` 규칙은 직접 추가한 규칙과 별도로 적용되며, `github.com`처럼 두 규칙에 모두 해당하는 요청도 `Copilot` 규칙과 일치할 수 있습니다.
 
 ```bash
 # zsh/bash
@@ -313,7 +313,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. 출력에 `exit=0` 줄이 있으면 됩니다. `aca sandbox exec`는 원격 명령이 끝난 뒤에야 출력을 보여 주며, 리허설에서는 약 1분이 걸렸습니다. 원격의 표준 출력과 표준 오류를 따로 출력하므로 `exit=0`이 `curl`, `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`, `npm warn` 줄보다 앞에 나올 수 있습니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
+자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 예를 들어 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패할 수 있습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. 출력에 `exit=0` 줄이 있으면 됩니다. `aca sandbox exec`는 원격 명령이 끝난 뒤에야 출력을 보여 주며, 약 1분이 걸릴 수 있습니다. 원격의 표준 출력과 표준 오류를 따로 출력하므로 `exit=0`이 `curl`, `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`, `npm warn` 줄보다 앞에 나올 수 있습니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
 
 ### 공통 과제 실행
 
@@ -341,7 +341,7 @@ checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 �
 [사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다. `COPILOT_ALLOW_ALL` 때문에 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 리허설에서는 기존 메모리 항목에 투표했습니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 다만 작업 폴더 밖의 경로에 접근할 때는 "Allow path access" 화면으로 승인을 요청합니다. 예를 들어 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 할 때 이 화면이 나타날 수 있습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다. `COPILOT_ALLOW_ALL` 때문에 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
 거부한 뒤에는 원격 Copilot에 다음 문장을 입력해 다시 요청합니다.
 

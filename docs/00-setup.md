@@ -63,7 +63,7 @@ From the repository root, run the command for your operating system.
 
 The check script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and optional tools for the extended track. The optional tools are Docker and Buildx for [Build your own mixin](04-docker-mixins.md#build-your-own-mixin), and `WARN` there doesn't block the other labs. On Linux, the script also checks the local sandbox packages before the optional tools. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in the Copilot CLI lab fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next section, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected.
 
-In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. In the rehearsal, the ACA lab worked with the Windows Azure CLI, and with Docker Desktop's WSL integration off, Docker Desktop's `docker` ran the custom mixin build of the extended track in Docker Desktop on Windows.
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. You can run the ACA lab with the Windows Azure CLI. Even with Docker Desktop's WSL integration off, Docker Desktop's `docker` can run the custom mixin build of the extended track in Docker Desktop on Windows.
 
 If needed, check the version of each tool yourself with the following commands. Run the commands one at a time. In WSL, if you paste the whole block at once, the Windows Azure CLI can read the lines after `az --version` as its input, and those commands don't run.
 
@@ -100,7 +100,7 @@ The script installs the following tools.
 | --- | --- | --- |
 | Windows host | PowerShell 7.x | Installed first with WinGet if PowerShell 7 is missing on Windows |
 | Windows host | Microsoft Visual C++ Redistributable (x64) | Installed with WinGet if `vcruntime140.dll` is missing |
-| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt (`gh` is the Ubuntu archive version, which can be older. The labs worked with gh 2.46.0 in the rehearsal) |
+| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt (`gh` is the Ubuntu archive version, which can be older. The labs also work with gh 2.46.0) |
 | Core tools | nvm, latest Node.js 24.x | Windows: nvm-windows 2.x with WinGet, macOS and Linux: official nvm installation script |
 | Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS and Linux: official installation script |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: WinGet on Windows, Homebrew on macOS, and the official installation script on Linux. ACA CLI: official installation script |
@@ -111,7 +111,7 @@ In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker De
 
 In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close your open terminals and open a new one at the repository root, or run `source ~/.nvm/nvm.sh` in each open terminal.
 
-On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. Docker Sandboxes needs this permission. In the rehearsal, the Copilot CLI lab ran without it.
+On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. Docker Sandboxes needs this permission. The Copilot CLI lab runs without it.
 
 ### Check authentication and permissions
 

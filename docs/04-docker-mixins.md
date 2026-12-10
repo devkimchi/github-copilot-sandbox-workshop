@@ -104,7 +104,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. In the rehearsal, the mixin installed Playwright 1.65.2 and its Chromium (`chromium-1255`), and the first run failed with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 was missing. The project's Playwright can't use the mixin's Chromium, because that Chromium is for a different version and because a command run with `sh -c` doesn't look in `/opt/ms-playwright`. If the run fails like this, install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
+The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. For example, when the mixin installs Playwright 1.65.2 and its Chromium (`chromium-1255`), the first run fails with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 is missing. The project's Playwright can't use the mixin's Chromium, because that Chromium is for a different version and because a command run with `sh -c` doesn't look in `/opt/ms-playwright`. If the run fails like this, install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
 
 ```bash
 # zsh/bash
@@ -273,7 +273,7 @@ Compare the results that you recorded in the observation log with the following 
 | Policy rules after adding a mixin | Only the rules that the mixin declares are added; you must apply the workshop deny rule separately |
 | Custom mixin | `/etc/workshop-greeting` is created; writes to source fail with a read-only error |
 
-Compare what each of the two mixins added with the following table. The allowed hosts are the values confirmed in the instructor rehearsal, and they can vary by mixin version.
+Compare what each of the two mixins added with the following table. The allowed hosts in the table are examples and can vary by mixin version.
 
 | Item | `ws-clone` (mise mixin) | `ws-mixin` (Playwright mixin) |
 | --- | --- | --- |
@@ -283,7 +283,7 @@ Compare what each of the two mixins added with the following table. The allowed 
 | Allowed hosts that the kit declares | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
 
-To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Clean up](#clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin declares remain. The entries that appear in both results (10 in the rehearsal) are the rules of the `sbx/copilot` agent kit.
+To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Clean up](#clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin declares remain. The entries that appear in both results (for example, 10) are the rules of the `sbx/copilot` agent kit.
 
 ```bash
 # zsh/bash, PowerShell
@@ -336,7 +336,7 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    sbx kit builder rm --force
    ```
 
-   If `sbx` built your mixin with Docker on HOST, Docker keeps the Buildx build cache of the build (about 35 MB in the rehearsal), and the workshop doesn't delete it.
+   If `sbx` built your mixin with Docker on HOST, Docker keeps the Buildx build cache of the build (for example, about 35 MB), and the workshop doesn't delete it.
 
 3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output.
 

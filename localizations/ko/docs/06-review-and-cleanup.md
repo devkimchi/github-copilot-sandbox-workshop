@@ -124,7 +124,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    sbx policy ls
    ```
 
-   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 샌드박스를 지우면 그 샌드박스에 추가한 규칙도 함께 지워집니다.
 
    `default-deny-all`과 `local-policy` 줄은 전역 네트워크 정책입니다. Docker 실습의 [준비 상태 확인](03-docker-workspaces-and-network.md#준비-상태-확인)에서 `sbx policy init balanced`로 초기화했다면 그대로 둡니다. 모든 샌드박스의 기본 정책이며, `sbx policy reset`은 다른 작업에 추가한 규칙까지 지웁니다.
 

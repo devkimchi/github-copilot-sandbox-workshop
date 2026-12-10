@@ -122,7 +122,7 @@ Confirm that you completed the cleanup procedure in each lab, and clean up any r
    sbx policy ls
    ```
 
-   If the `sbx policy ls` output has a line where `SOURCE` is `local` and `APPLIES TO` starts with `sandbox:ws-`, a workshop rule remains. In the rehearsal, deleting a sandbox also deleted the rules that were added to that sandbox.
+   If the `sbx policy ls` output has a line where `SOURCE` is `local` and `APPLIES TO` starts with `sandbox:ws-`, a workshop rule remains. Deleting a sandbox also deletes the rules that were added to that sandbox.
 
    The `default-deny-all` and `local-policy` lines are the global network policy. If you initialized it with `sbx policy init balanced` in the [Check readiness](03-docker-workspaces-and-network.md#check-readiness) section of the Docker lab, leave it. It's the default policy for every sandbox, and `sbx policy reset` would also erase rules that you added for other work.
 

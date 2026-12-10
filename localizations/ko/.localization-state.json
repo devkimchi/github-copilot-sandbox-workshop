@@ -13,18 +13,18 @@
     },
     "docs/00-setup.md": {
       "source_commit": null,
-      "source_sha256": "93d537d65f6c7a34936e94a6b24988a78db8808c65c74938c701c1dc4c17e577",
-      "localized_sha256": "1ad7ec5667c43f00f5cdea88ef3bf6db97f615e78b453cc69f67da4e834e7da9"
+      "source_sha256": "c11588e1c43271c24c43f64fe15cd7365c232f7c759b356011fc4b834b9f22c7",
+      "localized_sha256": "3e2a625181268aef3115cb374a2401c9a6debcdeecd9341856d229b74961d4de"
     },
     "docs/01-workshop-guidelines.md": {
       "source_commit": null,
-      "source_sha256": "f9083d172f4372b13c15ef0045611cd5fc59f3cd7a1babcde655fed61adddf39",
-      "localized_sha256": "00f3a2b4c8182d3b50464aedb94248cc058c66089afde869405619e83fcb8519"
+      "source_sha256": "6055a06ce78e28114d0d3672575f3a93225a14b016da035a3ddf1958efca888b",
+      "localized_sha256": "495e303049c00051d29260b24c50b72ade30f6e524a92e5fcb1c29693db8e9f0"
     },
     "docs/02-copilot-cli-sandbox.md": {
       "source_commit": null,
-      "source_sha256": "1ac8825e29b6f7886d6b8ca7ecb14438199e964ba945fe172035754b0092190d",
-      "localized_sha256": "d6c8d0eca34fde2f92ac39936c394af5487b3d8f66f5d61b2c8ae86af953d36a"
+      "source_sha256": "c9bfc632b6d25569261031b61222d9d43fa5b8b615a53d6f94fc6b07aab6e0ca",
+      "localized_sha256": "d3c589a4f48ef53b64a8c1608a383168cbef341f28884fc0c82e89a4c01f276b"
     },
     "docs/03-docker-workspaces-and-network.md": {
       "source_commit": null,
@@ -33,23 +33,23 @@
     },
     "docs/04-docker-mixins.md": {
       "source_commit": null,
-      "source_sha256": "dfee2379c1d2b92c4b223be23ba74fcd424aba5c17eb1d55c74ed7cdeeb19f78",
-      "localized_sha256": "38fb43e130c93d164f1d662119b642ba6ca38bc70563f6ade261bd86b86361da"
+      "source_sha256": "7dffd75b966f3bf89a3424305a99c208354eb2a5057d81227df4d1392b62a819",
+      "localized_sha256": "af4e451a4595913a283d15a4ae9fd20106e7ebde91a605b8086070fe77fcdabf"
     },
     "docs/05-aca-sandboxes.md": {
       "source_commit": null,
-      "source_sha256": "da9af5d8e6f0ff2644c8e4b3c75d18887cdf3358ed8f972f6a189f375d66e263",
-      "localized_sha256": "dd153f557a0174e24d5876c0ee2a7bd4995e570d60288e5d422c074c1a4ba559"
+      "source_sha256": "997303b83364200d9c1e8f3922fa66a4766ff44aeb5a35f89b68a7f1e2da13c3",
+      "localized_sha256": "3f7814da649633f97776614d857d998affa5d916eb52ecc60bdcd7887beef82c"
     },
     "docs/06-review-and-cleanup.md": {
       "source_commit": null,
-      "source_sha256": "7b42e2e912839c7f8b447c6592239a8db7f39153e9a1eb3ae2a94812c94695d0",
-      "localized_sha256": "b836006bb0dc397c5c60f406fa1b3d68ea1a779eb0eaa600995c73c62720ffac"
+      "source_sha256": "85e1c4bc5876e0c8a80a7e33f21e89d0a6d6524161c69ff6bc722e812ae40d21",
+      "localized_sha256": "90404dc388ddd470ceb8ee24ab1e15244bbe3c817f357c616578d7e20a52ea35"
     },
     "docs/guide.md": {
       "source_commit": null,
-      "source_sha256": "ad9a79b3697afa3404b849985fe1c1a5a7333a5c536c0b24442ed69b0cacae77",
-      "localized_sha256": "c1d537373418062523520156ffd601f52333086838854b8156629e165bee0dec"
+      "source_sha256": "52f36db457199a964219d09f7edd33503b6450786eab21623f3004b9b7563005",
+      "localized_sha256": "2dde803b6a5bcbc2db660783d470151d5c6c82e3be1639c7e49f984e6cb58616"
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
@@ -63,8 +63,8 @@
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
-      "source_sha256": "de10eca5b1949f16a20a5f0e135b4c8c091303c54fff0dbe39038337c8778e3f",
-      "localized_sha256": "b40c57d76e0ceabace3bdfb30f25432258a5d0315136bcacdbc7457edaaf83e0"
+      "source_sha256": "91202c19452cb4fa1f81077dbe181164e83b4431d96778a1f9c15a0b687b65ac",
+      "localized_sha256": "383f7b0e1c5897c115d7124e7f15316643982d811e248b2d0aea661963d3ece6"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,

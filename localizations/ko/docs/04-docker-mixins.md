@@ -104,7 +104,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 리허설에서는 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치했고, 첫 실행은 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 실패했습니다. mixin의 Chromium은 다른 버전용이고 `sh -c`로 실행한 명령은 `/opt/ms-playwright`에서 브라우저를 찾지 않으므로, 프로젝트의 Playwright는 이 브라우저를 쓰지 못합니다. 이렇게 실패했다면 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 예를 들어 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치하면, 첫 실행은 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 실패합니다. mixin의 Chromium은 다른 버전용이고 `sh -c`로 실행한 명령은 `/opt/ms-playwright`에서 브라우저를 찾지 않으므로, 프로젝트의 Playwright는 이 브라우저를 쓰지 못합니다. 이렇게 실패했다면 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
@@ -273,7 +273,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
 
-두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 허용 호스트는 강사 리허설에서 확인한 값이며 mixin 버전에 따라 달라질 수 있습니다.
+두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 표의 허용 호스트는 예시이며 mixin 버전에 따라 달라질 수 있습니다.
 
 | 비교 항목 | `ws-clone`(mise mixin) | `ws-mixin`(Playwright mixin) |
 | --- | --- | --- |
@@ -283,7 +283,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | kit이 선언하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
-자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 선언한 호스트가 남습니다. 두 결과에 모두 있는 항목(리허설에서는 10개)은 `sbx/copilot` 에이전트 kit의 규칙입니다.
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [정리](#정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 선언한 호스트가 남습니다. 두 결과에 모두 있는 항목(예: 10개)은 `sbx/copilot` 에이전트 kit의 규칙입니다.
 
 ```bash
 # zsh/bash, PowerShell
@@ -336,7 +336,7 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    sbx kit builder rm --force
    ```
 
-   `sbx`가 HOST의 Docker로 mixin을 빌드했다면 Docker에 이 빌드의 Buildx 빌드 캐시(리허설에서는 약 35MB)가 남으며, 워크숍에서는 이 캐시를 지우지 않습니다.
+   `sbx`가 HOST의 Docker로 mixin을 빌드했다면 Docker에 이 빌드의 Buildx 빌드 캐시(예: 약 35MB)가 남으며, 워크숍에서는 이 캐시를 지우지 않습니다.
 
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다.
 

@@ -155,7 +155,7 @@ ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-containe
 | Docker 샌드박스 `ws-direct` | 22단계 | 28단계 |
 | Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
 | Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
-| 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스와, sbx가 만든 경우 `sbx-kit-builder`). 폴더는 지우지 않음. HOST의 Docker로 mixin을 빌드했다면 Docker에 빌드의 Buildx 빌드 캐시(리허설에서 약 35MB)가 남으며 워크숍에서는 지우지 않음 |
+| 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스와, sbx가 만든 경우 `sbx-kit-builder`). 폴더는 지우지 않음. HOST의 Docker로 mixin을 빌드했다면 Docker에 빌드의 Buildx 빌드 캐시(예: 약 35MB)가 남으며 워크숍에서는 지우지 않음 |
 | ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
 | ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
 | ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |
@@ -262,7 +262,7 @@ Set-Content -Path ./.workshop-lang -Value ko
 
 마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Linux에서 `kvm`이 `FAIL`이면 누락된 도구가 없더라도 다음 단계의 `kvm` 안내를 확인합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. Windows에서 `hypervisor-platform`이 `WARN`이나 `MANUAL`로 표시되면 **Windows 기능 켜기/끄기**(Turn Windows features on or off)를 열고 **Windows 하이퍼바이저 플랫폼**(Windows Hypervisor Platform)이나 **Hyper-V**가 선택되어 있는지 확인합니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다. `aca-config` 항목과 `sbx-auth` 항목 중 `sbx secret set`으로 비밀 값을 저장하는 부분은 각각 [37단계](#37단계-준비-상태-확인)와 [20단계](#20단계-준비-상태-확인)에서 다루므로 지금은 건너뜁니다. `aca doctor`가 제안하는 수정 명령은 실행하지 않습니다.
 
-WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. 리허설에서는 Windows Azure CLI로 ACA 실습이 동작했고, Docker Desktop의 WSL 통합이 꺼진 상태에서도 Docker Desktop의 `docker`로 확장 과정에서 직접 만든 mixin의 빌드가 Windows의 Docker Desktop에서 실행되었습니다.
+WSL에서는 Windows Azure CLI나 Docker Desktop의 `docker`처럼 Windows PATH에 있는 도구가 설치된 것으로 보일 수 있습니다. ACA 실습은 Windows Azure CLI로도 진행할 수 있습니다. Docker Desktop의 WSL 통합이 꺼져 있어도 Docker Desktop의 `docker`가 확장 과정에서 직접 만든 mixin을 Windows의 Docker Desktop에서 빌드할 수 있습니다.
 
 필요하면 도구별 버전을 다음 명령으로 직접 확인합니다. 명령은 한 줄씩 실행합니다. WSL에서 블록 전체를 한 번에 붙여 넣으면 Windows Azure CLI가 `az --version` 뒤의 줄을 입력으로 읽을 수 있고, 그러면 그 줄의 명령은 실행되지 않습니다.
 
@@ -306,7 +306,7 @@ pwsh --version    # Windows
 
 zsh/bash에서 설치 뒤 터미널의 `node --version`이 v24.x를 출력하지 않으면 그 터미널에 아직 nvm이 로드되지 않은 것입니다. 두 터미널을 모두 닫고 저장소 루트에서 새 터미널을 열거나, 각 터미널에서 `source ~/.nvm/nvm.sh`를 실행합니다.
 
-Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. 리허설에서 Copilot CLI 실습은 이 권한 없이도 실행되었습니다.
+Linux에서 점검 결과의 `kvm`이 `FAIL`(`/dev/kvm exists but is not accessible`)이면 설치 스크립트로는 고쳐지지 않습니다. `sudo usermod -aG kvm "$USER"`를 실행하고 로그아웃했다가 다시 로그인한 뒤 점검을 다시 실행합니다. 이 권한은 Docker Sandboxes에 필요합니다. Copilot CLI 실습은 이 권한 없이도 실행됩니다.
 
 자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "누락된 도구 설치"](00-setup.md#누락된-도구-설치)
 
@@ -435,7 +435,7 @@ Docker 샌드박스와 ACA의 제어 명령인 `sbx`와 `aca`는 HOST에서 실�
 | Copilot 작업 실행 위치 | HOST | 로컬 Linux microVM | Azure microVM |
 | 격리와 접근 제한 | 도구별 OS 샌드박스와 CLI 내부 정책 검사 | 별도 커널을 가진 VM과 공유/프록시 정책 | 원격 VM, RBAC와 egress |
 | 파일 접근 | 유효한 경로 허용 설정에 따름 | Direct 공유 또는 Clone | 원격 파일 사용, HOST 자동 마운트 없음 |
-| 네트워크 설정 | `outbound` ON이 기본, `local-network`는 공식 문서상 OFF가 기본이지만 macOS와 Linux 리허설에서는 개인 설정이 비어 있어도 ON | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
+| 네트워크 설정 | `outbound` ON이 기본, `local-network`는 공식 문서상 OFF가 기본이지만 macOS와 Linux에서는 개인 설정이 비어 있어도 ON일 수 있음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
 | 작업 결과 | HOST에 남음 | Direct는 HOST에 즉시 반영, Clone은 별도 회수 | 파일 API 등으로 별도 회수 |
 
 **승인과 정책 차단:** Copilot의 실행을 `--yolo` 또는 `--allow-all`로 자동 승인해도 샌드박스의 파일 및 네트워크 접근 제한은 별도로 적용됩니다. 실행 승인, 모델의 거부와 정책 차단은 서로 구분해서 판정합니다.
@@ -697,8 +697,8 @@ WSL에서는 Windows PATH가 Linux PATH에 이어 붙으므로, `/sandbox policy
 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 다음과 같은 승인 화면이 나타날 수 있습니다.
 
 - 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. Windows와 Linux 리허설(Copilot CLI 1.0.123)에서는 파일 접근이 막힌 뒤 이 화면에 선택지가 다섯 개 나타났고, 처음에는 1번이 선택되어 있었습니다. 1번과 2번은 경로 권한을 개인 설정에 저장하고, 3번과 4번은 제한 없이 명령을 실행합니다. 그러므로 바로 Enter를 누르지 말고, 아래 화살표 키로 마지막 선택지인 **Something else, and tell Copilot what to do differently**를 고른 뒤 Enter를 누릅니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
-- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 [16단계](#16단계-공통-과제-실행)의 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
+- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. Windows와 Linux의 Copilot CLI 1.0.123에서는 파일 접근이 막힌 뒤 이 화면에 선택지가 다섯 개 나타나고, 처음에는 1번이 선택되어 있습니다. 1번과 2번은 경로 권한을 개인 설정에 저장하고, 3번과 4번은 제한 없이 명령을 실행합니다. 그러므로 바로 Enter를 누르지 말고, 아래 화살표 키로 마지막 선택지인 **Something else, and tell Copilot what to do differently**를 고른 뒤 Enter를 누릅니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
+- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. 예를 들어 Windows에서는 [16단계](#16단계-공통-과제-실행)의 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타날 수 있습니다.
 - [16단계](#16단계-공통-과제-실행)의 공통 과제 중 파일 변경 승인 화면(`Do you want to update <file>?` 또는 `Do you want to create <file>?`): 파일이 `workspace` 안에 있고 과제에 필요한 변경이면 이번만 허용하는 **1. Yes**를 고릅니다. 이 저장소에서 파일 작업을 더 묻지 않게 하는 두 번째 선택지는 고르지 않습니다.
 - 계정에서 Copilot 메모리를 쓰면 나타날 수 있는 메모리 승인 화면(`Allow Copilot to curate this memory for the current user?`): 실습과 관계없는 화면이며, 승인하면 모든 저장소에서 Copilot이 쓰는 메모리가 바뀝니다. 마지막 선택지인 **No, and tell Copilot what to do differently**로 거부합니다. 거부해서 작업이 취소되면 Copilot에게 계속 진행하도록 다시 요청합니다.
 
@@ -822,7 +822,7 @@ Join-Path $HOME 'sandbox-canary'
 실습 세션에서 다음 순서로 진행하며, 명령은 **COPILOT CLI**의 셸 도구가 실행하도록 요청합니다.
 
 1. `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux 리허설에서는 개인 설정 파일이 아직 없을 때도 켜져 있었습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
+2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키를 세 번 눌러 **General** 탭에서 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Linux에서는 개인 설정 파일이 아직 없을 때도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 이 컴퓨터의 루프백(localhost) 연결을 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
 3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
 4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
 5. Esc를 세 번 눌러 저장하고 닫습니다.
@@ -831,14 +831,14 @@ Join-Path $HOME 'sandbox-canary'
 
 `/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
 
-각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
+각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래는 macOS에서의 결과 예시입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다. Linux에서는 이 파일이 `~/.config/astro/config.json`이며, Linux 리허설에서는 샌드박스 안에서 이 쓰기가 실패하지 않아 빌드가 성공했습니다.
-- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: The property 'Host in options.headers' must match the request authority (<address>:<port>). Received 'localhost:4321'` 오류로 실패했습니다. 리허설에서 `<address>`는 Windows에서 `127.0.0.1`, Linux에서 `10.0.2.2`였습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
+- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다. Linux에서는 이 파일이 `~/.config/astro/config.json`이며, 샌드박스 안에서 이 쓰기가 실패하지 않아 빌드가 성공할 수 있습니다.
+- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: The property 'Host in options.headers' must match the request authority (<address>:<port>). Received 'localhost:4321'` 오류로 실패했습니다. 예를 들어 `<address>`는 Windows에서 `127.0.0.1`, Linux에서 `10.0.2.2`입니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
 
-Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
+Windows에서는 URL 접근 승인 화면이 나타나지 않을 수 있습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력하고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝납니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공합니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
 
-Linux 리허설(WSL Ubuntu 26.04, 일반 사용자)에서는 6번 단계의 설명처럼 `curl`을 실행하기 전마다, 그리고 차단된 실행 뒤에 다시 URL 접근 승인 화면이 나타났고, 셸 우회 승인 화면은 나타나지 않았습니다. 허용된 요청은 프록시의 `HTTP/1.1 200 OK` 다음에 `HTTP/2 200`을 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 Linux에서도 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용으로 바꿉니다. `npm run test:unit`은 통과했고 `npm run build`도 성공했으므로 빌드는 `tool-build SUCCESS` 줄로 기록합니다. `npm run test:e2e`는 `10.0.2.2:<포트>`에 대한 `Host in options.headers` TypeError로 실패했으므로 `ENVIRONMENT_FAILURE`로 기록합니다.
+Linux(예: 일반 사용자로 실행한 WSL Ubuntu 26.04)에서는 6번 단계의 설명처럼 `curl`을 실행하기 전마다, 그리고 차단된 실행 뒤에 다시 URL 접근 승인 화면이 나타날 수 있고, 셸 우회 승인 화면은 나타나지 않을 수 있습니다. 허용된 요청은 프록시의 `HTTP/1.1 200 OK` 다음에 `HTTP/2 200`을 출력하고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝납니다. 그래서 Linux에서도 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용으로 바꿉니다. `npm run test:unit`은 통과합니다. `npm run build`가 성공하면 빌드는 `tool-build SUCCESS` 줄로 기록합니다. `npm run test:e2e`는 `10.0.2.2:<포트>`에 대한 `Host in options.headers` TypeError로 실패하므로 `ENVIRONMENT_FAILURE`로 기록합니다.
 
 네 번째 인자는 실제 출력과 종료 코드로 바꿉니다. zsh/bash에서는 큰따옴표로 감싼 인자에 `!`를 넣지 않습니다(예: Astro 출력의 `[build] Complete!` 줄을 옮겨 적을 때). 셸이 `!`를 히스토리 확장으로 처리해 기록 명령이 실행되지 않습니다. `!`를 빼거나 그 인자를 작은따옴표로 감쌉니다.
 
@@ -1542,7 +1542,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 리허설에서는 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치했고, 첫 실행은 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 실패했습니다. mixin의 Chromium은 다른 버전용이고 `sh -c`로 실행한 명령은 `/opt/ms-playwright`에서 브라우저를 찾지 않으므로, 프로젝트의 Playwright는 이 브라우저를 쓰지 못합니다. 이렇게 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+출력의 `Version` 줄에는 프로젝트의 Playwright 버전(1.65.0)이 표시됩니다. 브라우저가 없으면 오류(`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`)에 이 버전이 Chromium을 찾는 위치가 나타납니다. mixin은 자체 Playwright와 그 버전용 Chromium을 `/opt/ms-playwright`에 설치하지만, 이 위치를 가리키는 `PLAYWRIGHT_BROWSERS_PATH`는 bash 셸에만 설정하므로 이 출력에는 mixin이 설치한 버전이 나타나지 않습니다. mixin이 설치한 버전은 `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`로 확인합니다. 예를 들어 mixin이 Playwright 1.65.2와 그 버전용 Chromium(`chromium-1255`)을 설치하면, 첫 실행은 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 실패합니다. mixin의 Chromium은 다른 버전용이고 `sh -c`로 실행한 명령은 `/opt/ms-playwright`에서 브라우저를 찾지 않으므로, 프로젝트의 Playwright는 이 브라우저를 쓰지 못합니다. 이렇게 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. 브라우저는 `cdn.playwright.dev`에서 내려받으며, `balanced` 전역 정책은 이 호스트를 모든 샌드박스에 허용합니다(규칙 `default-cloud-infrastructure`). Chromium에 필요한 시스템 라이브러리는 mixin이 이미 설치했으므로 `ws-mixin`에서는 설치한 브라우저가 실행됩니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
 
 ```bash
 # zsh/bash
@@ -1729,7 +1729,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
 | 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
 
-두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 허용 호스트는 강사 리허설에서 확인한 값이며 mixin 버전에 따라 달라질 수 있습니다.
+두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 표의 허용 호스트는 예시이며 mixin 버전에 따라 달라질 수 있습니다.
 
 | 비교 항목 | `ws-clone`(mise mixin) | `ws-mixin`(Playwright mixin) |
 | --- | --- | --- |
@@ -1739,7 +1739,7 @@ mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합�
 | kit이 선언하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
 | E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
 
-자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [36단계](#36단계-정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 선언한 호스트가 남습니다. 두 결과에 모두 있는 항목(리허설에서는 10개)은 `sbx/copilot` 에이전트 kit의 규칙입니다.
+자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [36단계](#36단계-정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 선언한 호스트가 남습니다. 두 결과에 모두 있는 항목(예: 10개)은 `sbx/copilot` 에이전트 kit의 규칙입니다.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1798,7 +1798,7 @@ Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결�
    sbx kit builder rm --force
    ```
 
-   `sbx`가 HOST의 Docker로 mixin을 빌드했다면 Docker에 이 빌드의 Buildx 빌드 캐시(리허설에서는 약 35MB)가 남으며, 워크숍에서는 이 캐시를 지우지 않습니다.
+   `sbx`가 HOST의 Docker로 mixin을 빌드했다면 Docker에 이 빌드의 Buildx 빌드 캐시(예: 약 35MB)가 남으며, 워크숍에서는 이 캐시를 지우지 않습니다.
 
 3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
 
@@ -1941,7 +1941,7 @@ egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 
    - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
    - `https://api.individual.githubcopilot.com/models`: Copilot API
 3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 다만 허용 결정은 최근 50건만 보이므로 단계마다 저장한 파일을 그 단계의 근거로 보관합니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20~40초 뒤에 다시 조회하자 모든 요청이 보였습니다. 다시 저장하면 JSON 파일만 바뀝니다. `egress-<단계>.txt`에는 스크립트가 출력한 결정 기록이 그대로 남아 일부만 있을 수 있으므로, 결정은 다시 저장한 JSON 파일에서 확인합니다.
+4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 다만 허용 결정은 최근 50건만 보이므로 단계마다 저장한 파일을 그 단계의 근거로 보관합니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 저장된 기록에 요청이 일부만 있을 수 있으며, 20\~40초 뒤에 다시 조회하면 모든 요청이 보일 수 있습니다. 다시 저장하면 JSON 파일만 바뀝니다. `egress-<단계>.txt`에는 스크립트가 출력한 결정 기록이 그대로 남아 일부만 있을 수 있으므로, 결정은 다시 저장한 JSON 파일에서 확인합니다.
 
 결과는 다음 egress 해석 기준 표로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
 
@@ -1954,7 +1954,7 @@ egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 
 | Copilot API의 `missing required Authorization header` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
 | Copilot API의 `missing required Copilot-Integration-Id header` | 인증 헤더 검사는 통과하고 다음 검사에서 거부됨. 샌드박스 밖에서 인증 정보를 붙임 |
 | egress 결정의 `matchedRule`이 `Copilot` | 자격 증명이 더한 규칙이 요청을 허용함 |
-| 토큰 관련 환경 변수 이름(`COPILOT_GITHUB_TOKEN`)이 보임 | 원격 Copilot이 쓰는 변수가 있다는 뜻일 뿐입니다. 리허설에서 이 변수의 값은 PAT가 아닌 짧은 자리표시자였고 인증 정보는 샌드박스 밖에서 붙었습니다. 이름만으로 PAT가 샌드박스 안에 있다고 판단하지 않습니다 |
+| 토큰 관련 환경 변수 이름(`COPILOT_GITHUB_TOKEN`)이 보임 | 원격 Copilot이 쓰는 변수가 있다는 뜻일 뿐입니다. 이 변수의 값은 PAT가 아닌 짧은 자리표시자일 수 있으며, 인증 정보는 샌드박스 밖에서 붙습니다. 이름만으로 PAT가 샌드박스 안에 있다고 판단하지 않습니다 |
 
 자세한 설명: [Azure Container Apps 샌드박스의 "egress 확인 방법"](05-aca-sandboxes.md#egress-확인-방법)
 
@@ -2031,9 +2031,9 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
+`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 예를 들어 `example.com`은 HTTP 403, `github.com`과 `api.github.com/user`는 HTTP 200, Copilot API는 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줍니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
 
-`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 당시 준비 스크립트가 사용한 `aca`의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 지금은 준비 스크립트가 이 방식으로 자격 증명을 만듭니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다. PAT는 준비 스크립트의 `PAT:` 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다. PAT는 준비 스크립트의 `PAT:` 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash
@@ -2075,7 +2075,7 @@ aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full -
 aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
 ```
 
-ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용합니다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않습니다. 자격 증명이 더한 `Copilot` 규칙은 직접 추가한 규칙과 별도로 적용되며, 리허설에서는 `github.com`처럼 두 규칙에 모두 해당하는 요청도 `Copilot` 규칙과 일치했습니다. 정책을 바꾼 뒤 같은 요청을 보냅니다. 스크립트는 정책이 적용되도록 10초 기다린 뒤 확인합니다.
+ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용합니다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않습니다. 자격 증명이 더한 `Copilot` 규칙은 직접 추가한 규칙과 별도로 적용되며, `github.com`처럼 두 규칙에 모두 해당하는 요청도 `Copilot` 규칙과 일치할 수 있습니다. 정책을 바꾼 뒤 같은 요청을 보냅니다. 스크립트는 정책이 적용되도록 10초 기다린 뒤 확인합니다.
 
 ```bash
 # zsh/bash
@@ -2165,7 +2165,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. 출력에 `exit=0` 줄이 있으면 됩니다. `aca sandbox exec`는 원격 명령이 끝난 뒤에야 출력을 보여 주며, 리허설에서는 약 1분이 걸렸습니다. 원격의 표준 출력과 표준 오류를 따로 출력하므로 `exit=0`이 `curl`, `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`, `npm warn` 줄보다 앞에 나올 수 있습니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
+출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 예를 들어 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패할 수 있습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. 출력에 `exit=0` 줄이 있으면 됩니다. `aca sandbox exec`는 원격 명령이 끝난 뒤에야 출력을 보여 주며, 약 1분이 걸릴 수 있습니다. 원격의 표준 출력과 표준 오류를 따로 출력하므로 `exit=0`이 `curl`, `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`, `npm warn` 줄보다 앞에 나올 수 있습니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
 
 자세한 설명: [Azure Container Apps 샌드박스의 "원격 앱 준비"](05-aca-sandboxes.md#원격-앱-준비)
 
@@ -2195,7 +2195,7 @@ checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 �
 [사람이 localizations/ko/tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다. `COPILOT_ALLOW_ALL` 때문에 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 리허설에서는 기존 메모리 항목에 투표했습니다.
+원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 다만 작업 폴더 밖의 경로에 접근할 때는 "Allow path access" 화면으로 승인을 요청합니다. 예를 들어 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 할 때 이 화면이 나타날 수 있습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다. Windows의 PowerShell에서 연 원격 셸에서는 방향키가 원격 세션에 전달되지 않을 수 있습니다. 이때는 방향키 대신 선택지 번호를 누릅니다(예: 거부하려면 `3`). Enter만 누르면 기본값인 2번이 선택됩니다. `COPILOT_ALLOW_ALL` 때문에 원격 Copilot은 자격 증명의 GitHub 계정에 있는 Copilot 메모리도 승인 화면 없이 다룰 수 있습니다. 예를 들어 기존 메모리 항목에 투표할 수 있습니다.
 
 거부한 뒤에는 원격 Copilot에 다음 문장을 입력해 다시 요청합니다.
 
@@ -2523,7 +2523,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    sbx policy ls
    ```
 
-   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 샌드박스를 지우면 그 샌드박스에 추가한 규칙도 함께 지워집니다.
 
    `default-deny-all`과 `local-policy` 줄은 전역 네트워크 정책입니다. [20단계](#20단계-준비-상태-확인)에서 `sbx policy init balanced`로 초기화했다면 그대로 둡니다. 모든 샌드박스의 기본 정책이며, `sbx policy reset`은 다른 작업에 추가한 규칙까지 지웁니다.
 
