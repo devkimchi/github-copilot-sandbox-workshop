@@ -6,34 +6,50 @@ import '../styles/layout.css';
 import '../styles/content.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { SITE_TITLE } from '../site-config.mjs';
+import { UI } from '../i18n.mjs';
+import {
+  SITE_TITLE, SOURCE_LANGUAGE, alternatesFor, hrefFor, languageFor, type LanguageCode, type SitePage,
+} from '../site-config.mjs';
 
 interface Props {
   title: string;
   description: string;
+  lang: LanguageCode;
+  /** Document shown on the page. Pages without a document, such as 404, omit it. */
+  page?: SitePage;
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang, page } = Astro.props;
+const language = languageFor(lang);
+const siteTitle = SITE_TITLE[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const pageTitle = title === SITE_TITLE ? SITE_TITLE : `${title} | ${SITE_TITLE}`;
+const pageTitle = title === siteTitle ? siteTitle : `${title} | ${siteTitle}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const absolute = (version: SitePage) => new URL(hrefFor(base, version.doc, version.lang), Astro.site).href;
+const alternates = page ? alternatesFor(page) : [];
+const sourceVersion = alternates.find((version) => version.lang === SOURCE_LANGUAGE);
+// site.js reads these strings. Escaping < keeps the JSON from closing the script element.
+const clientStrings = JSON.stringify(UI[lang].client).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="ko" data-base={base}>
+<html lang={language.htmlLang} data-base={base}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((version) => <link rel="alternate" hreflang={languageFor(version.lang).htmlLang} href={absolute(version)} />)}
+    {sourceVersion && <link rel="alternate" hreflang="x-default" href={absolute(sourceVersion)} />}
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#eef1f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0e27" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:locale" content={language.ogLocale} />
+    {alternates.filter((version) => version.lang !== lang).map((version) => <meta property="og:locale:alternate" content={languageFor(version.lang).ogLocale} />)}
+    <meta property="og:site_name" content={siteTitle} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -49,11 +65,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-    <SiteHeader />
+    <a class="skip-link" href="#main">{UI[lang].skipLink}</a>
+    <SiteHeader lang={lang} page={page} />
     <slot />
-    <SiteFooter />
+    <SiteFooter lang={lang} />
     <div id="live-region" class="sr-only" aria-live="polite"></div>
+    <script is:inline type="application/json" id="ui-strings" set:html={clientStrings}></script>
     <script>
       import '../scripts/site.js';
     </script>

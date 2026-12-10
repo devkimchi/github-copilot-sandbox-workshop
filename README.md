@@ -1,147 +1,149 @@
-# GitHub Copilot 샌드박싱 워크숍
+# GitHub Copilot sandboxing workshop
 
-AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍에서는 같은 Tailspin Toys 과제를 세 가지 실행 환경에서 차례로 수행하고, 파일, 네트워크와 자격 증명에 접근할 수 있는 범위, 결과를 회수하는 방법이 어떻게 달라지는지 직접 확인합니다.
+[한국어](localizations/ko/README.md)
 
-1. **Copilot CLI 자체 샌드박스**: 로컬에서 승인과 최소 권한(grant)을 다룹니다.
-2. **Docker Sandboxes**: Direct와 Clone 워크스페이스, 네트워크 정책과 mixin을 다룹니다.
-3. **Azure Container Apps(ACA) Sandboxes**: 원격 실행, egress, 상태 보존과 결과 회수를 다룹니다.
+How much can you entrust to an AI coding agent? In this workshop, you run the same Tailspin Toys task in three execution environments, one after another. You see for yourself how the environments differ in file, network, and credential access, and in how you retrieve the results.
 
-세 환경의 접근 범위를 순서대로 비교합니다. 제품의 안전성 순위는 매기지 않습니다. 관찰한 증거로 자신의 작업에 맞는 접근 범위를 선택합니다.
+1. **Copilot CLI's built-in sandbox**: approvals and least privilege (grants) on your local machine.
+2. **Docker Sandboxes**: Direct and Clone workspaces, network policies, and mixins.
+3. **Azure Container Apps (ACA) Sandboxes**: remote execution, egress, state preservation, and result retrieval.
 
-대상은 AI 코딩 도구를 사용하는 중고급 개발자입니다.
+You compare the access scope of the three environments in order. The workshop doesn't rank the products by safety. Instead, you use the evidence you observe to choose the access scope that fits your work.
 
-## 배우는 내용
+This workshop is for intermediate and advanced developers who use AI coding tools.
 
-- 사용자 승인, 모델의 거부와 정책 차단을 구분합니다.
-- 필요한 만큼만 권한을 허용하고 그 결과를 증거로 남깁니다.
-- Docker의 Direct와 Clone 워크스페이스, published v3 mixin을 비교합니다.
-- ACA에서 원격 상태를 보존하고 결과를 안전하게 회수합니다.
-- 실습이 끝나면 만든 자원과 자격 증명을 정확히 정리합니다.
+## What you'll learn
 
-## 저장소 구조
+- Distinguish user approval, model refusal, and policy denial.
+- Grant only the permissions you need, and keep the results as evidence.
+- Compare Docker's Direct and Clone workspaces and a published v3 mixin.
+- Preserve remote state in ACA and retrieve results safely.
+- After the labs, clean up exactly the resources and credentials you created.
+
+## Repository structure
 
 ```text
 .
-├── docs/               # 참가자 가이드와 순서대로 읽는 실습 문서
-├── tasks/              # 고정 SHA 기준의 과제 원문
-├── scripts/            # Tailspin 앱 추출 스크립트
-├── checkpoints/        # 복구 스크립트와 단계별 패치
-├── mixins/             # 180분 확장용 mixin 템플릿
-├── evidence-template/  # 관찰표와 비교표 양식
-├── slide-decks/        # 샌드박스 발표 자료와 데모 진행 문서
-├── site/               # 워크숍 문서를 발행하는 웹사이트(Astro)
-└── windows-vm/         # 선택 사항인 Windows VM azd 템플릿
+├── docs/               # Participant guide and lab docs to read in order
+├── tasks/              # Original task text at a pinned SHA
+├── scripts/            # Tailspin app extraction scripts
+├── checkpoints/        # Recovery scripts and per-step patches
+├── mixins/             # Mixin template for the 180-minute extended track
+├── evidence-template/  # Observation log and comparison table templates
+├── localizations/      # Korean localization (localizations/ko/)
+├── slide-decks/        # Sandbox presentation and demo runbooks
+├── site/               # Website that publishes the workshop docs (Astro)
+└── windows-vm/         # Optional Windows VM azd template
 ```
 
-실습 중에 생기는 `workspace*/`와 `evidence/`는 이 저장소에서 추적하지 않습니다.
+This repository doesn't track the `workspace*/` and `evidence/` folders that the labs create.
 
-- `workspace*/`: 과제를 수행하는 앱의 독립 Git 저장소입니다.
-- `evidence/`: 참가자가 확인 명령의 출력과 관찰표를 저장하는 폴더입니다.
+- `workspace*/`: standalone Git repositories that contain the app for the task.
+- `evidence/`: the folder where you save the output of check commands and the observation log.
 
-앱 안의 `workspace/evidence/summary.md`는 Copilot이 작성하는 과제 산출물입니다. `evidence/` 관찰표는 참가자가 정한 판정을 인자로 받아 기록 스크립트가 채우고, 비교표는 참가자가 직접 작성합니다.
+The app's `workspace/evidence/summary.md` is a task deliverable that Copilot writes. The recording scripts fill in the observation log in `evidence/` with the verdicts that you decide and pass as arguments. You write the comparison table yourself.
 
-## 시작하기 전에
+## Before you begin
 
-설치와 계정 준비는 실습 시간에 포함되지 않습니다. 워크숍 전에 [사전 준비](docs/00-setup.md)를 마칩니다.
+Installation and account preparation aren't part of the lab time. Complete the [setup](docs/00-setup.md) before the workshop.
 
-- 개인 PC와 개인 GitHub 계정
-- 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
-- Docker Sandboxes를 실행할 수 있는 환경
-- 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
-- 단계별 안내를 받을 GitHub Copilot 앱(조직 정책으로 쓸 수 없으면 VS Code의 에이전트 모드)
+- A personal computer and a personal GitHub account
+- A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
+- An environment that can run Docker Sandboxes
+- A personal Azure subscription whose costs you can cover, with permission to create a resource group for the workshop ([Step 37](docs/guide.md#step-37-check-readiness) of the participant guide creates it)
+- The GitHub Copilot app for step-by-step guidance (agent mode in VS Code if an organization policy blocks the app)
 
-로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](windows-vm/README.md)을 사용할 수 있습니다. 이 VM은 샌드박스 실습 환경을 준비하는 데 사용합니다.
+If preparing a local environment is difficult, you can use the [optional Windows VM](windows-vm/README.md). You use the VM to prepare an environment for the sandbox labs.
 
-## 개인 실습 저장소 만들기
+## Create your personal lab repository
 
-이 템플릿으로 별도의 개인 저장소를 만듭니다. 저장소는 fork하지 않습니다.
+Create a separate personal repository from this template. Don't fork the repository.
 
-1. 이 저장소에서 **Use this template > Create a new repository**를 선택합니다.
-2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다.
-3. 만든 저장소를 클론합니다. 클론한 폴더가 저장소 루트이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다.
+1. In this repository, select **Use this template > Create a new repository**.
+2. We recommend your **personal account** as the owner and **Private** as the visibility.
+3. Clone the new repository. The cloned folder is the repository root, and `<REPOSITORY_ROOT>` in the lab docs refers to this folder. The `workspace/` folder inside it is a separate Git repository that holds the lab app.
 
-GitHub CLI를 사용한다면 다음 명령의 플레이스홀더를 바꿔 실행합니다.
+If you use the GitHub CLI, replace the placeholders in the following commands and run them.
 
 ```bash
 # zsh/bash
-gh repo create "<개인계정>/<실습저장소>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
-cd "<실습저장소>"
+gh repo create "<your-account>/<repository-name>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
+cd "<repository-name>"
 ```
 
 ```powershell
 # PowerShell
-gh repo create "<개인계정>/<실습저장소>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
-Set-Location "<실습저장소>"
+gh repo create "<your-account>/<repository-name>" --template devkimchi/github-copilot-sandbox-workshop --private --clone
+Set-Location "<repository-name>"
 ```
 
-템플릿으로 만든 저장소에는 기본 브랜치의 파일만 복사되며, 원본의 커밋 이력, 태그와 브랜치는 복사되지 않습니다. 과제는 `tasks/`, 복구 자료는 `checkpoints/`의 파일을 사용합니다.
+A repository created from the template contains only the files from the default branch, not the original's commit history, tags, or branches. Use the files in `tasks/` for the tasks and the files in `checkpoints/` for recovery.
 
-## 실습 진행
+## Run the labs
 
-[참가자 가이드](docs/guide.md)에서 시작합니다. 가이드의 시작 프롬프트를 GitHub Copilot 앱에 붙여 넣으면 Copilot이 아래 실습 문서를 한 단계씩 안내합니다. 실행할 명령은 모두 가이드에 있습니다.
+Start with the [participant guide](docs/guide.md). When you paste the guide's start prompt into the GitHub Copilot app, Copilot walks you through the lab docs below one step at a time. Every command you run is in the guide.
 
-기본 과정은 150분, 확장 과정은 180분입니다. 확장 과정에서 늘어난 30분은 mixin을 직접 만드는 데 씁니다. ACA 샌드박스 실습은 두 과정 모두 기본으로 진행합니다. 시간이 부족하면 가이드의 시작 프롬프트에서 건너뛰기로 정할 수 있으며, 이때는 기본 과정이 115분, 확장 과정이 145분입니다.
+The standard track takes 150 minutes, and the extended track takes 180 minutes. The extended track spends its extra 30 minutes on building your own mixin. Both tracks include the ACA sandbox lab by default. If you don't have enough time, you can choose to skip it in the guide's start prompt. The standard track then takes 115 minutes, and the extended track takes 145 minutes.
 
-| 순서 | 실습 문서 | 기본 | 확장 |
+| Order | Lab doc | Standard | Extended |
 | --- | --- | ---: | ---: |
-| 1 | [실습 공통 기준](docs/01-workshop-guidelines.md) | 10분 | 10분 |
-| 2 | [Copilot CLI 샌드박스](docs/02-copilot-cli-sandbox.md) | 40분 | 40분 |
-| 3 | [Docker 샌드박스](docs/03-docker-workspaces-and-network.md) | 30분 | 30분 |
-| 4 | [Docker 샌드박스 확장 기능 - Mixins](docs/04-docker-mixins.md) | 20분 | 50분 |
-| - | 휴식 | 5분 | 5분 |
-| 5 | [Azure Container Apps 샌드박스](docs/05-aca-sandboxes.md) | 35분 | 35분 |
-| 6 | [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md) | 10분 | 10분 |
-| | **합계** | **150분** | **180분** |
+| 1 | [Workshop guidelines](docs/01-workshop-guidelines.md) | 10 min | 10 min |
+| 2 | [Copilot CLI sandbox](docs/02-copilot-cli-sandbox.md) | 40 min | 40 min |
+| 3 | [Docker sandbox](docs/03-docker-workspaces-and-network.md) | 30 min | 30 min |
+| 4 | [Docker sandbox extensions - Mixins](docs/04-docker-mixins.md) | 20 min | 50 min |
+| - | Break | 5 min | 5 min |
+| 5 | [Azure Container Apps sandbox](docs/05-aca-sandboxes.md) | 35 min | 35 min |
+| 6 | [Compare lab results and clean up resources](docs/06-review-and-cleanup.md) | 10 min | 10 min |
+| | **Total** | **150 min** | **180 min** |
 
-모든 단계는 같은 과제로 진행합니다.
+Every step uses the same task.
 
-- 기본 과제: [05. 카탈로그 요약](tasks/05-catalog-summary.md)
-- 대안 과제: [02. 게임 정렬](tasks/02-sort-games.md)
+- Main task: [05. Catalog summary](tasks/05-catalog-summary.md)
+- Alternate task: [02. Sort games](tasks/02-sort-games.md)
 
-앱을 준비할 때는 [추출 스크립트](scripts/README.md)를 사용합니다. 단계를 놓쳤다면 [복구와 패치 운영](checkpoints/README.md)을 참고해 다음 단계의 시작 상태로 돌아갑니다. 문제가 생기면 [문제 해결](docs/troubleshooting.md)을 확인합니다.
+Use the [extraction scripts](scripts/README.md) to prepare the app. If you miss a step, follow [recovery and patch operations](checkpoints/README.md) to return to the starting state of the next step. If you run into a problem, see [troubleshooting](docs/troubleshooting.md).
 
-## 기록과 정리
+## Records and cleanup
 
-### 관찰 기록
+### Observation log
 
-[관찰표](evidence-template/observation.md)와 [비교표](evidence-template/comparison.md)를 `evidence/`로 복사해 사용합니다. 확인 명령의 출력을 먼저 파일로 저장한 뒤 관찰표는 [기록 스크립트](scripts/README.md)로 채우고 비교표는 직접 작성합니다. 안내 세션의 Copilot은 단계를 안내하고 출력과 판정 기준을 대조해 근거를 설명합니다. 관찰표의 판정과 비교표 작성은 참가자가 합니다.
+Copy the [observation log](evidence-template/observation.md) and the [comparison table](evidence-template/comparison.md) to `evidence/`, and use them there. Save the output of each check command to a file first. Then fill in the observation log with the [recording scripts](scripts/README.md), and write the comparison table yourself. Copilot in the guide session walks you through the steps and explains the evidence by comparing the output with the verdict criteria. You decide the verdicts in the observation log and write the comparison table.
 
-### 안전 수칙
+### Safety rules
 
-- 토큰, 구독 ID와 고객 자료를 기록하거나 공개 저장소에 올리지 않습니다.
-- 비밀 파일은 dummy 파일로 준비합니다. 실제 비밀은 사용하지 않습니다. `.gitignore`는 접근 통제가 아닙니다.
-- 원격 push, PR 작성, 앱 배포와 ACA ingress 공개는 실습하지 않습니다.
-- 조직 정책과 보안 기준을 낮추거나 우회하지 않습니다.
-- GitHub cloud sandbox와 Docker cloud는 설명으로만 비교합니다.
+- Don't record tokens, subscription IDs, or customer data, and don't upload them to a public repository.
+- Prepare secret files as dummy files. Don't use real secrets. `.gitignore` is not an access control.
+- Don't push to remotes, create pull requests, deploy the app, or expose ACA ingress in the labs.
+- Don't weaken or bypass organization policies or security standards.
+- Compare GitHub cloud sandbox and Docker cloud by description only.
 
-템플릿에는 저장소 작업 지침인 [AGENTS.md](AGENTS.md)가 포함되어 있습니다. 자신의 Copilot 전역 설정과 조직 정책은 관찰 기록에 따로 적습니다.
+The template includes [AGENTS.md](AGENTS.md), the repository's instructions for agents. Record your own Copilot global settings and organization policies separately in the observation log.
 
-### 비용과 정리
+### Costs and cleanup
 
-Azure 비용은 본인 구독에 발생합니다. 실습이 끝나면 [실습 결과 비교와 자원 정리](docs/06-review-and-cleanup.md)의 정리 절차를 따릅니다.
+Azure costs are charged to your own subscription. When you finish the labs, follow the cleanup procedure in [Compare lab results and clean up resources](docs/06-review-and-cleanup.md).
 
-- 결과를 먼저 회수한 뒤, 자신이 만든 Docker 샌드박스와 ACA 샌드박스를 정확한 이름이나 ID로 삭제합니다.
-- compute를 중지해도 저장소와 네트워크 비용이 남을 수 있습니다. 삭제 후 Azure portal에서 남은 자원을 확인합니다.
-- 교육용 PAT와 Docker, ACA에 저장한 본인 자격 증명을 회수합니다.
-- Windows VM을 만들었다면 결과를 물리 PC로 먼저 회수합니다. 배포했던 PC의 `windows-vm/` 폴더에서 VM 전용 구독과 환경 이름을 확인한 뒤 삭제합니다.
+- Retrieve the results first. Then delete the Docker and ACA sandboxes that you created, using their exact names or IDs.
+- Storage and network costs can remain even after you stop compute. After you delete the resources, check the Azure portal for any that remain.
+- Revoke the workshop PAT and the credentials you stored in Docker and ACA.
+- If you created the Windows VM, retrieve your results to your physical computer first. Then, in the `windows-vm/` folder on the computer you deployed from, confirm the VM's dedicated subscription and environment name, and delete the VM.
 
-Windows VM 삭제 명령은 zsh/bash와 PowerShell에서 동일합니다. `<VM_ENV_NAME>`을 실제 환경 이름으로 바꿉니다.
+The command to delete the Windows VM is the same in zsh/bash and PowerShell. Replace `<VM_ENV_NAME>` with your actual environment name.
 
 ```bash
-# zsh/bash
+# zsh/bash, PowerShell
 azd down --environment "<VM_ENV_NAME>"
 ```
 
-## 강사용 자료
+## Instructor resources
 
-- [운영 가이드](docs/instructor-guide.md)
-- [배포 전 체크리스트](docs/release-checklist.md)
+- [Instructor guide](docs/instructor-guide.md)
 
-## 출처와 라이선스
+## Sources and licenses
 
-공식 출처와 고정 revision은 [출처](docs/sources.md)에서 확인합니다.
+See [sources](docs/sources.md) for the official sources and pinned revisions.
 
-워크숍 자료는 [LICENSE](LICENSE)를 따릅니다. 다음 자료는 원본 고지를 따로 유지합니다.
+The [LICENSE](LICENSE) file applies to the workshop materials. The following materials keep their original notices separately.
 
-- Tailspin Toys 과제 원문: 각 과제 파일의 MIT 고지
+- Tailspin Toys original task text: the MIT notice in each task file
 - mixin: [mixins/LICENSE-APACHE-2.0](mixins/LICENSE-APACHE-2.0), [mixins/NOTICE](mixins/NOTICE)

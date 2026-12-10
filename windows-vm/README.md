@@ -1,29 +1,41 @@
-# 실습용 Windows VM 준비
+# Prepare the lab Windows VM
 
-개인 PC 대신 사용할 Windows VM을 Azure에 만듭니다.
+Create a Windows VM in Azure to use instead of your personal computer.
 
-## VM 기본 구성
+## Default VM configuration
 
-| 항목 | 기본값 |
+| Setting | Default |
 | --- | --- |
-| VM 크기 | `Standard_D8s_v5` |
-| 운영체제 | Windows 11 Enterprise Gen2 (`win11-26h2-ent`) |
-| 이미지 버전 | 배포 시점의 최신 버전(`latest`) |
-| OS 디스크 | 256 GiB Premium SSD |
-| 관리자 계정 | `workshopuser` |
-| 보안 | Trusted Launch, Secure Boot, vTPM |
-| 접속 | Azure Bastion Developer. VM에 공인 IP를 할당하지 않음 |
-| 외부 통신 | NAT Gateway와 전용 Standard 공인 IP |
-| 자동 종료 | 매일 한국 시간 00:00에 할당 취소. 자원은 삭제하지 않음 |
+| VM size | `Standard_D8s_v5` |
+| Operating system | Windows 11 Enterprise Gen2 (`win11-26h2-ent`) |
+| Image version | The latest version at deployment time (`latest`) |
+| OS disk | 256 GiB Premium SSD |
+| Administrator account | `workshopuser` |
+| Security | Trusted Launch, Secure Boot, vTPM |
+| Connection | Azure Bastion Developer. No public IP address is assigned to the VM |
+| Outbound traffic | NAT Gateway and a dedicated Standard public IP address |
+| Auto-shutdown | Deallocates the VM every day at 00:00 Korea Standard Time. Doesn't delete resources |
 
-## 사전 준비 사항
+## Prerequisites
 
 - [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
 - Windows: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows)
 
-## Windows VM 프로비저닝
+## Provision the Windows VM
 
-아래 명령어를 실행해 Windows VM을 Azure에 프로비저닝합니다.
+If you run the commands in a terminal of the GitHub Copilot app, run the following command first. On Windows, the app's terminal opens Windows PowerShell 5.1, so run `pwsh` before it, and check that `$PSVersionTable.PSVersion` shows 7.x. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts, so `azd up` stops with an error instead of asking for the required information.
+
+```bash
+# zsh/bash
+export AZD_NON_INTERACTIVE=false
+```
+
+```powershell
+# PowerShell
+$env:AZD_NON_INTERACTIVE = "false"
+```
+
+Run the following commands to provision the Windows VM in Azure.
 
 ```bash
 cd ./windows-vm
@@ -31,40 +43,40 @@ azd auth login
 azd up
 ```
 
-프롬프트를 따라 필요한 정보를 입력합니다.
+Follow the prompts to enter the required information.
 
-## Windows VM 도구 설치
+## Install tools on the Windows VM
 
-배포가 끝나면 Azure Portal에서 해당 VM의 **연결 > Bastion**을 선택합니다. 기본 관리자 계정은 `workshopuser`이며, 암호는 배포할 때 입력한 값을 사용합니다.
+When the deployment finishes, select **Connect > Bastion** for the VM in the Azure portal. The default administrator account is `workshopuser`, and the password is the one that you entered during deployment.
 
-VM에 로그인한 뒤 **관리자 권한으로 PowerShell**을 열고 아래 스크립트를 실행합니다.
+After you sign in to the VM, open **PowerShell as an administrator** and run the following script.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1"
 ```
 
-또는 `-Yes` 스위치를 이용해 확인 절차 없이 바로 실행합니다.
+Alternatively, use the `-Yes` switch to run it right away without confirmation prompts.
 
 ```powershell
 & "$HOME/scripts/install-vm-tools.ps1" -Yes
 ```
 
-설치 과정에서 Windows VM을 몇 차례 재부팅할 수 있습니다. 화면 지시에 따라 재부팅하고 다시 `install-vm-tools.ps1` 스크립트를 실행합니다.
+The installation might restart the Windows VM several times. Follow the on-screen instructions to restart, and then run the `install-vm-tools.ps1` script again.
 
-### 설치 도구 목록
+### Installed tools
 
-스크립트는 다음 도구를 순서대로 설치합니다.
+The script installs the following tools in order.
 
-| 그룹 | 도구 및 구성 요소 |
+| Group | Tools and components |
 | --- | --- |
-| 공통 개발 환경 | Git, GitHub CLI, nvm-windows, PowerShell, Microsoft Visual C++ 재배포 가능 패키지(x64, `vcruntime140.dll`이 없을 때), Node.js 24.x |
+| Common development environment | Git, GitHub CLI, nvm-windows, PowerShell, Microsoft Visual C++ Redistributable (x64, if `vcruntime140.dll` is missing), Node.js 24.x |
 | Copilot CLI | Copilot CLI |
-| GitHub Copilot 앱 | GitHub Copilot 앱(현재 사용자 범위로 설치) |
+| GitHub Copilot app | GitHub Copilot app (installed for the current user) |
 | Azure Container Apps Sandboxes | Azure CLI, ACA CLI |
-| Docker Sandboxes | Windows Hypervisor Platform (`-EnableHypervisorPlatform` 지정 시 활성화), `sbx` (Docker Sandboxes CLI) |
-| Docker Desktop 및 Linux 개발 환경 | WSL2, Ubuntu, Docker Desktop |
+| Docker Sandboxes | Windows Hypervisor Platform (enabled when you specify `-EnableHypervisorPlatform`), `sbx` (Docker Sandboxes CLI) |
+| Docker Desktop and Linux development environment | WSL2, Ubuntu, Docker Desktop |
 
-설치가 끝난 후 아래 명령어를 실행해 설치된 도구를 확인합니다. GitHub Copilot 앱은 데스크톱 앱이므로 WinGet 설치 목록에서 확인하고, Visual C++ 재배포 가능 패키지는 `vcruntime140.dll` 파일이 있는지(`True`) 확인합니다.
+After the installation finishes, run the following commands to check the installed tools. The GitHub Copilot app is a desktop app, so check for it in the WinGet list of installed packages. For the Visual C++ Redistributable, check that the `vcruntime140.dll` file exists (`True`).
 
 ```powershell
 git --version

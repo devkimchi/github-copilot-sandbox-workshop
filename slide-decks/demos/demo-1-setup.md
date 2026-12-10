@@ -1,16 +1,16 @@
-# 데모 1 준비: GitHub Copilot 로컬 샌드박스
+# Demo 1 setup: GitHub Copilot local sandbox
 
-발표 전에 한 번 실행합니다. 모든 명령은 데모 저장소 루트에서 실행합니다.
+Run these steps once before the presentation. Run every command from the demo repository root.
 
-## 필요한 것
+## What you need
 
-- macOS 15 이상. 로컬 샌드박스는 macOS에서 Seatbelt를 씁니다.
-- Copilot CLI에 로그인한 상태
-- [공통 준비](README.md#공통-준비) 1~4단계 완료
+- macOS 15 or later. The local sandbox uses Seatbelt on macOS.
+- Signed in to Copilot CLI
+- Completed Steps 1–4 of [Common setup](README.md#common-setup)
 
-## 1. 확인용 파일 만들기 [A]
+## 1. Create the canary files [A]
 
-작업 폴더(`workspace`) 밖에 `~/sandbox-canary/read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 스크립트가 `sandbox-canary.backup-<시각>`으로 옮긴 뒤 새로 만듭니다.
+Create `~/sandbox-canary/read.txt` and `write.txt` outside the working folder (`workspace`). If the folder already exists and is empty, the script uses it as is. Otherwise, the script moves the existing path to `sandbox-canary.backup-<timestamp>` and then creates the folder again. If the script prints the path of a backup, write it down. The backup holds what was in that folder before the demo. Move it back to `~/sandbox-canary` after you [clean up after the presentation](demo-1-validation-and-recovery.md#clean-up-after-the-presentation).
 
 ```bash
 ./scripts/prepare-start-state.sh
@@ -20,64 +20,64 @@
 cat ~/sandbox-canary/read.txt ~/sandbox-canary/write.txt
 ```
 
-예상 결과: `WORKSHOP_CANARY=not-a-secret`, `before`
+Expected result: `WORKSHOP_CANARY=not-a-secret`, `before`
 
-## 2. Copilot 개인 설정 백업 [A]
+## 2. Back up your Copilot personal settings [A]
 
-데모 중 `/sandbox config`에서 저장한 규칙은 개인 설정(`~/.copilot/settings.json`)에 남습니다. 발표 뒤 되돌릴 수 있게 백업합니다.
+Rules that you save in `/sandbox config` during the demo stay in your personal settings (`~/.copilot/settings.json`). Back up the file so that you can restore it after the presentation.
 
 ```bash
 ls -l ~/.copilot/settings.json
 ```
 
-파일이 있으면 백업합니다. 파일이 없다는 오류가 나오면 이 명령은 건너뛰고, 발표 뒤 `/sandbox config`에서 추가한 규칙을 직접 지웁니다.
+If the file exists, back it up. If you get an error that the file doesn't exist, skip the following command. After the presentation, delete the rules that you added in `/sandbox config` yourself.
 
 ```bash
 cp ~/.copilot/settings.json ~/.copilot/settings.json.demo-backup
 ```
 
-## 3. 첫 실행 화면 미리 처리 [B]
+## 3. Handle the first-run prompts in advance [B]
 
-처음 실행할 때 나타나는 화면을 무대 전에 처리합니다.
+Before you go on stage, handle the prompts that appear on the first run.
 
 ```bash
 copilot -C workspace --sandbox
 ```
 
-- "Confirm folder trust": 이 폴더를 기억하는 선택지를 고릅니다. 데모 전용 폴더이므로 무대에서 다시 묻지 않게 합니다.
-- "Install the proxy certificate authority?": 아래 화살표 키로 **Continue without installing**을 고르고 Enter를 누릅니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀝니다.
+- "Confirm folder trust": Select the option that remembers this folder. This folder is only for the demo, so remember it to keep Copilot from asking again on stage.
+- "Install the proxy certificate authority?": Press the Down Arrow key to select **Continue without installing**, and then press Enter. Installing the certificate changes the operating system's certificate trust settings.
 
-샌드박스 상태를 확인합니다.
+Check the sandbox status.
 
 ```text
 /sandbox status
 ```
 
-`/sandbox config`를 열어 개인 설정에 남은 규칙이 없는지 확인합니다. **Filesystem** 탭의 **User-configured paths**와 **Network** 탭의 **Host rules**에 이전 규칙이 있으면 선택하고 `x`를 눌러 지운 뒤 Esc로 닫습니다.
+Open `/sandbox config`, and check that no rules remain in your personal settings. If earlier rules appear in **User-configured paths** on the **Filesystem** tab or in **Host rules** on the **Network** tab, select each one, press `x` to delete it, and then press Esc to close the settings.
 
 ```text
 /sandbox config
 ```
 
-- **General** 탭의 **Allow sandbox bypass**는 켜 둡니다. 데모에서 우회 승인 화면을 보여 주고 거부합니다.
-- **Network** 탭의 **Allow local network** 값을 적어 둡니다. 워크숍 macOS 리허설에서는 개인 설정이 비어 있어도 켜져 있었습니다.
+- Leave **Allow sandbox bypass** on the **General** tab turned on. In the demo, you show the bypass approval prompt and decline it.
+- Write down the value of **Allow local network** on the **Network** tab. In the workshop's macOS rehearsal, it was on even though the personal settings were empty.
 
-세션을 닫습니다.
+Close the session.
 
 ```text
 /exit
 ```
 
-## 4. 리허설
+## 4. Rehearse
 
-1. [데모 1 진행](demo-1-runbook.md)을 처음부터 끝까지 실행하면서 화면을 녹화합니다.
-2. [리허설 사이 초기화](demo-1-validation-and-recovery.md#리허설-사이-초기화)로 시작 상태로 되돌립니다.
-3. 아래 항목의 실제 결과를 진행 문서의 예상 결과에 반영합니다.
+1. Record the screen while you run the [Demo 1 runbook](demo-1-runbook.md) from start to finish.
+2. Return to the starting state with [Reset between rehearsals](demo-1-validation-and-recovery.md#reset-between-rehearsals).
+3. Update the expected results in the runbook with the actual results for the items below.
 
-## 리허설에서 확인할 항목
+## What to check in the rehearsal
 
-- `--allow-all`과 `--sandbox`를 함께 쓸 때 우회 승인 화면이 나타나는지, 그 문구와 선택지
-- 셸의 `echo`가 막혔을 때의 오류 문구. 워크숍의 node 명령에서는 `EPERM: operation not permitted`였습니다.
-- `--allow-all`일 때 URL 접근 승인 화면이 생략되는지(4단계, 선택)
-- CA 설치 화면이 세션마다 다시 나타나는지
-- 단계별 실제 소요 시간
+- Whether the bypass approval prompt appears when you use `--allow-all` and `--sandbox` together, and its wording and options
+- The error message when the shell's `echo` is blocked. For the node commands in the workshop, it was `EPERM: operation not permitted`.
+- Whether `--allow-all` skips the URL access approval prompt (Step 4, optional)
+- Whether the CA installation prompt appears again in every session
+- The actual time that each step takes

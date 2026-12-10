@@ -197,7 +197,7 @@ function Install-WindowsTools {
         }
     }
     Write-CheckGroup 'Host features'
-    Write-WorkshopMessage '[MANUAL] If Windows Hypervisor Platform is disabled, run this in an elevated PowerShell and restart: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All'
+    Write-WorkshopMessage '[MANUAL] If the hypervisor-platform check reports that neither Windows Hypervisor Platform nor Hyper-V is enabled, run this in an elevated PowerShell and restart: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All'
     return (-not $failed)
 }
 
@@ -228,7 +228,6 @@ function Invoke-InstallPrerequisiteMain {
     $installed = Install-WindowsTools
     $prepared = Initialize-AzureLogin
     Write-WorkshopMessage '[INFO] Running read-only prerequisite checks from ./scripts/check-prerequisites.ps1. Verify MANUAL items yourself.'
-    $script:CheckContext = 'Windows PowerShell 7'
     $result = Invoke-PrerequisiteMain
     if (-not $installed -or -not $prepared -or $result -ne 0) { return 1 }
     return 0

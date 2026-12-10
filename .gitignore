@@ -2,6 +2,7 @@ workspace*/
 /_workspace/
 evidence/
 /sandbox-workshop-session-archive.md
+.workshop-lang
 .azure/
 **/main.json
 *.bicep.user

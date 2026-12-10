@@ -1,45 +1,47 @@
-# 준비: 저장소 생성부터 샘플 다운로드까지
+# Setup: from creating the repository to downloading the sample
 
-[워크숍 개요](../README.md) | [다음: 실습 공통 기준](01-workshop-guidelines.md) | [문제 해결](troubleshooting.md)
+[Workshop overview](../README.md) | [Next: Workshop guidelines](01-workshop-guidelines.md) | [Troubleshooting](troubleshooting.md)
 
-## 실행 환경
+## Execution environment
 
-Windows에서는 **PowerShell 7**, macOS와 Linux에서는 **Bash** 또는 **Zsh**를 사용합니다.
+Use **PowerShell 7** on Windows and **Bash** or **Zsh** on macOS and Linux. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1. Each time you open one, run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If `pwsh` isn't found, install PowerShell 7 with `winget install --id Microsoft.PowerShell --exact --source winget`, and then open a new terminal. In every PowerShell 7 terminal that you use for the labs, also run `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. This makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. For the full terminal preparation, see "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide.
 
-### 사전 설치 항목
+On Linux, including WSL, sign in and run the workshop as a regular user, not as root, and clone the repository under that user's home folder. On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). In a terminal of the GitHub Copilot app, run `wsl` first.
 
-| 도구 | 용도와 준비 방법 |
+### Prerequisites
+
+| Tool | Purpose and setup |
 | --- | --- |
-| [Git](https://git-scm.com/downloads) | 저장소 복제와 샘플의 기준 커밋 생성 |
-| [GitHub CLI](https://cli.github.com/) (`gh`) | 개인 저장소 인증과 복제 |
-| [nvm](https://github.com/nvm-sh/nvm) | Node.js 버전 관리. Windows에서는 [nvm-windows 2.x](https://github.com/nvm-windows/nvm) 사용 |
-| [Node.js 24.x](https://nodejs.org/) | 샘플 앱 실행. nvm으로 설치 |
-| [Copilot CLI](https://github.com/github/copilot-cli) | Copilot 자체 샌드박스 실습 |
-| [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | 개인 Azure 계정 인증과 구독 선택 |
-| [ACA CLI](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli) (`aca`) | Azure Container Apps Sandboxes 실습 |
-| [Docker Sandboxes CLI](https://docs.docker.com/ai/sandboxes/install/) (`sbx`) | Docker 샌드박스 실습 |
-| Windows: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) | Windows용 스크립트 실행 |
+| [Git](https://git-scm.com/downloads) | Cloning the repository and creating the sample's baseline commit |
+| [GitHub CLI](https://cli.github.com/) (`gh`) | Authenticating with GitHub and cloning your personal repository |
+| [nvm](https://github.com/nvm-sh/nvm) | Managing Node.js versions. On Windows, use [nvm-windows 2.x](https://github.com/nvm-windows/nvm) |
+| [Node.js 24.x](https://nodejs.org/) | Running the sample app. Install it with nvm |
+| [Copilot CLI](https://github.com/github/copilot-cli) | The lab on Copilot's built-in sandbox |
+| [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Authenticating with your personal Azure account and selecting a subscription |
+| [ACA CLI](https://sandboxes.azure.com/docs/sandboxes/quickstart/setup-cli) (`aca`) | The Azure Container Apps Sandboxes lab |
+| [Docker Sandboxes CLI](https://docs.docker.com/ai/sandboxes/install/) (`sbx`) | The Docker sandbox lab |
+| Windows: [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) | Running the scripts for Windows |
 
-## 템플릿으로 저장소 만들고 복제하기
+## Create and clone a repository from the template
 
-1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭합니다.
-2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다. **Include all branches**는 선택하지 않습니다.
-3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
+1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
+2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. If `gh` isn't installed, install it first: `sudo apt-get update && sudo apt-get install -y gh` on Ubuntu, `brew install gh` on macOS, or `winget install --id GitHub.cli --exact --source winget` on Windows. Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login
-gh repo clone "<본인-계정>/<저장소-이름>"
-cd "<저장소-이름>"
+gh repo clone "<your-account>/<repository-name>"
+cd "<repository-name>"
 ```
 
 > [!NOTE]
-> 복제한 폴더가 **저장소 루트**이며, 실습 문서의 `<REPOSITORY_ROOT>`는 이 폴더를 가리킵니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 이후 명령은 별도 안내가 없으면 저장소 루트에서 실행합니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
+> The cloned folder is the **repository root**, and `<REPOSITORY_ROOT>` in the lab docs refers to this folder. The `workspace/` folder inside it is a separate Git repository that holds the lab app. From now on, run commands from the repository root unless the instructions say otherwise. Don't clone or fork the original template directly. A repository created from the template doesn't automatically receive changes from the original.
 
-## 필수 도구 점검과 설치
+## Check and install required tools
 
-### 설치 여부 점검
+### Check installation status
 
-저장소 루트에서 운영체제에 맞는 명령을 실행합니다.
+From the repository root, run the command for your operating system.
 
 ```bash
 # zsh/bash
@@ -51,15 +53,19 @@ cd "<저장소-이름>"
 ./scripts/check-prerequisites.ps1
 ```
 
-| 결과 | 의미와 후속 조치 |
+| Result | Meaning and follow-up |
 | --- | --- |
-| ![PASS](https://img.shields.io/badge/PASS-green) | 해당 점검 통과. 앱 실행이나 모델 요청까지 확인한 것은 아님 |
-| ![FAIL](https://img.shields.io/badge/FAIL-red) | 누락된 도구나 설정을 보완한 뒤 다시 점검 |
-| ![WARN](https://img.shields.io/badge/WARN-yellow) | 권장 버전이나 선택 도구 등 경고 내용 확인 |
-| ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
-| ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
+| ![PASS](https://img.shields.io/badge/PASS-green) | The check passed. This doesn't confirm that the app runs or that model requests work |
+| ![FAIL](https://img.shields.io/badge/FAIL-red) | Add the missing tool or setting, then run the check again |
+| ![WARN](https://img.shields.io/badge/WARN-yellow) | Review the warning, such as a recommended version or an optional tool |
+| ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | An item you check yourself, such as sign-in, licenses, and permissions |
+| ![INFO](https://img.shields.io/badge/INFO-blue) | Information for reference |
 
-점검 결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시합니다. Linux에서는 로컬 샌드박스 패키지도 확인합니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시하고 설치 스크립트로 24.x 최신 버전을 설치하도록 안내합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목을 `WARN`으로 표시합니다. 이 패키지가 없으면 Copilot CLI 실습의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치"의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다.
+The check script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and optional tools for the extended track. The optional tools are Docker and Buildx for [Build your own mixin](04-docker-mixins.md#build-your-own-mixin), and `WARN` there doesn't block the other labs. On Linux, the script also checks the local sandbox packages before the optional tools. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in the Copilot CLI lab fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next section, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected. On Windows, if the first line is `[WARN] This terminal runs Windows PowerShell 5.1. The other workshop scripts need PowerShell 7, so run pwsh first.`, you ran the check without running `pwsh` first. The script ran the check in PowerShell 7 for you, so the `powershell7` item shows the PowerShell 7 version, but your terminal still runs Windows PowerShell 5.1, where the other workshop scripts don't run. Run `pwsh` and the other commands in "Terminal preparation" in [Start here](guide.md#start-here-get-guidance-from-the-github-copilot-app) of the participant guide, and then run the check again.
+
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. You can run the ACA lab with the Windows Azure CLI. Even with Docker Desktop's WSL integration off, Docker Desktop's `docker` can run the custom mixin build of the extended track in Docker Desktop on Windows.
+
+If needed, check the version of each tool yourself with the following commands. Run the commands one at a time, and type the next command only after the previous one finishes. In WSL, the Windows Azure CLI reads what you type while `az --version` runs, so a command that you type during that time doesn't run.
 
 ```bash
 git --version
@@ -74,9 +80,9 @@ sbx --version
 pwsh --version    # Windows
 ```
 
-### 누락된 도구 설치
+### Install missing tools
 
-다음 스크립트는 대화형 터미널에서 항목마다 승인을 받고 도구를 설치합니다. 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인합니다.
+In an interactive terminal, the following script asks for your approval for each item and then installs the tool. Review the downloads and system changes first, and approve only the items you need.
 
 ```bash
 # zsh/bash
@@ -88,56 +94,75 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트가 설치하는 도구는 다음과 같습니다.
+The script installs the following tools.
 
-| 구분 | 설치 도구 | 설치 방법 |
+| Category | Tools | Installation method |
 | --- | --- | --- |
-| Windows 호스트 | PowerShell 7.x | Windows PowerShell 7이 없으면 WinGet으로 먼저 설치 |
-| Windows 호스트 | Microsoft Visual C++ 재배포 가능 패키지(x64) | `vcruntime140.dll`이 없으면 WinGet으로 설치 |
-| 기본 도구 | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt |
-| 기본 도구 | nvm, Node.js 24.x 최신 버전 | Windows: WinGet으로 nvm-windows 2.x 설치, macOS와 Linux: nvm 공식 설치 스크립트 |
-| Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS와 Linux: 공식 설치 스크립트 |
-| Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: Windows WinGet, macOS Homebrew, Linux 공식 설치 스크립트. ACA CLI: 공식 설치 스크립트 |
-| Docker Sandboxes | Docker Sandboxes CLI (`sbx`) | Windows: WinGet, macOS: Homebrew, Linux: Docker apt 저장소 |
-| Linux 로컬 샌드박스 | bubblewrap, slirp4netns | apt |
+| Windows host | PowerShell 7.x | Installed first with WinGet if PowerShell 7 is missing on Windows |
+| Windows host | Microsoft Visual C++ Redistributable (x64) | Installed with WinGet if `vcruntime140.dll` is missing |
+| Core tools | Git, GitHub CLI (`gh`) | Windows: WinGet, macOS: Homebrew, Linux: apt (`gh` is the Ubuntu archive version, which can be older. The labs also work with gh 2.46.0) |
+| Core tools | nvm, latest Node.js 24.x | Windows: nvm-windows 2.x with WinGet, macOS and Linux: official nvm installation script |
+| Copilot CLI | GitHub Copilot CLI | Windows: WinGet, macOS and Linux: official installation script |
+| Azure Container Apps Sandboxes | Azure CLI, ACA CLI (`aca`) | Azure CLI: WinGet on Windows, Homebrew on macOS, and the official installation script on Linux. ACA CLI: official installation script |
+| Docker Sandboxes | Docker Sandboxes CLI (`sbx`) | Windows: WinGet, macOS: Homebrew, Linux: Docker apt repository |
+| Linux local sandbox | bubblewrap, slirp4netns, iptables | apt |
 
-### 인증과 권한 확인
+In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
-#### GitHub 로그인 상태 확인
+In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close your open terminals and open a new one at the repository root, or run `source ~/.nvm/nvm.sh` in each open terminal.
+
+On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. In WSL, open new WSL terminals instead of signing out. Terminals that were open before the command don't get the permission, so close them. If you also have to open new terminals for nvm, run this command first so that you open new terminals only once. Docker Sandboxes needs this permission. The Copilot CLI lab runs without it.
+
+### Check authentication and permissions
+
+#### Check GitHub sign-in status
 
 ```bash
 gh auth status
 ```
 
-#### Azure 로그인 및 상태 확인
+#### Sign in to Azure and check status
+
+If you've already signed in, skip `az login`.
 
 ```bash
 az login
 az account show
 ```
 
-#### GitHub Copilot CLI 로그인
+#### Sign in to GitHub Copilot CLI
+
+If you've already signed in, skip this command.
 
 ```bash
 copilot login
 ```
 
-#### Docker 샌드박스 로그인
+Check your Copilot CLI sign-in status. Run `copilot`. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Enter `/user show`, check that it prints `Signed in to https://github.com as <your-account>`, and then enter `/exit`. On Linux, including WSL, if no keyring is available, Copilot CLI may not store the token after `copilot login`. It then uses your GitHub CLI sign-in, so keep `gh` signed in.
+
+#### Sign in to Docker Sandboxes
+
+If you've already signed in, skip this command.
 
 ```bash
 sbx login
 ```
 
-#### Azure Container Apps 샌드박스 로그인
+Check your Docker Sandboxes sign-in status with `sbx ls`. When you're signed in, it lists your sandboxes or prints `No sandboxes found`. If it prints `not signed in to Docker`, run `sbx login`. On Linux, including WSL, if no keychain is available, `sbx login` and `sbx secret set` print `warning: no keychain detected` and store the credentials on disk, protected by file permissions.
+
+#### Sign in to Azure Container Apps Sandboxes
+
+Check the sign-in status of Azure Container Apps Sandboxes. The ACA CLI uses your Azure CLI sign-in.
 
 ```bash
-aca auth login
 aca auth status
 ```
 
-## 샘플 다운로드하기
+If the ARM or Data plane item doesn't show ✓, run `aca auth login`, and then run `aca auth status` again. `aca auth login` runs `az login` again, so if you run it, check the selected subscription with `az account show` again.
 
-샘플 앱을 내려받아 `workspace` 디렉터리에 저장합니다.
+## Download the sample
+
+Download the sample app to the `workspace` directory.
 
 ```bash
 # zsh/bash
@@ -149,7 +174,7 @@ aca auth status
 ./scripts/download-sample.ps1
 ```
 
-`workspace`에는 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만듭니다. 원격 저장소는 연결하지 않습니다. 다음 명령으로 상태를 확인합니다.
+In `workspace`, the script creates a standalone Git repository, a baseline commit, and a `baseline` tag. It doesn't connect a remote repository. The script prints a message that starts with `App ready:` only after it checks that all the required files, including `package.json` and `LICENSE`, were extracted. Check the status with the following commands.
 
 ```bash
 git -C workspace status --short
@@ -157,21 +182,21 @@ git -C workspace remote -v
 git -C workspace rev-parse --verify baseline
 ```
 
-## 완료 및 다음 단계
+## Completion and next steps
 
-### 저장소와 도구
+### Repository and tools
 
-- [ ] 개인 계정에 템플릿으로 저장소를 만들고 복제했습니다.
-- [ ] 도구 점검에서 `FAIL` 항목이 없고 Node.js가 24.x 이상입니다.
-- [ ] GitHub CLI에서 `gh auth status`로 로그인 상태를 확인했습니다.
-- [ ] Copilot CLI에 로그인했습니다.
-- [ ] Azure CLI에서 로그인과 구독 상태를 확인했습니다.
-- [ ] Docker Sandboxes에 로그인했습니다.
-- [ ] ACA CLI에 로그인했습니다.
+- [ ] You created a repository from the template under your personal account and cloned it.
+- [ ] The tool check shows no `FAIL` items, and Node.js is 24.x or later.
+- [ ] You checked your sign-in status in the GitHub CLI with `gh auth status`.
+- [ ] You checked your Copilot CLI sign-in with `/user show`.
+- [ ] You checked your sign-in and subscription status in the Azure CLI.
+- [ ] You checked your Docker Sandboxes sign-in with `sbx ls`.
+- [ ] You checked your ACA CLI sign-in with `aca auth status`.
 
-### 샘플 준비
+### Sample preparation
 
-- [ ] `workspace/package.json`과 `workspace/LICENSE`가 있습니다.
-- [ ] `workspace`의 작업 트리가 깨끗하고 `baseline` 태그가 있으며 원격 저장소는 없습니다.
+- [ ] `workspace/package.json` and `workspace/LICENSE` exist.
+- [ ] The `workspace` working tree is clean, the `baseline` tag exists, and there's no remote repository.
 
-준비를 마쳤다면 [1. 실습 공통 기준](01-workshop-guidelines.md)으로 이동합니다.
+When you finish the setup, go to [1. Workshop guidelines](01-workshop-guidelines.md).

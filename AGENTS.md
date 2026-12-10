@@ -1,40 +1,53 @@
-# 에이전트 작업 지침
+# Agent instructions
 
-## 프로젝트 목적
+## Project purpose
 
-이 저장소는 Copilot CLI, Docker Sandboxes, Azure Container Apps Sandboxes의 파일, 네트워크, 자격 증명 접근 범위를 비교하는 워크숍 템플릿이다.
+This repository is a workshop template that compares the file, network, and credential access scope of Copilot CLI, Docker Sandboxes, and Azure Container Apps Sandboxes.
 
-## 프로젝트 구조
+## Project structure
 
 ```text
 .
-├── .github/            # 저장소 설정, 구문 검사와 사이트 발행 워크플로
-├── checkpoints/        # 복구 자료
-├── docs/               # 참가자 가이드, 실습 문서와 강사용 가이드
-├── evidence-template/  # 관찰 기록 양식
-├── mixins/             # 확장 실습
-├── scripts/            # 앱 추출 스크립트
-├── site/               # 문서 발행 웹사이트(Astro)
-├── slide-decks/        # 발표 자료와 데모 진행 문서
-├── tasks/              # 과제 원문
-└── windows-vm/         # 선택적 VM 템플릿
+├── .github/            # Repository settings, check and site publishing workflows, localization rules
+├── checkpoints/        # Recovery materials
+├── docs/               # Participant guide, lab docs, and instructor guide
+├── evidence-template/  # Observation log templates
+├── localizations/      # Korean localization (localizations/ko/)
+├── mixins/             # Extended-track lab
+├── scripts/            # App extraction scripts
+├── site/               # Documentation website (Astro)
+├── slide-decks/        # Presentations and demo runbooks
+├── tasks/              # Original task text
+└── windows-vm/         # Optional VM template
 ```
 
-## 작업 원칙
+## Working principles
 
-- 문서는 한국어로 작성하고 명령, 경로, 제품 이름은 정확히 유지한다.
-- 문서의 디렉터리 구분자는 PowerShell(pwsh)과 zsh/bash 예시 모두 `/`로 통일한다.
-- 한국어 문서 작성과 수정에는 `/korean-technical-writing` 스킬을 사용한다. 스킬을 사용할 수 없으면 기존 문서의 표현과 형식을 따른다.
-- 참가자가 읽는 한국어 문서(`README.md`, `docs/`, `scripts/README.md`, `checkpoints/README.md`, `evidence-template/`, `mixins/README.md`, `tasks/`의 안내문, `windows-vm/README.md`)는 '합니다'체로 쓴다. 코드, 명령, Copilot에 붙여 넣는 프롬프트 블록과 원문 인용은 바꾸지 않는다.
-- `docs/guide.md`는 `docs/00-setup.md`~`docs/06-review-and-cleanup.md`의 명령을 그대로 담는다. 실습 문서의 명령이나 절차를 바꾸면 `docs/guide.md`의 같은 단계도 함께 고친다.
-- 요청한 범위에서 작업하고 기존 실습 흐름과 참가자 기록을 보존한다.
-- 실습 문서에 작성 중이거나 확인하지 않았다는 표시를 남기지 않는다. 리허설로 확인하지 않은 값은 실습 문서에 확정된 것처럼 쓰지 않고 `docs/instructor-guide.md`의 리허설 항목에 기록한다. 실제 실행 결과나 성공 여부를 추측하지 않는다.
-- 고정된 출처와 제3자 라이선스 고지를 유지한다.
+- Write documents in English. Keep commands, paths, and product names exact.
+- Use `/` as the directory separator in both PowerShell (pwsh) and zsh/bash examples.
+- Use the `/technical-writing` skill to write and edit English documents. If the skill isn't available, follow the wording and format of the existing documents.
+- Write participant-facing documents (`README.md`, `docs/`, `scripts/README.md`, `checkpoints/README.md`, `evidence-template/`, `mixins/README.md`, the instructions in `tasks/`, and `windows-vm/README.md`) in the second person, with procedures in the imperative. Style edits must not change code, commands, prompt blocks pasted into Copilot, or quoted original text.
+- `docs/guide.md` carries the commands of `docs/00-setup.md` through `docs/06-review-and-cleanup.md` verbatim. When you change a command or procedure in a lab doc, update the same step in `docs/guide.md`. The same rule applies to the Korean localization.
+- Work within the requested scope, and preserve the existing lab flow and participant records.
+- Don't leave markers in lab docs that say content is in progress or unverified. In lab docs, don't state a value that a rehearsal hasn't confirmed as if it were confirmed; record it as a rehearsal item in `docs/instructor-guide.md` instead. Don't guess actual results or whether something succeeds.
+- Keep pinned sources and third-party license notices.
+- Write code comments and internal metadata, such as package descriptions, in English. Keep user-facing script messages and site text available in both English and Korean.
 
-## 검증
+## Localization
 
-- 저장소 루트에서 변경 범위에 맞는 검사를 실행한다. 아래 스크립트 구문 검사는 Git에서 추적하는 파일만 대상으로 하므로 새 미추적 스크립트는 별도로 검사한다.
-- Bash 스크립트 구문은 Bash에서 확인한다.
+- English documents at the repository root are the source. The Korean localization lives in `localizations/ko/` at the same relative paths.
+- When you change an English source document, update its Korean counterpart in the same change. Then record the new baseline with `python3 .github/scripts/check-localization.py --update localizations/ko/<path>`. CI fails if a recorded baseline doesn't match the source or the localized document.
+- Write the Korean text directly in `localizations/ko/`, following the `localizations` skill's Korean rules (`rules/ko-kr.md`) and `.github/localization/glossary.md`. The skill writes to `localizations/ko-kr/` by default, so don't let it create that directory. Use the `/korean-technical-writing` skill for Korean wording, and write Korean participant-facing documents in the formal 합니다체 register.
+- In Korean text outside code, write a range tilde as `\~` (for example, `1\~3`). GitHub and the site render two unescaped `~` in one paragraph, list item, or table cell as strikethrough, and the localization check fails on them.
+- The Korean localization differs from the English source only where Korean participants need it: the command that sets the script language to `ko`, `WORKSHOP_LANG=ko` in ACA remote commands and on the lab Windows VM, and the paths to Korean documents and templates in prompts and commands.
+- Mark each code block that differs on purpose with an HTML comment on the last non-blank line before its opening fence. Use `<!-- l10n: added -->` for a block that only the Korean localization has, and `<!-- l10n: adapted -->` for a block whose commands differ from the English block. The localization check leaves added blocks out of the structure comparison and doesn't compare the commands of adapted blocks. Mark the same block in the Korean `docs/guide.md` and in the Korean lab doc it comes from.
+- `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, the issue and pull request templates, `site/README.md`, and this file are English only.
+- In a guide session, answer in the language that the participant uses.
+
+## Validation
+
+- From the repository root, run the checks that fit the scope of your change. The script syntax checks below cover only files that Git tracks, so check new untracked scripts separately.
+- Check Bash script syntax in Bash.
 
   ```bash
   set -o pipefail
@@ -43,7 +56,7 @@
   done
   ```
 
-- PowerShell 스크립트 구문은 PowerShell에서 확인한다.
+- Check PowerShell script syntax in PowerShell.
 
   ```powershell
   git ls-files -- '*.ps1' | ForEach-Object {
@@ -54,33 +67,43 @@
   }
   ```
 
-- Azure CLI가 설치된 환경에서 Bicep 변경 사항을 `az bicep build --file windows-vm/infra/main.bicep --stdout`으로 확인한다.
-- `site/`나 발행 문서(`README.md`, `docs/guide.md`, `docs/00-setup.md`~`docs/06-review-and-cleanup.md`, `docs/troubleshooting.md`, `docs/instructor-guide.md`)를 바꾸면 Node.js 22.23.4 이상에서 저장소 루트를 기준으로 사이트를 빌드한다. 빌드는 Astro 빌드, Pagefind 검색 색인, 사이트 안 링크와 앵커 검사를 차례로 실행하고, 저장소에 없는 링크 대상이나 없는 앵커가 있으면 실패한다.
+- Where the Azure CLI is installed, check Bicep changes with `az bicep build --file windows-vm/infra/main.bicep --stdout`.
+- When you change `site/` or a published document (`README.md`, `docs/guide.md`, `docs/00-setup.md` through `docs/06-review-and-cleanup.md`, `docs/troubleshooting.md`, `docs/instructor-guide.md`, or their Korean counterparts in `localizations/ko/`), build the site from the repository root with Node.js 22.23.4 or later. The build runs the Astro build, Pagefind search indexing, and a check of the site's links and anchors, in that order. It fails when a link points to a path that isn't in the repository or to an anchor that doesn't exist.
 
   ```bash
   npm --prefix site ci
   npm --prefix site run build
   ```
 
-- Markdown 링크를 확인한다. 발행 문서의 링크와 앵커는 사이트 빌드가 검사한다. 스크립트 동작 테스트와 Markdown 린트는 아직 구성되지 않았다. 도입하면 실행 방법을 여기에 추가한다.
-- 정적 검사와 실습 리허설을 구분하고 수행하지 못한 검증을 명시한다.
-- 리허설 결과, 버전과 환경은 `docs/instructor-guide.md`를 기준으로 기록한다.
+- The site reads the documents in its source language (`SOURCE_LANGUAGE` in `site/src/site-config.mjs`) from the repository root and publishes them at the root URL. It publishes a translation under `/<language>/` only if the translation has a recorded baseline in `localizations/<language>/.localization-state.json`. When you record a baseline or change a translation that has one, build the site too.
+- When you change script messages, `scripts/workshop-language.*`, the recording scripts, the `prepare-lab-files` scripts, or the observation log templates, run the smoke tests. They run the scripts in a temporary copy with a temporary HOME, using the English and Korean observation logs, and check the rows, labels, and template selection. The CI `smoke` job runs the same tests.
 
-## 안전과 승인
+  ```bash
+  bash .github/scripts/smoke-record-scripts.sh
+  ```
 
-- 다운로드, 리허설, 모델 호출, Azure 자원 배포는 실행 전에 사용자 승인을 받는다.
-- 비밀, 개인 데이터, 참가자 기록과 인계 아카이브를 공개하지 않는다. `.gitignore`를 접근 통제로 취급하지 않는다.
-- 기존 데이터와 사용자 변경 사항을 임의로 삭제하거나 보안 정책을 낮추지 않는다.
+  ```powershell
+  pwsh .github/scripts/smoke-record-scripts.ps1
+  ```
 
-## 커밋과 풀 리퀘스트
+- Check Markdown links and anchors and the state of the Korean localization with `python3 .github/scripts/check-localization.py --require-complete`. With this option, the check also fails when an English source document has no Korean counterpart or when a Korean document links to an English source document instead of its Korean counterpart. The CI `localization` job runs the same command. The site build also checks the links and anchors of published documents. Markdown lint isn't configured yet. When you introduce it, add the command here.
+- Distinguish static checks from lab rehearsals, and state any validation you couldn't perform.
+- Record rehearsal results, versions, and environments in `docs/instructor-guide.md`.
 
-- 워크숍 자료를 개발할 때는 논리적으로 독립된 변경마다 원자적(atomic) 커밋을 만들고 Conventional Commits 형식을 따른다.
-- 개발 변경 사항은 원격 작업 브랜치에 푸시하는 것을 기본으로 한다. 사용자가 푸시를 금지하거나 다른 제한을 지정한 경우에는 그 지시를 따른다.
-- 풀 리퀘스트를 만들기 전에 최신 기준 브랜치를 반영하고 변경 내용, 검증 결과, 검증하지 못한 사항을 기록한다.
-- 참가자 실습에서는 원격 푸시와 풀 리퀘스트를 수행하지 않는다. 공개 배포와 기본 브랜치 반영은 별도 승인을 받는다.
+## Safety and approval
 
-## 배포 준비
+- Get the user's approval before downloads, rehearsals, model calls, and Azure resource deployments.
+- Don't disclose secrets, personal data, participant records, or handoff archives. Don't treat `.gitignore` as access control.
+- Don't delete existing data or user changes on your own initiative, and don't lower security policies.
 
-- `docs/release-checklist.md`의 항목은 확인한 뒤에만 완료로 표시한다.
-- 웹사이트는 기본 브랜치의 발행 문서를 `.github/workflows/site.yml`이 빌드해 GitHub Pages에 발행한다. 이 워크플로는 원본 저장소(`devkimchi/github-copilot-sandbox-workshop`)에서만 실행되고, 템플릿으로 만든 저장소에서는 job을 건너뛴다.
-- 이 파일은 참가자의 템플릿 저장소에도 포함된다. 리허설에서 지침의 로드 여부와 실습 결과에 미치는 영향을 확인하고 기록한다.
+## Commits and pull requests
+
+- When you develop workshop materials, make an atomic commit for each logically independent change, and follow the Conventional Commits format.
+- Push development changes to the remote working branch by default. If the user forbids pushing or sets other limits, follow those instructions.
+- Before you create a pull request, update your branch with the latest base branch, and record the changes, the validation results, and anything you couldn't validate.
+- During participant labs, don't push to remotes or create pull requests. Get separate approval before public releases and merges into the default branch.
+
+## Release preparation
+
+- `.github/workflows/site.yml` builds the published documents on the default branch and publishes the website to GitHub Pages, with English at the root URL and Korean under `/ko/`. The workflow runs only in the original repository (`devkimchi/github-copilot-sandbox-workshop`) and skips its jobs in repositories created from the template.
+- This file is also included in participants' template repositories. In rehearsals, check and record whether these instructions load and how they affect lab results.

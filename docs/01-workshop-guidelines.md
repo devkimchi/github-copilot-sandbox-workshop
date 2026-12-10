@@ -1,45 +1,45 @@
-# 1. 실습 공통 기준
+# 1. Workshop guidelines
 
-이 문서는 이후 실습 문서 02~05에서 공통으로 적용할 기준을 안내합니다. 실습에 앞서 안전 수칙과 실행 위치를 확인하고, 실행 승인, 모델의 거부와 정책 차단을 구분하는 기준을 익힙니다. 이 문서에서는 리소스를 만들거나 설정을 변경하지 않습니다.
+This document describes the common guidelines for the lab docs that follow, 02 through 05. Before the labs, review the safety rules and execution locations, and learn the criteria that distinguish execution approval, model refusal, and policy denial. You don't create resources or change settings in this document.
 
-## 실습 전 확인
+## Before the labs
 
-교육용 데이터만 사용합니다. 실제 자격 증명, SSH 키, 회사 `.env`와 고객 자료를 삭제하지 말고, 처음부터 이런 자료가 없는 별도의 교육용 폴더를 선택합니다. 전역 설정, 조직 정책과 기존 허용 설정(grant)을 먼저 기록합니다.
+Use only workshop data. Don't delete real credentials, SSH keys, company `.env` files, or customer data. Instead, choose a separate workshop folder that never contained such data. Record your global settings, organization policies, and existing grants first.
 
-## 실행 위치
+## Where to run
 
-이후 실습에서는 다음 표기로 명령을 실행할 위치를 구분합니다.
+In the labs that follow, these labels show where to run each command.
 
-- **HOST**: 개인 PC 또는 실습용 Windows VM
-- **COPILOT CLI**: HOST에서 실행하는 Copilot CLI의 자체 샌드박스 세션과 그 도구
-- **DOCKER VM**: 로컬 Linux microVM 내부
-- **ACA REMOTE**: Azure microVM의 원격 셸
+- **HOST**: your personal computer or the lab Windows VM
+- **COPILOT CLI**: a session in Copilot CLI's built-in sandbox that runs on HOST, and its tools
+- **DOCKER VM**: inside the local Linux microVM
+- **ACA REMOTE**: the remote shell of the Azure microVM
 
-Docker 샌드박스와 ACA의 제어 명령인 `sbx`와 `aca`는 HOST에서 실행합니다.
+Run `sbx` and `aca`, the control commands for Docker sandboxes and ACA, on HOST.
 
-## 환경별 비교
+## Comparison by environment
 
-| 항목 | Copilot CLI 샌드박스 | Docker 샌드박스 | ACA 샌드박스 |
+| Item | Copilot CLI sandbox | Docker sandbox | ACA sandbox |
 | --- | --- | --- | --- |
-| Copilot 작업 실행 위치 | HOST | 로컬 Linux microVM | Azure microVM |
-| 격리와 접근 제한 | 도구별 OS 샌드박스와 CLI 내부 정책 검사 | 별도 커널을 가진 VM과 공유/프록시 정책 | 원격 VM, RBAC와 egress |
-| 파일 접근 | 유효한 경로 허용 설정에 따름 | Direct 공유 또는 Clone | 원격 파일 사용, HOST 자동 마운트 없음 |
-| 네트워크 설정 | `outbound` ON, `local-network` OFF가 기본이며 OS별 차이 있음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
-| 작업 결과 | HOST에 남음 | Direct는 HOST에 즉시 반영, Clone은 별도 회수 | 파일 API 등으로 별도 회수 |
+| Where Copilot work runs | HOST | Local Linux microVM | Azure microVM |
+| Isolation and access restrictions | Per-tool OS sandbox and the CLI's internal policy checks | A VM with its own kernel, plus sharing and proxy policies | Remote VM, RBAC, and egress |
+| File access | Follows the effective path grants | Direct sharing or Clone | Uses remote files; HOST isn't mounted automatically |
+| Network settings | `outbound` ON by default; `local-network` OFF by default in the official documentation, but can be ON even with empty personal settings. On Windows, sandboxed commands don't start while it's OFF | A combination of presets, kits, and personal and organization policies | Outbound traffic is unrestricted without a policy |
+| Work results | Stay on HOST | Direct applies changes to HOST immediately; Clone needs separate retrieval | Retrieved separately, for example with the file API |
 
-## 승인과 정책 차단
+## Approvals and policy denials
 
-Copilot의 실행을 `--yolo` 또는 `--allow-all`을 통해 자동 승인해도 샌드박스의 파일 및 네트워크 접근 제한은 별도로 적용됩니다.
+Even if you auto-approve Copilot's actions with `--yolo` or `--allow-all`, the sandbox's file and network access restrictions still apply separately.
 
-## 실패 원인과 복구
+## Failure causes and recovery
 
-HTTP나 DNS 오류만으로 정책 차단이라 단정하지 말고, 실행과 연결된 정책 기록이 없으면 원인을 미확정으로 남깁니다. 차단을 확인하거나 해결하려고 정책을 우회하거나 전체 권한을 허용하지 않습니다.
+Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, leave the cause undetermined. Don't bypass policies or grant full permissions to confirm or resolve a block.
 
-## 다음 실습
+## Next labs
 
-다음 실습에서 위 기준을 적용하고 결과를 비교합니다.
+In the next labs, you apply these guidelines and compare the results.
 
-1. [Copilot CLI 샌드박스](02-copilot-cli-sandbox.md)를 끈 상태, 켠 상태와 최소 권한을 부여한 상태를 비교합니다.
-2. [Docker 샌드박스](03-docker-workspaces-and-network.md)의 Direct와 Clone 공유 방식 및 네트워크 정책을 살펴봅니다.
-3. [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에서 mixin으로 도구를 추가하고 접근 제한이 달라지는지 확인합니다.
-4. [Azure Container Apps 샌드박스](05-aca-sandboxes.md)에서 원격 파일과 네트워크를 확인하고, 중지 후 재개와 결과 회수를 살펴봅니다.
+1. Compare the [Copilot CLI sandbox](02-copilot-cli-sandbox.md) in three states: off, on, and with least privilege granted.
+2. Explore the Direct and Clone sharing modes and the network policies of the [Docker sandbox](03-docker-workspaces-and-network.md).
+3. In [Docker sandbox extensions - Mixins](04-docker-mixins.md), add tools with a mixin and check whether the access restrictions change.
+4. In the [Azure Container Apps sandbox](05-aca-sandboxes.md), check remote files and the network, and explore stopping and resuming the sandbox and retrieving the results.

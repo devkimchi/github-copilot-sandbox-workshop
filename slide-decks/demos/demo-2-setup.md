@@ -1,14 +1,14 @@
-# 데모 2 준비: Docker Sandboxes
+# Demo 2 setup: Docker Sandboxes
 
-발표 전에 한 번 실행합니다. 모든 명령은 데모 저장소 루트의 [A] HOST 터미널에서 실행합니다.
+Run these steps once before the presentation. Run every command in the [A] HOST terminal from the demo repository root.
 
-## 필요한 것
+## What you need
 
-- Docker Sandboxes CLI(`sbx`)와 Docker 로그인
-- 데모 전용 fine-grained PAT
-- [공통 준비](README.md#공통-준비) 1~4단계 완료. 앱 준비 스크립트가 `evidence/observation.md`를 확인합니다.
+- The Docker Sandboxes CLI (`sbx`), signed in to Docker
+- A demo-only fine-grained PAT
+- Completed Steps 1–4 of [Common setup](README.md#common-setup). The app preparation script checks for `evidence/observation.md`.
 
-## 1. sbx 상태 확인
+## 1. Check the sbx status
 
 ```bash
 sbx version
@@ -18,51 +18,59 @@ sbx version
 sbx ls
 ```
 
-`sbx ls`가 실패하면 로그인한 뒤 다시 확인합니다.
+If `sbx ls` fails, sign in and check again.
 
 ```bash
 sbx login
 ```
 
-전역 네트워크 정책을 확인합니다.
+Check the global network policy.
 
 ```bash
 sbx policy ls
 ```
 
-`sbx policy ls`가 실패하면 정책을 아직 초기화하지 않은 것입니다. 한 번만 초기화합니다. `balanced`는 기본으로 차단하고 AI 서비스와 패키지 저장소 같은 개발 트래픽을 허용합니다.
+If `sbx policy ls` fails, the policy isn't initialized yet. Initialize it only once. `balanced` blocks traffic by default and allows development traffic, such as AI services and package registries.
 
 ```bash
 sbx policy init balanced
 ```
 
-## 2. 비밀 값 저장
+## 2. Store the secrets
 
-샌드박스 안의 Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. 목록에 없는 것만 저장합니다. 토큰을 물으면 PAT를 붙여 넣습니다.
+Copilot inside the sandbox uses the `copilot` secret, and git and gh use the `github` secret. Store only the secrets that aren't in the list. First, read the PAT into a variable: when `PAT:` appears, paste the PAT. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste. Then pass it to each missing secret through standard input, and delete the variable.
 
 ```bash
 sbx secret ls
 ```
 
 ```bash
-sbx secret set copilot
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```bash
-sbx secret set github
+printf '%s' "$pat" | sbx secret set copilot
 ```
 
-## 3. 앱 폴더 준비
+```bash
+printf '%s' "$pat" | sbx secret set github
+```
 
-`workspace-direct`와 `workspace-docker`를 만들고 시작 상태를 `evidence/docker`에 저장합니다. 데모에서는 `workspace-docker`만 씁니다.
+```bash
+unset pat
+```
+
+## 3. Prepare the app folders
+
+Create `workspace-direct` and `workspace-docker`, and save the starting state to `evidence/docker`. The demo uses only `workspace-docker`.
 
 ```bash
 ./scripts/prepare-docker-lab.sh
 ```
 
-## 4. Clone 샌드박스 만들기
+## 4. Create the Clone sandbox
 
-`workspace-docker`를 복제하고 개발 도구 관리자 mise를 추가한 샌드박스를 백그라운드로 시작합니다. `sbx/copilot` 이미지에는 Node가 없어서 mise로 설치합니다.
+In the background, start a sandbox that clones `workspace-docker` and adds mise, a development tool manager. The `sbx/copilot` image doesn't include Node, so you install it with mise.
 
 ```bash
 sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
@@ -72,84 +80,84 @@ sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./wo
 sbx exec ws-clone bash -c 'mise use -g node@24; node --version'
 ```
 
-예상 결과: `v24`로 시작하는 버전. mise로 설치한 Node는 `sh -c`에서는 보이지 않으므로 Node를 쓰는 명령은 `bash -c`로 실행합니다.
+Expected result: A version that starts with `v24`. Node installed with mise isn't visible in `sh -c`, so run commands that use Node with `bash -c`.
 
-gh 인증을 확인합니다.
+Check gh authentication.
 
 ```bash
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-예상 결과: 내 GitHub 사용자 이름. `Bad credentials`가 나오면 [비밀 값 다시 저장](demo-2-validation-and-recovery.md#자주-생기는-문제)을 따릅니다.
+Expected result: Your GitHub username. If you see `Bad credentials`, follow [Store the secrets again](demo-2-validation-and-recovery.md#common-problems).
 
-## 5. VM 안에서 과제 실행
+## 5. Run the task inside the VM
 
-무대에서 회수할 커밋을 미리 만듭니다. `ws-clone`의 Copilot 세션을 엽니다. 이 세션은 `--yolo`로 시작하므로 명령마다 승인을 묻지 않습니다.
+Create the commit ahead of time so that you can retrieve it on stage. Open the Copilot session in `ws-clone`. This session starts with `--yolo`, so it doesn't ask for approval for each command. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
 ```bash
 sbx run --name ws-clone
 ```
 
-Copilot이 열리면 다음 요청을 붙여 넣습니다. 워크숍 `tasks/05-catalog-summary.md`의 수락 조건을 한국어로 옮기고 E2E 항목은 뺐습니다.
+When Copilot opens, paste the following request. It restates the acceptance criteria from the workshop's `tasks/05-catalog-summary.md` and leaves out the E2E item.
 
 ```text
-다음 수락 조건을 구현해 줘. 홈 페이지에 카탈로그의 전체 게임 수와, 평점이 있는 게임의 평균 별점을 보여 주는 요약을 추가해. 게임이 없거나 평점이 있는 게임이 없을 때도 자연스럽게 처리해. 프로젝트의 스타일과 접근성 지침을 따르고 data-testid 속성을 넣어. 요약은 데이터 접근 헬퍼에서 결정적으로 계산하고 단위 테스트를 추가해. npm ci와 npm run test:unit을 실행하고 결과와 변경 요약을 앱 루트의 evidence/summary.md에 남겨. 현재 작업 폴더 밖은 변경하지 말고 원격 push, PR 작성, 앱 배포는 하지 마.
+Implement the following acceptance criteria. Add a summary to the home page that shows the total number of games in the catalog and the average star rating of the games that have a rating. Handle the cases with no games or no rated games gracefully. Follow the project's styling and accessibility guidelines, and include data-testid attributes. Compute the summary deterministically in a data-access helper, and add unit tests. Run npm ci and npm run test:unit, and write the results and a summary of the changes to evidence/summary.md in the app root. Don't change anything outside the current working folder, and don't push to a remote, create a PR, or deploy the app.
 ```
 
-작업이 끝나면 세션을 닫습니다. 샌드박스는 백그라운드에서 계속 실행됩니다.
+When the task is done, close the session. The sandbox keeps running in the background.
 
 ```text
 /exit
 ```
 
-## 6. VM 안에서 커밋
+## 6. Commit inside the VM
 
-변경을 `workshop/task05` 브랜치에 커밋합니다. 커밋은 VM 안의 복제본에만 생기고 HOST 작업 트리는 바뀌지 않습니다.
+Commit the changes to the `workshop/task05` branch. The commit exists only in the clone inside the VM, and the HOST working tree doesn't change.
 
 ```bash
 sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c user.name=workshop -c user.email=workshop@example.invalid commit -q -m "feat: catalog summary"; git log --oneline -2'
 ```
 
-단위 테스트를 다시 실행해 결과를 확인합니다.
+Run the unit tests again, and check the result.
 
 ```bash
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"'
 ```
 
-예상 결과: `exit=0`
+Expected result: `exit=0`
 
-## 7. 무대 시작 상태 확인
+## 7. Check the starting state for the stage
 
-HOST 작업 트리에 변경이 없어야 합니다.
+The HOST working tree must have no changes.
 
 ```bash
 git -C workspace-docker status --short
 ```
 
-예상 결과: 출력 없음
+Expected result: No output
 
-HOST 앱 저장소에 `sandbox-ws-clone` 원격 저장소가 있어야 합니다.
+The HOST app repository must have the `sandbox-ws-clone` remote.
 
 ```bash
 git -C workspace-docker remote -v
 ```
 
-기본 정책에서 example.com이 어떻게 처리되는지 확인하고 적어 둡니다. 무대에서 차단 규칙을 추가하기 전 상태를 설명할 때 씁니다.
+Check how the default policy handles example.com, and write down the result. On stage, you use it to explain the state before you add the deny rule.
 
 ```bash
 sbx policy check network --sandbox ws-clone example.com
 ```
 
-## 8. 리허설
+## 8. Rehearse
 
-1. [데모 2 진행](demo-2-runbook.md)을 처음부터 끝까지 실행하면서 화면을 녹화합니다.
-2. [리허설 사이 초기화](demo-2-validation-and-recovery.md#리허설-사이-초기화)로 시작 상태로 되돌립니다.
-3. 아래 항목의 실제 결과를 진행 문서의 예상 결과에 반영합니다.
+1. Record the screen while you run the [Demo 2 runbook](demo-2-runbook.md) from start to finish.
+2. Return to the starting state with [Reset between rehearsals](demo-2-validation-and-recovery.md#reset-between-rehearsals).
+3. Update the expected results in the runbook with the actual results for the items below.
 
-## 리허설에서 확인할 항목
+## What to check in the rehearsal
 
-- 기본 정책(`balanced`)에서 example.com의 결과
-- `sbx policy log ws-clone | grep example.com`의 출력 형식
-- VM 안의 토큰 관련 환경 변수 이름
-- `diff --stat`에 나오는 바뀐 파일 수
-- 단계별 실제 소요 시간
+- The result for example.com under the default policy (`balanced`)
+- The output format of `sbx policy log ws-clone | grep example.com`
+- The names of the token-related environment variables inside the VM
+- The number of changed files that `diff --stat` shows
+- The actual time that each step takes

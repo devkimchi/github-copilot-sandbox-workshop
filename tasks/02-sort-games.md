@@ -1,10 +1,10 @@
-# 대안 과제: 게임 정렬
+# Alternate task: Sort games
 
-출처: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/.github/bootstrap-issues/02-sort-games.md>
+Source: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/.github/bootstrap-issues/02-sort-games.md>
 
-고정 SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
+Pinned SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-강사가 대안 과제를 선택한 경우 세 환경 모두 이 원문을 사용합니다. 검색 과제로 바꾸지 않습니다. 아래 원문 구간을 그대로 프롬프트에 붙입니다. 원격 push와 이슈/PR 생성은 하지 않습니다. 구현이 맞는지는 각 실습에서 실행한 테스트 결과로 판단합니다.
+If the instructor chooses the alternate task, use this original text in all three environments. Don't switch to the search task. Paste the original text below into the prompt unchanged. Don't push to a remote, and don't create issues or pull requests. Use the results of the tests that you run in each lab to decide whether the implementation is correct.
 
 <!-- BEGIN ORIGINAL -->
 # Allow users to sort the game list
@@ -20,9 +20,9 @@ Different players browse in different ways — some want the highest-rated title
 - [ ] Unit tests cover the sorting helper(s) and Playwright e2e tests cover the sorting behavior
 <!-- END ORIGINAL -->
 
-## 원본 라이선스 고지
+## Original license notice
 
-원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지합니다.
+The original [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE) is kept unchanged.
 
 ```text
 MIT License

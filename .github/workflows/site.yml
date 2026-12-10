@@ -6,12 +6,14 @@ on:
     paths:
       - README.md
       - docs/**
+      - localizations/**
       - site/**
       - .github/workflows/site.yml
   pull_request:
     paths:
       - README.md
       - docs/**
+      - localizations/**
       - site/**
       - .github/workflows/site.yml
   workflow_dispatch:
@@ -21,7 +23,7 @@ permissions:
 
 jobs:
   build:
-    # 템플릿으로 만든 참가자 저장소에서는 실행하지 않는다.
+    # Don't run in participant repositories created from the template.
     if: github.repository == 'devkimchi/github-copilot-sandbox-workshop'
     runs-on: ubuntu-latest
     concurrency:
@@ -32,9 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # 페이지의 마지막 수정일을 Git 기록에서 읽는다.
+          # The site reads each page's last updated date from the Git history.
           fetch-depth: 0
-      # 설치, 빌드(Astro, Pagefind 색인, 링크와 앵커 검사)와 Pages 아티팩트 업로드
+      # Install, build (Astro, Pagefind index, and link and anchor check), and upload the Pages artifact
       - uses: withastro/action@v6
         with:
           path: ./site

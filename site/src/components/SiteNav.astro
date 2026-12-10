@@ -1,22 +1,27 @@
 ---
-import { DOCS, GROUPS, hrefFor } from '../site-config.mjs';
+import { UI } from '../i18n.mjs';
+import { GROUPS, PAGES, hrefFor, type SitePage } from '../site-config.mjs';
 
 interface Props {
-  current: string;
+  page: SitePage;
 }
 
-const { current } = Astro.props;
+const { page } = Astro.props;
 const base = import.meta.env.BASE_URL;
+// The menu lists the published pages in the language of the current page.
+const groups = GROUPS
+  .map((group) => ({ group, items: PAGES.filter((item) => item.lang === page.lang && item.doc.group === group.id) }))
+  .filter(({ items }) => items.length);
 ---
-<nav class="doc-nav" aria-label="문서 메뉴">
+<nav class="doc-nav" aria-label={UI[page.lang].nav}>
   <details open data-nav-details>
-    <summary>문서 메뉴</summary>
-    {GROUPS.map((group, index) => (
+    <summary>{UI[page.lang].nav}</summary>
+    {groups.map(({ group, items }, index) => (
       <Fragment>
-        <p class="nav-group" id={`nav-group-${index}`}>{group}</p>
+        <p class="nav-group" id={`nav-group-${index}`}>{group.label[page.lang]}</p>
         <ul aria-labelledby={`nav-group-${index}`}>
-          {DOCS.filter((doc) => doc.group === group).map((doc) => (
-            <li><a href={hrefFor(base, doc)} aria-current={doc.source === current ? 'page' : undefined}>{doc.label}</a></li>
+          {items.map((item) => (
+            <li><a href={hrefFor(base, item.doc, item.lang)} aria-current={item.id === page.id ? 'page' : undefined}>{item.doc.label[item.lang]}</a></li>
           ))}
         </ul>
       </Fragment>

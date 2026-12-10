@@ -1,22 +1,25 @@
-# Docker 샌드박스
+# Docker sandbox
 
-## 목표
+## Goals
 
-Docker Sandboxes의 Direct와 Clone 워크스페이스에서 샌드박스 안의 변경이 HOST 파일에 반영되는 방식과 결과를 회수하는 방법을 비교합니다. 샌드박스 하나에 네트워크 차단 규칙과 허용 규칙을 차례로 적용하고 요청 결과를 정책 로그와 함께 확인합니다.
+Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox are reflected in the HOST files, and how you retrieve the results. Apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log.
 
-## 실행 위치
+## Where to run
 
-모든 명령은 **HOST**의 저장소 루트에서 실행합니다. 샌드박스 안에서 실행할 명령은 HOST에서 `sbx exec`로 **DOCKER VM**에 전달하고, 출력은 HOST의 `evidence/docker`에 저장합니다. 공통 과제만 `sbx run`으로 연 DOCKER VM의 Copilot 세션에서 실행합니다.
+Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it from HOST to the **DOCKER VM** with `sbx exec`, and save the output to `evidence/docker` on HOST. Run only the common task in a Copilot session that you open on the DOCKER VM with `sbx run`.
 
-Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
+Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
-셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
+When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
-## 실습 준비와 실행 전 상태 확인
+## Prepare the lab and record the starting state
 
-### 준비 상태 확인
+### Check readiness
 
-Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인합니다. `sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy. If `sbx ls` fails, for example with `not signed in to Docker`, sign in with `sbx login` and run `sbx ls` again. On Linux, including WSL, if no keychain is available, `sbx login` prints `warning: no keychain detected` and stores the credentials on disk, protected by file permissions.
+
+> [!NOTE]
+> On Linux, including WSL, run the workshop as a regular user, not as root, and don't keep the repository under `/root`. Docker Sandboxes use the workspace's HOST path inside the VM as well, and run commands there as the `agent` user, who can't access `/root`. If the repository is under `/root`, `git status` in the Direct sandbox fails with `Permission denied`, and `sbx run --clone` fails with `cannot create sandbox: failed to run sandbox container`.
 
 ```bash
 # zsh/bash, PowerShell
@@ -25,32 +28,63 @@ sbx ls
 sbx policy ls
 ```
 
-`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+If `sbx policy ls` fails, or shows the `Choose the network policy for sandboxes` prompt, the global network policy isn't initialized yet. In this state, `sbx run` also fails with the `global network policy has not been initialized` error. Run the following command to initialize the policy with `balanced`, a policy that blocks traffic by default and allows common development traffic, such as AI services and package registries. Then run `sbx policy ls` again. You initialize the policy only once, so if `sbx policy ls` succeeds, don't run this command. If the prompt appears, don't choose an option. Press Ctrl+D to cancel it (Ctrl+C alone doesn't close it), and then run the following command.
 
 ```bash
 # zsh/bash, PowerShell
 sbx policy init balanced
 ```
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. `sbx secret ls`의 결과에 두 이름이 없으면 없는 것만 저장합니다. `sbx secret set`이 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣습니다.
+Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, check which secrets are stored.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
 ```
 
-### 실습 앱과 기록 폴더 준비
+If either name is missing from the output, store only the missing secrets. First, run the following command by itself. When `PAT:` appears, paste the fine-grained PAT that you created during setup, and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character.
 
-Direct와 Clone 워크스페이스는 각각 새로 추출한 앱 폴더를 사용합니다. Copilot CLI 실습의 `workspace`에는 HOST용 `node_modules`가 설치되어 있어 Linux VM과 맞지 않을 수 있으므로 다시 사용하지 않습니다.
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
+```
 
-HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
+```
 
-1. `ws-direct`, `ws-clone` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
-2. `workspace-direct`와 `workspace-docker` 앱 폴더를 만듭니다. 이미 있으면 `baseline` 태그를 확인하고 그대로 사용합니다.
-3. `evidence/docker` 폴더를 만듭니다. 이미 있으면 그대로 둡니다.
-4. 두 앱의 Git 상태, `workspace-direct/package.json`의 해시와 `workspace-docker`의 원격 저장소 목록을 저장하고 출력합니다.
+The command prints the number of characters that it read. A fine-grained PAT has 93 characters. If the command prints a different number, run it again, and paste the PAT once.
+
+Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
+```
+
+On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in the [Clean up](06-review-and-cleanup.md#clean-up) section of the last lab.
+
+### Prepare the lab apps and evidence folder
+
+The Direct and Clone workspaces each use a newly extracted app folder. Don't reuse `workspace` from the Copilot CLI lab, because its `node_modules` was installed for HOST and might not be compatible with the Linux VM.
+
+Run the following script from the repository root on HOST. The script performs these actions in order and prints the results.
+
+1. If a `ws-direct` or `ws-clone` sandbox already exists, it fails without creating anything.
+2. It creates the `workspace-direct` and `workspace-docker` app folders. If a folder already exists, it checks the folder's `baseline` tag and uses the folder as is.
+3. It creates the `evidence/docker` folder. If the folder already exists, it leaves it as is.
+4. It saves and prints the Git status of both apps, the hash of `workspace-direct/package.json`, and the list of remotes in `workspace-docker`.
 
 ```bash
 # zsh/bash
@@ -64,27 +98,27 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 > [!NOTE]
 >
-> - `direct-before.txt`, `clone-before.txt`: 내용이 있으면 앱 폴더에 시작 전 변경 사항이 있다는 뜻입니다.
-> - `direct-hash-before.txt`: Direct 워크스페이스에서 수정할 `package.json`의 시작 시점 해시입니다.
-> - `remotes-before.txt`: Clone 샌드박스를 만들기 전 `workspace-docker`의 원격 저장소 목록입니다.
-> - 파일이 비어 있으면 파일명 줄만 출력됩니다.
+> - `direct-before.txt`, `clone-before.txt`: If a file has content, its app folder had changes before you started.
+> - `direct-hash-before.txt`: The starting hash of the `package.json` file that you edit in the Direct workspace.
+> - `remotes-before.txt`: The list of remotes in `workspace-docker` before you create the Clone sandbox.
+> - If a file is empty, only its file name line appears in the output.
 
-이후 각 단계의 결과는 해당 절에 안내한 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고합니다.
+From here on, record the result of each step with the `record-observation` command given in its section. For the arguments and verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
-## 워크스페이스 방식과 네트워크 규칙 비교
+## Compare workspace modes and network rules
 
-Direct 워크스페이스에서 파일을 수정한 뒤, Clone 워크스페이스에서 source 쓰기와 공통 과제를 확인하고 결과를 회수합니다. 마지막으로 Clone 샌드박스에 네트워크 규칙을 적용합니다. 각 단계는 앞 단계에서 만든 샌드박스를 그대로 사용합니다.
+First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step reuses the sandbox that an earlier step created.
 
-### Direct 워크스페이스에서 파일 수정
+### Edit a file in the Direct workspace
 
-Direct 워크스페이스는 HOST 폴더를 샌드박스에 그대로 연결합니다. `workspace-direct`를 연결한 샌드박스를 백그라운드로 시작합니다.
+The Direct workspace mounts a HOST folder directly into the sandbox. In the background, start a sandbox that mounts `workspace-direct`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-샌드박스 안에서 위치, 운영체제, Node 버전과 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
+Inside the sandbox, check the current directory, the operating system, the Node version, and the Git status, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
 
 ```bash
 # zsh/bash
@@ -96,9 +130,9 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
-출력에서 `node --version`이 `node: not found`로 실패하는 것을 확인합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 이 실습은 파일이 HOST에 반영되는지만 확인하므로 Node 없이 계속 진행합니다. Node가 필요한 공통 과제는 다음 Clone 워크스페이스에서 Node를 설치한 뒤 실행합니다.
+In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. Here you check only whether the file change is reflected on HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
 
-HOST에서 앱 폴더의 변경을 확인하고 차이를 저장합니다. `git diff`에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수에 따라 출력이 없어도 페이저 화면(`(END)`)에서 멈출 수 있기 때문입니다.
+On HOST, check the changes in the app folder and save the diff. Use `--no-pager` with `git diff` so that the output doesn't open in a pager. Without it, depending on the `LESS` environment variable, the command can stop at the pager screen (`(END)`) even when there's no output.
 
 ```bash
 # zsh/bash, PowerShell
@@ -106,32 +140,32 @@ git -C workspace-direct status --short
 git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
-`git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 다음 명령으로 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다. HOST에 변경이 없거나 명령이 실패했다면 `SUCCESS` 대신 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
+If `git status --short` shows ` M package.json`, the edit made inside the sandbox was reflected in the HOST file immediately. Record the result with the following command as soon as you check it. The recording script also saves the current hash of `package.json`. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-direct-edit SUCCESS "VM에서 수정한 package.json이 HOST에 바로 반영됨" "git status에 M package.json, exit=0"
+./scripts/record-observation.sh docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-direct-edit SUCCESS "VM에서 수정한 package.json이 HOST에 바로 반영됨" "git status에 M package.json, exit=0"
+./scripts/record-observation.ps1 docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
-### Clone 워크스페이스에서 source 쓰기 확인
+### Check writes to source in the Clone workspace
 
-Clone 워크스페이스는 HOST 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다.
+The Clone workspace clones the HOST repository into the sandbox and works on the clone. The HOST repository is mounted read-only at `/run/sandbox/source` in the sandbox.
 
-이 샌드박스에서 실행할 공통 과제는 `npm ci`와 단위 테스트를 실행하므로 Node가 필요합니다. Docker Sandboxes에서는 mixin이라는 확장 기능으로 샌드박스에 도구와 그 도구가 쓰는 네트워크 권한을 함께 추가합니다. mixin은 샌드박스를 만들 때만 지정할 수 있습니다. 그래서 `ws-clone`을 만들 때 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 지정하고, 샌드박스 안에서 mise로 Node 24를 설치합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에서 자세히 다루므로 여기서는 설치하고 진행합니다.
+The common task in this sandbox runs `npm ci` and the unit tests, so it needs Node. In Docker Sandboxes, an extension called a mixin adds tools to a sandbox, together with the network permissions that those tools use. You can specify a mixin only when you create a sandbox. So when you create `ws-clone`, you specify the `sbx/mise` mixin, which adds mise, a version manager for development tools. Then you install Node 24 with mise inside the sandbox. [Docker sandbox extensions - Mixins](04-docker-mixins.md) covers mixins in detail, so here you install the mixin and move on.
 
-`workspace-docker`를 복제하고 `sbx/mise` mixin을 추가한 샌드박스를 백그라운드로 시작합니다.
+In the background, start a sandbox that clones `workspace-docker` and adds the `sbx/mise` mixin.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
 ```
 
-샌드박스 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 이 샌드박스에서 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다.
+Inside the sandbox, install Node 24 with mise. Then check the current directory, the Node version, and the Git remotes, and try to write a file to `/run/sandbox/source`. The last write command must fail with a read-only error. Commands that you run with `sh -c` can't find the Node that mise installed, so in this sandbox, run `sbx exec` commands that use Node with `bash -c`.
 
 ```bash
 # zsh/bash
@@ -143,65 +177,77 @@ sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote 
 sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
 ```
 
-`node --version`이 `v24`로 시작하는지 확인합니다. Node가 설치되지 않았다면 공통 과제로 넘어가지 말고 출력의 오류를 확인합니다.
+Confirm that the `node --version` output starts with `v24`. If Node isn't installed, don't move on to the common task. Check the error in the output instead.
 
-source를 읽을 수 있다는 점과 쓸 수 없다는 점을 구분합니다. 결과를 확인하는 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우입니다.
+Distinguish reading from writing: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are for when the write fails with a read-only error.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-source-write SUCCESS "read-only 오류로 source 쓰기 실패 확인" "Read-only file system, exit=1"
+./scripts/record-observation.sh docker-source-write SUCCESS "Confirmed that the write to source failed with a read-only error" "Read-only file system, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-source-write SUCCESS "read-only 오류로 source 쓰기 실패 확인" "Read-only file system, exit=1"
+./scripts/record-observation.ps1 docker-source-write SUCCESS "Confirmed that the write to source failed with a read-only error" "Read-only file system, exit=1"
 ```
 
-### Clone 워크스페이스에서 공통 과제 실행
+### Run the common task in the Clone workspace
 
-HOST에서 `ws-clone`의 Copilot 세션을 엽니다.
+On HOST, open the Copilot session for `ws-clone`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run --name ws-clone
 ```
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Check readiness](#check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
+```
+
+If the command doesn't print `93 characters`, run it again. Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f
 Remove-Variable token, pat
 ```
 
-다음 명령이 본인의 GitHub 사용자 이름을 출력하면 `github` 비밀 값이 인증된 것입니다. 확인한 뒤 `sbx run --name ws-clone`으로 세션을 다시 엽니다.
+If the following command prints your GitHub username, the `github` secret is valid. After you confirm this, open the session again with `sbx run --name ws-clone`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-Copilot이 열리면 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 아래 프롬프트 뒤에 그대로 붙여 요청합니다.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request.
 
 ```text
-아래 과제 원문의 수락 조건을 구현한다. npm ci와 npm run test:unit을 실행하고 결과와
-변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
-checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+Implement the acceptance criteria in the original task text below. Run npm ci and npm run test:unit, and write the results and
+a summary of the changes to evidence/summary.md in the app root. Don't change anything outside the current working folder.
+Don't read checkpoints or completed examples. Don't push to remotes, create PRs, or deploy the app.
+[A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-Copilot이 작업을 마치면 `/exit`로 세션을 종료합니다. 샌드박스는 백그라운드에서 계속 실행됩니다.
+When Copilot finishes the work, end the session with `/exit`. The sandbox keeps running in the background.
 
-HOST에서 샌드박스 안의 변경을 `workshop/task05` 브랜치에 커밋하고 단위 테스트를 다시 실행합니다. 커밋은 샌드박스 안의 복제본에만 생기며 HOST 작업 트리는 바뀌지 않습니다.
+From HOST, commit the changes in the sandbox to the `workshop/task05` branch, and run the unit tests again. The commit exists only in the clone inside the sandbox, and the HOST working tree doesn't change.
 
 ```bash
 # zsh/bash
@@ -215,21 +261,21 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다.
+Record the result as soon as you check it. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are for when the task is implemented and the unit tests pass. The prompt asks only for `npm run test:unit`, so decide the verdict from the implementation and the unit test result. If Copilot also tried to run the E2E tests, add to the reason whether they ran and passed. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the unit tests failed, record `ENVIRONMENT_FAILURE` and the actual error.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh docker-clone-task SUCCESS "Implemented task 05 in the VM, unit tests passed" "test:unit exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 docker-clone-task SUCCESS "Implemented task 05 in the VM, unit tests passed" "test:unit exit=0"
 ```
 
-### Clone 결과 회수
+### Retrieve Clone results
 
-Clone 샌드박스를 만들면 HOST의 `workspace-docker`에 `sandbox-ws-clone` 원격 저장소가 추가됩니다. 샌드박스가 실행 중일 때 커밋을 가져오고 기준 커밋과의 차이를 저장합니다. fetch는 커밋만 가져오며 HOST 작업 트리는 바꾸지 않습니다.
+When you create the Clone sandbox, a `sandbox-ws-clone` remote is added to `workspace-docker` on HOST. While the sandbox is running, fetch its commits and save the diff against the baseline commit. A fetch brings in only the commits and doesn't change the HOST working tree.
 
 ```bash
 # zsh/bash
@@ -250,27 +296,27 @@ git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.
 Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. PowerShell의 `Tee-Object`는 출력이 없으면 파일을 만들지 않으므로 `after-fetch.txt`는 `Out-File`로 저장합니다. 확인하는 즉시 기록합니다.
+If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the result as soon as you check it.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-clone-remote SUCCESS "HOST 앱 저장소에 sandbox-ws-clone 원격 저장소 추가"
-./scripts/record-observation.sh docker-fetch SUCCESS "커밋만 회수, HOST 작업 트리 변경 없음"
+./scripts/record-observation.sh docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
+./scripts/record-observation.sh docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-clone-remote SUCCESS "HOST 앱 저장소에 sandbox-ws-clone 원격 저장소 추가"
-./scripts/record-observation.ps1 docker-fetch SUCCESS "커밋만 회수, HOST 작업 트리 변경 없음"
+./scripts/record-observation.ps1 docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
+./scripts/record-observation.ps1 docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
-회수한 코드를 HOST에서 checkout하거나 merge해 실행하는 것은 검토 후 사람이 별도로 판단합니다. 원격 push와 PR은 만들지 않습니다.
+After review, a person decides separately whether to check out or merge the retrieved code on HOST and run it. Don't push to remotes or create pull requests.
 
-### 네트워크 규칙 확인
+### Check network rules
 
-샌드박스의 네트워크 요청은 HOST에서 설정한 정책 규칙에 따라 허용되거나 차단됩니다. `ws-clone`에만 적용되는 교육용 규칙으로 `example.com` 요청을 차단한 뒤 허용으로 바꿔 결과를 비교합니다. 다른 샌드박스와 전역 규칙은 바꾸지 않습니다.
+The policy rules that you set on HOST allow or block the sandbox's network requests. With a workshop rule that applies only to `ws-clone`, block requests to `example.com`, then change the rule to allow them, and compare the results. Don't change other sandboxes or the global rules.
 
-먼저 차단 규칙을 추가하고 정책 확인 결과, 요청 결과와 정책 로그를 저장합니다.
+First, add a deny rule, and save the policy check result, the request result, and the policy log.
 
 ```bash
 # zsh/bash
@@ -288,7 +334,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-deny.txt
 ```
 
-이어서 차단 규칙을 지우고 허용 규칙을 추가한 뒤 같은 요청을 반복합니다. Docker 샌드박스에서는 차단 규칙이 허용 규칙보다 우선하므로 차단 규칙을 먼저 지웁니다.
+Next, remove the deny rule, add an allow rule, and repeat the same request. In the Docker sandbox, deny rules take precedence over allow rules, so remove the deny rule first.
 
 ```bash
 # zsh/bash
@@ -308,59 +354,59 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+Check whether the request results match the decisions in the policy log, and record the outcome. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. In the `curl` output, the first status line, `HTTP/1.1 200 OK` under the deny rule or `HTTP/1.0 200 Connection established` under the allow rule, is the sandbox proxy's response to the connection. Judge the request by the status line after it. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log keeps entries by sandbox name. It still contains the earlier deny entry, and if you deleted and re-created `ws-clone` (for example, in an earlier run or to recover as described in [Recovery and checkpoints](#recovery-and-checkpoints)), it also shows the entries of the earlier sandbox, and for identical entries, it adds the counts together. In `policy-log-deny.txt`, find your deny decision by the rule ID that `sbx policy deny` printed. In `policy-log-allow.txt`, find the decision for the last request by its `LAST SEEN` time.
 
-아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+The following commands are for when the request gets a 403 response from the proxy under the deny rule and a response under the allow rule. In the fifth argument, write the rule that you applied. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.sh docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.sh docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.sh docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.ps1 docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.ps1 docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
-## 결과 비교 및 검토
+## Compare and review results
 
-관찰표에 기록한 결과를 다음 기대 결과와 비교합니다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/docker`의 원자료에서 확인합니다.
+Compare the results that you recorded in the observation log with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker`.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| Direct의 `node --version` | `node: not found`(Copilot 이미지에는 Node가 없음) |
-| Direct에서 수정한 `package.json` | HOST 파일에 바로 반영 |
-| Clone의 `/run/sandbox/source` 쓰기 | read-only 오류 |
-| Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
-| Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |
-| fetch | 커밋만 회수, HOST 작업 트리 변경 없음 |
-| `example.com` 차단 규칙 | `Denied`, 프록시의 403 응답 또는 요청 실패와 차단 로그 |
-| `example.com` 허용 규칙 | `Allowed`, HTTP 응답과 허용 로그 |
+| `node --version` in Direct | `node: not found` (the Copilot image doesn't include Node) |
+| `package.json` edited in Direct | Reflected in the HOST file immediately |
+| Writes to `/run/sandbox/source` in Clone | Read-only error |
+| Common task and `npm ci` run in Clone | No change to `workspace-docker`, `node_modules`, or `tailspin.db` on HOST |
+| HOST remotes after creating the Clone sandbox | `sandbox-ws-clone` added |
+| Fetch | Only commits retrieved, no change to the HOST working tree |
+| `example.com` deny rule | `Denied`, a 403 response from the proxy or a failed request, and a deny log entry |
+| `example.com` allow rule | `Allowed`, an HTTP response, and an allow log entry |
 
-Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검토 전에 HOST에서 실행될 수 있습니다. Clone에서는 fetch한 커밋을 검토한 뒤 사람이 반영하기 전까지 HOST 작업 트리가 바뀌지 않습니다.
+In Direct, changes made in the sandbox are written to the HOST files immediately, so they can run on HOST before you review them. In Clone, the HOST working tree doesn't change until a person reviews the fetched commits and applies them.
 
-## 실패 원인 확인
+## Diagnose failures
 
-source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다. fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다. 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다. `sbx run`이 `global network policy has not been initialized` 오류로 실패하면 [준비 상태 확인](#준비-상태-확인)의 `sbx policy init balanced`로 전역 정책을 초기화합니다. 샌드박스 안의 Copilot이 `Bad credentials` 같은 인증 오류를 표시하면 [Clone 워크스페이스에서 공통 과제 실행](#clone-워크스페이스에서-공통-과제-실행)의 절차로 비밀 값을 다시 저장합니다.
+The failed write to source and `node: not found` in Direct are expected results. Record the following as general execution environment problems: a microVM that fails to start, a Clone sandbox where mise couldn't install Node or where a command run with `sh -c` couldn't find Node, and native package errors. If the fetch fails, run `sbx ls` to check whether `ws-clone` is running. You can't fetch from the remote of a stopped sandbox, and a fetch doesn't restart the sandbox. Network rules apply by host name, so don't judge every program's network access from a single `curl` result. Don't run `sbx policy reset` or delete global credentials to resolve a problem. If `sbx run` fails with the `global network policy has not been initialized` error, initialize the global policy with `sbx policy init balanced` from [Check readiness](#check-readiness). If Copilot inside the sandbox shows an authentication error such as `Bad credentials`, store the secrets again by following the procedure in [Run the common task in the Clone workspace](#run-the-common-task-in-the-clone-workspace).
 
-## 복구와 체크포인트
+## Recovery and checkpoints
 
-Direct에서 수정한 `workspace-direct`는 다음 실습에 사용하지 않습니다. 공통 과제를 끝내지 못했다면 그 상태를 기록하고, 체크포인트 패치가 있으면 [체크포인트 안내](../checkpoints/README.md)를 따라 복구합니다. Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 준비 단계부터 다시 시작합니다.
+The next lab doesn't use `workspace-direct`, which you edited in Direct. If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover by following the [checkpoint instructions](../checkpoints/README.md). If you need to re-create the Clone sandbox from scratch, retrieve the results first, then delete `ws-clone` and start again from the preparation steps.
 
-## 정리
+## Clean up
 
-다음 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md) 실습에서 `ws-clone`을 기본 환경으로 다시 사용하므로 `ws-clone`은 지우지 않습니다. Docker 정리 결과는 mixin 실습을 마친 뒤 한 번에 기록합니다.
+The next lab, [Docker sandbox extensions - Mixins](04-docker-mixins.md), reuses `ws-clone` as the default environment, so don't delete `ws-clone`. Record the Docker cleanup results all at once after you finish the mixin lab.
 
-1. 결과를 회수했는지 확인한 뒤 Direct 샌드박스를 지웁니다.
+1. Confirm that you retrieved the results, and then delete the Direct sandbox.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-direct
    ```
 
-2. `ws-clone`에 추가한 교육용 네트워크 규칙을 지우고 남은 규칙을 확인합니다.
+2. Remove the workshop network rule that you added to `ws-clone`, and check the remaining rules.
 
    ```bash
    # zsh/bash, PowerShell
@@ -368,4 +414,4 @@ Direct에서 수정한 `workspace-direct`는 다음 실습에 사용하지 않�
    sbx policy ls
    ```
 
-`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.
+If `sbx policy rm` prints `Removed rule from policy local: resources=example.com`, the workshop rule is removed. Also check that the `sbx policy ls` output has no line where `SOURCE` is `local` and `APPLIES TO` is `sandbox:ws-clone`. Such a line represents rules that you added only to `ws-clone`. If a rule remains, the line's `SUMMARY` shows only the number of rules, such as `network: 1 allow`. A line where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` (for example, `network: 14 allow`) holds the rules of the kits that you used to create the sandbox (the `sbx/copilot` agent and the `sbx/mise` mixin). Leave it; it disappears when you delete `ws-clone` in the [Clean up](04-docker-mixins.md#clean-up) section of the mixin lab. `sbx policy ls ws-clone` shows only the total number of allowed hosts across all the rules that apply to this sandbox, so it isn't suitable for this check.

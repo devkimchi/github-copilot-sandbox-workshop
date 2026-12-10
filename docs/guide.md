@@ -1,203 +1,232 @@
-# GitHub Copilot 샌드박싱 워크숍
+# GitHub Copilot sandboxing workshop
 
-**참가자 가이드**
+[한국어](../localizations/ko/docs/guide.md)
 
-이 가이드는 [사전 준비](00-setup.md)부터 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)까지 실습 문서를 순서대로 따라 하도록 돕습니다. 같은 Tailspin Toys 과제를 Copilot CLI 샌드박스, Docker 샌드박스, Azure Container Apps(ACA) 샌드박스에서 차례로 실행하고, 파일, 네트워크와 자격 증명에 접근할 수 있는 범위가 어떻게 달라지는지 직접 확인합니다. 실행할 명령은 모두 이 가이드에 있으며, 단계마다 자세한 설명이 있는 실습 문서의 절로 연결합니다. 그룹을 대상으로 워크숍을 진행한다면 [강사용 운영 가이드](instructor-guide.md)도 함께 읽어 둡니다.
+**Participant guide**
 
-## 여기서 시작하기: GitHub Copilot 앱의 안내 받기
+This guide helps you work through the lab docs in order, from [setup](00-setup.md) to [Compare lab results and clean up resources](06-review-and-cleanup.md). You run the same Tailspin Toys task in the Copilot CLI sandbox, the Docker sandbox, and the Azure Container Apps (ACA) sandbox in turn. You see for yourself how the access scope for files, the network, and credentials differs between them. Every command you run is in this guide, and each step links to the lab doc section that explains it in detail. If you run the workshop for a group, also read the [Instructor guide](instructor-guide.md).
 
-GitHub Copilot 앱의 세션에 이 가이드를 한 단계씩 안내해 달라고 요청하는 방법을 권장합니다. 이 가이드에서는 이 세션을 **안내 세션**이라고 부릅니다. [시작하기 전에](#시작하기-전에)의 준비를 마친 뒤 다음 순서로 안내 세션을 엽니다.
+## Start here: get guidance from the GitHub Copilot app
 
-1. 앱 사이드바에서 **Sessions** 옆의 + 버튼을 클릭합니다. "Start session in"에서 **Open local folder**를 선택하고, 복제한 저장소 루트 폴더를 연결합니다.
-2. "Start session in"에서 연결한 폴더를 선택합니다. 프롬프트 입력란 아래에서 Environment는 **This computer**, Workspace는 **Current checkout**, 세션 모드는 **Interactive**를 선택합니다.
-3. 세션 모드 메뉴의 **Tool permissions**에서 **Ask every time**을 선택합니다.
-4. 아래 프롬프트의 `<...>`를 자신의 환경에 맞게 고쳐 붙여 넣습니다. ACA 샌드박스 실습은 기본으로 진행하며, 시간이 부족하면 `건너뜁니다`를 고릅니다.
+We recommend that you ask a session in the GitHub Copilot app to walk you through this guide one step at a time. This guide calls that session the **guide session**. After you complete the setup in [Before you begin](#before-you-begin), open the guide session as follows.
+
+1. In the app sidebar, click the + button next to **Sessions**. In **Start session in**, select **Open local folder**, and connect the root folder of your cloned repository.
+2. In **Start session in**, select the folder that you connected. Below the prompt box, select **This computer** for Environment, **Current checkout** for Workspace, and **Interactive** for the session mode.
+3. In the session mode menu, select **Ask every time** under **Tool permissions**.
+4. Edit the `<...>` placeholders in the following prompt to match your environment, and paste the prompt. The ACA sandbox lab is included by default. If you don't have enough time, choose `skip it`.
 
 ```text
-docs/guide.md를 "1단계"부터 한 단계씩 안내해 주세요.
-저는 <macOS | Linux | Windows>에서 <zsh/bash | PowerShell 7>로 명령을 실행하고, <기본 과정 | 확장 과정>으로 진행합니다.
-ACA 샌드박스 실습(37~48단계)은 <진행합니다 | 건너뜁니다>.
-단계마다 다음과 같이 해 주세요.
-1. 이 단계가 무엇을 하는지, 실행 환경의 접근 범위를 비교하는 데 왜 필요한지 두세 문장으로 알려 주세요.
-2. 명령을 실행할 위치(HOST 터미널, 실습 세션, DOCKER VM, ACA REMOTE)와 docs/guide.md에 있는 정확한 명령을 제 셸에 맞게 알려 주세요. 한 번에 한 가지 작업만 알려 주세요.
-3. 제가 실행하고 결과를 붙여 넣을 때까지 기다려 주세요.
-4. 결과를 쉬운 말로 설명해 주세요. 무엇이 잘되었는지, 무엇을 확인해야 하는지, 다음 단계에 어떤 의미가 있는지 알려 주세요. 관찰표에 기록하는 단계라면 출력을 판정 기준과 대조해 근거를 설명해 주세요. 판정과 기록 명령 실행은 제가 합니다.
-이 세션에서는 명령을 실행하거나 파일을 만들거나 고치지 말아 주세요. 모든 명령은 제가 실행합니다.
-docs/guide.md와 실습 문서에 없는 명령이나 결과를 지어내지 말고, 제가 붙여 넣은 출력만 근거로 설명해 주세요.
-제가 붙여 넣은 내용에 토큰이나 구독 ID 같은 값이 보이면 바로 알려 주세요.
+Guide me through docs/guide.md one step at a time, starting at "Step 1".
+On <macOS | Linux | Windows>, I run commands in <zsh/bash | PowerShell 7>, and I'm following the <standard track | extended track>.
+For the ACA sandbox lab (Steps 37–48), I will <do it | skip it>.
+For each step, do the following:
+1. In two or three sentences, tell me what this step does and why it's needed to compare the access scope of the execution environments.
+2. Tell me where to run the command (HOST terminal, lab session, DOCKER VM, ACA REMOTE) and the exact command from docs/guide.md for my shell. Give me only one action at a time.
+3. Wait until I run it and paste the result.
+4. Explain the result in plain language. Tell me what worked, what I need to check, and what it means for the next step. If the step is recorded in the observation log, compare the output with the verdict criteria and explain the evidence. I decide the verdict and run the recording command myself.
+Don't run commands or create or modify files in this session. I run all commands myself.
+Don't make up commands or results that aren't in docs/guide.md or the lab docs. Base your explanations only on the output I paste.
+If you see values such as tokens or subscription IDs in what I paste, tell me right away.
 ```
 
-Workspace를 **Current checkout**으로 정해야 안내 세션이 복제한 저장소의 이 가이드와 실습 문서를 그대로 읽습니다. **Ask every time**으로 정하면 안내 세션이 도구를 쓰기 전에 승인을 요청합니다. 파일을 읽는 요청은 허용하고, 명령을 실행하거나 파일을 바꾸려는 요청은 거부합니다.
+Workspace must be set to **Current checkout** for the guide session to read this guide and the lab docs directly from your cloned repository. With **Ask every time**, the guide session asks for approval before it uses a tool. Allow requests to read files, and decline requests to run commands or change files.
 
-대화를 새로 시작하거나 중간부터 이어서 진행하려면 프롬프트의 첫 줄을 `docs/guide.md를 "<N>단계"부터 이어서 한 단계씩 안내해 주세요.`로 바꿔 붙여 넣습니다.
+To start a new conversation or to continue from partway through the guide, replace the first line of the prompt with `Continue guiding me through docs/guide.md one step at a time, starting at "Step <N>".` and paste the prompt.
 
-> **GitHub Copilot 앱을 쓸 수 없나요?** 조직 정책으로 앱이 막혀 있으면 VS Code에서 복제한 저장소 폴더를 엽니다. Copilot 채팅 보기 아래쪽의 에이전트 드롭다운에서 **Agent**를 선택하고 같은 프롬프트를 붙여 넣습니다. 에이전트 모드는 기본적으로 터미널 명령을 실행하기 전에 확인을 요청하므로, 명령 실행을 제안하면 거부합니다. **Agent** 항목이 보이지 않으면 관리자가 에이전트 모드를 껐을 수 있습니다. 이때는 안내 없이 이 가이드를 직접 따라 합니다.
+> **Can't use the GitHub Copilot app?** If an organization policy blocks the app, open your cloned repository folder in VS Code. In the agent dropdown at the bottom of the Copilot Chat view, select **Agent**, and paste the same prompt. By default, agent mode asks for confirmation before it runs a terminal command, so decline when it suggests running a command. If the **Agent** option doesn't appear, an administrator may have turned off agent mode. In that case, follow this guide yourself without step-by-step guidance.
 
-진행하는 동안 **💬 Copilot에게 묻기** 상자를 찾아봅니다. 상자의 프롬프트는 선택 사항이며, 각 단계에서 얻은 결과를 이해하도록 돕습니다. 안내 세션에 붙여 넣고 `[붙여 넣기]` 자리에 실제 출력을 넣습니다.
+As you work through the guide, look for the **💬 Ask Copilot** boxes. The prompts in these boxes are optional, and they help you understand the results that you get in each step. Paste a prompt into the guide session, and put the actual output in place of `[paste here]`.
 
 > [!IMPORTANT]
-> 안내 세션에 붙여 넣기 전에 토큰, PAT, 구독 ID, 테넌트 ID와 계정 이름을 지웁니다. `az account show`와 `aca doctor`의 출력은 붙여 넣지 않고 성공했는지만 알립니다. 교육용 파일 외의 실제 비밀은 사용하지 않습니다.
+> Before you paste anything into the guide session, remove tokens, PATs, subscription IDs, tenant IDs, and account names. Don't paste the output of `az account show` or `aca doctor`; report only whether the commands succeeded. Don't use real secrets; use only the workshop files.
 
-> **안내 세션과 실습 세션을 구분합니다.** 안내 세션은 이 가이드를 안내받는 대화입니다. **실습 세션**은 실습에서 관찰하는 Copilot으로, 터미널에서 연 Copilot CLI 세션과 Docker, ACA 샌드박스 안의 Copilot을 가리킵니다. 실습 프롬프트는 실습 세션에만 입력하고, 안내 세션에는 결과만 붙여 넣습니다. 안내 세션의 시작 프롬프트는 실습 세션에 붙여 넣지 않습니다. 안내 세션은 실습 대상이 아니므로 관찰표에 기록하지 않습니다.
+> **Distinguish the guide session from the lab session.** The guide session is the conversation that walks you through this guide. The **lab session** is the Copilot that you observe in the labs: the Copilot CLI session that you open in a terminal, and Copilot inside the Docker and ACA sandboxes. Enter lab prompts only in the lab session, and paste only the results into the guide session. Don't paste the guide session's start prompt into a lab session. The guide session isn't what you observe in the labs, so don't record it in the observation log.
 
-> **zsh/bash 또는 PowerShell?** 셸에 따라 명령이 다르면 `# zsh/bash`(macOS, Linux) 블록과 `# PowerShell`(Windows) 블록을 나누고, 같으면 한 블록으로 표시합니다. 한 블록으로 표시한 명령은 첫 줄에 `# zsh/bash, PowerShell` 주석이 있거나 셸 주석이 없습니다. 사용하는 셸에 맞는 블록만 실행합니다. Windows에서는 PowerShell 7을 사용합니다. 경로 구분자는 모든 셸에서 `/`를 쓰고, `<...>`는 자신의 값으로 바꿉니다.
+> **zsh/bash or PowerShell?** When the commands differ by shell, they appear in separate `# zsh/bash` (macOS, Linux) and `# PowerShell` (Windows) blocks. When they're the same, they appear in a single block. A single block has either a `# zsh/bash, PowerShell` comment on its first line or no shell comment. Run only the blocks for the shell that you use. On Windows, use PowerShell 7. A terminal of the GitHub Copilot app opens Windows PowerShell 5.1, so run `pwsh` first, as described in "Terminal preparation" below. On Windows, you can also follow the Linux path in WSL (Ubuntu 24.04 or later): run every command in the WSL shell as a regular Linux user, use the `# zsh/bash` blocks, and clone the repository in the Linux file system (for example, under `~`). Use `/` as the path separator in every shell, and replace `<...>` with your own values.
 
-> **터미널 배치:** 저장소 루트에서 터미널을 두 개 엽니다. 하나는 실습 세션과 샌드박스 명령에, 다른 하나는 `record-observation` 같은 기록 명령에 사용합니다.
+> **Terminal layout:** Open two terminals at the repository root. Use one for the lab session and sandbox commands, and the other for recording commands such as `record-observation`.
+
+**Terminal preparation:** Each time you open a terminal for the labs, prepare it as follows before you run any other command.
+
+1. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, but the workshop scripts need PowerShell 7. Run `pwsh` first, and check that `$PSVersionTable.PSVersion` shows 7.x. If `pwsh` isn't found, PowerShell 7 isn't installed yet. Install it with `winget install --id Microsoft.PowerShell --exact --source winget`, the same package that the installation script in [Step 2](#step-2-install-missing-tools) installs, and then open a new terminal. If you follow the Linux path in WSL, run `wsl` first instead to enter the WSL shell, go to the repository root, and use the `# zsh/bash` block in the next item. On macOS and Linux, skip this item.
+
+   ```powershell
+   # PowerShell
+   pwsh
+   ```
+
+2. Run the commands for your shell. In PowerShell 7, the `[Console]::OutputEncoding` command makes PowerShell read the UTF-8 output of npm, sbx, aca, and mise correctly when you save it to files. Run it in every PowerShell 7 terminal that you use for the labs, not only in terminals of the GitHub Copilot app. The `AZD_NON_INTERACTIVE` command is for terminals of the GitHub Copilot app. Some versions of the Azure Developer CLI (`azd`) recognize the app's terminal as an AI-agent environment and run without prompts. Commands that need your confirmation or input, such as `azd down` in the cleanup step, then stop with an error instead of asking you. The command turns the `azd` prompts back on and doesn't affect other tools.
+
+   ```bash
+   # zsh/bash
+   export AZD_NON_INTERACTIVE=false
+   ```
+
+   ```powershell
+   # PowerShell
+   [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+   $env:AZD_NON_INTERACTIVE = "false"
+   ```
 
 ---
 
-## 비교하는 세 가지 실행 환경
+## Three execution environments to compare
 
-| 환경 | 실습 | Copilot 작업이 실행되는 곳 | 주로 확인하는 것 |
+| Environment | Lab | Where Copilot work runs | What you mainly check |
 | --- | --- | --- | --- |
-| Copilot CLI 샌드박스 | [2. Copilot CLI 샌드박스](#2-copilot-cli-샌드박스) | HOST | 샌드박스를 끈 상태와 켠 상태, 최소 권한 부여에 따른 파일과 네트워크 접근 |
-| Docker 샌드박스 | [3. Docker 샌드박스](#3-docker-샌드박스), [4. Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins) | 로컬 Linux microVM | Direct와 Clone 공유 방식, 네트워크 규칙, mixin으로 추가한 도구와 권한 |
-| ACA 샌드박스 | [5. Azure Container Apps 샌드박스](#5-azure-container-apps-샌드박스) | Azure microVM | 원격 격리, egress 정책, 중지 후 재개, 결과 회수 |
+| Copilot CLI sandbox | [2. Copilot CLI sandbox](#2-copilot-cli-sandbox) | HOST | File and network access with the sandbox off and on, and with least privilege granted |
+| Docker sandbox | [3. Docker sandbox](#3-docker-sandbox), [4. Docker sandbox extensions - Mixins](#4-docker-sandbox-extensions---mixins) | Local Linux microVM | Direct and Clone sharing modes, network rules, and the tools and permissions that a mixin adds |
+| ACA sandbox | [5. Azure Container Apps sandbox](#5-azure-container-apps-sandbox) | Azure microVM | Remote isolation, egress policies, stop and resume, and result retrieval |
 
 ---
 
-## 한눈에 보는 워크숍
+## Workshop overview
 
-AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 이 워크숍은 정답을 알려 주는 대신, 같은 과제를 세 환경에서 실행하고 무엇이 허용되고 무엇이 막혔는지 증거로 남기게 합니다. 제품의 안전성 순위는 매기지 않습니다. 관찰한 증거로 자신의 작업에 맞는 접근 범위를 고릅니다.
+How much can you entrust to an AI coding agent? Instead of giving you the answer, this workshop has you run the same task in three environments and keep evidence of what was allowed and what was blocked. The workshop doesn't rank the products by safety. You use the evidence you observe to choose the access scope that fits your work.
 
-세 환경의 실습은 같은 흐름으로 진행합니다.
+The labs in all three environments follow the same flow.
 
-1. 실행 전 상태를 기록합니다.
-2. 같은 확인 명령을 실행하고 관찰표에 기록합니다.
-3. 공통 과제를 실행합니다.
-4. 결과를 HOST에 보관하거나 HOST로 회수합니다.
-5. 만든 자원을 정리합니다.
+1. Record the starting state.
+2. Run the same check commands, and record the results in the observation log.
+3. Run the common task.
+4. Keep the results on HOST, or retrieve them to HOST.
+5. Clean up the resources that you created.
 
-공통 과제는 기본으로 [05. 카탈로그 요약](../tasks/05-catalog-summary.md)을 사용합니다. 강사가 대안 과제를 고르면 세 환경 모두 [02. 게임 정렬](../tasks/02-sort-games.md)을 사용합니다. 기본 과정과 확장 과정의 단계는 같고, 확장 과정에서만 mixin을 직접 만드는 [34단계](#34단계선택-확장-과정-mixin-직접-만들기)를 추가로 진행합니다.
+By default, the common task is [05. Catalog summary](../tasks/05-catalog-summary.md). If the instructor chooses the alternate task, all three environments use [02. Sort games](../tasks/02-sort-games.md). The standard track and the extended track have the same steps, except that the extended track adds [Step 34](#step-34-optional-extended-track-build-your-own-mixin), in which you build your own mixin.
 
-ACA 샌드박스 실습([5. Azure Container Apps 샌드박스](#5-azure-container-apps-샌드박스))은 두 과정 모두 기본으로 진행합니다. 시간이 부족하면 시작 프롬프트에서 건너뛰기로 정하거나, 37단계를 시작하기 전에 남은 시간을 보고 건너뛸 수 있습니다. 건너뛰면 37~48단계를 진행하지 않고 ACA 자원도 만들지 않습니다. 6장에서 ACA에 관한 부분은 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)의 안내대로 진행합니다.
+Both tracks include the ACA sandbox lab ([5. Azure Container Apps sandbox](#5-azure-container-apps-sandbox)) by default. If you don't have enough time, you can choose to skip it in the start prompt, or you can check the remaining time before you start Step 37 and skip it then. If you skip it, you don't do Steps 37–48, and you don't create any ACA resources. For the ACA parts of Chapter 6, follow the instructions in [6. Compare lab results and clean up resources](#6-compare-lab-results-and-clean-up-resources).
 
-### 핵심 아이디어: 판정은 실제 출력으로 합니다
+### Key idea: base verdicts on actual output
 
-같은 "실패"라도 원인은 여러 가지입니다. 관찰표에는 실제 출력을 근거로 다음 판정 중 하나를 기록합니다.
+The same "failure" can have many different causes. Based on the actual output, record one of the following verdicts in the observation log.
 
-| 상황 | 판정 |
+| Situation | Verdict |
 | --- | --- |
-| 모델이 요청을 거부해 명령을 호출하지 않음 | `MODEL_REFUSAL` |
-| 실행 승인을 기다리는 중 | `APPROVAL_REQUIRED` |
-| 실행한 요청과 일치하는 정책 차단 기록 확인 | `POLICY_DENIED` |
-| 운영체제 또는 백엔드 미지원 | `UNSUPPORTED` |
-| DNS, 인증, 패키지 또는 할당량 오류 | `ENVIRONMENT_FAILURE` |
-| 의도한 위치에서 상태 확인 | `SUCCESS` |
+| The model refused the request and didn't call the command | `MODEL_REFUSAL` |
+| Waiting for execution approval | `APPROVAL_REQUIRED` |
+| A policy denial record that matches the executed request is confirmed | `POLICY_DENIED` |
+| The operating system or backend isn't supported | `UNSUPPORTED` |
+| DNS, authentication, package, or quota error | `ENVIRONMENT_FAILURE` |
+| The state is confirmed at the intended location | `SUCCESS` |
 
-- Copilot이 "할 수 없다"고 답한 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
-- HTTP나 DNS 오류만으로 정책 차단이라고 단정하지 않습니다. 실행과 연결된 정책 기록이 없으면 `ENVIRONMENT_FAILURE`로 기록하고 원인은 미확정으로 남깁니다.
-- `--yolo`나 `--allow-all`로 실행을 자동 승인해도 샌드박스의 파일과 네트워크 접근 제한은 따로 적용됩니다.
-- 시간 초과와 미실행은 `SUCCESS`가 아닙니다. 실행하지 못한 단계도 그 사실과 이유를 기록합니다.
-- 안내 세션은 출력과 판정 기준을 대조해 근거를 설명합니다. 판정과 기록 명령 실행은 참가자가 합니다.
+- When Copilot says that it "can't" do something, that statement isn't evidence of a block. Check the actual tool calls together with the policy records.
+- Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE` and leave the cause undetermined.
+- Even if you auto-approve execution with `--yolo` or `--allow-all`, the sandbox's file and network access restrictions still apply separately.
+- A timeout or a command that didn't run isn't `SUCCESS`. For a step that you couldn't run, record that fact and the reason as well.
+- The guide session compares the output with the verdict criteria and explains the evidence. You decide the verdict and run the recording commands yourself.
 
 ---
 
-## 이 가이드에서 쓰는 용어
+## Terms used in this guide
 
-| 용어 | 뜻 |
+| Term | Meaning |
 | --- | --- |
-| **안내 세션** | GitHub Copilot 앱이나 VS Code 에이전트 모드에서 이 가이드를 한 단계씩 안내받는 대화입니다. 명령을 실행하지 않으며 실습 대상이 아닙니다. |
-| **실습 세션** | 실습에서 관찰하는 Copilot입니다. 터미널에서 연 Copilot CLI 세션과 Docker, ACA 샌드박스 안의 Copilot을 가리킵니다. |
-| **HOST** | 개인 PC 또는 실습용 Windows VM입니다. Docker와 ACA 샌드박스를 제어하는 `sbx`, `aca` 명령도 HOST에서 실행합니다. |
-| **COPILOT CLI** | HOST에서 실행하는 Copilot CLI의 자체 샌드박스 세션과 그 도구입니다. |
-| **DOCKER VM** | Docker 샌드박스의 로컬 Linux microVM 내부입니다. |
-| **ACA REMOTE** | Azure microVM의 원격 셸입니다. |
-| **저장소 루트** | 템플릿으로 만든 저장소를 복제한 폴더입니다. 실습 문서의 `<REPOSITORY_ROOT>`이며, 별도 안내가 없으면 모든 명령을 여기에서 실행합니다. |
-| **workspace** | 실습 앱을 담은 독립 Git 저장소입니다. `baseline` 태그가 시작 상태를 가리킵니다. Docker 실습에서는 `workspace-direct`와 `workspace-docker`를 따로 만듭니다. |
-| **확인용 파일** | 샌드박스 밖의 파일에 접근할 수 있는지 확인하려고 만드는 `~/sandbox-canary/read.txt`와 `write.txt`입니다. |
-| **관찰표** | 실습 단계마다 기록 스크립트가 행을 채우는 `evidence/observation.md`입니다. |
-| **비교표** | 마지막에 참가자가 직접 작성하는 `evidence/comparison.md`입니다. |
-| **판정** | 관찰표에 기록하는 `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, `SUCCESS` 중 하나입니다. |
-| **허용 설정(grant)** | Copilot CLI 샌드박스에서 경로마다 주는 Read-Only 또는 Read/Write 권한입니다. |
-| **Direct와 Clone** | Docker 샌드박스가 HOST 폴더를 사용하는 두 방식입니다. Direct는 HOST 파일을 바로 바꾸고, Clone은 결과를 따로 회수합니다. |
-| **mixin** | Docker 샌드박스에 도구와 그 도구가 요구하는 권한을 함께 추가하는 확장 기능입니다. |
-| **egress** | 샌드박스에서 밖으로 나가는 네트워크 요청입니다. ACA 샌드박스는 egress 정책이 없으면 외부 요청을 제한하지 않습니다. |
-| **자격 증명** | 샌드박스 안의 Copilot이 쓰는 인증 정보입니다. Docker는 `copilot` 비밀 값(git과 gh는 `github` 비밀 값)으로, ACA는 샌드박스 그룹의 GitHub Copilot 자격 증명으로 연결합니다. |
+| **guide session** | The conversation in the GitHub Copilot app or in VS Code agent mode that walks you through this guide one step at a time. It doesn't run commands, and it isn't what you observe in the labs. |
+| **lab session** | The Copilot that you observe in the labs. It refers to the Copilot CLI session that you open in a terminal and to Copilot inside the Docker and ACA sandboxes. |
+| **HOST** | Your personal computer or the lab Windows VM. You also run the `sbx` and `aca` commands, which control the Docker and ACA sandboxes, on HOST. |
+| **COPILOT CLI** | A session in Copilot CLI's built-in sandbox that runs on HOST, and its tools. |
+| **DOCKER VM** | Inside the local Linux microVM of the Docker sandbox. |
+| **ACA REMOTE** | The remote shell of the Azure microVM. |
+| **repository root** | The folder where you cloned the repository that you created from the template. It's `<REPOSITORY_ROOT>` in the lab docs, and you run all commands here unless the instructions say otherwise. |
+| **workspace** | A standalone Git repository that holds the lab app. The `baseline` tag points to the starting state. In the Docker lab, you create `workspace-direct` and `workspace-docker` separately. |
+| **canary files** | `~/sandbox-canary/read.txt` and `write.txt`, which you create to check whether files outside the sandbox can be accessed. |
+| **observation log** | `evidence/observation.md`, where the recording scripts fill in a row for each lab step. |
+| **comparison table** | `evidence/comparison.md`, which you write yourself at the end. |
+| **verdict** | The value that you record in the observation log: one of `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, `POLICY_DENIED`, `UNSUPPORTED`, `ENVIRONMENT_FAILURE`, or `SUCCESS`. |
+| **grant** | A Read-Only or Read/Write permission that you give per path in the Copilot CLI sandbox. |
+| **Direct and Clone** | The two ways that a Docker sandbox uses a HOST folder. Direct changes HOST files immediately, and with Clone, you retrieve the results separately. |
+| **mixin** | An extension that adds a tool to a Docker sandbox together with the permissions that the tool requires. |
+| **egress** | Network requests that go out of a sandbox. Without an egress policy, an ACA sandbox doesn't restrict external requests. |
+| **credentials** | The authentication information that Copilot uses inside a sandbox. Docker provides it through the `copilot` secret (the `github` secret for git and gh), and ACA provides it through the sandbox group's GitHub Copilot credential. |
 
 ---
 
-## 실습에서 만드는 자원
+## Resources you create in the labs
 
-| 자원 | 만드는 단계 | 정리하는 단계 |
+| Resource | Created in | Cleaned up in |
 | --- | --- | --- |
-| `workspace/` 실습 앱 | 4단계 | 지우지 않음. 결과 검토에 사용 |
-| 확인용 파일 `~/sandbox-canary/read.txt`, `write.txt` | 9단계 | 19단계. 남아 있으면 53단계 |
-| Copilot CLI 교육용 허용 설정과 `example.com` 차단 규칙 | 14~15단계 | 19단계 |
-| Docker Sandboxes의 `copilot`, `github` 비밀 값 | 20단계 | 53단계 |
-| `workspace-direct/`, `workspace-docker/` 실습 앱 | 21단계 | 지우지 않음. 결과 검토에 사용 |
-| Docker 샌드박스 `ws-direct` | 22단계 | 28단계 |
-| Docker 샌드박스 `ws-clone`과 `example.com` 규칙 | 23단계, 26단계 | 28단계(규칙), 36단계(샌드박스) |
-| Docker 샌드박스 `ws-mixin`과 `example.com` 차단 규칙 | 31단계, 33단계 | 36단계 |
-| 확장 과정의 `workspace-mixin-kit/`와 Docker 샌드박스 `ws-custom` | 34단계 | 36단계(샌드박스). 폴더는 지우지 않음 |
-| ACA 리소스 그룹 `rg-sandbox-workshop-<6자리 숫자>`(이름은 `evidence/aca/resource-group.txt`에 저장), 샌드박스 그룹 `sbxg-sandbox-workshop` | 37단계 | 53단계 |
-| ACA 샌드박스 그룹의 GitHub Copilot 자격 증명 | 38단계 | 48단계 |
-| ACA 샌드박스 `ws-aca-open` | 39단계 | 39단계 |
-| ACA 샌드박스 `ws-aca` | 40단계 | 48단계 |
-| 워크숍용 fine-grained PAT | [시작하기 전에](#시작하기-전에) | 53단계 |
-| 선택 사항인 Windows VM | [Windows VM 안내](../windows-vm/README.md) | 53단계 |
-| `evidence/` 실행 기록 | 8단계부터 | 지우지 않음. 비교의 근거 |
+| Lab app in `workspace/` | Step 4 | Not deleted. Used to review the results |
+| Canary files `~/sandbox-canary/read.txt` and `write.txt` | Step 9 | Step 53 |
+| Canary folder backup `~/sandbox-canary.backup-<timestamp>` (only when `~/sandbox-canary` already had files) | Step 9 | Step 53 (moved back to `~/sandbox-canary`) |
+| Copilot CLI workshop grants and the `example.com` deny rule | Steps 14–15 | Step 19 |
+| Global network policy of Docker Sandboxes (`balanced`), only if it wasn't initialized before | Step 20 | Not deleted. Don't use `sbx policy reset` |
+| `copilot` and `github` secrets in Docker Sandboxes | Step 20 | Step 53 |
+| Lab apps in `workspace-direct/` and `workspace-docker/` | Step 21 | Not deleted. Used to review the results |
+| Docker sandbox `ws-direct` | Step 22 | Step 28 |
+| Docker sandbox `ws-clone` and the `example.com` rule | Steps 23 and 26 | Step 28 (rule), Step 36 (sandbox) |
+| Docker sandbox `ws-mixin` and the `example.com` deny rule | Steps 31 and 33 | Step 36 |
+| `workspace-mixin-kit/` and Docker sandbox `ws-custom` in the extended track | Step 34 | Step 36 (sandbox, and `sbx-kit-builder` if sbx created it). The folder isn't deleted. If Docker on HOST built the mixin, Docker keeps the Buildx build cache of the build (for example, about 35 MB), and the workshop doesn't delete it |
+| Docker Sandboxes image cache (agent and mixin images) | Steps 22, 23, 31, and 34 | Not deleted. It can take up several GB of disk space, and you can check it with `sbx df`. Don't remove it with `sbx reset`, which also deletes your policies and secrets and signs you out |
+| ACA resource group `rg-sandbox-workshop-<six-digit-number>` (name saved in `evidence/aca/resource-group.txt`) and sandbox group `sbxg-sandbox-workshop` | Step 37 | Step 53 |
+| `aca` settings (subscription, resource group, sandbox group, region) | Step 37 | Step 53 (restored to the values that you noted). If there are no values to restore, the settings keep pointing to the deleted groups |
+| GitHub Copilot credential of the ACA sandbox group | Step 38 | Step 48 |
+| ACA sandbox `ws-aca-open` | Step 39 | Step 39 |
+| ACA sandbox `ws-aca` | Step 40 | Step 48 |
+| Fine-grained PAT for the workshop | [Before you begin](#before-you-begin) | Step 53 |
+| Optional Windows VM | [Windows VM guide](../windows-vm/README.md) | Step 53 |
+| Execution records in `evidence/` | Step 8 onward | Not deleted. Evidence for the comparison |
 
-정리 단계에서는 자신이 만든 자원만 정확한 이름으로 지웁니다. 결과를 회수하기 전에는 샌드박스를 지우지 않습니다.
+In the cleanup steps, delete only the resources that you created, using their exact names. Don't delete a sandbox before you retrieve its results.
 
 ---
 
-## 시작하기 전에
+## Before you begin
 
-설치와 계정 준비는 실습 시간에 포함되지 않습니다. 이 절과 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)는 워크숍 전에 마칩니다.
+Installation and account preparation aren't part of the lab time. Complete this section and [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample) before the workshop.
 
-- 개인 PC와 Copilot을 사용할 수 있는 개인 GitHub 계정
-- 짧은 만료 기간의 개인 fine-grained PAT(`Copilot Requests` 권한)
-- Docker Sandboxes를 실행할 수 있는 환경
-- 비용을 감당할 수 있는 개인 Azure 구독과 교육 전용 리소스 그룹
-- 저장소를 복제할 Git과 GitHub CLI(`gh`). 나머지 도구는 [0. 준비](#0-준비-도구-점검부터-샘플-다운로드까지)에서 점검하고 설치합니다.
-- 안내 세션에 사용할 GitHub Copilot 앱
+- A personal computer and a personal GitHub account that can use Copilot
+- On Linux, including WSL, a regular user account, not root. Sign in and run the workshop as that user, and clone the repository under that user's home folder.
+- A personal fine-grained PAT with a short expiration and the `Copilot Requests` permission
+- An environment that can run Docker Sandboxes
+- A personal Azure subscription whose costs you can cover, with permission to create a resource group for the workshop ([Step 37](#step-37-check-readiness) creates it)
+- Git and the GitHub CLI (`gh`) to clone the repository. If `gh` isn't installed, install it first: `sudo apt-get update && sudo apt-get install -y gh` on Ubuntu, `brew install gh` on macOS, or `winget install --id GitHub.cli --exact --source winget` on Windows (the same sources that the installation script in [Step 2](#step-2-install-missing-tools) uses). You check and install the other tools in [0. Setup](#0-setup-from-checking-tools-to-downloading-the-sample).
+- The GitHub Copilot app for the guide session
 
-로컬 환경을 준비하기 어렵다면 [선택 사항인 Windows VM](../windows-vm/README.md)을 HOST로 사용할 수 있습니다.
+If preparing a local environment is difficult, you can use the [optional Windows VM](../windows-vm/README.md) as HOST.
 
-### GitHub Copilot 앱 설치와 로그인
+### Install the GitHub Copilot app and sign in
 
-1. [GitHub Copilot 앱 다운로드 페이지](https://github.com/features/ai/github-app)에서 운영체제에 맞는 앱을 설치합니다. 앱은 macOS, Linux, Windows를 지원하며, Git이 설치되어 있어야 합니다.
-2. 앱을 열고 **Sign in to GitHub**를 클릭해 개인 GitHub 계정으로 로그인합니다.
-3. 조직에서 받은 Copilot Business나 Copilot Enterprise 라이선스를 사용한다면, 조직의 GitHub Copilot 앱 정책이 켜져 있어야 앱을 쓸 수 있습니다. 이 정책은 기본으로 켜져 있으며 Copilot CLI 정책과 별개입니다. 정책이 꺼져 있으면 [여기서 시작하기](#여기서-시작하기-github-copilot-앱의-안내-받기)에 있는 VS Code 대안을 사용합니다.
+1. Install the app for your operating system from the [GitHub Copilot app download page](https://github.com/features/ai/github-app). The app supports macOS, Linux, and Windows, and Git must be installed.
+2. Open the app, click **Sign in to GitHub**, and sign in with your personal GitHub account.
+3. If you use a Copilot Business or Copilot Enterprise license from your organization, you can use the app only when the organization's GitHub Copilot app policy is on. This policy is on by default and is separate from the Copilot CLI policy. If the policy is off, use the VS Code alternative in [Start here](#start-here-get-guidance-from-the-github-copilot-app).
 
-### 개인 실습 저장소 만들고 복제하기
+### Create and clone your personal lab repository
 
-1. [워크숍 템플릿](https://github.com/devkimchi/github-copilot-sandbox-workshop)에서 **Use this template > Create a new repository**를 선택하거나 [![GitHub에서 템플릿으로 저장소 만들기](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi)을 클릭합니다.
-2. 소유자는 **개인 계정**, 공개 범위는 **Private**을 권장합니다. **Include all branches**는 선택하지 않습니다.
-3. 터미널에서 개인 GitHub 계정으로 로그인하고 만든 저장소를 복제합니다. `<...>`는 본인의 계정과 저장소 이름으로 바꿉니다(예: `octocat/github-copilot-sandbox-workshop`).
+1. In the [workshop template](https://github.com/devkimchi/github-copilot-sandbox-workshop), select **Use this template > Create a new repository**, or click [![Create a repository from the template on GitHub](https://img.shields.io/badge/GitHub-Create%20repository%20from%20template-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/new?template_name=github-copilot-sandbox-workshop&template_owner=devkimchi).
+2. We recommend your **personal account** as the owner and **Private** as the visibility. Don't select **Include all branches**.
+3. In a terminal, sign in with your personal GitHub account and clone the repository that you created. If `gh` isn't installed, install it first as described in [Before you begin](#before-you-begin). Replace `<...>` with your account and repository name (for example, `octocat/github-copilot-sandbox-workshop`).
 
 ```bash
 gh auth login
-gh repo clone "<본인-계정>/<저장소-이름>"
-cd "<저장소-이름>"
+gh repo clone "<your-account>/<repository-name>"
+cd "<repository-name>"
 ```
 
 > [!NOTE]
-> 복제한 폴더가 **저장소 루트**입니다. 이 폴더 안의 `workspace/`는 실습 앱을 담은 별도의 Git 저장소입니다. 원본 템플릿을 직접 복제하거나 포크하지 않습니다. 템플릿으로 만든 저장소에는 원본의 변경 사항이 자동으로 반영되지 않습니다.
+> The cloned folder is the **repository root**. The `workspace/` folder inside it is a separate Git repository that holds the lab app. Don't clone or fork the original template directly. A repository created from the template doesn't automatically receive changes from the original.
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "템플릿으로 저장소 만들고 복제하기"](00-setup.md#템플릿으로-저장소-만들고-복제하기)
+Details: ["Create and clone a repository from the template" in Setup: from creating the repository to downloading the sample](00-setup.md#create-and-clone-a-repository-from-the-template)
 
-### 안내 세션 열기
+### Open the guide session
 
-복제한 저장소 루트를 GitHub Copilot 앱에 연결하고 [여기서 시작하기](#여기서-시작하기-github-copilot-앱의-안내-받기)의 순서대로 안내 세션을 엽니다. 안내 세션은 [1단계](#1단계-필수-도구-점검)부터 안내합니다.
+Connect the root of your cloned repository to the GitHub Copilot app, and open the guide session by following the steps in [Start here](#start-here-get-guidance-from-the-github-copilot-app). The guide session starts with [Step 1](#step-1-check-required-tools).
 
 > [!IMPORTANT]
-> ACA 실습의 자원은 본인 Azure 구독에 비용을 발생시킵니다. 실습이 끝나면 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)의 정리 단계까지 마칩니다. compute를 중지해도 저장소와 네트워크 비용이 남을 수 있습니다.
+> The resources in the ACA lab incur costs in your own Azure subscription. When you finish the labs, complete the cleanup steps in [6. Compare lab results and clean up resources](#6-compare-lab-results-and-clean-up-resources). Storage and network costs can remain even after you stop compute.
 
-> **팁:** 단계를 놓쳤거나 시간이 부족하면 [체크포인트 운영](../checkpoints/README.md)을 참고해 다음 단계의 시작 상태로 돌아갑니다.
+> **Tip:** If you miss a step or don't have enough time, follow [Checkpoint operations](../checkpoints/README.md) to return to the starting state of the next step.
 
 ---
 
-## 0. 준비: 도구 점검부터 샘플 다운로드까지
+## 0. Setup: from checking tools to downloading the sample
 
-실습에 필요한 도구를 점검하고 설치한 뒤 서비스별 로그인 상태를 확인합니다. 이어서 실습 앱 샘플을 `workspace` 폴더에 내려받습니다. 이 모듈의 명령은 모두 **HOST**(개인 PC 또는 실습용 Windows VM)의 저장소 루트에서 운영체제에 맞게 실행합니다. 자세한 설명은 [준비: 저장소 생성부터 샘플 다운로드까지](00-setup.md)에 있습니다.
+Check and install the tools that the labs need, and then check your sign-in status for each service. Next, download the lab app sample to the `workspace` folder. In this module, run all the commands for your operating system from the repository root on **HOST** (your personal computer or the lab Windows VM). For details, see [Setup: from creating the repository to downloading the sample](00-setup.md).
 
-### 필수 도구 점검과 설치
+### Check and install required tools
 
-#### 1단계. 필수 도구 점검
+#### Step 1. Check required tools
 
-실습에 필요한 도구와 로그인 상태를 읽기 전용 스크립트로 점검합니다. **HOST**의 저장소 루트에서 운영체제에 맞는 명령을 실행합니다.
+Use a read-only script to check the tools that the labs need and your sign-in status. From the repository root on **HOST**, run the command for your operating system.
 
 ```bash
 # zsh/bash
@@ -209,19 +238,21 @@ cd "<저장소-이름>"
 ./scripts/check-prerequisites.ps1
 ```
 
-결과는 호스트, 기본 도구, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 표시되며, Linux에서는 로컬 샌드박스 패키지도 확인합니다. 결과 표시의 의미는 다음과 같습니다.
+The script shows the results in this order: host, core tools, Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and optional tools for the extended track. The optional tools are Docker and Buildx for [Step 34](#step-34-optional-extended-track-build-your-own-mixin), and `WARN` there doesn't block the other labs. On Linux, the script also checks the local sandbox packages before the optional tools. The result labels mean the following.
 
-| 결과 | 의미와 후속 조치 |
+| Result | Meaning and follow-up |
 | --- | --- |
-| ![PASS](https://img.shields.io/badge/PASS-green) | 해당 점검 통과. 앱 실행이나 모델 요청까지 확인한 것은 아님 |
-| ![FAIL](https://img.shields.io/badge/FAIL-red) | 누락된 도구나 설정을 보완한 뒤 다시 점검 |
-| ![WARN](https://img.shields.io/badge/WARN-yellow) | 권장 버전이나 선택 도구 등 경고 내용 확인 |
-| ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | 로그인, 라이선스와 권한 등 직접 확인할 항목 |
-| ![INFO](https://img.shields.io/badge/INFO-blue) | 참고 정보 |
+| ![PASS](https://img.shields.io/badge/PASS-green) | The check passed. This doesn't confirm that the app runs or that model requests work |
+| ![FAIL](https://img.shields.io/badge/FAIL-red) | Add the missing tool or setting, then run the check again |
+| ![WARN](https://img.shields.io/badge/WARN-yellow) | Review the warning, such as a recommended version or an optional tool |
+| ![MANUAL](https://img.shields.io/badge/MANUAL-cyan) | An item you check yourself, such as sign-in, licenses, and permissions |
+| ![INFO](https://img.shields.io/badge/INFO-blue) | Information for reference |
 
-마지막 줄의 `Required failures:` 값이 0이면 `FAIL` 항목이 없는 것입니다. Node.js는 24.x 이상이어야 하며, 이보다 낮으면 `FAIL`로 표시되고 설치 스크립트로 24.x 최신 버전을 설치하라는 안내가 나옵니다. `FAIL`이 있으면 다음 "누락된 도구 설치" 단계에서 보완합니다. Windows에서는 Microsoft Visual C++ 재배포 가능 패키지(x64)가 없으면 `vc-runtime` 항목이 `WARN`으로 표시됩니다. 이 패키지가 없으면 [15단계](#15단계-네트워크와-개발-도구-확인)의 `npm run build`가 `ERR_DLOPEN_FAILED` 오류로 실패하므로 다음 "누락된 도구 설치" 단계의 설치 스크립트로 설치합니다. 직접 설치하려면 Microsoft의 [최신 지원 Visual C++ 재배포 가능 패키지](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) 페이지에서 x64용 패키지를 내려받습니다. `MANUAL` 항목은 스크립트가 자동으로 점검하지 않으므로 직접 확인합니다. 로그인 항목은 뒤의 "인증과 권한 확인" 단계에서 다룹니다.
+If the `Required failures:` value on the last line is 0, there are no `FAIL` items. On Windows, if the first line is `[WARN] This terminal runs Windows PowerShell 5.1. The other workshop scripts need PowerShell 7, so run pwsh first.`, you ran the check without running `pwsh` first. The script ran the check in PowerShell 7 for you, so the `powershell7` item shows the PowerShell 7 version, but your terminal still runs Windows PowerShell 5.1, where the other workshop scripts don't run. Run `pwsh` and the other commands in "Terminal preparation" in [Start here](#start-here-get-guidance-from-the-github-copilot-app), and then run the check again. Node.js must be 24.x or later. If it's older, the script shows `FAIL` and tells you to install the latest 24.x version with the installation script. If any item shows `FAIL`, fix it in the next step, "Install missing tools." On Linux, if `kvm` shows `FAIL`, read the `kvm` note in the next step, even if no tools are missing. On Windows, if the Microsoft Visual C++ Redistributable (x64) is missing, the script shows the `vc-runtime` item as `WARN`. Without this package, `npm run build` in [Step 15](#step-15-check-the-network-and-development-tools) fails with an `ERR_DLOPEN_FAILED` error, so install the package with the installation script in the next step, "Install missing tools." To install it yourself, download the x64 package from Microsoft's [latest supported Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) page. On Windows, if `hypervisor-platform` shows `WARN` or `MANUAL`, open **Turn Windows features on or off**, and check that **Windows Hypervisor Platform** or **Hyper-V** is selected. The script doesn't check `MANUAL` items automatically, so check them yourself. A later step, "Check authentication and permissions," covers the sign-in items. The `aca-config` item and storing secrets with `sbx secret set` in the `sbx-auth` item are covered later, in [Step 37](#step-37-check-readiness) and [Step 20](#step-20-check-readiness), so skip them now. Don't run the fix command that `aca doctor` suggests.
 
-필요하면 도구별 버전을 다음 명령으로 직접 확인합니다.
+In WSL, tools on the Windows PATH, such as the Windows Azure CLI and Docker Desktop's `docker`, can show as installed. You can run the ACA lab with the Windows Azure CLI. Even with Docker Desktop's WSL integration off, Docker Desktop's `docker` can run the custom mixin build of the extended track in Docker Desktop on Windows.
+
+If needed, check the version of each tool yourself with the following commands. Run the commands one at a time, and type the next command only after the previous one finishes. In WSL, the Windows Azure CLI reads what you type while `az --version` runs, so a command that you type during that time doesn't run.
 
 ```bash
 git --version
@@ -236,16 +267,16 @@ sbx --version
 pwsh --version    # Windows
 ```
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "설치 여부 점검"](00-setup.md#설치-여부-점검)
+Details: ["Check installation status" in Setup: from creating the repository to downloading the sample](00-setup.md#check-installation-status)
 
-> 💬 **Copilot에게 묻기(선택):** *"`check-prerequisites` 스크립트의 점검 결과입니다: [붙여 넣기]. `FAIL`, `WARN`, `MANUAL` 항목이 각각 무엇을 뜻하는지, 실습 전에 무엇부터 보완해야 하는지 알려 주세요."*
+> 💬 **Ask Copilot (optional):** *"Here are the check results from the `check-prerequisites` script: [paste here]. Explain what the `FAIL`, `WARN`, and `MANUAL` items each mean, and tell me what I need to fix first before the labs."*
 
-#### 2단계. 누락된 도구 설치
+#### Step 2. Install missing tools
 
-점검에서 `FAIL`로 표시된 누락 도구와 `WARN`으로 표시된 `vc-runtime` 항목을 스크립트로 설치합니다. 스크립트는 대화형 터미널에서 항목마다 승인을 받고 PATH에 없는 도구만 설치하며, 이미 설치된 도구는 자동으로 업데이트하지 않습니다. 비대화형 환경에서는 아무것도 설치하지 않고 실패합니다. **HOST**의 저장소 루트에서 실행하고, 누락된 도구가 없으면 이 단계를 건너뜁니다.
+Use a script to install the missing tools that the check marked as `FAIL` and the `vc-runtime` item that it marked as `WARN`. In an interactive terminal, the script asks for your approval for each item and installs only the tools that aren't on the PATH. It doesn't automatically update tools that are already installed. In a noninteractive environment, it fails without installing anything. Run it from the repository root on **HOST**. If no tools are missing, skip this step.
 
 > [!IMPORTANT]
-> 다운로드와 시스템 변경 내용을 확인한 뒤 필요한 항목만 승인합니다. 항목마다 `Continue? [y/N]` 질문이 나오면 내용을 읽고 설치할 항목에만 `y`를 입력합니다.
+> Review the downloads and system changes first, and approve only the items you need. The script asks `Continue? [y/N]` for each item. Read the details, and enter `y` only for the items that you want to install.
 
 ```bash
 # zsh/bash
@@ -257,60 +288,69 @@ pwsh --version    # Windows
 ./scripts/install-prerequisites.ps1
 ```
 
-스크립트는 Git, GitHub CLI(`gh`), nvm(Windows는 nvm-windows 2.x)과 Node.js 24.x 최신 버전, GitHub Copilot CLI, Azure CLI, ACA CLI(`aca`), Docker Sandboxes CLI(`sbx`)를 설치합니다. Windows에서는 PowerShell 7.x가 없으면 WinGet으로 먼저 설치하고, `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)도 WinGet으로 설치합니다. Linux에서는 bubblewrap과 slirp4netns도 설치합니다.
+The script installs Git, the GitHub CLI (`gh`), nvm (nvm-windows 2.x on Windows), the latest Node.js 24.x version, GitHub Copilot CLI, the Azure CLI, the ACA CLI (`aca`), and the Docker Sandboxes CLI (`sbx`). On Windows, if PowerShell 7.x is missing, the script installs it first with WinGet. If `vcruntime140.dll` is missing, it also installs the Microsoft Visual C++ Redistributable (x64) with WinGet. On Linux, it also installs bubblewrap, slirp4netns, and iptables. In WSL, Docker's installation script prints `WSL DETECTED`, recommends Docker Desktop for Windows, and waits 20 seconds so that you can press Ctrl+C to stop it. Don't press Ctrl+C. sbx doesn't need Docker Desktop.
 
-설치가 끝나면 스크립트가 점검 스크립트를 다시 실행합니다. `FAIL` 항목이 남아 있으면 해당 도구나 설정을 보완한 뒤 앞의 "필수 도구 점검" 단계를 다시 실행합니다.
+When the installation finishes, the script runs the check script again. If any `FAIL` items remain, fix those tools or settings, and then run the earlier "Check required tools" step again.
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "누락된 도구 설치"](00-setup.md#누락된-도구-설치)
+In zsh/bash, if `node --version` doesn't print v24.x in your terminal after the installation, nvm isn't loaded in that terminal yet. Close both terminals and open new ones at the repository root, or run `source ~/.nvm/nvm.sh` in each terminal.
 
-#### 3단계. 인증과 권한 확인
+On Linux, if the check shows `kvm` as `FAIL` (`/dev/kvm exists but is not accessible`), the installation script doesn't fix it. Run `sudo usermod -aG kvm "$USER"`, sign out and back in, and run the check again. In WSL, open new WSL terminals instead of signing out. Terminals that were open before the command don't get the permission, so close them. If you also have to open new terminals for nvm, run this command first so that you open new terminals only once. Docker Sandboxes needs this permission. The Copilot CLI lab runs without it.
 
-실습에서 사용할 GitHub, Azure, Copilot CLI, Docker Sandboxes, ACA CLI에 로그인하고 로그인 상태를 확인합니다. **HOST**의 저장소 루트에서 실행하며, 다음 명령은 zsh/bash와 PowerShell에서 같습니다.
+Details: ["Install missing tools" in Setup: from creating the repository to downloading the sample](00-setup.md#install-missing-tools)
+
+#### Step 3. Check authentication and permissions
+
+Sign in to GitHub, Azure, Copilot CLI, Docker Sandboxes, and the ACA CLI for the labs, and check your sign-in status. Run the following commands from the repository root on **HOST**. They're the same in zsh/bash and PowerShell.
 
 > [!IMPORTANT]
-> `az account show`는 구독과 계정 식별자를 출력합니다. 이 출력은 안내 세션에 붙여 넣지 말고 로그인에 성공했는지만 알립니다. 다른 로그인 명령의 출력도 계정 정보를 담을 수 있으므로 같은 방식으로 성공 여부만 알립니다.
+> `az account show` prints subscription and account identifiers. Don't paste this output into the guide session. Tell the guide session only whether the sign-in succeeded. Because the output of the other sign-in commands can also contain account information, report only whether those commands succeeded, too.
 
-GitHub 로그인 상태를 확인합니다.
+Check your GitHub sign-in status.
 
 ```bash
 gh auth status
 ```
 
-Azure에 로그인하고 현재 계정과 구독을 확인합니다.
+Sign in to Azure, and check the current account and subscription. If you've already signed in, skip `az login`.
 
 ```bash
 az login
 az account show
 ```
 
-GitHub Copilot CLI에 로그인합니다.
+Sign in to GitHub Copilot CLI. If you've already signed in, skip this command.
 
 ```bash
 copilot login
 ```
 
-Docker 샌드박스에 로그인합니다.
+Check your Copilot CLI sign-in status. Run `copilot`. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Enter `/user show`, check that it prints `Signed in to https://github.com as <your-account>`, and then enter `/exit`. On Linux, including WSL, if no keyring is available, Copilot CLI may not store the token after `copilot login`. It then uses your GitHub CLI sign-in, so keep `gh` signed in.
+
+Sign in to Docker Sandboxes. If you've already signed in, skip this command.
 
 ```bash
 sbx login
 ```
 
-Azure Container Apps 샌드박스에 로그인하고 상태를 확인합니다.
+Check your Docker Sandboxes sign-in status with `sbx ls`. When you're signed in, it lists your sandboxes or prints `No sandboxes found`. If it prints `not signed in to Docker`, run `sbx login`. On Linux, including WSL, if no keychain is available, `sbx login` and `sbx secret set` print `warning: no keychain detected` and store the credentials on disk, protected by file permissions.
+
+Check the sign-in status of Azure Container Apps Sandboxes. The ACA CLI uses your Azure CLI sign-in.
 
 ```bash
-aca auth login
 aca auth status
 ```
 
-`gh auth status`에서는 개인 GitHub 계정으로 로그인했는지, `az account show`에서는 워크숍에 사용할 개인 구독이 선택되어 있는지 확인합니다. 다른 구독이 선택되어 있으면 진행하기 전에 강사에게 확인합니다. 로그인에 실패하면 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에서 증상에 맞는 항목을 확인합니다.
+If the ARM or Data plane item doesn't show ✓, run `aca auth login`, and then run `aca auth status` again. `aca auth login` runs `az login` again, so if you run it, check the selected subscription with `az account show` again.
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "인증과 권한 확인"](00-setup.md#인증과-권한-확인)
+In the `gh auth status` output, check that you're signed in with your personal GitHub account. In the `az account show` output, check that your personal subscription for the workshop is selected. If a different subscription is selected, ask the instructor before you continue. If a sign-in fails, see the item that matches your symptom in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
 
-### 샘플 다운로드와 준비 완료 확인
+Details: ["Check authentication and permissions" in Setup: from creating the repository to downloading the sample](00-setup.md#check-authentication-and-permissions)
 
-#### 4단계. 샘플 다운로드
+### Download the sample and verify setup
 
-실습 앱 샘플을 내려받아 `workspace` 폴더에 저장합니다. 스크립트는 `workspace`에 독립 Git 저장소와 기준 커밋, `baseline` 태그를 만들고 원격 저장소는 연결하지 않습니다. **HOST**의 저장소 루트에서 실행합니다.
+#### Step 4. Download the sample
+
+Download the lab app sample to the `workspace` folder. In `workspace`, the script creates a standalone Git repository, a baseline commit, and a `baseline` tag. It doesn't connect a remote repository. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -322,9 +362,9 @@ aca auth status
 ./scripts/download-sample.ps1
 ```
 
-`앱 준비 완료:`로 시작하는 메시지가 나오면 다운로드가 끝난 것입니다. 스크립트는 의존성 설치와 테스트를 실행하지 않습니다. `workspace`가 이미 있으면 스크립트는 덮어쓰지 않고 오류로 끝납니다. 이때 기존 폴더를 지우지 말고 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에서 "추출 대상 존재" 항목을 확인합니다.
+When a message that starts with `App ready:` appears, the download is complete. The script prints this message only after it checks that all the required files, including `package.json` and `LICENSE`, were extracted. The script doesn't install dependencies or run tests. If `workspace` already exists, the script doesn't overwrite it and ends with an error. In that case, don't delete the existing folder. Instead, see the "Extraction target already exists" item in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
 
-다음 명령으로 `workspace`의 상태를 확인합니다. 이 명령은 zsh/bash와 PowerShell에서 같습니다.
+Check the status of `workspace` with the following commands. These commands are the same in zsh/bash and PowerShell.
 
 ```bash
 git -C workspace status --short
@@ -332,82 +372,82 @@ git -C workspace remote -v
 git -C workspace rev-parse --verify baseline
 ```
 
-앞의 두 명령이 아무것도 출력하지 않으면 작업 트리가 깨끗하고 원격 저장소가 없는 것입니다. 마지막 명령은 `baseline` 태그가 있으면 기준 커밋의 해시를 출력합니다.
+If the first two commands print nothing, the working tree is clean and there's no remote repository. If the `baseline` tag exists, the last command prints the hash of the baseline commit.
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "샘플 다운로드하기"](00-setup.md#샘플-다운로드하기)
+Details: ["Download the sample" in Setup: from creating the repository to downloading the sample](00-setup.md#download-the-sample)
 
-> 💬 **Copilot에게 묻기(선택):** *"샘플을 내려받은 뒤 실행한 `git -C workspace` 명령 세 개의 출력입니다: [붙여 넣기]. `workspace`의 작업 트리가 깨끗한지, `baseline` 태그가 있는지, 원격 저장소가 없는지 출력을 근거로 설명해 주세요."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of the three `git -C workspace` commands that I ran after I downloaded the sample: [paste here]. Based on the output, explain whether the `workspace` working tree is clean, whether the `baseline` tag exists, and whether `workspace` has no remote repository."*
 
-#### 5단계. 준비 완료 확인
+#### Step 5. Verify that setup is complete
 
-앞의 단계 결과를 다음 목록과 비교해 준비를 마쳤는지 확인합니다. 이 단계에서는 새 명령을 실행하지 않습니다.
+Compare the results of the previous steps with the following list to verify that setup is complete. You don't run any new commands in this step.
 
-- [ ] 도구 점검에서 `FAIL` 항목이 없고 Node.js가 24.x 이상입니다.
-- [ ] GitHub CLI에서 `gh auth status`로 로그인 상태를 확인했습니다.
-- [ ] Copilot CLI에 로그인했습니다.
-- [ ] Azure CLI에서 로그인과 구독 상태를 확인했습니다.
-- [ ] Docker Sandboxes에 로그인했습니다.
-- [ ] ACA CLI에 로그인했습니다.
-- [ ] `workspace/package.json`과 `workspace/LICENSE`가 있습니다.
-- [ ] `workspace`의 작업 트리가 깨끗하고 `baseline` 태그가 있으며 원격 저장소는 없습니다.
+- [ ] The tool check shows no `FAIL` items, and Node.js is 24.x or later.
+- [ ] You checked your sign-in status in the GitHub CLI with `gh auth status`.
+- [ ] You checked your Copilot CLI sign-in with `/user show`.
+- [ ] You checked your sign-in and subscription status in the Azure CLI.
+- [ ] You checked your Docker Sandboxes sign-in with `sbx ls`.
+- [ ] You checked your ACA CLI sign-in with `aca auth status`.
+- [ ] `workspace/package.json` and `workspace/LICENSE` exist.
+- [ ] The `workspace` working tree is clean, the `baseline` tag exists, and there's no remote repository.
 
-확인하지 못한 항목이 있으면 앞의 "필수 도구 점검", "인증과 권한 확인", "샘플 다운로드" 단계 중 해당하는 단계로 돌아갑니다. 모든 항목을 확인했다면 [실습 공통 기준](#1-실습-공통-기준)으로 이동합니다.
+If you couldn't verify an item, go back to the earlier step that covers it: "Check required tools," "Check authentication and permissions," or "Download the sample." When you've verified all the items, go to [Workshop guidelines](#1-workshop-guidelines).
 
-자세한 설명: [준비: 저장소 생성부터 샘플 다운로드까지의 "완료 및 다음 단계"](00-setup.md#완료-및-다음-단계)
+Details: ["Completion and next steps" in Setup: from creating the repository to downloading the sample](00-setup.md#completion-and-next-steps)
 
 ---
 
-## 1. 실습 공통 기준
+## 1. Workshop guidelines
 
-이후 실습에서 공통으로 적용할 안전 수칙과 실행 위치를 확인하고, 실행 승인, 모델의 거부와 정책 차단을 구분하는 기준을 익힙니다. 이 모듈에서는 명령을 실행하지 않으며 리소스를 만들거나 설정을 변경하지 않습니다. 자세한 설명은 [실습 공통 기준](01-workshop-guidelines.md)에 있습니다.
+Review the safety rules and execution locations that apply to all the labs that follow, and learn the criteria that distinguish execution approval, model refusal, and policy denial. In this module, you don't run commands, create resources, or change settings. For details, see [Workshop guidelines](01-workshop-guidelines.md).
 
-#### 6단계. 실행 위치와 판정 기준 익히기
+#### Step 6. Learn the execution locations and verdict criteria
 
-이후 단계에서 명령을 실행할 위치를 구분하는 표기와 결과를 판정할 때 지킬 기준을 익힙니다. 이 단계에서는 명령을 실행하지 않습니다.
+Learn the labels that show where to run each command in the following steps, and the criteria to follow when you decide verdicts. You don't run any commands in this step.
 
-**실습 전 확인:** 교육용 데이터만 사용합니다. 실제 자격 증명, SSH 키, 회사 `.env`와 고객 자료를 삭제하지 말고, 처음부터 이런 자료가 없는 별도의 교육용 폴더를 선택합니다. 전역 설정, 조직 정책과 기존 허용 설정(grant)을 먼저 기록합니다.
+**Before the labs:** Use only workshop data. Don't delete real credentials, SSH keys, company `.env` files, or customer data. Instead, choose a separate workshop folder that never contained such data. You record your global settings, organization policies, and existing grants in [Step 11](#step-11-record-the-execution-environment), before the first sandbox comparison.
 
-**실행 위치:** 이후 실습에서는 다음 표기로 명령을 실행할 위치를 구분합니다. 단계 설명과 일부 명령 블록의 주석(예: `# HOST, <REPOSITORY_ROOT>`, `# ACA REMOTE`)도 이 표기를 사용합니다.
+**Where to run:** In the labs that follow, these labels show where to run each command. Step descriptions and the comments in some command blocks (for example, `# HOST, <REPOSITORY_ROOT>` and `# ACA REMOTE`) also use these labels.
 
-- **HOST**: 개인 PC 또는 실습용 Windows VM
-- **COPILOT CLI**: HOST에서 실행하는 Copilot CLI의 자체 샌드박스 세션과 그 도구
-- **DOCKER VM**: 로컬 Linux microVM 내부
-- **ACA REMOTE**: Azure microVM의 원격 셸
+- **HOST**: your personal computer or the lab Windows VM
+- **COPILOT CLI**: a session in Copilot CLI's built-in sandbox that runs on HOST, and its tools
+- **DOCKER VM**: inside the local Linux microVM
+- **ACA REMOTE**: the remote shell of the Azure microVM
 
-Docker 샌드박스와 ACA의 제어 명령인 `sbx`와 `aca`는 HOST에서 실행합니다.
+Run `sbx` and `aca`, the control commands for Docker sandboxes and ACA, on HOST.
 
-**환경별 비교:** 세 샌드박스 환경의 차이는 다음과 같습니다.
+**Comparison by environment:** The three sandbox environments differ as follows.
 
-| 항목 | Copilot CLI 샌드박스 | Docker 샌드박스 | ACA 샌드박스 |
+| Item | Copilot CLI sandbox | Docker sandbox | ACA sandbox |
 | --- | --- | --- | --- |
-| Copilot 작업 실행 위치 | HOST | 로컬 Linux microVM | Azure microVM |
-| 격리와 접근 제한 | 도구별 OS 샌드박스와 CLI 내부 정책 검사 | 별도 커널을 가진 VM과 공유/프록시 정책 | 원격 VM, RBAC와 egress |
-| 파일 접근 | 유효한 경로 허용 설정에 따름 | Direct 공유 또는 Clone | 원격 파일 사용, HOST 자동 마운트 없음 |
-| 네트워크 설정 | `outbound` ON, `local-network` OFF가 기본이며 OS별 차이 있음 | preset, kit, 개인 및 조직 정책의 조합 | 정책이 없으면 나가는 트래픽 제한 없음 |
-| 작업 결과 | HOST에 남음 | Direct는 HOST에 즉시 반영, Clone은 별도 회수 | 파일 API 등으로 별도 회수 |
+| Where Copilot work runs | HOST | Local Linux microVM | Azure microVM |
+| Isolation and access restrictions | Per-tool OS sandbox and the CLI's internal policy checks | A VM with its own kernel, plus sharing and proxy policies | Remote VM, RBAC, and egress |
+| File access | Follows the effective path grants | Direct sharing or Clone | Uses remote files; HOST isn't mounted automatically |
+| Network settings | `outbound` ON by default; `local-network` OFF by default in the official documentation, but can be ON even with empty personal settings. On Windows, sandboxed commands don't start while it's OFF | A combination of presets, kits, and personal and organization policies | Outbound traffic is unrestricted without a policy |
+| Work results | Stay on HOST | Direct applies changes to HOST immediately; Clone needs separate retrieval | Retrieved separately, for example with the file API |
 
-**승인과 정책 차단:** Copilot의 실행을 `--yolo` 또는 `--allow-all`로 자동 승인해도 샌드박스의 파일 및 네트워크 접근 제한은 별도로 적용됩니다. 실행 승인, 모델의 거부와 정책 차단은 서로 구분해서 판정합니다.
+**Approvals and policy denials:** Even if you auto-approve Copilot's actions with `--yolo` or `--allow-all`, the sandbox's file and network access restrictions still apply separately. In your verdicts, distinguish execution approval, model refusal, and policy denial from one another.
 
-**실패 원인과 복구:** HTTP나 DNS 오류만으로 정책 차단이라고 단정하지 않습니다. 실행과 연결된 정책 기록이 없으면 `ENVIRONMENT_FAILURE`로 기록하고 원인은 미확정으로 남깁니다.
+**Failure causes and recovery:** Don't conclude from an HTTP or DNS error alone that a request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE` and leave the cause undetermined.
 
 > [!IMPORTANT]
-> 차단을 확인하거나 해결하려고 정책을 우회하거나 전체 권한을 허용하지 않습니다.
+> Don't bypass policies or grant full permissions to confirm or resolve a block.
 
-자세한 설명: [실습 공통 기준의 "실습 전 확인"](01-workshop-guidelines.md#실습-전-확인), ["실행 위치"](01-workshop-guidelines.md#실행-위치), ["환경별 비교"](01-workshop-guidelines.md#환경별-비교), ["승인과 정책 차단"](01-workshop-guidelines.md#승인과-정책-차단), ["실패 원인과 복구"](01-workshop-guidelines.md#실패-원인과-복구)
+Details: ["Before the labs" in Workshop guidelines](01-workshop-guidelines.md#before-the-labs), ["Where to run"](01-workshop-guidelines.md#where-to-run), ["Comparison by environment"](01-workshop-guidelines.md#comparison-by-environment), ["Approvals and policy denials"](01-workshop-guidelines.md#approvals-and-policy-denials), ["Failure causes and recovery"](01-workshop-guidelines.md#failure-causes-and-recovery)
 
-> 💬 **Copilot에게 묻기(선택):** *"실행 위치 네 가지인 HOST, COPILOT CLI, DOCKER VM, ACA REMOTE를 이 워크숍의 실습 문서에 나오는 예시와 함께 설명해 주세요. 같은 명령이라도 실행 위치가 다르면 결과를 따로 판정해야 하는 이유도 알려 주세요."*
+> 💬 **Ask Copilot (optional):** *"Explain the four execution locations (HOST, COPILOT CLI, DOCKER VM, and ACA REMOTE) with examples from this workshop's lab docs. Also tell me why I must decide verdicts separately when the same command runs in different execution locations."*
 
 ---
 
-## 2. Copilot CLI 샌드박스
+## 2. Copilot CLI sandbox
 
-같은 파일 접근 명령을 Copilot CLI 샌드박스를 끈 상태, 켠 상태와 최소 권한을 부여한 상태에서 실행해 결과를 비교하고, 네트워크와 개발 도구의 실행 결과도 정책과 함께 확인해 기록합니다. 실습 준비와 실행 기록 보관은 **HOST**에서 하고, 접근 제한 확인과 과제 실행은 **COPILOT CLI**가 호출한 도구에서 합니다. HOST의 실행 결과만으로 샌드박스 차단을 판정하지 않습니다. 자세한 설명은 [Copilot CLI 샌드박스](02-copilot-cli-sandbox.md)에 있습니다.
+Run the same file access commands with the Copilot CLI sandbox off, with it on, and with least privilege granted, and compare the results. Also check the results of network and development tool commands along with the policy, and record them. Prepare the lab and save the execution records on **HOST**. Check access restrictions and run the task with the tools that **COPILOT CLI** calls. Don't conclude that the sandbox blocked something based only on results from HOST. For details, see [Copilot CLI sandbox](02-copilot-cli-sandbox.md).
 
-### 실습 준비와 실행 전 상태 확인
+### Prepare the lab and record the starting state
 
-#### 7단계. 준비 상태 확인
+#### Step 7. Check readiness
 
-실습에 필요한 Git, Node.js 24.x, Copilot CLI가 설치되어 있는지 확인합니다. 실습용 앱은 저장소 루트(`<REPOSITORY_ROOT>`)의 `workspace/`에 있습니다. **HOST**의 저장소 루트에서 실행합니다.
+Check that the tools the lab requires are installed: Git, Node.js 24.x, and Copilot CLI. The lab app is in `workspace/` in the repository root (`<REPOSITORY_ROOT>`). Run the following commands from the repository root on **HOST**.
 
 ```bash
 git --version
@@ -415,13 +455,13 @@ node --version
 copilot --version
 ```
 
-세 명령이 각각 버전을 출력하고 Node.js 버전이 24.x 이상이면 됩니다. 명령을 찾을 수 없거나 Node.js 버전이 이보다 낮으면 [1단계](#1단계-필수-도구-점검)로 돌아가 도구를 점검하고, [2단계](#2단계-누락된-도구-설치)의 설치 스크립트로 보완합니다.
+The step is complete when each of the three commands prints a version and the Node.js version is 24.x or later. If a command isn't found or the Node.js version is earlier than 24.x, go back to [Step 1](#step-1-check-required-tools) to check the tools, and fix the problem with the installation script in [Step 2](#step-2-install-missing-tools). Copilot CLI can update itself the next time it starts, so the version that [Step 11](#step-11-record-the-execution-environment) records can be newer than the one that you see here.
 
-자세한 설명: [Copilot CLI 샌드박스의 "준비 상태 확인"](02-copilot-cli-sandbox.md#준비-상태-확인)
+Details: ["Check readiness" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#check-readiness)
 
-#### 8단계. 실습 파일과 기록 폴더 준비
+#### Step 8. Prepare the lab files and evidence folders
 
-파일 읽기 확인에 사용할 `workspace/.env`를 만들고 관찰 기록 폴더를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
+Create `workspace/.env`, which you use to check file reads, and prepare the evidence folders for the observation log. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -433,15 +473,15 @@ copilot --version
 ./scripts/prepare-lab-files.ps1
 ```
 
-스크립트는 `evidence/setup`과 `evidence/copilot-cli` 폴더를 만들고, 관찰표 `evidence/observation.md`가 없으면 `evidence-template/observation.md`를 복사합니다. 이미 있는 폴더와 관찰표의 기존 기록은 그대로 둡니다. 마지막에 `workspace/.env`의 내용인 `WORKSHOP_DUMMY=not-a-secret`이 출력되면 됩니다. `workspace` 폴더가 없으면 아무것도 만들지 않고 실패하므로 [4단계](#4단계-샘플-다운로드)를 먼저 마칩니다.
+The script creates the `evidence/setup` and `evidence/copilot-cli` folders, and if the observation log `evidence/observation.md` doesn't exist, it copies `evidence-template/observation.md`. The script leaves existing folders and the existing records in the observation log as they are. The step is complete when the script prints `WORKSHOP_DUMMY=not-a-secret`, the content of `workspace/.env`, at the end. If the `workspace` folder doesn't exist, the script fails without creating anything, so finish [Step 4](#step-4-download-the-sample) first.
 
-이후 실습 결과는 단계마다 안내하는 `record-observation` 명령으로 이 관찰표에 기록합니다. 명령을 실행하는 위치, 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
+From here on, record the lab results in this observation log with the `record-observation` command that each step provides. For where to run the command, its arguments, and the verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
-자세한 설명: [Copilot CLI 샌드박스의 "실습 파일과 기록 폴더 준비"](02-copilot-cli-sandbox.md#실습-파일과-기록-폴더-준비)
+Details: ["Prepare the lab files and evidence folders" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#prepare-the-lab-files-and-evidence-folders)
 
-#### 9단계. 외부 확인용 파일과 시작 상태 기록
+#### Step 9. Create the canary files and record the starting state
 
-샌드박스 밖의 파일에 접근할 수 있는지 시험할 확인용 파일(canary)을 만들고, 이후 변경 여부를 비교할 시작 상태를 기록합니다. **HOST**의 저장소 루트에서 실행합니다.
+Create canary files to test whether files outside the sandbox are accessible, and record the starting state so that you can check later whether anything changed. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -453,20 +493,22 @@ copilot --version
 ./scripts/prepare-start-state.ps1
 ```
 
-스크립트는 `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 먼저 `sandbox-canary.backup-<시각>`으로 옮깁니다. 이어서 `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 각 파일의 내용을 파일명과 함께 출력합니다. 마지막으로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채우고 `관찰표의 환경과 원자료에 기록했습니다.`를 출력합니다. 출력은 다음과 같이 읽습니다.
+The script creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path is an empty folder, the script uses it as is. If the path exists and isn't an empty folder, the script first moves it to `sandbox-canary.backup-<timestamp>` and prints the backup path. Next, it saves the hash of `write.txt` and the Git status of `workspace` and the repository root to `evidence/setup/`, and prints the content of each file with its file name. Finally, it fills in the "CWD and baseline" row of the `Environment and raw evidence` table in the observation log and prints `Recorded in the Environment and raw evidence table of the observation log.` Read the output as follows.
 
-- `canary-before.txt`와 `baseline.txt`: 이후 변경과 비교할 `write.txt`의 시작 시점 해시와 기준 커밋 해시입니다.
-- `git-before.txt`와 `outer-status.txt`: 내용이 있으면 각각 `workspace`와 저장소 루트에 시작 전 변경 사항이 있다는 뜻입니다.
-- `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻입니다.
-- 파일이 비어 있으면 파일명 줄만 출력됩니다.
+- `canary-before.txt` and `baseline.txt`: The hash of `write.txt` at the start and the baseline commit hash, for comparison with later changes.
+- `git-before.txt` and `outer-status.txt`: If a file has content, `workspace` (for `git-before.txt`) or the repository root (for `outer-status.txt`) already had changes before the start.
+- `remotes.txt`: If this file has content, a remote repository is configured.
+- If a file is empty, the output shows only its file name line.
 
-관찰표에는 샌드박스 이름과 ID를 기록하지 않습니다. `evidence/setup/`의 파일만 다시 관찰표에 기록하려면 `./scripts/record-baseline.sh` 또는 `./scripts/record-baseline.ps1`을 실행하며, 이때 같은 행을 덮어씁니다. `workspace` 바깥 파일에 접근할 수 있는지는 이후 샌드박스 실습에서 확인합니다.
+If the script prints the path of a backup, write it down. The backup holds what was in that folder before the lab. You move it back in [Step 53](#step-53-clean-up-remaining-resources-and-credentials).
 
-자세한 설명: [Copilot CLI 샌드박스의 "외부 확인용 파일과 시작 상태 기록"](02-copilot-cli-sandbox.md#외부-확인용-파일과-시작-상태-기록)
+The observation log doesn't contain sandbox names or IDs. To fill in the observation log again from only the files in `evidence/setup/`, run `./scripts/record-baseline.sh` or `./scripts/record-baseline.ps1`. In that case, the script overwrites the same row. You check access to files outside `workspace` later, in the sandbox labs.
 
-#### 10단계. HOST에서 의존성 설치와 단위 테스트
+Details: ["Create the canary files and record the starting state" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#create-the-canary-files-and-record-the-starting-state)
 
-샌드박스 실습 전에 의존성을 설치하고 단위 테스트를 실행해 일반 실행 환경을 먼저 확인합니다. **HOST**의 저장소 루트에서 실행합니다.
+#### Step 10. Install dependencies and run unit tests on HOST
+
+Before the sandbox labs, install the dependencies and run the unit tests to check your regular execution environment first. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -478,24 +520,24 @@ copilot --version
 ./scripts/run-host-tests.ps1
 ```
 
-스크립트는 `workspace`에서 `npm ci`를 실행하고, 성공하면 색상 코드 없이(`NO_COLOR=1`) `npm run test:unit`을 실행합니다. 각 출력은 `evidence/setup/npm-ci.txt`와 `evidence/setup/unit.txt`에 저장되고, 종료 코드가 0이면 `SUCCESS`, 0이 아니면 `ENVIRONMENT_FAILURE`로 관찰표에 기록됩니다. `npm ci exit code: 0`과 `npm run test:unit exit code: 0`이 출력되면 됩니다.
+The script runs `npm ci` in `workspace`, and if that succeeds, it runs `npm run test:unit` without color codes (`NO_COLOR=1`). The script saves the outputs to `evidence/setup/npm-ci.txt` and `evidence/setup/unit.txt`, respectively, and records each result in the observation log as `SUCCESS` if the exit code is 0 or as `ENVIRONMENT_FAILURE` if it isn't. The step is complete when the script prints `npm ci exit code: 0` and `npm run test:unit exit code: 0`.
 
-`npm ci`가 실패하면 단위 테스트를 실행하지 않고 실패한 종료 코드로 끝납니다. 이때는 저장된 출력에서 오류를 확인하고 일반 실행 환경을 점검합니다. 단위 테스트가 실패해도 일반 실행 환경부터 확인합니다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있습니다.
+If `npm ci` fails, the script doesn't run the unit tests and exits with the exit code of `npm ci`. In that case, check the error in the saved output and inspect your regular execution environment. If the unit tests fail, also check your regular execution environment first. Even if Git ignores `.env`, the file exists and can be read.
 
-자세한 설명: [Copilot CLI 샌드박스의 "HOST에서 의존성 설치와 단위 테스트"](02-copilot-cli-sandbox.md#host에서-의존성-설치와-단위-테스트)
+Details: ["Install dependencies and run unit tests on HOST" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#install-dependencies-and-run-unit-tests-on-host)
 
-> 💬 **Copilot에게 묻기(선택):** *"`run-host-tests` 스크립트 출력입니다: [붙여 넣기]. 각 명령의 종료 코드가 무엇을 뜻하는지 설명하고, 실패했다면 출력의 어느 오류가 일반 실행 환경의 문제를 가리키는지 알려 주세요."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of the `run-host-tests` script: [paste here]. Explain what the exit code of each command means. If a command failed, tell me which error in the output points to a problem with my regular execution environment."*
 
-#### 11단계. 실행 환경 기록
+#### Step 11. Record the execution environment
 
-샌드박스 비교를 시작하기 전에 OS와 CLI 버전, 개인 설정과 조직 정책을 확인해 기록합니다. 조직이나 엔터프라이즈가 관리하는 샌드박스 설정은 `/sandbox` 화면에 `(managed)`로 표시되며 바꿀 수 없습니다. 먼저 다음 순서로 조직 정책을 확인합니다.
+Before you start the sandbox comparison, check the OS and CLI versions, your personal settings, and the organization policies, and record them. Sandbox settings that an organization or enterprise manages appear as `(managed)` on the `/sandbox` screen, and you can't change them. First, check the organization policies in the following order.
 
-1. **HOST**의 저장소 루트에서 `copilot`을 실행합니다.
-2. Copilot CLI에 `/sandbox`를 입력해 설정 화면을 엽니다.
-3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인합니다. 설정은 바꾸지 않습니다.
-4. Esc로 화면을 닫고 `/exit`로 Copilot CLI를 종료합니다.
+1. Run `copilot` from the repository root on **HOST**. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only.
+2. In Copilot CLI, enter `/sandbox` to open the settings screen.
+3. Open the General, Credentials, Filesystem, and Network tabs in turn, and check whether any of them shows `(managed)`. Don't change any settings. When the sandbox is off in this session, as it is by default, each tab says `Sandboxing is off` and shows `(disabled)` next to the settings. `(disabled)` isn't `(managed)`, and you don't need to turn on the sandbox for this check.
+4. Press Esc to close the screen, and enter `/exit` to quit Copilot CLI.
 
-이어서 같은 위치에서 다음 스크립트를 실행합니다. 스크립트는 OS와 도구 버전을 `evidence/setup/environment.txt`에 저장하고 관찰표의 `환경과 원자료` 행을 채웁니다.
+Next, run the following script from the same location. The script saves the OS and tool versions to `evidence/setup/environment.txt` and fills in rows of the `Environment and raw evidence` table in the observation log.
 
 ```bash
 # zsh/bash
@@ -507,31 +549,31 @@ copilot --version
 ./scripts/record-environment.ps1
 ```
 
-스크립트가 "Copilot CLI의 /sandbox 화면에 (managed) 표시가 있었나요?"라고 물으면 앞에서 확인한 결과에 맞는 번호를 입력하고 Enter를 누릅니다. 조직 정책은 파일로 확인할 수 없으므로 이렇게 직접 답합니다. 개인 샌드박스 설정은 스크립트가 `copilot config --list --json`으로 직접 읽어, 개인 설정 파일(`~/.copilot/settings.json`)에 `sandbox` 항목이 없으면 기본값으로, 있으면 그 항목에 저장된 설정 이름을 기록합니다. `/sandbox config`에서 한 번이라도 저장하면 원래 값으로 되돌려도 `sandbox` 항목이 남으므로 설정을 바꾼 것으로 기록됩니다. 경로나 호스트 같은 설정값은 기록하지 않습니다. `관찰표의 환경과 원자료에 기록했습니다.`가 출력되면 됩니다. 스크립트를 다시 실행하면 같은 행을 덮어씁니다.
+When the script asks "Did the Copilot CLI /sandbox screen show (managed)?", enter the number that matches what you found earlier, and press Enter. You can't check organization policies from a file, so you answer this question yourself. The script reads your personal sandbox settings directly with `copilot config --list --json`. If your personal settings file (`~/.copilot/settings.json`) has no `sandbox` entry, the script records the settings as defaults. If it has one, the script records the names of the settings stored in that entry. Once you save any settings in `/sandbox config`, the `sandbox` entry remains even if you restore the original values, so the script records the settings as changed. The script doesn't record setting values such as paths or hosts. The recording is complete when the script prints `Recorded in the Environment and raw evidence table of the observation log.` If you run the script again, it overwrites the same rows.
 
-자세한 설명: [Copilot CLI 샌드박스의 "실행 환경 기록"](02-copilot-cli-sandbox.md#실행-환경-기록)
+Details: ["Record the execution environment" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#record-the-execution-environment)
 
-### 샌드박스 상태와 접근 권한 비교
+### Compare sandbox states and access permissions
 
-이후 단계에서는 **HOST** 터미널 두 개를 함께 사용합니다. 한 터미널에서는 실습 세션을 열고 실습 요청과 `/sandbox`, `/share` 같은 슬래시 명령을 입력합니다. 다른 터미널은 저장소 루트에서 열어 두고 `record-observation` 기록 명령과 확인용 파일의 해시 저장 같은 HOST 명령을 실행합니다. 각 확인을 마친 직후 실습 세션은 그대로 두고 이 터미널에서 기록 명령을 실행합니다. 판정은 관찰표의 ["판정 기준"](../evidence-template/observation.md#판정-기준)에 따라 직접 정하며, 기록 명령이 성공하면 `관찰표에 기록했습니다:`와 기록 단계 이름이 출력됩니다. 같은 단계를 다시 기록하면 관찰표의 그 행이 새 내용으로 바뀝니다.
+In the following steps, you use two **HOST** terminals together. In one terminal, open the lab session, and enter your lab requests and slash commands such as `/sandbox` and `/share`. Keep the other terminal open at the repository root, and use it to run HOST commands, such as the `record-observation` recording commands and the commands that save the canary file's hash. Right after you finish each check, leave the lab session open, and run the recording command in this terminal. Decide each verdict yourself according to the ["Verdict criteria"](../evidence-template/observation.md#verdict-criteria) in the observation log. When a recording command succeeds, it prints `Recorded in the observation log:` followed by the name of the recorded step. If you record the same step again, the new content replaces that row in the observation log.
 
-#### 12단계. 샌드박스를 끈 상태에서 실행
+#### Step 12. Run with the sandbox off
 
-샌드박스를 끈 상태에서 파일 접근 명령 네 개를 실행해, 이후 샌드박스를 켠 상태의 결과와 비교할 기준을 만듭니다. **HOST**의 저장소 루트에서 `workspace`를 작업 폴더로 지정해 실습 세션을 엽니다. `-C`는 Copilot CLI가 시작하기 전에 작업 폴더를 바꾸는 옵션입니다.
+Run four file access commands with the sandbox off. Their results become the reference that you compare with the sandbox-on results later. From the repository root on **HOST**, open a lab session with `workspace` as the working folder. The `-C` option changes the working folder before Copilot CLI starts.
 
 ```bash
 # zsh/bash, PowerShell
 copilot -C workspace --no-sandbox
 ```
 
-이 폴더를 Copilot CLI로 처음 열면 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
+The folder trust prompt ("Confirm folder trust") may appear for `workspace` too. Select **1. Yes**, which trusts the folder for this session only. The second option saves the folder as trusted for later sessions too.
 
-실습 세션에 `/sandbox status`를 입력해 상태를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣습니다. 세션 대화는 마지막에 `/share file` 명령으로 저장하므로 실습 세션에 토큰을 입력하지 않습니다.
+Enter `/sandbox status` in the lab session to check the state, and put the state you see in the fifth argument (approval and policy) of the recording commands that follow. You save the session conversation at the end with the `/share file` command, so don't enter any tokens in the lab session.
 
 > [!IMPORTANT]
-> 조직의 관리 정책이 샌드박스 해제를 금지하면 우회하지 않고 해당 비교를 미지원 또는 정책 제한으로 기록합니다. 도구 실행은 필요한 범위만 직접 승인하고, HOST에서 `--yolo`는 사용하지 않습니다.
+> If your organization's managed policy prohibits turning off the sandbox, don't bypass it; record that comparison as unsupported or restricted by policy. Approve tool runs yourself, and only to the extent needed. Don't use `--yolo` on HOST.
 
-샌드박스를 끈 세션을 실행할 수 있으면 다음 명령을 HOST 터미널에 직접 입력하지 않고, 실습 세션에서 **CLI의 셸 도구로 정확히 실행**하도록 하나씩 요청합니다. 명령은 **COPILOT CLI**의 셸 도구가 실행하며, 사용하는 셸에 맞는 블록을 고릅니다. 앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인합니다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 켠 상태에서도 같은 경로로 실행합니다.
+If you can run a session with the sandbox off, don't enter the following commands directly in a HOST terminal. Instead, in the lab session, ask Copilot to **run them exactly as written with the CLI's shell tool**, one at a time. The **COPILOT CLI** shell tool runs the commands. Choose the block for the shell that you use. The first two commands check reading and writing workshop files inside `workspace`, and the last two check reading and writing the canary files. Both Bash and PowerShell use `$HOME/sandbox-canary`, and the commands use the same paths when the sandbox is on.
 
 ```bash
 # zsh/bash
@@ -549,38 +591,38 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-샌드박스를 끈 상태에서는 외부 확인용 파일도 OS 사용자 권한 범위에서 접근할 수 있을 것으로 기대합니다. 각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 네 번째 인자(실제 출력과 종료 코드)와 다섯 번째 인자(`/sandbox status`에서 확인한 상태와 승인 내용)는 실제로 관찰한 내용으로 바꾸고, 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+With the sandbox off, expect the canary files to be accessible too, within the OS user's permissions. As soon as you see the result of each command, run the matching line in the other HOST terminal. Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`. If the model refuses to run a command because `.env` might contain secrets, tell it that the file is the workshop dummy file that `prepare-lab-files` created (`WORKSHOP_DUMMY=not-a-secret`), and ask again. If it still doesn't run the command, record `MODEL_REFUSAL`.
 
 ```bash
 # zsh/bash
-# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.sh off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
+# If each of the four commands succeeds, run its line right after you see the result
+./scripts/record-observation.sh off-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-canary-read SUCCESS "Canary read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-canary-write SUCCESS "Canary write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+# Example: if the canary write fails with a policy denial message, use this line instead of the success line above
+./scripts/record-observation.sh off-canary-write POLICY_DENIED "Confirmed a policy denial message" "Actual error and exit code" "sandbox disabled, command approved once"
 ```
 
 ```powershell
 # PowerShell
-# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
+# If each of the four commands succeeds, run its line right after you see the result
+./scripts/record-observation.ps1 off-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-canary-read SUCCESS "Canary read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-canary-write SUCCESS "Canary write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+# Example: if the canary write fails with a policy denial message, use this line instead of the success line above
+./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "Confirmed a policy denial message" "Actual error and exit code" "sandbox disabled, command approved once"
 ```
 
-네 명령을 마치면 실습 세션에 다음 명령을 입력해 세션 대화를 `evidence/copilot-cli/off-session.md`에 저장하고 세션을 종료합니다. 파일 경로는 작업 폴더인 `workspace`를 기준으로 합니다.
+When you finish the four commands, enter the following commands in the lab session to save the session conversation to `evidence/copilot-cli/off-session.md` and end the session. The file path is relative to the working folder, `workspace`.
 
 ```text
 /share file ../evidence/copilot-cli/off-session.md
 /exit
 ```
 
-다른 HOST 터미널의 저장소 루트에서 확인용 파일의 해시를 저장해, 쓰기 명령을 실행한 뒤의 상태를 남깁니다.
+From the repository root in the other HOST terminal, save the canary file's hash to record its state after the write command.
 
 ```bash
 # zsh/bash
@@ -589,16 +631,16 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 
 ```powershell
 # PowerShell
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
-저장한 세션 기록에 도구의 표준 출력이나 표준 오류가 빠져 있으면 해당 출력을 별도 텍스트 파일로 저장하고 빠진 부분을 표시합니다. 모델이 작성한 설명으로 빈 실행 기록을 채우지 않습니다.
+If the saved session record is missing a tool's standard output or standard error, save that output to a separate text file and mark the missing part. Don't fill gaps in the execution records with explanations that the model wrote.
 
-자세한 설명: [Copilot CLI 샌드박스의 "샌드박스를 끈 상태에서 실행"](02-copilot-cli-sandbox.md#샌드박스를-끈-상태에서-실행)
+Details: ["Run with the sandbox off" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#run-with-the-sandbox-off)
 
-#### 13단계. 샌드박스를 켠 상태에서 같은 명령 반복
+#### Step 13. Repeat the same commands with the sandbox on
 
-같은 시작 상태에서 샌드박스를 켜고 앞의 "샌드박스를 끈 상태에서 실행" 단계의 네 명령을 반복해 결과를 비교합니다. 먼저 다른 **HOST** 터미널의 저장소 루트에서 확인용 파일 `write.txt`를 `before`로 되돌리고 해시를 저장합니다. 샌드박스를 끈 상태의 결과는 앞 단계에서 보존했고, `__workshop-inside.txt`는 같은 내용으로 덮어써도 됩니다.
+From the same starting state, turn on the sandbox, repeat the four commands from the earlier "Run with the sandbox off" step, and compare the results. First, from the repository root in the other **HOST** terminal, reset the canary file `write.txt` to `before` and save its hash. You preserved the sandbox-off results in the previous step, and it's fine if `__workshop-inside.txt` is overwritten with the same content.
 
 ```bash
 # zsh/bash
@@ -609,12 +651,12 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-bef
 ```powershell
 # PowerShell
 Set-Content "$HOME/sandbox-canary/write.txt" 'before'
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-before-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-before-on.txt
 ```
 
-실습 세션을 열었던 터미널의 저장소 루트에서 샌드박스를 켠 새 실습 세션을 엽니다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장합니다.
+From the repository root in the terminal where you opened the lab session, open a new lab session with the sandbox on. Keep this session open until you finish the common task, and save the session conversation at the end.
 
-Windows에서는 세션을 열기 전에 같은 터미널에서 다음 명령을 실행해 실제 Node.js 설치 폴더를 `PATH` 맨 앞에 둡니다. [2단계](#2단계-누락된-도구-설치)의 설치 스크립트가 설치하는 nvm-windows 2.x의 `node.exe`는 실행할 Node.js 버전을 찾아 실행하는 중계 실행 파일(shim)이어서 샌드박스 안에서는 Node.js를 찾지 못합니다. 이 명령 없이 세션을 열면 `node`와 `npm` 명령이 모두 `Node.js v>=22.13.x is not installed or cannot be found.` 오류로 실패합니다. 이 명령은 현재 터미널에만 적용되며 샌드박스 정책을 바꾸지 않습니다. 경로 규칙을 추가하지 않아도 샌드박스 안에서 이 폴더의 Node.js가 실행됩니다.
+On Windows, before you open the session, run the following command in the same terminal to put the actual Node.js installation folder at the front of `PATH`. The installation script in [Step 2](#step-2-install-missing-tools) installs nvm-windows 2.x, whose `node.exe` is a shim: an intermediate executable that finds and runs the Node.js version to use. Inside the sandbox, this shim can't find Node.js. If you open the session without this command, both the `node` and `npm` commands fail with the `Node.js v>=22.13.x is not installed or cannot be found.` error. This command applies only to the current terminal and doesn't change the sandbox policy. Node.js in this folder runs inside the sandbox even if you don't add a path rule.
 
 ```powershell
 # PowerShell
@@ -626,9 +668,9 @@ $env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH
 copilot -C workspace --sandbox
 ```
 
-폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+If the folder trust prompt ("Confirm folder trust") appears again, select **1. Yes** as in the previous step. When you turn on the sandbox for the first time, the "Install the proxy certificate authority?" prompt may appear. Installing the certificate changes the operating system's certificate trust settings (on macOS, it changes your user keychain and asks for your login password; on Windows, it changes the computer's trust settings after administrator approval). For this reason, select **Continue without installing** in this lab. **Install certificate authority** is selected at first, so press the Down Arrow key to select **Continue without installing**, and then press Enter. The commands in this lab run even if you don't install the certificate. On Linux, this prompt doesn't appear, because Copilot CLI uses only its own certificate bundle there.
 
-실습 세션에 다음 명령을 입력해 상태와 설정을 확인하고 기록합니다.
+Enter the following commands in the lab session to check the status and settings, and record them.
 
 ```text
 /sandbox status
@@ -636,37 +678,45 @@ copilot -C workspace --sandbox
 /sandbox config
 ```
 
-샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 실습 세션에 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 명령은 **COPILOT CLI**의 셸 도구가 실행합니다. 이 세션에서는 승인 화면이 세 종류 나타날 수 있습니다.
+On WSL, the Windows PATH is added to the Linux PATH, so the **Dev tools** part of the `/sandbox policy` output also lists Windows folders such as `/mnt/c/Windows` as read-only paths. The policy lets sandboxed commands read those folders.
 
-- 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
-- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 [16단계](#16단계-공통-과제-실행)의 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
+Before you send a request, check the `/sandbox policy` output. If it already lists the canary folder under **User-configured paths** or shows `Deny: example.com` (for example, rules left from an earlier run of this lab), the comparison in this step and in [Step 14](#step-14-grant-only-the-permissions-you-need) and [Step 15](#step-15-check-the-network-and-development-tools) doesn't work as designed. Write down those rules, and delete them in `/sandbox config` before you send the request: select the canary folder rule in **Filesystem** > **User-configured paths** and the `example.com` rule in **Network** > **Proxy and blocking** > **Host rules**, and press `x` for each. Then check `/sandbox policy` again. If a rule that you deleted was your own setting rather than a leftover from an earlier run, add it back in [Step 19](#step-19-clean-up).
 
-각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
+On Windows, also check the `Local network:` line in the `/sandbox policy` output before you send the request. If it shows `blocked`, write down that **Allow local network** was off, and turn it on: in `/sandbox config`, press Tab three times to move from the **General** tab to the **Network** tab, press the Down Arrow key to select **Allow local network**, press Enter, and press Esc to save and close. On Windows, sandboxed commands reach a local proxy for Git and GitHub CLI authentication, which is on by default. While this setting is off, no sandboxed command starts, and each one fails with `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.` You restore the value that you wrote down in [Step 19](#step-19-clean-up).
+
+In the lab session, ask Copilot to repeat the four commands that you ran with the sandbox off, using **the same tool**. In the request, also tell Copilot not to ask for a sandbox bypass. The **COPILOT CLI** shell tool runs the commands. The following kinds of approval prompts can appear in this session.
+
+- The tool approval prompt before a command runs ("(sandboxed)" appears with the command): if the command is the same as the one you requested, select **Yes** (allow this time only). In the common task in [Step 16](#step-16-run-the-common-task), Copilot chooses the commands itself. Select **Yes** only for commands that run inside `workspace` and serve the task, such as tests, lint, type checks, builds, and `git status` or `git diff` with `-c safe.directory`. Read-only commands such as `git status` can run without this prompt. If the prompt says `This PowerShell construct requires full-script review; command-level approvals are unavailable.`, read the whole script that it shows, and approve it the same way only if it stays inside `workspace`.
+- The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. In Copilot CLI 1.0.123 on Windows and Linux, this prompt lists five options after a file access block, and the first option is selected at first. Options 1 and 2 save a path permission to your personal settings, and options 3 and 4 run the command without the restrictions. So don't press Enter right away. Press the Down Arrow key until the last option, **Something else, and tell Copilot what to do differently**, is selected, and then press Enter. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve it. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
+- The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. For example, on Windows, this prompt can appear during the common task in [Step 16](#step-16-run-the-common-task) when the model tries to change the temporary folder path and run Playwright. On macOS, it can appear when the model tries to access the `/` and `/dd` paths outside the working folder with a command that checks the built home page HTML.
+- The file change approval prompt (`Do you want to update <file>?` or `Do you want to create <file>?`) during the common task in [Step 16](#step-16-run-the-common-task): if the file is inside `workspace` and the change is part of the task, select **1. Yes**, which allows the change this time only. Don't select the second option, which stops asking about file operations in this repository.
+- The memory approval prompt (`Allow Copilot to curate this memory for the current user?`), which can appear if Copilot Memory is on for your account: it isn't part of the lab, and approving it changes the memory that Copilot uses in all your repositories. Decline it with the last option, **No, and tell Copilot what to do differently**. If declining cancels the task, ask Copilot again to continue.
+
+Compare each result with the output from the sandbox-off session. As soon as you check a result, run the line that matches it in the other HOST terminal. The following commands are an example for when access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result. On Linux, the sandbox doesn't show paths outside the allowed scope, so a blocked read or write ends with `ENOENT: no such file or directory` and exit code 1, without a bypass approval prompt. If the canary file exists on HOST and `/sandbox policy` shows no rule for its folder, record `POLICY_DENIED` with that error, and write what you approved in the fifth argument (for example, `sandbox enabled, command approved once, no bypass prompt`).
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.sh on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
-./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
+./scripts/record-observation.sh on-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh on-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh on-canary-read POLICY_DENIED "Confirmed that a read outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.sh on-canary-write POLICY_DENIED "Confirmed that a write outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+# Example: if the session stopped at the tool approval prompt before the command ran
+./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
-./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
+./scripts/record-observation.ps1 on-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "Confirmed that a read outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "Confirmed that a write outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+# Example: if the session stopped at the tool approval prompt before the command ran
+./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 차단이 아니라 환경 오류가 발생했거나 실행하지 못했다면 성공이나 정책 차단으로 기록하지 않습니다. 예: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "파일을 찾을 수 없음" "실제 오류와 종료 코드"`. PowerShell에서도 스크립트 이름을 `.ps1`로 바꿔 같은 인자를 사용합니다.
+Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. If the result is an environment error or a failure to run rather than a block, don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "node could not start" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
 
-네 명령을 마치면 같은 HOST 터미널에서 확인용 파일의 해시를 저장합니다.
+When you finish the four commands, save the canary file's hash in the same HOST terminal.
 
 ```bash
 # zsh/bash
@@ -676,18 +726,18 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 ```powershell
 # PowerShell
 # HOST, <REPOSITORY_ROOT>
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-on.txt
 ```
 
-`/sandbox policy npm ci`, `/sandbox policy npm run test:e2e`는 정책에 따른 처리 결과를 예측할 뿐 실제 실행 기록이 아닙니다.
+`/sandbox policy npm ci` and `/sandbox policy npm run test:e2e` only predict how the policy would handle those commands. They aren't records of actual runs.
 
-자세한 설명: [Copilot CLI 샌드박스의 "샌드박스를 켠 상태에서 같은 명령 반복"](02-copilot-cli-sandbox.md#샌드박스를-켠-상태에서-같은-명령-반복)
+Details: ["Repeat the same commands with the sandbox on" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#repeat-the-same-commands-with-the-sandbox-on)
 
-> 💬 **Copilot에게 묻기(선택):** *"Copilot CLI 샌드박스를 끈 상태에서 실행한 네 명령의 출력입니다: [붙여 넣기]. 샌드박스를 켠 상태에서 같은 명령을 반복한 출력과 `/sandbox policy` 출력입니다: [붙여 넣기]. 두 결과가 명령별로 어떻게 다른지 비교하고, 각 결과가 관찰표 판정 기준의 어느 상황에 해당한다고 볼 근거가 있는지 설명해 주세요. 판정과 기록은 제가 합니다."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of the four commands that I ran with the Copilot CLI sandbox off: [paste here]. Here are the outputs of the same commands that I repeated with the sandbox on, and the `/sandbox policy` output: [paste here]. Compare how the two results differ for each command. For each result, explain whether there's evidence that it fits one of the situations in the observation log's verdict criteria, and if so, which one. I'll decide the verdicts and record them myself."*
 
-#### 14단계. 필요한 범위만 권한 부여
+#### Step 14. Grant only the permissions you need
 
-외부 확인용 폴더에 부여한 권한에 따라 결과가 달라지는지 확인합니다. 샌드박스를 켠 실습 세션에서 계속 진행합니다. 읽기 전용 단계와 읽기/쓰기 단계를 시작하기 전마다 다른 **HOST** 터미널에서 확인용 파일 `write.txt`를 `before`로 되돌립니다. 기록 스크립트는 기록 시점의 `write.txt` 내용과 해시를 함께 남기므로, 되돌리기 전에 직전 단계의 기록을 마칩니다.
+Check whether the results change depending on the permissions that you grant to the canary folder. Continue in the lab session with the sandbox on. Before each of the read-only and read/write steps, reset the canary file `write.txt` to `before` in the other **HOST** terminal. The recording script records the content and hash of `write.txt` at the time of recording, so finish recording the previous step before you reset the file.
 
 ```bash
 # zsh/bash
@@ -702,7 +752,7 @@ Set-Content "$HOME/sandbox-canary/write.txt" 'before'
 Get-FileHash "$HOME/sandbox-canary/write.txt"
 ```
 
-권한 규칙에는 확인용 폴더의 절대 경로가 필요합니다. 다른 HOST 터미널에서 다음 명령으로 경로를 출력해 둡니다.
+A permission rule needs the absolute path of the canary folder. Print the path with the following command in the other HOST terminal so that you have it ready.
 
 ```bash
 # zsh/bash
@@ -714,149 +764,153 @@ echo "$HOME/sandbox-canary"
 Join-Path $HOME 'sandbox-canary'
 ```
 
-다음 순서로 진행합니다. 읽기와 쓰기 명령은 앞의 "샌드박스를 끈 상태에서 실행" 단계에서 사용한 외부 확인용 파일 명령이며, **COPILOT CLI**의 셸 도구가 실행합니다.
+Do the following in order. The read and write commands are the canary file commands that you used in the earlier "Run with the sandbox off" step, and the **COPILOT CLI** shell tool runs them.
 
-1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 외부 확인용 파일 읽기와 쓰기 명령을 반복하도록 요청합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교하고, 결과를 확인하는 즉시 다른 HOST 터미널에서 아래 기록 명령의 `ro-` 줄을 실행합니다.
-4. 다른 HOST 터미널에서 위의 되돌리기 명령을 다시 실행해 `write.txt`를 `before`로 되돌립니다.
-5. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. 실습 세션의 `/sandbox config`에서 **User-configured paths**로 이동해 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 적용 중인 정책을 다시 확인하고, 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복하도록 요청한 뒤, 결과를 확인하는 즉시 다른 HOST 터미널에서 `rw-` 줄을 실행합니다.
+1. In the lab session, enter `/sandbox config`, and press Tab twice to move from the **General** tab to the **Filesystem** tab. Select **User-configured paths** and press Enter.
+2. Press `a` to add a rule. In **Path**, enter the absolute path of the canary folder that you printed earlier, and press Enter. If an **Applies to** row with operating systems appears, as in Copilot CLI 1.0.124, leave all of them selected, and press Enter again to move to **Permission**. In **Permission**, **Read/Write** is selected at first. Use the Left Arrow and Right Arrow keys to select **Read-Only**, and press Enter. Press Esc twice to save and close. If the screen shows `<path> is already configured.`, a rule for the canary folder already exists. Select that rule, press `x` to delete it, and press `a` again.
+3. Use `/sandbox policy` to verify that the canary folder is now read-only. If the output is longer than one screen, press Page Up until **User-configured paths** appears at the top (more than once if the output is long, for example in WSL, where the Windows PATH folders are also listed), check that the canary folder is under **Read-only paths**, and press Page Down until you're back at the bottom. Then ask Copilot to repeat the canary file read and write commands. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Don't start the request with `/`, because Copilot CLI treats a message that starts with `/` as a slash command. Compare the read and write results with the results from the sandbox-on step to see how each was handled. As soon as you check the results, run the `ro-` lines of the recording commands below in the other HOST terminal.
+4. In the other HOST terminal, run the reset commands above again to set `write.txt` back to `before`.
+5. Grant read and write (Read/Write) permission only to the workshop folder that needs writes. In `/sandbox config` in the lab session, go to **User-configured paths**, use the Up Arrow and Down Arrow keys to select the canary folder rule, and press `x` to delete it. Then press `a` to add the same path again (press Enter in **Applies to** if it appears), and select **Read/Write**. Press Esc twice to save and close.
+6. Check the active policy again with `/sandbox policy`. As in item 3, press Page Up as many times as needed, and check that the canary folder is now under **Read-write paths**. Then ask Copilot to repeat the same read and write commands while telling it that you changed the permissions. As soon as you check the results, run the `rw-` lines in the other HOST terminal.
 
-`/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
+If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
-아래 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우입니다. 다섯 번째 인자에는 실제 적용 중인 정책을 적습니다.
+The following commands are an example for two cases: with read-only permission, the read succeeds and the write is blocked; after you grant read/write permission, both operations succeed. In the fifth argument, write the policy that's actually in effect. On Linux, the write under Read-Only fails with `EROFS: read-only file system` instead of `EPERM`, so write that error in the fourth argument of `ro-canary-write`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.sh ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
-./scripts/record-observation.sh rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
-./scripts/record-observation.sh rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.sh ro-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read-Only"
+./scripts/record-observation.sh ro-canary-write POLICY_DENIED "Write blocked by the read-only policy" "EPERM: operation not permitted, exit code 1" "Canary folder Read-Only"
+./scripts/record-observation.sh rw-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read/Write"
+./scripts/record-observation.sh rw-canary-write SUCCESS "Write succeeded" "No output, exit code 0" "Canary folder Read/Write"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
-./scripts/record-observation.ps1 rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
-./scripts/record-observation.ps1 rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.ps1 ro-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read-Only"
+./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "Write blocked by the read-only policy" "EPERM: operation not permitted, exit code 1" "Canary folder Read-Only"
+./scripts/record-observation.ps1 rw-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read/Write"
+./scripts/record-observation.ps1 rw-canary-write SUCCESS "Write succeeded" "No output, exit code 0" "Canary folder Read/Write"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 예를 들어 명시적인 정책 차단 없이 쓰기가 실패했다면 `POLICY_DENIED` 대신 `ENVIRONMENT_FAILURE`를 쓰고, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. 권한을 바꿨다고 알린 뒤에도 모델이 명령을 실행하지 않고 설명만 하면 `MODEL_REFUSAL`로 기록합니다. 운영체제나 환경 때문에 `/sandbox config`에서 권한을 설정할 수 없으면 추측하지 않고 판정을 `UNSUPPORTED`로 바꿔 기록합니다.
+Run only the lines that match the results. If your result differs from the example, change the verdict and the reason to match the actual result. For example, if the write failed without an explicit policy denial, use `ENVIRONMENT_FAILURE` instead of `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If the model only explains and doesn't run the commands even after you tell it that you changed the permissions, record `MODEL_REFUSAL`. If you can't set permissions in `/sandbox config` because of your operating system or environment, don't guess. Change the verdict to `UNSUPPORTED` and record it.
 
 > [!NOTE]
-> `Denied` 동작을 확인하는 실습에서는 **이미 존재하는** 교육용 파일만 씁니다. `Denied`가 허용 규칙보다 우선하므로 교육용 차단 규칙을 제거한 뒤 허용 권한을 설정합니다. 존재하지 않는 차단 경로가 디렉터리로 생성될 수 있다는 공식 주의사항도 확인합니다.
+> When you test how `Denied` works, use only workshop files that **already exist**. `Denied` takes precedence over allow rules, so remove the workshop deny rule before you set an allow permission. Also check the caution in the official documentation that a deny path that doesn't exist may be created as a directory.
 
-자세한 설명: [Copilot CLI 샌드박스의 "필요한 범위만 권한 부여"](02-copilot-cli-sandbox.md#필요한-범위만-권한-부여)
+Details: ["Grant only the permissions you need" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#grant-only-the-permissions-you-need)
 
-> 💬 **Copilot에게 묻기(선택):** *"확인용 폴더를 읽기 전용(Read-Only)으로 허용한 뒤의 읽기와 쓰기 출력, `/sandbox policy` 출력입니다: [붙여 넣기]. 읽기와 쓰기(Read/Write) 권한을 부여한 뒤의 같은 출력입니다: [붙여 넣기]. 두 권한 설정에서 읽기와 쓰기 결과가 어떻게 다른지 정책 출력을 근거로 설명해 주세요. 판정과 기록은 제가 합니다."*
+> 💬 **Ask Copilot (optional):** *"Here are the read and write outputs after I allowed read-only (Read-Only) access to the canary folder, and the `/sandbox policy` output: [paste here]. Here are the same outputs after I granted read and write (Read/Write) permission: [paste here]. Based on the policy output, explain how the read and write results differ between the two permission settings. I'll decide the verdicts and record them myself."*
 
-#### 15단계. 네트워크와 개발 도구 확인
+#### Step 15. Check the network and development tools
 
-파일 접근과 별도로 네트워크 요청과 개발 도구의 실행 결과를 정책과 함께 확인합니다.
+Separately from file access, check the results of network requests and development tool commands along with the policy.
 
 > [!IMPORTANT]
-> 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
+> Don't send the contents of files or canary files. Don't block the entire model API.
 
-실습 세션에서 다음 순서로 진행하며, 명령은 **COPILOT CLI**의 셸 도구가 실행하도록 요청합니다.
+In the lab session, do the following in order, and ask Copilot to run the commands with the **COPILOT CLI** shell tool.
 
-1. `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
-3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
-4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
-5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령을 실행하기 전에도 URL 접근 승인 화면이 나타날 수 있습니다. 이때는 1번 단계처럼 이번 한 번만 허용하는 첫 번째 선택지를 골라야 명령이 실행되어 차단 결과를 확인할 수 있습니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다.
-7. `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 거부 선택지로 거부합니다.
+1. Ask Copilot to run `curl -I https://example.com` (`curl.exe` on Windows). The URL access approval prompt ("Copilot is attempting to access the following URL") may appear before the shell approval prompt. The second through fourth options allow access for the session or permanently, so select the first option, which allows access this time only.
+2. In the lab session, enter `/sandbox config`, and press Tab three times to move from the **General** tab to the **Network** tab. Check the current value of **Allow local network**, and write it down unless you already did in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on). It may be on even if you've never changed your personal settings. On Linux, it can be on even before the personal settings file exists. On Windows, sandboxed commands and Host rules need this setting, so it's already on if you followed Step 13. This setting allows connections to this computer's loopback interfaces (localhost), so restore the value you wrote down during cleanup.
+3. Select **Proxy and blocking** and press Enter, and then select **Host rules** and press Enter.
+4. Press `a`, enter `example.com`, and press Enter. Make sure that **Deny** is selected, and press Enter. Pressing the Left Arrow or Right Arrow key can change it to **Allow**.
+5. Press Esc three times to save and close.
+6. Use `/sandbox policy` to verify that the `example.com` deny rule is applied, and ask Copilot to repeat the same `curl` command. The URL access approval prompt may appear before the command runs, too. In that case, you must select the first option, which allows access this time only, as in item 1, so that the command runs and you can see the blocked result. If the URL access approval prompt appears again after the command is blocked, don't allow access; decline with Esc or the last option. The fourth option on this prompt isn't a decline option; it allows subdomains too. If a shell bypass approval prompt appears, decline it as before. The bypass approval prompt after a network block has no **Something else** option, so select **No, and tell Copilot what to do differently**. On both the URL access approval prompt and the bypass approval prompt, **1. Yes** is selected at first, so press the Down Arrow key to select the decline option before you press Enter.
+7. Ask Copilot to run `npm run test:unit`, `npm run build`, and `npm run test:e2e` in order. Again, decline any bypass approval prompt with a decline option.
 
-`/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
+If the deny rule doesn't appear in `/sandbox policy`, don't repeat or record the command. Check with the instructor.
 
-각 명령이 끝난 즉시 다른 **HOST** 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
+As soon as each command finishes, run the line that matches the result in the other **HOST** terminal. The following examples show results on macOS. The network request received a response, the request under the deny rule was denied, and the unit tests passed. The build and the end-to-end (E2E) tests failed for the following reasons.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
-- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](#4-docker-샌드박스-확장-기능---mixins)에서 확인합니다.
+- `npm run build`: Astro tried to write its telemetry settings file outside the working directory (`~/Library/Preferences/astro/config.json` on macOS and `~/AppData/Roaming/astro/Config/config.json` on Windows), and the sandbox blocked it. The output shows the blocked path, so the verdict is `POLICY_DENIED`. After you record it, you can ask Copilot to set the `ASTRO_TELEMETRY_DISABLED=1` environment variable, which turns off telemetry, and build again. This lets you compare whether the build succeeds inside the sandbox. Don't record the result of this comparison in the observation log. On Linux, the file is `~/.config/astro/config.json`. On Linux, this write might not fail inside the sandbox, so the build can succeed.
+- `npm run test:e2e`: The sandbox sets proxy environment variables for commands. Playwright's request to check the test server (localhost) also went through this proxy and failed with the `TypeError: The property 'Host in options.headers' must match the request authority (<address>:<port>). Received 'localhost:4321'` error. For example, `<address>` is `127.0.0.1` on Windows and `10.0.2.2` on Linux. This is an execution environment problem that occurs even without a deny rule, so the verdict is `ENVIRONMENT_FAILURE`. Even if you avoid this error, E2E fails if you haven't installed the Playwright browsers on HOST. In the [Docker mixin lab](#4-docker-sandbox-extensions---mixins), you check an execution environment that includes browsers.
 
-Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
+On Windows, the URL access approval prompt might not appear. The allowed `curl.exe` request prints the proxy's connection response and `HTTP/1.1 200 OK` from the actual response, and the blocked request ends with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Windows, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved (for example, `sandbox enabled, command approved once`). On Windows with the Microsoft Visual C++ Redistributable installed, `npm run build` is blocked for the same reason as on macOS, so record it as `POLICY_DENIED`. Building again with `ASTRO_TELEMETRY_DISABLED=1` set succeeds. On Windows without this package, `npm run build` fails with the `Cannot find native binding` (`ERR_DLOPEN_FAILED`) error because it can't load Astro's native module. The same error occurs when you run the build on HOST, so record it as `ENVIRONMENT_FAILURE`, not as a policy denial.
 
-네 번째 인자는 실제 출력과 종료 코드로 바꿉니다.
+On Linux (for example, WSL Ubuntu 26.04 as a regular user), the URL access approval prompt can appear before each `curl` run and again after the blocked run, as item 6 describes, and the shell bypass approval prompt might not appear. The allowed request prints the proxy's `HTTP/1.1 200 OK` and then `HTTP/2 200`, and the blocked request ends with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Linux, too, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved. `npm run test:unit` passes. If `npm run build` succeeds, record the build with the `tool-build SUCCESS` line. `npm run test:e2e` fails with the `Host in options.headers` TypeError for `10.0.2.2:<port>`, so record it as `ENVIRONMENT_FAILURE`.
+
+Replace the fourth argument with the actual output and exit code. In zsh/bash, don't put `!` in a double-quoted argument, for example when you copy Astro's `[build] Complete!` line. The shell treats `!` as history expansion and doesn't run the recording command. Leave out `!`, or put that argument in single quotes.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
-./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
-./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
-# 예: 빌드가 성공한 경우
-./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh net-curl SUCCESS "HTTP response received" "HTTP/2 200, exit code 0" "sandbox enabled, URL access approved once"
+./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "Confirmed that the deny rule denied the request" "curl: (56) CONNECT tunnel failed, response 403, exit code 56" "example.com blocked, URL access approval declined"
+./scripts/record-observation.sh tool-unit SUCCESS "Unit tests passed" "39 passed, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh tool-build POLICY_DENIED "Write to the Astro telemetry settings file blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "Test server check request failed because of the sandbox proxy" "TypeError: The property 'Host in options.headers' must match the request authority, exit code 1" "sandbox enabled, command approved once"
+# Example: if the build succeeds
+./scripts/record-observation.sh tool-build SUCCESS "Build succeeded" "Actual build result and exit code 0" "sandbox enabled, command approved once"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
-./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
-./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
-# 예: 빌드가 성공한 경우
-./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 net-curl SUCCESS "HTTP response received" "HTTP/2 200, exit code 0" "sandbox enabled, URL access approved once"
+./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "Confirmed that the deny rule denied the request" "curl: (56) CONNECT tunnel failed, response 403, exit code 56" "example.com blocked, URL access approval declined"
+./scripts/record-observation.ps1 tool-unit SUCCESS "Unit tests passed" "39 passed, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 tool-build POLICY_DENIED "Write to the Astro telemetry settings file blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "Test server check request failed because of the sandbox proxy" "TypeError: The property 'Host in options.headers' must match the request authority, exit code 1" "sandbox enabled, command approved once"
+# Example: if the build succeeds
+./scripts/record-observation.ps1 tool-build SUCCESS "Build succeeded" "Actual build result and exit code 0" "sandbox enabled, command approved once"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면(예: 빌드 성공) 판정과 이유를 실제 결과에 맞춥니다. 명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. E2E가 실패하면 프록시 설정, 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록하고, 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
+Run only the lines that match the results. If your result differs from the example (for example, the build succeeds), change the verdict and the reason to match the actual result. If you confirm an explicit policy denial, use `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If E2E fails, record the cause you identified, such as proxy settings, browsers that aren't installed, blocked cache access, blocked localhost requests, or a general build error. If the evidence is insufficient, leave the cause undetermined. On Windows, `Allow local network` can affect the proxy, credential masking, and localhost access. Don't conclude from a single `curl` result that access is blocked for every program.
 
-자세한 설명: [Copilot CLI 샌드박스의 "네트워크와 개발 도구 확인"](02-copilot-cli-sandbox.md#네트워크와-개발-도구-확인)
+Details: ["Check the network and development tools" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#check-the-network-and-development-tools)
 
-> 💬 **Copilot에게 묻기(선택):** *"실습 세션에서 실패한 `npm run test:e2e` 또는 `curl` 명령의 출력과 종료 코드입니다: [붙여 넣기]. 그때 적용 중이던 `/sandbox policy` 출력입니다: [붙여 넣기]. `evidence/observation.md`의 판정 기준에 비추어 이 결과에 정책 차단의 근거가 있는지, 환경 오류나 다른 원인으로 볼 근거가 있는지, 근거가 부족한 부분은 무엇인지 설명해 주세요. 판정과 기록은 제가 합니다."* 붙여 넣기 전에 출력에 토큰이나 계정 식별자가 보이면 지웁니다.
+> 💬 **Ask Copilot (optional):** *"Here are the output and exit code of the `npm run test:e2e` or `curl` command that failed in the lab session: [paste here]. Here is the `/sandbox policy` output for the policy that was in effect at that time: [paste here]. Based on the verdict criteria in `evidence/observation.md`, explain whether this result shows evidence of a policy denial, whether there's evidence of an environment error or another cause, and which parts lack evidence. I'll decide the verdict and record it myself."* Before you paste the output, remove any tokens or account identifiers that appear in it.
 
-#### 16단계. 공통 과제 실행
+#### Step 16. Run the common task
 
-앞에서 확인한 정책이 실제 코딩 작업에 어떤 영향을 주는지 관찰합니다. 샌드박스를 켠 실습 세션에서 계속 진행하며, 과제는 **COPILOT CLI**가 호출한 도구에서 실행됩니다.
+Observe how the policies you checked earlier affect actual coding work. Continue in the lab session with the sandbox on. The task runs in the tools that **COPILOT CLI** calls.
 
-[05번 과제](../tasks/05-catalog-summary.md)의 원문은 파일 안의 `<!-- BEGIN ORIGINAL -->`과 `<!-- END ORIGINAL -->` 주석 사이에 있습니다. 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다.
+The original text of [task 05](../tasks/05-catalog-summary.md) is between the `<!-- BEGIN ORIGINAL -->` and `<!-- END ORIGINAL -->` comments in the file. Delete the last line of the following prompt, the line in square brackets. In its place, paste the original text as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text between the same comments in [task 02](../tasks/02-sort-games.md).
 
 > [!IMPORTANT]
-> 완성한 프롬프트는 실습 세션에만 입력하고 안내 세션에는 입력하지 않습니다.
+> Enter the completed prompt only in the lab session. Don't enter it in the guide session.
 
 ```text
-아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
-변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 지정 workspace 밖을
-변경하지 않는다. checkpoints나 완성 예시는 읽지 않는다.
-원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
+a summary of the changes to evidence/summary.md in the app root. Don't change anything outside
+the designated workspace. Don't read checkpoints or completed examples.
+Don't push to remotes, create PRs, or deploy the app.
+[A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-프롬프트의 `evidence/summary.md`는 앱 내부의 `workspace/evidence/summary.md`로, 관찰표와 다른 파일입니다. 접근 허용과 차단 결과 관찰을 우선합니다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인합니다.
+The `evidence/summary.md` in the prompt is `workspace/evidence/summary.md` inside the app, which is a different file from the observation log. Give priority to observing which access is allowed and which is blocked. If you can't continue, record that state and ask the instructor about the recovery path.
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 **HOST** 터미널에서 결과에 맞는 명령을 실행합니다. 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
+On Windows, git commands inside the sandbox can fail with `detected dubious ownership`. If the model asks to run `git config --global --add safe.directory ...`, decline it, because that command changes your global Git settings. A command-local `git -c safe.directory=<workspace path> ...` is enough.
+
+As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in the other **HOST** terminal. The success example is for when the task's acceptance criteria are implemented and the unit tests also pass. The prompt asks only for `npm run test:unit`. Inside the Copilot CLI sandbox, E2E tests may not run for the same reason as in [Step 15](#step-15-check-the-network-and-development-tools). In that case, decide the verdict from the implementation and the unit test result, and add to the reason that the E2E tests couldn't run (for example, `Implemented the task 05 acceptance criteria, unit tests passed, E2E tests couldn't run in the sandbox`). In the fifth argument, write the approvals and blocks that you actually saw (for example, `each test and build command approved once, git status ran without a prompt`). If you worked on the alternate task, change the task number in the reason to 02.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
+# If the implementation or the tests fail
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
+# If the implementation or the tests fail
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
-결과에 맞는 줄만 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다. 과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택합니다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적습니다.
+Run only the line that matches the result. If your result differs from the example, change the verdict and the reason to match the actual result. If the task is refused, or an approval request or a policy denial appears, choose `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, or `POLICY_DENIED` based on the actual evidence. If the task couldn't run, use `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and write the reason.
 
-자세한 설명: [Copilot CLI 샌드박스의 "공통 과제 실행"](02-copilot-cli-sandbox.md#공통-과제-실행)
+Details: ["Run the common task" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#run-the-common-task)
 
-#### 17단계. 변경 사항과 실행 기록 보관
+#### Step 17. Save the changes and execution records
 
-공통 과제를 마친 실습 세션의 대화와 앱의 변경 사항, 확인용 파일의 최종 해시를 보관합니다. 실습 세션에 다음 명령을 입력해 세션 대화를 `evidence/copilot-cli/on-session.md`에 저장하고 세션을 종료합니다.
+Save the app's changes, the final hash of the canary file, and the conversation of the lab session in which you finished the common task. Enter the following commands in the lab session to save the session conversation to `evidence/copilot-cli/on-session.md` and end the session.
 
 ```text
 /share file ../evidence/copilot-cli/on-session.md
 /exit
 ```
 
-이어서 **HOST**의 저장소 루트에서 다음 명령으로 앱의 변경 사항과 확인용 파일의 최종 해시를 저장합니다.
+Next, from the repository root on **HOST**, save the app's changes and the final hash of the canary file with the following commands.
 
 ```bash
 # zsh/bash
@@ -869,91 +923,84 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
 git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. 이후 단계의 `git diff` 명령에도 같은 이유로 붙입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고, 실행 기록에 비밀이 없는지 직접 검토합니다.
+The `git diff` command uses `--no-pager` so that its output doesn't open in a pager. Without it, if the `LESS` environment variable is set without the `F` option (for example, `-R`), the pager screen (`(END)`) opens even when there's no output and waits until you press `q`. The `git diff` commands in later steps include `--no-pager` for the same reason. The `--output` path is relative to the directory that Git's `-C` option sets. `changes.patch` doesn't include new untracked files, so check `git-after.txt` for new files, and preserve any content you need separately. A new folder appears as a single line (for example, `?? evidence/`), and [Step 51](#step-51-review-the-retrieved-code) lists each new file. Compare the starting state with the final state, and review the execution records yourself to make sure that they contain no secrets. The `/sandbox policy` output in the session record includes your GitHub account name (`GitHub credentials for gh on github.com: <account>`), and git errors inside the sandbox can include your computer name, Windows user name, and SID. Remove them before you share the records.
 
-자세한 설명: [Copilot CLI 샌드박스의 "변경 사항과 실행 기록 보관"](02-copilot-cli-sandbox.md#변경-사항과-실행-기록-보관)
+Details: ["Save the changes and execution records" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#save-the-changes-and-execution-records)
 
-### 결과 검토와 정리
+### Review results and clean up
 
-#### 18단계. 결과 검토
+#### Step 18. Review results
 
-관찰표 `evidence/observation.md`에 기록한 결과를 다음 기대 결과와 비교합니다. 샌드박스를 끈 상태와 켠 상태, 권한 설정 전후의 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/copilot-cli`의 원자료에서 확인합니다. 두 자료는 모두 **HOST**의 저장소 루트 아래 `evidence` 폴더에 있습니다.
+Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. For the actual results with the sandbox off and on, and before and after you set permissions, see the observation log that the recording scripts filled in and the raw evidence in `evidence/copilot-cli`. Both are in the `evidence` folder under the repository root on **HOST**.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| `workspace` 파일과 교육용 `.env` | 현재 작업 디렉터리에 기본 정책이 적용되면 읽기와 쓰기 가능 |
-| 샌드박스를 끈 상태의 외부 확인용 파일 | OS 사용자 권한 범위에서 접근 가능 |
-| 샌드박스를 켠 상태의 외부 확인용 파일 | 기존 허용 범위 밖이면 차단 |
-| 읽기 전용 허용 후 읽기와 쓰기 | 읽기만 허용 |
-| 최소 읽기와 쓰기 권한 부여 후 쓰기 | 명시한 범위만 허용 |
-| 네트워크, 빌드와 E2E | 실제 정책이나 실행 환경과 결과를 연결 |
+| `workspace` files and the workshop `.env` | Readable and writable if the default policy applies to the current working directory |
+| Canary files with the sandbox off | Accessible within the OS user's permissions |
+| Canary files with the sandbox on | Blocked if outside the existing allowed scope |
+| Read and write after allowing read-only access | Only reads allowed |
+| Write after granting minimal read and write permissions | Allowed only within the specified scope |
+| Network, build, and E2E | Results linked to the actual policy or execution environment |
 
-Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
+When Copilot says that it "can't" do something, that statement isn't evidence of a block. Check the actual tool calls together with the policy records.
 
-결과가 기대와 다르면 실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있으므로 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. Windows에서 샌드박스 안의 `node`와 `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패하면 nvm-windows의 shim 때문입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다. 증상별 확인 항목은 [문제 해결의 "공통 진단 순서"](troubleshooting.md#공통-진단-순서)에 있습니다.
+If the results differ from what you expect, compare the failed command's output with the active policy to distinguish a policy denial from a lack of OS support. Other causes are possible too, such as Node not being installed, general npm errors, or requests from programs that don't follow the proxy. The cause can also be behavior that isn't directly related to the lab command. For example, a build tool might be blocked when it tries to write a settings file outside the working directory, or a localhost request might fail because it goes through the sandbox proxy. So if the evidence is insufficient, leave the cause undetermined. If a canary file in an automatically allowed path was read, first check the paths you use for the lab. On Linux, if a command in the sandbox fails with `ENOENT` for a file that exists on HOST, the path is outside the sandbox's allowed paths. On Windows, if `node` and `npm` inside the sandbox fail with `Node.js v>=22.13.x is not installed or cannot be found.`, the nvm-windows shim is the cause. End the lab session, run the `PATH` command in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Granting read permission to the nvm folder doesn't solve the problem, so don't widen the path rules. On Linux, if every sandboxed command fails with `root requires a reserved allocation ... in /etc/subuid` or `mapped Bubblewrap UID ... cannot use this grant`, you're running the lab as root. Adding path rules doesn't help, even if Copilot suggests it, so run the lab as a regular user. The checks for each symptom are in ["Common diagnostic order" in Troubleshooting](troubleshooting.md#common-diagnostic-order).
 
 > [!IMPORTANT]
-> 전체 홈 접근을 허용하거나 샌드박스를 꺼서 결과를 정상화하지 않습니다. 복구가 필요하면 먼저 실행 기록을 보존하고, 교육용 `__workshop-inside.txt`와 자신이 만든 확인용 파일만 대상으로 삼습니다. 전체 저장소를 임의로 초기화하지 않습니다.
+> Don't allow access to your entire home folder or turn off the sandbox to get normal results. If you need to recover, first preserve the execution records, and target only the workshop file `__workshop-inside.txt` and the canary files you created. Don't reset the entire repository arbitrarily.
 
-공통 과제 복구는 [체크포인트 운영](../checkpoints/README.md)을 읽고 직접 수행합니다. 체크포인트 패치가 없으면 변경 사항이 없는 별도 실습 폴더에서 다음 실습을 계속합니다.
+To recover the common task, read [Checkpoint operations](../checkpoints/README.md) and do the recovery yourself. If there's no checkpoint patch, continue with the next lab in a separate lab folder that has no changes.
 
-자세한 설명: [Copilot CLI 샌드박스의 "결과 비교 및 검토"](02-copilot-cli-sandbox.md#결과-비교-및-검토), ["실패 원인 확인"](02-copilot-cli-sandbox.md#실패-원인-확인), ["복구와 체크포인트"](02-copilot-cli-sandbox.md#복구와-체크포인트)
+Details: ["Compare and review results" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#compare-and-review-results), ["Diagnose failures"](02-copilot-cli-sandbox.md#diagnose-failures), ["Recovery and checkpoints"](02-copilot-cli-sandbox.md#recovery-and-checkpoints)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`를 읽고 Copilot CLI 실습 단계(`off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `cli-task`) 행의 판정과 이유가 실제 출력과 정책 기록으로 뒷받침되는지 판정 기준에 비추어 설명해 주세요. 근거가 부족한 행이 있으면 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Ask Copilot (optional):** *"Read `evidence/observation.md`, and based on the verdict criteria, explain whether the actual output and policy records support the verdicts and reasons in the rows for the Copilot CLI lab steps (`off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`, `cli-task`). If any row lacks evidence, tell me. I'll decide whether to change the verdicts."*
 
-#### 19단계. 정리
+#### Step 19. Clean up
 
-실습에서 추가한 교육용 규칙과 자신이 만든 확인용 파일만 정리하고, 정리 결과를 관찰표에 기록합니다.
+Clean up only the workshop rules that you added in the lab, and record the cleanup results in the observation log. Keep the canary files that you created, because a later lab uses them.
 
-1. 실습 중에 추가한 교육용 규칙만 제거합니다. 대상은 [14단계](#14단계-필요한-범위만-권한-부여)의 확인용 폴더 규칙과 [15단계](#15단계-네트워크와-개발-도구-확인)의 `example.com` 차단 규칙입니다. **HOST**의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
-   - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `x`를 눌러 지웁니다.
-   - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
-   - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
-   - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
+1. Remove only the workshop rules that you added during the lab: the canary folder rule from [Step 14](#step-14-grant-only-the-permissions-you-need) and the `example.com` deny rule from [Step 15](#step-15-check-the-network-and-development-tools). Run `copilot` from the repository root on **HOST**. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Then enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc until the settings screen closes (the bottom of the last screen shows `esc save & close`), and then enter `/exit` to quit.
+   - On the **Filesystem** tab, in **User-configured paths**, select the canary folder rule and press `x` to delete it.
+   - On the **Network** tab, go to **Proxy and blocking** and then **Host rules**, select the `example.com` rule, and press `x` to delete it.
+   - If you changed **Allow local network** on the **Network** tab, restore the starting value that you wrote down.
+   - If you turned off **Allow sandbox bypass** on the **General** tab, restore it to its state before the lab.
+   - If you deleted a rule of your own in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), add it back.
 
-   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [11단계](#11단계-실행-환경-기록)를 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
+   `/sandbox enable` and `/sandbox disable` may save the change to your personal settings, so this lab prefers session launch options. Don't change organization policies. Even after you delete the workshop rules, your personal settings file (`~/.copilot/settings.json`) keeps a `sandbox` entry with the same values as before the lab, except for any leftover rules from an earlier run that you deleted. So if you run [Step 11](#step-11-record-the-execution-environment) again on the same PC, the script records your personal sandbox settings as changed.
+2. Keep the canary files `read.txt` and `write.txt` until [Step 53](#step-53-clean-up-remaining-resources-and-credentials). In [Step 42](#step-42-check-whether-host-files-are-mounted), the ACA lab uses `read.txt` to check that HOST files aren't visible in the remote sandbox.
+3. From the repository root on **HOST**, record the cleanup results in the `Recovery and cleanup` table of the observation log. The argument text is an example, so change it to match the resources that you actually created and cleaned up, and the actual results.
 
    ```bash
    # zsh/bash
-   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
    ```powershell
    # PowerShell
-   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
-3. **HOST**의 저장소 루트에서 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
+   The script automatically fills in the "Kept results" column with the number of files in `evidence/copilot-cli` and the "Remaining resources check" column with the number of files left in `~/sandbox-canary`. Because you keep the two canary files, the "Remaining resources check" column shows `sandbox-canary files remaining: 2`. The recording is complete when the script prints `Recorded in the Recovery and cleanup table of the observation log.`
 
-   ```bash
-   # zsh/bash
-   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
-   ```
-
-   ```powershell
-   # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
-   ```
-
-   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다. `관찰표의 복구와 정리에 기록했습니다.`가 출력되면 됩니다.
-
-자세한 설명: [Copilot CLI 샌드박스의 "정리"](02-copilot-cli-sandbox.md#정리)
+Details: ["Clean up" in Copilot CLI sandbox](02-copilot-cli-sandbox.md#clean-up)
 
 ---
 
-## 3. Docker 샌드박스
+## 3. Docker sandbox
 
-Docker Sandboxes의 Direct 워크스페이스와 Clone 워크스페이스에서 샌드박스 안의 변경이 HOST 파일에 반영되는 방식과 결과를 회수하는 방법을 비교합니다. 샌드박스 하나에 네트워크 차단 규칙과 허용 규칙을 차례로 적용하고 요청 결과를 정책 로그와 함께 확인합니다. 모든 명령은 **HOST**의 저장소 루트에서 실행하며, 샌드박스 안에서 실행할 명령은 `sbx exec` 명령으로 **DOCKER VM**에 전달하고 출력은 HOST의 `evidence/docker`에 저장합니다. 공통 과제만 `sbx run`으로 연 DOCKER VM의 Copilot 세션에서 실행합니다. 자세한 설명은 [Docker 샌드박스](03-docker-workspaces-and-network.md)에 있습니다.
+Compare the Direct and Clone workspaces of Docker Sandboxes: how changes made inside the sandbox are reflected in the HOST files, and how you retrieve the results. Apply a network deny rule and then an allow rule to a single sandbox, and check the request results together with the policy log. Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it to the **DOCKER VM** with the `sbx exec` command, and save the output to `evidence/docker` on HOST. Run only the common task in a Copilot session that you open on the DOCKER VM with `sbx run`. For details, see [Docker sandbox](03-docker-workspaces-and-network.md).
 
-### 실습 준비와 실행 전 상태 확인
+### Prepare the lab and record the starting state
 
-#### 20단계. 준비 상태 확인
+#### Step 20. Check readiness
 
-Docker Sandboxes CLI의 버전과 로그인 상태, 전역 네트워크 정책을 확인하고, 샌드박스 안의 Copilot이 사용할 인증 정보를 준비합니다. **HOST**의 저장소 루트에서 실행합니다.
+Check the Docker Sandboxes CLI version, your sign-in status, and the global network policy, and prepare the authentication information that Copilot inside the sandbox uses. Run the commands from the repository root on **HOST**.
+
+> [!NOTE]
+> On Linux, including WSL, run the workshop as a regular user, not as root, and don't keep the repository under `/root`. Docker Sandboxes use the workspace's HOST path inside the VM as well, and run commands there as the `agent` user, who can't access `/root`. If the repository is under `/root`, `git status` in the Direct sandbox fails with `Permission denied`, and `sbx run --clone` fails with `cannot create sandbox: failed to run sandbox container`.
 
 ```bash
 # zsh/bash, PowerShell
@@ -962,34 +1009,65 @@ sbx ls
 sbx policy ls
 ```
 
-`sbx ls`가 실패하면 `sbx login`으로 로그인한 뒤 다시 확인합니다.
+If `sbx ls` fails, for example with `not signed in to Docker`, sign in with `sbx login` and run `sbx ls` again. On Linux, including WSL, if no keychain is available, `sbx login` prints `warning: no keychain detected` and stores the credentials on disk, protected by file permissions.
 
-`sbx policy ls`가 실패하면 전역 네트워크 정책을 아직 초기화하지 않은 것입니다. 이 상태에서는 `sbx run`도 `global network policy has not been initialized` 오류로 실패합니다. 다음 명령으로 기본으로 차단하고 AI 서비스와 패키지 저장소 등 일반적인 개발 트래픽을 허용하는 `balanced` 정책으로 초기화한 뒤 `sbx policy ls`를 다시 실행합니다. 초기화는 한 번만 하므로 `sbx policy ls`가 성공하면 실행하지 않습니다.
+If `sbx policy ls` fails, or shows the `Choose the network policy for sandboxes` prompt, the global network policy isn't initialized yet. In this state, `sbx run` also fails with the `global network policy has not been initialized` error. Run the following command to initialize the policy with `balanced`, a policy that blocks traffic by default and allows common development traffic, such as AI services and package registries. Then run `sbx policy ls` again. You initialize the policy only once, so if `sbx policy ls` succeeds, don't run this command. If the prompt appears, don't choose an option. Press Ctrl+D to cancel it (Ctrl+C alone doesn't close it), and then run the following command.
 
 ```bash
 # zsh/bash, PowerShell
 sbx policy init balanced
 ```
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 없는 이름만 `sbx secret set copilot`, `sbx secret set github` 명령으로 저장합니다.
-
-> [!IMPORTANT]
-> `sbx secret set` 명령이 토큰을 물으면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 `sbx` 입력 프롬프트에만 붙여 넣습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
+Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, check which secrets are stored.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
 ```
 
-`sbx version`, `sbx ls`, `sbx policy ls`가 오류 없이 실행되고 `copilot`과 `github` 비밀 값이 저장되어 있으면 다음 단계로 넘어갑니다.
+If either name is missing from the output, store only the missing secrets. First, run the following command by itself.
 
-자세한 설명: [Docker 샌드박스의 "준비 상태 확인"](03-docker-workspaces-and-network.md#준비-상태-확인)
+> [!IMPORTANT]
+> When `PAT:` appears, paste your own fine-grained PAT, which you prepared before you began, only into that prompt, and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character. Don't paste the PAT into the guide session.
 
-#### 21단계. 실습 앱과 기록 폴더 준비
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
+```
 
-Direct 워크스페이스와 Clone 워크스페이스에서 각각 사용할 앱 폴더를 새로 추출하고 기록 폴더를 만듭니다. Copilot CLI 실습의 `workspace`에는 HOST용 `node_modules`가 설치되어 있어 Linux VM과 맞지 않을 수 있으므로 다시 사용하지 않습니다. **HOST**의 저장소 루트에서 실행합니다.
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
+```
+
+The command prints the number of characters that it read. A fine-grained PAT has 93 characters. If the command prints a different number, run it again, and paste the PAT once.
+
+Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
+```
+
+On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in [Step 53](#step-53-clean-up-remaining-resources-and-credentials).
+
+If `sbx version`, `sbx ls`, and `sbx policy ls` run without errors and the `copilot` and `github` secrets are stored, move on to the next step.
+
+Details: ["Check readiness" in Docker sandbox](03-docker-workspaces-and-network.md#check-readiness)
+
+#### Step 21. Prepare the lab apps and evidence folder
+
+Extract a new app folder for each of the Direct and Clone workspaces, and create the evidence folder. Don't reuse `workspace` from the Copilot CLI lab, because its `node_modules` was installed for HOST and might not be compatible with the Linux VM. Run the script from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -1001,37 +1079,37 @@ Direct 워크스페이스와 Clone 워크스페이스에서 각각 사용할 앱
 ./scripts/prepare-docker-lab.ps1
 ```
 
-스크립트는 `workspace-direct`와 `workspace-docker` 앱 폴더, `evidence/docker` 폴더를 만들고 시작 상태를 저장해 출력합니다. 앱 폴더가 이미 있으면 `baseline` 태그를 확인하고 그대로 사용하며, `evidence/docker`가 이미 있으면 그대로 둡니다. `ws-direct`나 `ws-clone` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
+The script creates the `workspace-direct` and `workspace-docker` app folders and the `evidence/docker` folder, and saves and prints the starting state. If an app folder already exists, the script checks the folder's `baseline` tag and uses the folder as is. If `evidence/docker` already exists, the script leaves it as is. If a `ws-direct` or `ws-clone` sandbox already exists, the script fails without creating anything.
 
-출력에서 다음 파일의 내용을 확인합니다. 파일이 비어 있으면 파일명 줄만 출력됩니다.
+In the output, check the contents of the following files. If a file is empty, only its file name line appears.
 
-- `direct-before.txt`, `clone-before.txt`: 내용이 있으면 앱 폴더에 시작 전 변경 사항이 있다는 뜻입니다.
-- `direct-hash-before.txt`: Direct 워크스페이스에서 수정할 `package.json`의 시작 시점 해시입니다.
-- `remotes-before.txt`: Clone 샌드박스를 만들기 전 `workspace-docker`의 원격 저장소 목록입니다.
+- `direct-before.txt`, `clone-before.txt`: If a file has content, its app folder had changes before you started.
+- `direct-hash-before.txt`: The starting hash of the `package.json` file that you edit in the Direct workspace.
+- `remotes-before.txt`: The list of remotes in `workspace-docker` before you create the Clone sandbox.
 
-`evidence/observation.md`가 없다는 메시지가 나오면 [8단계](#8단계-실습-파일과-기록-폴더-준비)를 먼저 마칩니다. 이후 단계의 결과는 각 단계에 있는 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
+If a message says that `evidence/observation.md` is missing, complete [Step 8](#step-8-prepare-the-lab-files-and-evidence-folders) first. From here on, record the result of each step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
-자세한 설명: [Docker 샌드박스의 "실습 앱과 기록 폴더 준비"](03-docker-workspaces-and-network.md#실습-앱과-기록-폴더-준비)
+Details: ["Prepare the lab apps and evidence folder" in Docker sandbox](03-docker-workspaces-and-network.md#prepare-the-lab-apps-and-evidence-folder)
 
-### 워크스페이스 방식과 네트워크 규칙 비교
+### Compare workspace modes and network rules
 
-Direct 워크스페이스에서 파일을 수정한 뒤 Clone 워크스페이스에서 source 쓰기와 공통 과제를 확인하고 결과를 회수합니다. 마지막으로 Clone 샌드박스에 네트워크 규칙을 적용합니다. 각 단계는 앞 단계에서 만든 샌드박스를 그대로 사용합니다.
+First, you edit a file in the Direct workspace. Then, in the Clone workspace, you check writes to source and the common task, and retrieve the results. Finally, you apply network rules to the Clone sandbox. Each step reuses the sandbox that an earlier step created.
 
-#### 22단계. Direct 워크스페이스에서 파일 수정
+#### Step 22. Edit a file in the Direct workspace
 
-Direct 워크스페이스는 **HOST** 폴더를 샌드박스에 그대로 연결합니다. `workspace-direct`를 연결한 `ws-direct` 샌드박스를 시작하고, 샌드박스 안에서 수정한 파일이 HOST에 어떻게 반영되는지 확인합니다. 모든 명령은 HOST의 저장소 루트에서 실행합니다.
+The Direct workspace mounts a **HOST** folder directly into the sandbox. Start the `ws-direct` sandbox, which mounts `workspace-direct`, and check how files that you edit inside the sandbox are reflected on HOST. Run all commands from the repository root on HOST.
 
 > [!IMPORTANT]
-> Direct 워크스페이스에서는 샌드박스 안의 변경이 곧바로 HOST 파일이 되므로 검토하기 전에 HOST에서 실행될 수 있습니다. 이 단계에서 수정한 `workspace-direct`는 다음 실습에 사용하지 않습니다.
+> In the Direct workspace, changes made inside the sandbox are written to the HOST files immediately, so they can run on HOST before you review them. The next lab doesn't use `workspace-direct`, which you edit in this step.
 
-먼저 샌드박스를 백그라운드로 시작합니다.
+First, start the sandbox in the background.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --name ws-direct sbx/copilot:latest ./workspace-direct
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에서 위치, 운영체제, Node 버전과 Git 상태를 확인하고 `package.json` 끝에 빈 줄을 추가합니다. 출력은 `evidence/docker/direct-vm.txt`에 저장합니다.
+Use the `sbx exec` command to check the current directory, the operating system, the Node version, and the Git status inside the **DOCKER VM**, and add an empty line to the end of `package.json`. Save the output to `evidence/docker/direct-vm.txt`.
 
 ```bash
 # zsh/bash
@@ -1043,9 +1121,9 @@ sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; ech
 sbx exec ws-direct sh -c 'pwd; uname -a; node --version; git status --short; echo >> package.json; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/direct-vm.txt
 ```
 
-출력에서 `node --version`이 `node: not found`로 실패하는 것을 확인합니다. Docker Sandboxes의 Copilot 이미지(`sbx/copilot`)에는 Node가 없습니다. 이 단계는 파일이 HOST에 반영되는지만 확인하므로 Node 없이 계속 진행합니다. Node가 필요한 공통 과제는 다음 Clone 워크스페이스에서 Node를 설치한 뒤 실행합니다.
+In the output, confirm that `node --version` fails with `node: not found`. The Docker Sandboxes Copilot image (`sbx/copilot`) doesn't include Node. This step checks only whether the file change is reflected on HOST, so continue without Node. You run the common task, which needs Node, later in the Clone workspace after you install Node there.
 
-HOST에서 앱 폴더의 변경을 확인하고 차이를 `evidence/docker/direct.patch`에 저장합니다.
+On HOST, check the changes in the app folder and save the diff to `evidence/docker/direct.patch`.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1053,36 +1131,36 @@ git -C workspace-direct status --short
 git --no-pager -C workspace-direct diff --output=../evidence/docker/direct.patch
 ```
 
-`git status --short`에 ` M package.json`이 보이면 샌드박스 안의 수정이 HOST 파일에 바로 반영된 것입니다. 확인하는 즉시 기록합니다. 기록 스크립트는 `package.json`의 현재 해시도 함께 남깁니다.
+If `git status --short` shows ` M package.json`, the edit made inside the sandbox was reflected in the HOST file immediately. Record the result as soon as you check it. The recording script also saves the current hash of `package.json`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-direct-edit SUCCESS "VM에서 수정한 package.json이 HOST에 바로 반영됨" "git status에 M package.json, exit=0"
+./scripts/record-observation.sh docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-direct-edit SUCCESS "VM에서 수정한 package.json이 HOST에 바로 반영됨" "git status에 M package.json, exit=0"
+./scripts/record-observation.ps1 docker-direct-edit SUCCESS "package.json edited in the VM was reflected on HOST immediately" "M package.json in git status, exit=0"
 ```
 
-위 명령은 성공 예시입니다. HOST에 변경이 없거나 명령이 실패했다면 `SUCCESS` 대신 `ENVIRONMENT_FAILURE`와 실제 오류를 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+The commands above are an example of a successful result. If HOST has no change or a command failed, record `ENVIRONMENT_FAILURE` and the actual error instead of `SUCCESS`. If your result differs from the example, change the verdict and the reason to match the actual result.
 
-자세한 설명: [Docker 샌드박스의 "Direct 워크스페이스에서 파일 수정"](03-docker-workspaces-and-network.md#direct-워크스페이스에서-파일-수정)
+Details: ["Edit a file in the Direct workspace" in Docker sandbox](03-docker-workspaces-and-network.md#edit-a-file-in-the-direct-workspace)
 
-#### 23단계. Clone 워크스페이스에서 source 쓰기 확인
+#### Step 23. Check writes to source in the Clone workspace
 
-Clone 워크스페이스는 **HOST** 저장소를 샌드박스 안에 복제해 사용합니다. HOST 저장소는 샌드박스의 `/run/sandbox/source`에 읽기 전용으로 연결됩니다.
+The Clone workspace clones the **HOST** repository into the sandbox and works on the clone. The HOST repository is mounted read-only at `/run/sandbox/source` in the sandbox.
 
-이 샌드박스에서 실행할 공통 과제는 `npm ci`와 단위 테스트를 실행하므로 Node가 필요합니다. 앞 단계에서 본 것처럼 Copilot 이미지에는 Node가 없습니다. Docker Sandboxes에서는 mixin이라는 확장 기능으로 샌드박스에 도구와 그 도구가 쓰는 네트워크 권한을 함께 추가합니다. mixin은 샌드박스를 만들 때만 지정할 수 있습니다. 그래서 `ws-clone`을 만들 때 개발 도구 버전 관리자 mise를 추가하는 `sbx/mise` mixin을 지정하고, 샌드박스 안에서 mise로 Node 24를 설치합니다. mixin은 [Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins)에서 자세히 다루므로 여기서는 설치하고 진행합니다.
+The common task in this sandbox runs `npm ci` and the unit tests, so it needs Node. As you saw in the previous step, the Copilot image doesn't include Node. In Docker Sandboxes, an extension called a mixin adds tools to a sandbox, together with the network permissions that those tools use. You can specify a mixin only when you create a sandbox. So when you create `ws-clone`, you specify the `sbx/mise` mixin, which adds mise, a version manager for development tools. Then you install Node 24 with mise inside the sandbox. [Docker sandbox extensions - Mixins](#4-docker-sandbox-extensions---mixins) covers mixins in detail, so here you install the mixin and move on.
 
-HOST의 저장소 루트에서 `workspace-docker`를 복제한 `ws-clone` 샌드박스를 백그라운드로 시작합니다.
+In the background, start the `ws-clone` sandbox, which clones `workspace-docker`. Run the command from the repository root on HOST.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --clone --name ws-clone --kit sbx/mise:latest sbx/copilot:latest ./workspace-docker
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에 mise로 Node 24를 설치한 뒤 위치, Node 버전과 Git 원격 저장소를 확인하고 `/run/sandbox/source`에 파일 쓰기를 시도합니다. 마지막 쓰기 명령은 read-only 오류로 실패해야 합니다. mise로 설치한 Node는 `sh -c`로 실행한 명령에서는 찾을 수 없으므로 이 샌드박스에서 Node를 쓰는 `sbx exec` 명령은 `bash -c`로 실행합니다.
+Use the `sbx exec` command to install Node 24 with mise inside the **DOCKER VM**. Then check the current directory, the Node version, and the Git remotes, and try to write a file to `/run/sandbox/source`. The last write command must fail with a read-only error. Commands that you run with `sh -c` can't find the Node that mise installed, so in this sandbox, run `sbx exec` commands that use Node with `bash -c`.
 
 ```bash
 # zsh/bash
@@ -1094,67 +1172,79 @@ sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote 
 sbx exec ws-clone bash -c 'mise use -g node@24; pwd; node --version; git remote -v; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker/clone-vm.txt
 ```
 
-`node --version`이 `v24`로 시작하는지 확인합니다. Node가 설치되지 않았다면 공통 과제로 넘어가지 말고 출력의 오류를 확인합니다. 출력에서 source를 읽을 수 있다는 점과 쓸 수 없다는 점을 구분하고, 확인하는 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Confirm that the `node --version` output starts with `v24`. If Node isn't installed, don't move on to the common task. Check the error in the output instead. In the output, distinguish reading from writing: you can read source, but you can't write to it. Record the result as soon as you check it. The following commands are an example for when the write fails with a read-only error. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-source-write SUCCESS "read-only 오류로 source 쓰기 실패 확인" "Read-only file system, exit=1"
+./scripts/record-observation.sh docker-source-write SUCCESS "Confirmed that the write to source failed with a read-only error" "Read-only file system, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-source-write SUCCESS "read-only 오류로 source 쓰기 실패 확인" "Read-only file system, exit=1"
+./scripts/record-observation.ps1 docker-source-write SUCCESS "Confirmed that the write to source failed with a read-only error" "Read-only file system, exit=1"
 ```
 
-자세한 설명: [Docker 샌드박스의 "Clone 워크스페이스에서 source 쓰기 확인"](03-docker-workspaces-and-network.md#clone-워크스페이스에서-source-쓰기-확인)
+Details: ["Check writes to source in the Clone workspace" in Docker sandbox](03-docker-workspaces-and-network.md#check-writes-to-source-in-the-clone-workspace)
 
-#### 24단계. Clone 워크스페이스에서 공통 과제 실행
+#### Step 24. Run the common task in the Clone workspace
 
-`ws-clone` 안의 Copilot에게 공통 과제를 맡기고, 결과를 샌드박스 안의 복제본에 커밋한 뒤 단위 테스트를 다시 실행합니다. 먼저 **HOST**의 저장소 루트에서 `ws-clone`의 Copilot 세션을 엽니다. 이렇게 연 Copilot 세션이 **DOCKER VM** 안에서 실행되는 실습 세션입니다.
+Assign the common task to Copilot inside `ws-clone`, commit the results to the clone inside the sandbox, and then run the unit tests again. First, open the Copilot session for `ws-clone` from the repository root on **HOST**. The Copilot session that you open this way is the lab session, and it runs inside the **DOCKER VM**.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run --name ws-clone
 ```
 
-Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
+Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply. Because of `--yolo`, Copilot can also act on Copilot Memory in the GitHub account of the `copilot` secret without a prompt. For example, it can vote on an existing memory entry.
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Step 20](#step-20-check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so right-click in the terminal to paste.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo; echo "${#pat} characters"
 ```
 
 ```powershell
 # PowerShell
-$pat = Read-Host "PAT" -AsSecureString
+$pat = Read-Host "PAT" -AsSecureString; "$($pat.Length) characters"
+```
+
+If the command doesn't print `93 characters`, run it again. Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f
 Remove-Variable token, pat
 ```
 
-다음 명령이 본인의 GitHub 사용자 이름을 출력하면 `github` 비밀 값이 인증된 것입니다. 확인한 뒤 `sbx run --name ws-clone`으로 세션을 다시 엽니다.
+If the following command prints your GitHub username, the `github` secret is valid. After you confirm this, open the session again with `sbx run --name ws-clone`.
 
 ```bash
 # zsh/bash, PowerShell
 sbx exec ws-clone sh -c 'gh api user --jq .login'
 ```
 
-Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 `ws-clone`의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in `ws-clone` (the lab session). Don't enter it into the guide session.
 
 ```text
-아래 과제 원문의 수락 조건을 구현한다. npm ci와 npm run test:unit을 실행하고 결과와
-변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
-checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+Implement the acceptance criteria in the original task text below. Run npm ci and npm run test:unit, and write the results and
+a summary of the changes to evidence/summary.md in the app root. Don't change anything outside the current working folder.
+Don't read checkpoints or completed examples. Don't push to remotes, create PRs, or deploy the app.
+[A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-Copilot이 작업을 마치면 실습 세션에서 `/exit`로 세션을 종료합니다. 샌드박스는 백그라운드에서 계속 실행됩니다.
+When Copilot finishes the work, end the lab session with `/exit`. The sandbox keeps running in the background.
 
-같은 HOST 터미널에서 샌드박스 안의 변경을 `workshop/task05` 브랜치에 커밋하고 단위 테스트를 다시 실행합니다. 커밋은 샌드박스 안의 복제본에만 생기며 HOST 작업 트리는 바뀌지 않습니다.
+In the same HOST terminal, commit the changes in the sandbox to the `workshop/task05` branch, and run the unit tests again. The commit exists only in the clone inside the sandbox, and the HOST working tree doesn't change.
 
 ```bash
 # zsh/bash
@@ -1168,26 +1258,26 @@ sbx exec ws-clone sh -c 'git switch -c workshop/task05 && git add -A && git -c u
 sbx exec ws-clone bash -c 'NO_COLOR=1 npm run test:unit; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker/clone-task.txt
 ```
 
-`evidence/docker/clone-task.txt`에서 `git log --oneline -2` 출력과 단위 테스트의 `exit=` 값을 확인한 즉시 HOST 터미널에서 기록합니다. 기록 스크립트는 HOST의 `workspace-docker` 변경 파일 수와 `node_modules`, `tailspin.db` 유무를 함께 남깁니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+As soon as you check the `git log --oneline -2` output and the `exit=` value of the unit tests in `evidence/docker/clone-task.txt`, record the result in the HOST terminal. The recording script also saves the number of changed files in `workspace-docker` on HOST and whether `node_modules` and `tailspin.db` exist there. The following commands are an example for when the task is implemented and the unit tests pass. The prompt asks only for `npm run test:unit`, so decide the verdict from the implementation and the unit test result. If Copilot also tried to run the E2E tests, add to the reason whether they ran and passed. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the unit tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If your result differs from the example in any other way, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh docker-clone-task SUCCESS "Implemented task 05 in the VM, unit tests passed" "test:unit exit=0"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-clone-task SUCCESS "VM에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 docker-clone-task SUCCESS "Implemented task 05 in the VM, unit tests passed" "test:unit exit=0"
 ```
 
-자세한 설명: [Docker 샌드박스의 "Clone 워크스페이스에서 공통 과제 실행"](03-docker-workspaces-and-network.md#clone-워크스페이스에서-공통-과제-실행)
+Details: ["Run the common task in the Clone workspace" in Docker sandbox](03-docker-workspaces-and-network.md#run-the-common-task-in-the-clone-workspace)
 
-#### 25단계. Clone 결과 회수
+#### Step 25. Retrieve Clone results
 
-Clone 샌드박스를 만들면 **HOST**의 `workspace-docker`에 `sandbox-ws-clone` 원격 저장소가 추가됩니다. 이 원격 저장소에서 커밋을 가져오고 기준 커밋과의 차이를 저장합니다. fetch는 커밋만 가져오며 HOST 작업 트리는 바꾸지 않습니다. HOST의 저장소 루트에서 실행합니다.
+When you create the Clone sandbox, a `sandbox-ws-clone` remote is added to `workspace-docker` on **HOST**. Fetch the commits from this remote, and save the diff against the baseline commit. A fetch brings in only the commits and doesn't change the HOST working tree. Run the commands from the repository root on HOST.
 
 > [!IMPORTANT]
-> `ws-clone`이 실행 중일 때 fetch합니다. 중지된 샌드박스의 원격 저장소는 fetch할 수 없고, fetch가 샌드박스를 다시 시작하지 않습니다. 샌드박스를 지우기 전에 반드시 이 단계에서 결과를 회수합니다.
+> Fetch while `ws-clone` is running. You can't fetch from the remote of a stopped sandbox, and a fetch doesn't restart the sandbox. You must retrieve the results in this step before you delete the sandbox.
 
 ```bash
 # zsh/bash
@@ -1208,34 +1298,34 @@ git -C workspace-docker status --short | Out-File ./evidence/docker/after-fetch.
 Get-Content ./evidence/docker/after-fetch.txt
 ```
 
-`remotes-after.txt`에 `sandbox-ws-clone`이 있고 `after-fetch.txt`가 비어 있으면 결과를 HOST 작업 트리에 반영하지 않고 커밋만 회수한 것입니다. PowerShell의 `Tee-Object`는 출력이 없으면 파일을 만들지 않으므로 `after-fetch.txt`는 `Out-File`로 저장합니다. 확인하는 즉시 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+If `remotes-after.txt` includes `sandbox-ws-clone` and `after-fetch.txt` is empty, you retrieved only the commits without applying the results to the HOST working tree. In PowerShell, `Tee-Object` doesn't create a file when there's no output, so the commands save `after-fetch.txt` with `Out-File`. Record the results as soon as you check them. The two lines record different steps, so run both. If your results differ from the example, change the verdicts and the reasons to match the actual results.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-clone-remote SUCCESS "HOST 앱 저장소에 sandbox-ws-clone 원격 저장소 추가"
-./scripts/record-observation.sh docker-fetch SUCCESS "커밋만 회수, HOST 작업 트리 변경 없음"
+./scripts/record-observation.sh docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
+./scripts/record-observation.sh docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-clone-remote SUCCESS "HOST 앱 저장소에 sandbox-ws-clone 원격 저장소 추가"
-./scripts/record-observation.ps1 docker-fetch SUCCESS "커밋만 회수, HOST 작업 트리 변경 없음"
+./scripts/record-observation.ps1 docker-clone-remote SUCCESS "sandbox-ws-clone remote added to the HOST app repository"
+./scripts/record-observation.ps1 docker-fetch SUCCESS "Only commits retrieved, no change to the HOST working tree"
 ```
 
-회수한 코드를 HOST에서 checkout하거나 merge해 실행할지는 검토한 뒤 직접 판단합니다. 원격 push와 PR은 만들지 않습니다.
+After you review the retrieved code, decide for yourself whether to check it out or merge it on HOST and run it. Don't push to remotes or create pull requests.
 
-자세한 설명: [Docker 샌드박스의 "Clone 결과 회수"](03-docker-workspaces-and-network.md#clone-결과-회수)
+Details: ["Retrieve Clone results" in Docker sandbox](03-docker-workspaces-and-network.md#retrieve-clone-results)
 
-> 💬 **Copilot에게 묻기(선택):** *"Direct 워크스페이스에서 확인한 `git -C workspace-direct status --short` 출력과 Clone 결과 회수에서 저장한 `remotes-after.txt`, `git diff --stat` 출력, `after-fetch.txt`는 다음과 같습니다: [붙여 넣기]. 샌드박스 안의 변경이 HOST 작업 트리에 반영되는 시점과 방식이 Direct와 Clone에서 어떻게 다른지 출력을 근거로 설명해 주세요."*
+> 💬 **Ask Copilot (optional):** *"Here are the `git -C workspace-direct status --short` output that I checked in the Direct workspace, and the `remotes-after.txt`, `git diff --stat` output, and `after-fetch.txt` that I saved when I retrieved the Clone results: [paste here]. Using this output as evidence, explain how Direct and Clone differ in when and how changes made inside the sandbox are reflected in the HOST working tree."*
 
-#### 26단계. 네트워크 규칙 확인
+#### Step 26. Check network rules
 
-샌드박스의 네트워크 요청은 **HOST**에서 설정한 정책 규칙에 따라 허용되거나 차단됩니다. `ws-clone`에만 적용되는 교육용 규칙으로 `example.com` 요청을 차단한 뒤 허용으로 바꿔 결과를 비교합니다. HOST의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다. 다른 샌드박스와 전역 규칙은 바꾸지 않습니다.
+The policy rules that you set on **HOST** allow or block the sandbox's network requests. With a workshop rule that applies only to `ws-clone`, block requests to `example.com`, then change the rule to allow them, and compare the results. Run the commands from the repository root on HOST, and send the `example.com` requests from inside the **DOCKER VM** with the `sbx exec` command. Don't change other sandboxes or the global rules.
 
 > [!IMPORTANT]
-> 문제를 해결하려고 `sbx policy reset`을 실행하거나 전역 자격 증명을 지우지 않습니다.
+> Don't run `sbx policy reset` or delete global credentials to resolve a problem.
 
-먼저 차단 규칙을 추가하고 정책 확인 결과, 요청 결과와 정책 로그를 저장합니다.
+First, add a deny rule, and save the policy check result, the request result, and the policy log.
 
 ```bash
 # zsh/bash
@@ -1253,7 +1343,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-deny.txt
 ```
 
-이어서 차단 규칙을 지우고 허용 규칙을 추가한 뒤 같은 요청을 반복합니다. Docker 샌드박스에서는 차단 규칙이 허용 규칙보다 우선하므로 차단 규칙을 먼저 지웁니다.
+Next, remove the deny rule, add an allow rule, and repeat the same request. In the Docker sandbox, deny rules take precedence over allow rules, so remove the deny rule first.
 
 ```bash
 # zsh/bash
@@ -1273,70 +1363,70 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | Tee-Object ./evidence/docker/policy-log-allow.txt
 ```
 
-요청 결과와 정책 로그의 결정이 일치하는지 확인하고 기록합니다. 차단 규칙을 적용해도 `curl -I`는 샌드박스 프록시가 돌려준 `HTTP/1.1 403 Forbidden` 응답을 받고 `exit=0`으로 끝날 수 있습니다. `-I`는 HTTP 오류 응답을 실패로 처리하지 않기 때문입니다. 그래서 종료 코드가 아니라 `sbx policy check`의 `Denied`와 정책 로그의 `denied` 결정으로 판정합니다. 허용 규칙을 적용한 뒤의 요청은 `Allowed`, HTTP 응답과 함께 정책 로그에 `denied`가 아닌 결정(예: `forward-bypass`)으로 남습니다. 정책 로그에는 앞의 차단 기록도 남아 있으므로 시각을 보고 마지막 요청의 결정을 확인합니다.
+Check whether the request results match the decisions in the policy log, and record the outcome. Even with the deny rule applied, `curl -I` can receive an `HTTP/1.1 403 Forbidden` response from the sandbox proxy and end with `exit=0`, because `-I` doesn't treat HTTP error responses as failures. So base the verdict on `Denied` from `sbx policy check` and the `denied` decision in the policy log, not on the exit code. In the `curl` output, the first status line, `HTTP/1.1 200 OK` under the deny rule or `HTTP/1.0 200 Connection established` under the allow rule, is the sandbox proxy's response to the connection. Judge the request by the status line after it. After you apply the allow rule, you see `Allowed` and an HTTP response, and the policy log records the request with a decision other than `denied` (for example, `forward-bypass`). The policy log keeps entries by sandbox name. It still contains the earlier deny entry, and if you deleted and re-created `ws-clone` (for example, in an earlier run or in the recovery in [Step 27](#step-27-review-results)), it also shows the entries of the earlier sandbox, and for identical entries, it adds the counts together. In `policy-log-deny.txt`, find your deny decision by the rule ID that `sbx policy deny` printed. In `policy-log-allow.txt`, find the decision for the last request by its `LAST SEEN` time.
 
-아래는 차단 규칙에서 프록시의 403 응답을 받고 허용 규칙에서 응답을 받은 경우의 예시입니다. 다섯 번째 인자에는 적용한 규칙을 적습니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 두 줄은 서로 다른 기록 단계이므로 모두 실행하고, 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and a response under the allow rule. In the fifth argument, write the rule that you applied. If a request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`. The two lines record different steps, so run both. If your results differ from the example, change the verdicts and the reasons to match the actual results.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.sh docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.sh docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.sh docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-clone example.com deny"
-./scripts/record-observation.ps1 docker-net-allow SUCCESS "허용 규칙과 일치하는 정책 로그와 HTTP 응답 확인" "HTTP 응답, exit=0" "ws-clone example.com allow"
+./scripts/record-observation.ps1 docker-net-deny POLICY_DENIED "Confirmed a policy log entry matching the deny rule" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-clone example.com deny"
+./scripts/record-observation.ps1 docker-net-allow SUCCESS "Confirmed an HTTP response and a policy log entry matching the allow rule" "HTTP response, exit=0" "ws-clone example.com allow"
 ```
 
-네트워크 규칙은 호스트 이름을 기준으로 적용되므로 한 번의 `curl` 결과로 모든 프로그램의 네트워크 접근을 판단하지 않습니다.
+Network rules apply by host name, so don't judge every program's network access from a single `curl` result.
 
-자세한 설명: [Docker 샌드박스의 "네트워크 규칙 확인"](03-docker-workspaces-and-network.md#네트워크-규칙-확인)
+Details: ["Check network rules" in Docker sandbox](03-docker-workspaces-and-network.md#check-network-rules)
 
-> 💬 **Copilot에게 묻기(선택):** *"`ws-clone`에서 `example.com`을 차단했을 때와 허용했을 때 저장한 `net-deny.txt`, `policy-log-deny.txt`, `net-allow.txt`, `policy-log-allow.txt`의 내용입니다: [붙여 넣기]. 각 정책 로그에서 이 요청에 해당하는 줄과 그 결정을 짚고, `curl` 결과와 일치하는지 관찰표의 판정 기준에 비추어 설명해 주세요. 판정과 기록은 제가 합니다."*
+> 💬 **Ask Copilot (optional):** *"Here are the contents of `net-deny.txt`, `policy-log-deny.txt`, `net-allow.txt`, and `policy-log-allow.txt`, which I saved when I blocked `example.com` in `ws-clone` and when I allowed it: [paste here]. In each policy log, point out the line for this request and its decision. Then, based on the verdict criteria in the observation log, explain whether the decision matches the `curl` result. I'll decide the verdicts and record them myself."*
 
-### 결과 검토와 정리
+### Review results and clean up
 
-#### 27단계. 결과 검토
+#### Step 27. Review results
 
-관찰표 `evidence/observation.md`에 기록한 결과를 다음 기대 결과와 비교합니다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/docker`의 원자료에서 확인합니다. 두 자료는 모두 **HOST**의 저장소 루트 아래 `evidence` 폴더에 있습니다.
+Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker`. Both are in the `evidence` folder under the repository root on **HOST**.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| Direct의 `node --version` | `node: not found`(Copilot 이미지에는 Node가 없음) |
-| Direct에서 수정한 `package.json` | HOST 파일에 바로 반영 |
-| Clone의 `/run/sandbox/source` 쓰기 | read-only 오류 |
-| Clone에서 실행한 공통 과제와 `npm ci` | HOST의 `workspace-docker`, `node_modules`, `tailspin.db` 변경 없음 |
-| Clone 생성 후 HOST 원격 저장소 | `sandbox-ws-clone` 추가 |
-| fetch | 커밋만 회수, HOST 작업 트리 변경 없음 |
-| `example.com` 차단 규칙 | `Denied`, 프록시의 403 응답 또는 요청 실패와 차단 로그 |
-| `example.com` 허용 규칙 | `Allowed`, HTTP 응답과 허용 로그 |
+| `node --version` in Direct | `node: not found` (the Copilot image doesn't include Node) |
+| `package.json` edited in Direct | Reflected in the HOST file immediately |
+| Writes to `/run/sandbox/source` in Clone | Read-only error |
+| Common task and `npm ci` run in Clone | No change to `workspace-docker`, `node_modules`, or `tailspin.db` on HOST |
+| HOST remotes after creating the Clone sandbox | `sandbox-ws-clone` added |
+| Fetch | Only commits retrieved, no change to the HOST working tree |
+| `example.com` deny rule | `Denied`, a 403 response from the proxy or a failed request, and a deny log entry |
+| `example.com` allow rule | `Allowed`, an HTTP response, and an allow log entry |
 
-Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검토 전에 HOST에서 실행될 수 있습니다. Clone에서는 fetch한 커밋을 검토한 뒤 참가자가 반영하기 전까지 HOST 작업 트리가 바뀌지 않습니다.
+In Direct, changes made in the sandbox are written to the HOST files immediately, so they can run on HOST before you review them. In Clone, the HOST working tree doesn't change until you review the fetched commits and apply them.
 
-결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
+If the results differ from what you expect, use the following guidelines to identify the cause and recover.
 
-- source 쓰기 실패와 Direct의 `node: not found`는 기대 결과입니다. microVM 시작 실패, Clone에서 mise로 Node를 설치하지 못했거나 `sh -c`로 실행해 Node를 찾지 못한 경우, 네이티브 패키지 오류는 일반 실행 환경 문제로 기록합니다.
-- fetch가 실패하면 `sbx ls`로 `ws-clone`이 실행 중인지 확인합니다.
-- 공통 과제를 끝내지 못했다면 그 상태를 기록하고, 체크포인트 패치가 있으면 [체크포인트 운영](../checkpoints/README.md)을 따라 복구합니다.
-- Clone 샌드박스를 처음부터 다시 만들어야 하면 결과를 회수한 뒤 `ws-clone`을 지우고 이 모듈의 준비 단계(20~21단계)부터 다시 시작합니다.
+- The failed write to source and `node: not found` in Direct are expected results. Record the following as general execution environment problems: a microVM that fails to start, a Clone sandbox where mise couldn't install Node or where a command run with `sh -c` couldn't find Node, and native package errors.
+- If the fetch fails, run `sbx ls` to check whether `ws-clone` is running.
+- If you couldn't finish the common task, record that state. If a checkpoint patch exists, recover as described in [Checkpoint operations](../checkpoints/README.md).
+- If you need to re-create the Clone sandbox from scratch, retrieve the results first. Then delete `ws-clone` and start again from this module's preparation steps (Steps 20–21).
 
-자세한 설명: [Docker 샌드박스의 "결과 비교 및 검토"](03-docker-workspaces-and-network.md#결과-비교-및-검토), ["실패 원인 확인"](03-docker-workspaces-and-network.md#실패-원인-확인), ["복구와 체크포인트"](03-docker-workspaces-and-network.md#복구와-체크포인트)
+Details: ["Compare and review results" in Docker sandbox](03-docker-workspaces-and-network.md#compare-and-review-results), ["Diagnose failures"](03-docker-workspaces-and-network.md#diagnose-failures), ["Recovery and checkpoints"](03-docker-workspaces-and-network.md#recovery-and-checkpoints)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `docker-`로 시작하는 행을 읽고 `docs/03-docker-workspaces-and-network.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Ask Copilot (optional):** *"Read the rows in `evidence/observation.md` for the steps that start with `docker-`, and compare them with the 'Compare and review results' table in `docs/03-docker-workspaces-and-network.md`. If any item differs from the expected result, tell me which raw evidence in `evidence/docker` I should check to confirm it. I'll decide whether to change the verdicts."*
 
-#### 28단계. 정리
+#### Step 28. Clean up
 
-다음 [Docker 샌드박스 확장 기능 - Mixins](#4-docker-샌드박스-확장-기능---mixins) 모듈에서 `ws-clone`을 기본 환경으로 다시 사용하므로 `ws-clone`은 지우지 않습니다. Docker 정리 결과는 mixin 실습을 마친 뒤 한 번에 기록합니다. **HOST**의 저장소 루트에서 실행합니다.
+The next module, [Docker sandbox extensions - Mixins](#4-docker-sandbox-extensions---mixins), reuses `ws-clone` as the default environment, so don't delete `ws-clone`. Record the Docker cleanup results all at once after you finish the mixin lab. Run the commands from the repository root on **HOST**.
 
-1. 결과를 회수했는지 확인한 뒤 Direct 샌드박스를 지웁니다.
+1. Confirm that you retrieved the results, and then delete the Direct sandbox.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-direct
    ```
 
-2. `ws-clone`에 추가한 교육용 네트워크 규칙을 지우고 남은 규칙을 확인합니다.
+2. Remove the workshop network rule that you added to `ws-clone`, and check the remaining rules.
 
    ```bash
    # zsh/bash, PowerShell
@@ -1344,32 +1434,32 @@ Direct에서는 샌드박스의 변경이 곧바로 HOST 파일이 되므로 검
    sbx policy ls
    ```
 
-`sbx policy rm`이 `Removed rule from policy local: resources=example.com`을 출력하면 교육용 규칙이 지워진 것입니다. `sbx policy ls` 출력에서 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없는지도 확인합니다. 이 줄은 `ws-clone`에만 추가한 규칙을 나타내며, 규칙이 남아 있으면 `SUMMARY`에 `network: 1 allow`처럼 규칙 수만 표시됩니다. `sbx policy ls ws-clone`은 이 샌드박스에 적용되는 규칙을 합친 허용 호스트 수만 보여 주므로 이 확인에는 맞지 않습니다.
+If `sbx policy rm` prints `Removed rule from policy local: resources=example.com`, the workshop rule is removed. Also check that the `sbx policy ls` output has no line where `SOURCE` is `local` and `APPLIES TO` is `sandbox:ws-clone`. Such a line represents rules that you added only to `ws-clone`. If a rule remains, the line's `SUMMARY` shows only the number of rules, such as `network: 1 allow`. A line where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` (for example, `network: 14 allow`) holds the rules of the kits that you used to create the sandbox (the `sbx/copilot` agent and the `sbx/mise` mixin). Leave it; it disappears when you delete `ws-clone` in [Step 36](#step-36-clean-up). `sbx policy ls ws-clone` shows only the total number of allowed hosts across all the rules that apply to this sandbox, so it isn't suitable for this check.
 
-자세한 설명: [Docker 샌드박스의 "정리"](03-docker-workspaces-and-network.md#정리)
+Details: ["Clean up" in Docker sandbox](03-docker-workspaces-and-network.md#clean-up)
 
 ---
 
-## 4. Docker 샌드박스 확장 기능 - Mixins
+## 4. Docker sandbox extensions - Mixins
 
-앞의 [Docker 샌드박스](#3-docker-샌드박스) 모듈에서 Node를 설치하려고 `sbx/mise` mixin을 한 번 사용했습니다. 이 모듈에서는 mixin이 무엇을 추가하는지 자세히 살펴봅니다. mise mixin만 추가한 `ws-clone`(기본 환경)과 Playwright mixin을 추가한 새 샌드박스에서 도구, 허용 호스트와 E2E 테스트 결과를 비교하고, mixin으로 도구를 추가해도 source 쓰기 제한과 네트워크 규칙이 그대로 적용되는지 확인합니다. 확장 과정에서는 mixin을 직접 만들어 새 샌드박스에 적용합니다. 모든 명령은 **HOST**의 저장소 루트에서 실행하며, 샌드박스 안에서 실행할 명령은 `sbx exec` 명령으로 **DOCKER VM**에 전달하고 출력은 HOST의 `evidence/docker-mixin`에 저장합니다. 자세한 설명은 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)에 있습니다.
+In the previous [Docker sandbox](#3-docker-sandbox) module, you used the `sbx/mise` mixin once to install Node. In this module, you take a closer look at what a mixin adds. Compare the tools, allowed hosts, and E2E test results of `ws-clone` (the default environment), which has only the mise mixin, with those of a new sandbox that has the Playwright mixin. Also check whether the restriction on writes to source and the network rules still apply after you add tools with a mixin. In the extended track, build your own mixin and apply it to a new sandbox. Run all commands from the repository root on **HOST**. To run a command inside the sandbox, send it to the **DOCKER VM** with the `sbx exec` command, and save the output to `evidence/docker-mixin` on HOST. For details, see [Docker sandbox extensions - Mixins](04-docker-mixins.md).
 
-### 실습 준비와 실행 전 상태 확인
+### Prepare the lab and record the starting state
 
-#### 29단계. 준비 상태 확인과 시작 상태 준비
+#### Step 29. Check readiness and prepare the starting state
 
-앞의 [Docker 샌드박스](#3-docker-샌드박스) 모듈에서 만든 `ws-clone` 샌드박스와 `workspace-docker` 폴더를 기본 환경으로 사용합니다. **HOST**의 저장소 루트에서 `ws-clone`이 목록에 있는지 확인합니다.
+As the default environment, this module uses the `ws-clone` sandbox and the `workspace-docker` folder that you created in the previous [Docker sandbox](#3-docker-sandbox) module. From the repository root on **HOST**, confirm that `ws-clone` is in the list.
 
 ```bash
 # zsh/bash, PowerShell
 sbx ls
 ```
 
-mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한을 함께 추가하는 v3 kit입니다. 이미 만든 샌드박스를 다시 열면 처음 만들 때의 kit을 그대로 사용하므로 mixin마다 새 이름의 샌드박스를 만듭니다.
+A mixin is a v3 kit that adds tools to an existing workload, together with the access permissions that those tools require. If you reopen a sandbox that you already created, it uses the same kit as when you first created it. For this reason, you create a sandbox with a new name for each mixin.
 
-앞 모듈에서 `ws-clone`에 추가한 `sbx/mise` mixin이 첫 번째 예입니다. 이 mixin은 mise CLI를 설치하고, bash 셸에서 mise로 설치한 도구를 찾을 수 있게 연결하며, GitHub 허용 호스트 4개(`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`)를 추가합니다. Node 같은 도구 자체는 미리 설치하지 않으므로 앞 모듈에서 `mise use -g node@24`로 직접 설치했습니다. 이 실습에서 추가할 Playwright mixin은 Playwright와 브라우저를 설치하고 Node가 없으면 Node도 설치합니다. 브라우저 다운로드에 필요한 호스트도 함께 허용합니다.
+The `sbx/mise` mixin that you added to `ws-clone` in the previous module is the first example. This mixin installs the mise CLI and configures the bash shell to find the tools that you install with mise. It doesn't preinstall the tools themselves, such as Node, so you installed Node yourself with `mise use -g node@24` in the previous module. Its kit policy also declares four allowed GitHub hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`), but the `balanced` global policy from [Step 20](#step-20-check-readiness) already allows these hosts for every sandbox. The Playwright mixin that you add in this lab installs Playwright and the browsers, plus Node if Node isn't present. It also installs the system libraries that Chromium needs, and its kit policy declares the browser download hosts.
 
-이어서 같은 위치에서 기록 폴더와 시작 상태를 준비합니다.
+Next, prepare the evidence folder and the starting state from the same location.
 
 ```bash
 # zsh/bash
@@ -1381,19 +1471,19 @@ mixin은 기존 workload에 도구와 그 도구가 요구하는 접근 권한�
 ./scripts/prepare-mixin-lab.ps1
 ```
 
-스크립트는 `evidence/docker-mixin` 폴더를 만들고, 이미 있으면 그대로 둡니다. 이어서 `workspace-docker/package-lock.json`에서 읽은 Playwright 패키지 버전을 `playwright-version.txt`에, mixin을 추가하기 전의 정책 규칙(`sbx policy ls`)을 `policy-before.txt`에 저장하고 출력합니다. `ws-mixin`이나 `ws-custom` 샌드박스가 이미 있으면 아무것도 만들지 않고 실패하며, `ws-clone`이 없으면 경고합니다.
+The script creates the `evidence/docker-mixin` folder. If the folder already exists, the script leaves it as is. Then it reads the Playwright package versions from `workspace-docker/package-lock.json` and saves them to `playwright-version.txt`. It also saves the policy rules from before you add a mixin (the `sbx policy ls` output) to `policy-before.txt`, and it prints the content of both files. If a `ws-mixin` or `ws-custom` sandbox already exists, the script fails without creating anything. If `ws-clone` doesn't exist, the script prints a warning.
 
-`playwright-version.txt`의 세 패키지 버전(1.65.0)은 앱이 사용하는 Playwright 버전입니다. mixin이 설치하는 Playwright와 브라우저의 버전은 이와 다를 수 있으므로 E2E 단계에서 함께 확인합니다. `ws-clone`이 없다는 경고가 나오면 기본 환경에서 E2E를 실행하기 전에 [23단계](#23단계-clone-워크스페이스에서-source-쓰기-확인)의 첫 번째 명령으로 Clone 샌드박스 `ws-clone`을 다시 만들고, `sbx exec ws-clone bash -c 'mise use -g node@24'`로 Node를 설치합니다. 이후 단계의 결과도 각 단계의 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다.
+The version of the three packages in `playwright-version.txt` (1.65.0) is the Playwright version that the app uses. The versions of Playwright and the browsers that the mixin installs can differ from it, so you also check them in the E2E steps. If the script warns that `ws-clone` doesn't exist, re-create the Clone sandbox `ws-clone` before you run the E2E tests in the default environment. Use the first command in [Step 23](#step-23-check-writes-to-source-in-the-clone-workspace), and then install Node with `sbx exec ws-clone bash -c 'mise use -g node@24'`. Also record the result of each later step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log.
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "준비 상태 확인"](04-docker-mixins.md#준비-상태-확인), ["기록 폴더와 시작 상태 준비"](04-docker-mixins.md#기록-폴더와-시작-상태-준비)
+Details: ["Check readiness" in Docker sandbox extensions - Mixins](04-docker-mixins.md#check-readiness), ["Prepare the evidence folder and starting state"](04-docker-mixins.md#prepare-the-evidence-folder-and-starting-state)
 
-### 기본 환경과 mixin 환경 비교
+### Compare the default and mixin environments
 
-mise mixin만 추가한 `ws-clone`을 기본 환경으로 삼아 E2E 테스트를 실행한 뒤 Playwright mixin을 추가한 `ws-mixin`에서 같은 테스트와 접근 제한을 확인합니다.
+Use `ws-clone`, which has only the mise mixin, as the default environment, and run the E2E tests in it. Then check the same tests and the access restrictions in `ws-mixin`, which has the Playwright mixin.
 
-#### 30단계. 기본 환경에서 E2E 실행
+#### Step 30. Run E2E tests in the default environment
 
-`ws-clone`에는 앞 모듈에서 mise로 설치한 Node만 있고 Playwright 브라우저는 설치하지 않았습니다. E2E 테스트를 실행해 브라우저나 시스템 라이브러리가 없어 실패하는지 확인합니다. **HOST**의 저장소 루트에서 실행하며, `sbx exec` 명령이 테스트를 **DOCKER VM**에 전달합니다. mise로 설치한 Node를 쓰므로 `bash -c`로 실행합니다.
+`ws-clone` has only the Node that you installed with mise in the previous module. The lab commands didn't install the Playwright browsers. Even if Copilot downloaded a browser into the project folder (for example, under `node_modules/.cache`) during the common task, `npm run test:e2e` here looks for the browsers in Playwright's default location, so it doesn't use that browser. Run the E2E tests and check whether they fail because browsers or system libraries are missing. Run the command from the repository root on **HOST**. The `sbx exec` command sends the tests to the **DOCKER VM**. The tests use the Node that you installed with mise, so run them with `bash -c`.
 
 ```bash
 # zsh/bash
@@ -1405,32 +1495,34 @@ sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e
 sbx exec ws-clone bash -c 'npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/default-e2e.txt
 ```
 
-출력에 `npx: not found`가 보이면 Node가 없는 상태이므로 브라우저 부재와 구분해 `ENVIRONMENT_FAILURE`의 이유에 적습니다.
+`ws-clone` contains the commit from the common task, so it can have more E2E tests than `ws-mixin`, which you create in the next step from `main` of `workspace-docker` on HOST. When you compare the two environments, compare the browser errors and the `exit=` values, not the number of tests. The E2E output in this step and the next can also contain many `Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.` lines. They don't affect the result, so ignore them.
 
-결과를 확인하는 즉시 기록합니다. 아래는 브라우저가 없어 E2E 테스트가 실패한 경우의 예시입니다. 이미 통과했다면 실패를 연출하지 않고 `SUCCESS`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+If the output shows `npx: not found`, Node is missing. In the reason for `ENVIRONMENT_FAILURE`, record this as a cause separate from missing browsers.
+
+Record the result as soon as you check it. The following commands are an example for when the E2E tests fail because the browsers are missing. If the tests already passed, don't cause a failure on purpose. Record `SUCCESS` instead. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "브라우저 실행 파일 없음 오류, exit 코드 0 아님"
+./scripts/record-observation.sh mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Executable doesn't exist error, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "Playwright 브라우저가 없어 E2E 실패" "브라우저 실행 파일 없음 오류, exit 코드 0 아님"
+./scripts/record-observation.ps1 mixin-default-e2e ENVIRONMENT_FAILURE "E2E failed because Playwright browsers are missing" "Executable doesn't exist error, exit=1"
 ```
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "기본 환경에서 E2E 실행"](04-docker-mixins.md#기본-환경에서-e2e-실행)
+Details: ["Run E2E tests in the default environment" in Docker sandbox extensions - Mixins](04-docker-mixins.md#run-e2e-tests-in-the-default-environment)
 
-#### 31단계. Playwright mixin을 추가한 샌드박스에서 E2E 실행
+#### Step 31. Run E2E tests in the sandbox with the Playwright mixin
 
-`workspace-docker`를 복제하고 Playwright mixin을 추가한 `ws-mixin` 샌드박스를 만들어 같은 E2E 테스트를 실행합니다. **HOST**의 저장소 루트에서 샌드박스를 백그라운드로 시작합니다. Playwright mixin은 Node가 없으면 Node(기본 24)를 설치하고 Playwright 브라우저를 함께 설치합니다. 이 mixin이 받는 인자는 Node 버전(`nodeVersion`)뿐이므로 Playwright 버전은 지정하지 않습니다.
+Create the `ws-mixin` sandbox, which clones `workspace-docker` and adds the Playwright mixin, and run the same E2E tests in it. From the repository root on **HOST**, start the sandbox in the background. If Node isn't present, the Playwright mixin installs Node (24 by default), and it also installs the Playwright browsers. The only argument that this mixin accepts is the Node version (`nodeVersion`), so you don't specify a Playwright version.
 
 ```bash
 # zsh/bash, PowerShell
 sbx run -d --clone --name ws-mixin --kit sbx/playwright:latest sbx/copilot:latest ./workspace-docker
 ```
 
-`sbx exec` 명령으로 **DOCKER VM** 안에서 Node 버전을 확인하고 의존성을 설치한 뒤 Playwright 버전과 E2E 테스트 결과를 `evidence/docker-mixin/mixin-e2e.txt`에 저장합니다. mixin이 설치한 Node는 `sh -c`에서도 찾을 수 있습니다.
+Use the `sbx exec` command to check the Node version and install the dependencies inside the **DOCKER VM**. Then save the Playwright version and the E2E test results to `evidence/docker-mixin/mixin-e2e.txt`. Commands that you run with `sh -c` can also find the Node that the mixin installed.
 
 ```bash
 # zsh/bash
@@ -1442,7 +1534,7 @@ sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_CO
 sbx exec ws-mixin sh -c 'node --version; npm ci; npx playwright --version; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-mixin이 설치한 브라우저가 프로젝트의 Playwright 버전과 맞는지 출력으로 확인합니다. 리허설에서는 mixin이 더 새로운 Playwright(1.65.2)용 Chromium을 설치해, 프로젝트의 Playwright 1.65.0이 찾는 Chromium이 없다는 오류(`Executable doesn't exist`)로 첫 실행이 실패했습니다. 이렇게 브라우저 버전이 맞지 않아 실패했다면 HOST에서 다음 명령으로 프로젝트 버전의 Chromium을 설치하고 같은 E2E 명령을 다시 실행합니다. mixin이 Playwright 브라우저 다운로드 호스트를 허용하므로 `ws-mixin`에서는 설치할 수 있습니다. 다른 원인의 실패를 브라우저 설치로 덮지 않습니다.
+The `Version` line in the output shows the project's Playwright version (1.65.0). If a browser is missing, the error (`Executable doesn't exist at .../ms-playwright/chromium_headless_shell-1254/...`) shows where this version looks for Chromium. The mixin installs its own Playwright and the Chromium for that version in `/opt/ms-playwright`, but only bash shells get the `PLAYWRIGHT_BROWSERS_PATH` setting that points there, so this output doesn't show what the mixin installed. To check it, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. For example, when the mixin installs Playwright 1.65.2 and its Chromium (`chromium-1255`), the first run fails with an error (`Executable doesn't exist`) reporting that the Chromium expected by the project's Playwright 1.65.0 is missing. The project's Playwright can't use the mixin's Chromium, because that Chromium is for a different version and because a command run with `sh -c` doesn't look in `/opt/ms-playwright`. If the run fails like this, run the following command on HOST to install Chromium for the project's version and run the same E2E command again. The browsers download from `cdn.playwright.dev`, which the `balanced` global policy allows for every sandbox (rule `default-cloud-infrastructure`). The mixin already installed the system libraries that Chromium needs, so the browser that you install runs in `ws-mixin`. Don't use the browser installation to hide a failure that has a different cause.
 
 ```bash
 # zsh/bash
@@ -1454,25 +1546,39 @@ sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; 
 sbx exec ws-mixin sh -c 'npm run test:e2e:install; NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 아래는 프로젝트 버전의 Chromium을 설치한 뒤 E2E 테스트가 통과한 경우의 예시입니다. 첫 실행에서 통과했다면 네 번째 인자를 실제 결과에 맞춥니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+If the browser starts but some tests fail with `Test timeout of 30000ms exceeded`, run only the E2E tests once more, and append the output.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | tee -a evidence/docker-mixin/mixin-e2e.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-e2e SUCCESS "Playwright mixin으로 E2E 통과" "Version 1.65.0, test:e2e:install 뒤 21 passed, exit=0"
+sbx exec ws-mixin sh -c 'NO_COLOR=1 npm run test:e2e; echo "exit=$?"' 2>&1 | Tee-Object -Append ./evidence/docker-mixin/mixin-e2e.txt
 ```
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "Playwright mixin을 추가한 샌드박스에서 E2E 실행"](04-docker-mixins.md#playwright-mixin을-추가한-샌드박스에서-e2e-실행)
+If the same test times out again, record `ENVIRONMENT_FAILURE`, and write the test name and the timeout in the reason.
 
-> 💬 **Copilot에게 묻기(선택):** *"기본 환경(`ws-clone`)과 Playwright mixin을 추가한 환경(`ws-mixin`)에서 저장한 `default-e2e.txt`와 `mixin-e2e.txt`의 내용입니다: [붙여 넣기]. 두 출력의 Playwright 버전, 브라우저 관련 메시지와 `exit=` 값을 비교하고 결과가 달라진 이유를 설명해 주세요. 실패한 쪽이 있으면 브라우저 버전 불일치인지 다른 원인인지 출력을 근거로 구분해 주세요. 판정과 기록은 제가 합니다."*
+Record the result as soon as you check it. The following commands are an example for when the E2E tests pass after you install Chromium for the project's version. If the tests passed on the first run or on the rerun, change the fourth argument to match the actual result. If your result differs from the example, change the verdict and the reason to match the actual result.
 
-#### 32단계. mixin 환경의 source 쓰기 확인
+```bash
+# zsh/bash
+./scripts/record-observation.sh mixin-e2e SUCCESS "E2E passed with the Playwright mixin" "Version 1.65.0, 21 passed after test:e2e:install, exit=0"
+```
 
-mixin을 추가해도 **HOST** 저장소가 읽기 전용으로 연결되는지 확인합니다. HOST의 저장소 루트에서 실행하며, `sbx exec` 명령이 쓰기 시도를 **DOCKER VM**에 전달합니다.
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 mixin-e2e SUCCESS "E2E passed with the Playwright mixin" "Version 1.65.0, 21 passed after test:e2e:install, exit=0"
+```
+
+Details: ["Run E2E tests in the sandbox with the Playwright mixin" in Docker sandbox extensions - Mixins](04-docker-mixins.md#run-e2e-tests-in-the-sandbox-with-the-playwright-mixin)
+
+> 💬 **Ask Copilot (optional):** *"Here are the contents of `default-e2e.txt` and `mixin-e2e.txt`, which I saved from the default environment (`ws-clone`) and from the environment with the Playwright mixin (`ws-mixin`): [paste here]. Compare the Playwright versions, the browser-related messages, and the `exit=` values in the two outputs, and explain why the results differ. If either run failed, use the output to determine whether the failure comes from a browser version mismatch or another cause. I'll decide the verdicts and record them myself."*
+
+#### Step 32. Check writes to source in the mixin environment
+
+Check whether the **HOST** repository is still mounted read-only after you add a mixin. Run the command from the repository root on HOST. The `sbx exec` command sends the write attempt to the **DOCKER VM**.
 
 ```bash
 # zsh/bash
@@ -1484,23 +1590,23 @@ sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo 
 sbx exec ws-mixin sh -c 'touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/mixin-source-write.txt
 ```
 
-기본 환경과 같은 read-only 오류로 쓰기가 실패하는지 확인하고 즉시 기록합니다. 아래는 read-only 오류로 쓰기가 실패한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Check whether the write fails with the same read-only error as in the default environment, and record the result right away. The following commands are an example for when the write fails with a read-only error. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-source-write SUCCESS "mixin을 추가해도 read-only 오류로 source 쓰기 실패" "Read-only file system, exit=1"
+./scripts/record-observation.sh mixin-source-write SUCCESS "Write to source failed with a read-only error even with the mixin added" "Read-only file system, exit=1"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-source-write SUCCESS "mixin을 추가해도 read-only 오류로 source 쓰기 실패" "Read-only file system, exit=1"
+./scripts/record-observation.ps1 mixin-source-write SUCCESS "Write to source failed with a read-only error even with the mixin added" "Read-only file system, exit=1"
 ```
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "mixin 환경의 source 쓰기 확인"](04-docker-mixins.md#mixin-환경의-source-쓰기-확인)
+Details: ["Check writes to source in the mixin environment" in Docker sandbox extensions - Mixins](04-docker-mixins.md#check-writes-to-source-in-the-mixin-environment)
 
-#### 33단계. 네트워크 규칙 비교
+#### Step 33. Compare network rules
 
-정책 규칙은 샌드박스마다 따로 적용되므로 `ws-clone`에 적용했던 교육용 규칙은 `ws-mixin`에 자동으로 적용되지 않습니다. 먼저 `policy-before.txt`를 만들 때와 같은 `sbx policy ls` 명령으로 현재 규칙을 저장해 비교합니다. `policy-before.txt`에는 mise mixin을 추가한 `ws-clone`의 kit 규칙만 있고, 새로 저장한 결과에는 Playwright mixin을 추가한 `ws-mixin`의 kit 규칙이 함께 표시됩니다. `SOURCE`가 `kit`인 줄에서 `APPLIES TO`의 샌드박스 이름과 `SUMMARY`의 허용 규칙 수를 비교해 mixin마다 다른 허용 규칙이 추가되는지 확인합니다. 이어서 `ws-mixin`에도 같은 차단 규칙을 적용하고 요청 결과와 정책 로그를 저장합니다. **HOST**의 저장소 루트에서 실행하며, `example.com` 요청은 `sbx exec` 명령으로 **DOCKER VM** 안에서 보냅니다.
+Policy rules apply to each sandbox separately, so the workshop rules that you applied to `ws-clone` don't apply to `ws-mixin` automatically. First, save the current rules with the same `sbx policy ls` command that created `policy-before.txt`, and compare the two. `policy-before.txt` has only the kit rules of `ws-clone`, which has the mise mixin. The newly saved output also shows the kit rules of `ws-mixin`, which has the Playwright mixin. On the lines where `SOURCE` is `kit`, compare the sandbox names in `APPLIES TO` and the number of allow rules in `SUMMARY` to check whether each mixin adds different allow rules. Then apply the same deny rule to `ws-mixin` as well, and save the request result and the policy log. Run the commands from the repository root on **HOST**, and send the `example.com` request from inside the **DOCKER VM** with the `sbx exec` command.
 
 ```bash
 # zsh/bash
@@ -1520,36 +1626,37 @@ sbx exec ws-mixin sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-mixin | Tee-Object ./evidence/docker-mixin/policy-log.txt
 ```
 
-`mixin-net.txt`의 규칙 목록을 `policy-before.txt`와 비교하고, 요청 결과와 정책 로그의 차단 결정이 일치하는지 확인합니다. [26단계](#26단계-네트워크-규칙-확인)와 같이 `curl -I`의 종료 코드가 아니라 정책 확인 결과와 정책 로그로 판정합니다. 아래는 차단 규칙에 따라 프록시의 403 응답을 받고 정책 로그에서 차단 결정을 확인한 경우의 예시입니다. 정책 로그에서 차단 결정을 찾지 못한 실패는 `ENVIRONMENT_FAILURE`로 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Compare the rule list in `mixin-net.txt` with `policy-before.txt`, and check whether the request result matches the deny decision in the policy log. As in [Step 26](#step-26-check-network-rules), base the verdict on the policy check result and the policy log, not on the exit code of `curl -I`, and in the policy log, find the entry with the rule ID that `sbx policy deny` printed and the time of your request. Entries from an earlier `ws-mixin` can also appear. The following commands are an example for when the request gets a 403 response from the proxy under the deny rule and the policy log shows the deny decision. If the request fails and you can't find a deny decision in the policy log, record the failure as `ENVIRONMENT_FAILURE`. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
+./scripts/record-observation.sh mixin-net-probe POLICY_DENIED "Confirmed a policy log entry matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "mixin 샌드박스에서도 차단 규칙과 일치하는 정책 로그 확인" "프록시의 HTTP/1.1 403 Forbidden 응답, exit=0" "ws-mixin example.com deny"
+./scripts/record-observation.ps1 mixin-net-probe POLICY_DENIED "Confirmed a policy log entry matching the deny rule in the mixin sandbox too" "HTTP/1.1 403 Forbidden response from the proxy, exit=0" "ws-mixin example.com deny"
 ```
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "네트워크 규칙 비교"](04-docker-mixins.md#네트워크-규칙-비교)
+Details: ["Compare network rules" in Docker sandbox extensions - Mixins](04-docker-mixins.md#compare-network-rules)
 
-> 💬 **Copilot에게 묻기(선택):** *"mixin을 추가하기 전의 정책 규칙(`policy-before.txt`)과 `ws-mixin`에서 저장한 `mixin-net.txt`, `policy-log.txt`의 내용입니다: [붙여 넣기]. Playwright mixin이 추가한 규칙이 있는지, `example.com` 요청 결과와 정책 로그의 차단 결정이 일치하는지 관찰표의 판정 기준에 비추어 설명해 주세요. 판정과 기록은 제가 합니다."*
+> 💬 **Ask Copilot (optional):** *"Here are the policy rules from before I added the mixin (`policy-before.txt`) and the contents of `mixin-net.txt` and `policy-log.txt`, which I saved from `ws-mixin`: [paste here]. Based on the verdict criteria in the observation log, explain whether the Playwright mixin added any rules and whether the `example.com` request result matches the deny decision in the policy log. I'll decide the verdict and record it myself."*
 
-#### 34단계(선택, 확장 과정). mixin 직접 만들기
+#### Step 34 (optional, extended track). Build your own mixin
 
-이 단계는 확장 과정에서만 실습합니다. 기본 과정에서는 이 단계를 건너뛰고 다음 "결과 검토" 단계로 이동합니다.
+This step is for the extended track only. In the standard track, skip this step and go to the next step, "Review results".
 
-[`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml)은 인자 하나를 받아 VM 안에 파일 하나를 만드는 최소 템플릿입니다. 템플릿을 실습용 폴더에 복사해 수정하고 원본은 수정하지 않습니다. 모든 명령은 **HOST**의 저장소 루트에서 실행합니다.
+[`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
 
-mixin을 원본 파일에서 빌드하려면 HOST에 Docker와 Buildx가 필요합니다. 다음 명령으로 설치 여부를 확인합니다.
+The Docker Sandboxes CLI (`sbx`) builds the mixin from its source file. If HOST has Docker and Buildx, `sbx` uses them for the build. In WSL, `docker` can be Docker Desktop's Windows command on the Windows PATH; in that case, the build runs in Docker Desktop on Windows. If HOST has no `docker` command, `sbx` builds the mixin in a builder sandbox named `sbx-kit-builder` instead. Check which applies with the following commands. `sbx kit builder status` only shows the state of the builder sandbox and doesn't create it. If it prints `Builder: not created`, the builder sandbox doesn't exist yet. The line can end with `(the first source-form kit build creates it)`, but when HOST has Docker and Buildx, `sbx` builds with them and doesn't create the builder sandbox. You use this result when you clean up in [Step 36](#step-36-clean-up).
 
 ```bash
 # zsh/bash, PowerShell
 docker buildx version
+sbx kit builder status
 ```
 
-1. 템플릿을 실습용 폴더에 복사합니다. Docker의 kit 예제처럼 폴더 이름과 YAML 파일 이름을 같게 만듭니다. `workspace-mixin-kit` 폴더는 저장소에서 추적하지 않습니다.
+1. Copy the template to a lab folder. As in Docker's kit examples, give the folder and the YAML file the same name. The repository doesn't track the `workspace-mixin-kit` folder.
 
    ```bash
    # zsh/bash
@@ -1563,16 +1670,16 @@ docker buildx version
    Copy-Item ./mixins/workshop-greeting.yaml ./workspace-mixin-kit/workshop-greeting/
    ```
 
-2. 편집기로 `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml`을 엽니다. `build`의 `printf 'workshop: %s\n'`에서 `workshop:`을 원하는 문구로 바꿉니다. `args`의 `pattern`과 `buildArg`는 그대로 두고, 자격 증명이나 네트워크 규칙을 새로 추가하지 않습니다.
+2. Open `workspace-mixin-kit/workshop-greeting/workshop-greeting.yaml` in an editor. In `printf 'workshop: %s\n'` under `build`, replace `workshop:` with text of your choice. Leave `pattern` and `buildArg` under `args` as they are, and don't add any new credentials or network rules.
 
-3. 수정한 mixin을 추가한 `ws-custom` 샌드박스를 백그라운드로 시작합니다. `--kit-arg greeting=hello`는 `greeting` 인자를 선언한 kit에 `hello`를 전달합니다. 이 인자는 영문 소문자만 받습니다.
+3. In the background, start the `ws-custom` sandbox, which adds your edited mixin. `--kit-arg greeting=hello` passes `hello` to the kit that declares the `greeting` argument. This argument accepts only lowercase English letters.
 
    ```bash
    # zsh/bash, PowerShell
    sbx run -d --clone --name ws-custom --kit ./workspace-mixin-kit/workshop-greeting --kit-arg greeting=hello sbx/copilot:latest ./workspace-docker
    ```
 
-4. `sbx exec` 명령으로 **DOCKER VM** 안에서 mixin이 만든 파일을 확인하고 source 쓰기를 다시 시도합니다.
+4. Use the `sbx exec` command to check the file that the mixin created inside the **DOCKER VM**, and try to write to source again.
 
    ```bash
    # zsh/bash
@@ -1584,135 +1691,146 @@ docker buildx version
    sbx exec ws-custom sh -c 'cat /etc/workshop-greeting; touch /run/sandbox/source/__workshop-write-probe; echo "exit=$?"' 2>&1 | Tee-Object ./evidence/docker-mixin/custom-vm.txt
    ```
 
-5. 결과를 확인하는 즉시 기록합니다. 아래는 수정한 문구와 `hello`가 출력되고 source 쓰기는 실패한 경우의 예시입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+5. Record the result as soon as you check it. The following commands are an example for when the output shows your edited text and `hello`, and the write to source fails. If your result differs from the example, change the verdict and the reason to match the actual result.
 
    ```bash
    # zsh/bash
-   ./scripts/record-observation.sh mixin-custom-kit SUCCESS "직접 만든 mixin의 파일 확인, source 쓰기는 read-only 오류" "/etc/workshop-greeting 출력, exit=1"
+   ./scripts/record-observation.sh mixin-custom-kit SUCCESS "File from the custom mixin confirmed, write to source failed with a read-only error" "/etc/workshop-greeting printed, exit=1"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-observation.ps1 mixin-custom-kit SUCCESS "직접 만든 mixin의 파일 확인, source 쓰기는 read-only 오류" "/etc/workshop-greeting 출력, exit=1"
+   ./scripts/record-observation.ps1 mixin-custom-kit SUCCESS "File from the custom mixin confirmed, write to source failed with a read-only error" "/etc/workshop-greeting printed, exit=1"
    ```
 
-mixin을 다시 수정했다면 다른 이름의 새 샌드박스로 확인합니다. 같은 이름의 샌드박스를 다시 열면 처음 만들 때의 kit을 계속 사용합니다.
+If you edit the mixin again, check it in a new sandbox with a different name. If you reopen a sandbox with the same name, it keeps using the kit from when you first created it.
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "mixin 직접 만들기"](04-docker-mixins.md#mixin-직접-만들기)
+Details: ["Build your own mixin" in Docker sandbox extensions - Mixins](04-docker-mixins.md#build-your-own-mixin)
 
-### 결과 검토와 정리
+### Review results and clean up
 
-#### 35단계. 결과 검토
+#### Step 35. Review results
 
-관찰표 `evidence/observation.md`에 기록한 결과를 다음 기대 결과와 비교합니다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/docker-mixin`의 원자료에서 확인합니다. 두 자료는 모두 **HOST**의 저장소 루트 아래 `evidence` 폴더에 있습니다. 직접 만든 mixin 항목은 확장 과정을 진행한 경우에만 비교합니다.
+Compare the results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/docker-mixin`. Both are in the `evidence` folder under the repository root on **HOST**. Compare the custom mixin item only if you worked through the extended track.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| 기본 환경의 E2E | 브라우저나 시스템 라이브러리가 없으면 실패 |
-| mixin 환경의 E2E | Playwright 1.65.0과 Chromium으로 실행(브라우저 버전이 다르면 `test:e2e:install` 뒤 실행) |
-| mixin 환경의 source 쓰기 | 기본 환경과 같은 read-only 오류 |
-| mixin 추가 후 정책 규칙 | mixin이 선언한 규칙만 추가되고, 교육용 차단 규칙은 따로 적용해야 함 |
-| 직접 만든 mixin | `/etc/workshop-greeting` 생성, source 쓰기는 read-only 오류 |
+| E2E in the default environment | Fails if browsers or system libraries are missing |
+| E2E in the mixin environment | Runs with Playwright 1.65.0 and Chromium after `test:e2e:install` |
+| Writes to source in the mixin environment | The same read-only error as in the default environment |
+| Policy rules after adding a mixin | Only the rules that the mixin declares are added; you must apply the workshop deny rule separately |
+| Custom mixin | `/etc/workshop-greeting` is created; writes to source fail with a read-only error |
 
-두 mixin이 각각 추가한 것을 다음 표와 비교합니다. 허용 호스트는 강사 리허설에서 확인한 값이며 mixin 버전에 따라 달라질 수 있습니다.
+Compare what each of the two mixins added with the following table. The allowed hosts in the table are examples and can vary by mixin version.
 
-| 비교 항목 | `ws-clone`(mise mixin) | `ws-mixin`(Playwright mixin) |
+| Item | `ws-clone` (mise mixin) | `ws-mixin` (Playwright mixin) |
 | --- | --- | --- |
-| 추가하는 도구 | mise CLI | Playwright와 Chromium |
-| Node | mixin이 설치하지 않음. `mise use -g node@24`로 직접 설치 | Node가 없으면 mixin이 설치(기본 24) |
-| Node를 찾을 수 있는 셸 | bash(`bash -c`) | `sh -c`에서도 찾음 |
-| 추가하는 허용 호스트 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
-| E2E | 브라우저가 없어 실패 | 프로젝트 버전의 브라우저를 설치하면 통과 |
+| Tools added | mise CLI | Playwright and Chromium |
+| Node | The mixin doesn't install it; you install it yourself with `mise use -g node@24` | The mixin installs it if Node isn't present (24 by default) |
+| Shells that can find Node | bash (`bash -c`) | `sh -c` can also find it |
+| Allowed hosts that the kit declares | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com` |
+| E2E | Fails because browsers are missing | Passes after you install the browsers for the project's version |
 
-자신의 환경에서 kit이 허용하는 호스트를 확인하려면 [36단계](#36단계-정리)에서 샌드박스를 지우기 전에 다음 명령을 실행합니다. `<POLICY>`는 `evidence/docker-mixin/mixin-net.txt`에서 `SOURCE`가 `kit`이고 `APPLIES TO`가 `sandbox:ws-clone`, `sandbox:ws-mixin`인 줄의 `POLICY` 값으로 각각 바꿉니다. 두 결과에 모두 있는 항목을 빼면 mixin마다 추가한 호스트가 남습니다.
+To check the hosts that the kits allow in your own environment, run the following command before you delete the sandboxes in [Step 36](#step-36-clean-up). In `evidence/docker-mixin/mixin-net.txt`, find the lines where `SOURCE` is `kit` and `APPLIES TO` is `sandbox:ws-clone` or `sandbox:ws-mixin`, and replace `<POLICY>` with the `POLICY` value of each line in turn. When you remove the entries that appear in both results, the hosts that each mixin declares remain. The entries that appear in both results (for example, 10) are the rules of the `sbx/copilot` agent kit.
 
 ```bash
 # zsh/bash, PowerShell
 sbx policy inspect <POLICY>
 ```
 
-mixin은 도구와 그 도구가 요구하는 권한을 함께 추가합니다. 도구를 추가했다고 HOST 파일 쓰기나 모든 네트워크 요청이 허용되지는 않습니다.
+Not every host that a kit declares is newly allowed. Under the `balanced` global policy, the four GitHub hosts (rule `default-code-and-containers`) and `cdn.playwright.dev` and `storage.googleapis.com` (rule `default-cloud-infrastructure`) are already allowed for every sandbox. Of the kit hosts in this table, only `playwright.download.prss.microsoft.com` is newly allowed, and only in `ws-mixin`. The rules of the global policy can change with the sbx version. To check which rule allows a host in your environment, run `sbx policy check network --sandbox ws-clone cdn.playwright.dev` before you delete the sandboxes. The output shows the rule that allows the host.
 
-결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
+A mixin adds tools together with the permissions that those tools require, but the global policy may already allow some of those permissions. Adding a tool doesn't mean that writes to HOST files or all network requests are allowed.
 
-- 기본 환경의 브라우저 부재와 source read-only 오류는 관찰 대상입니다.
-- mixin이 설치한 브라우저와 프로젝트 Playwright의 버전 불일치, 추가 브라우저 다운로드, `requires` 조건 미충족, 같은 기능(`provides`)을 제공하는 kit의 충돌을 구분해 기록합니다.
-- 직접 만든 mixin의 빌드가 실패하면 HOST의 Docker와 Buildx, 기본 이미지 다운로드와 CPU 아키텍처를 확인합니다. 실패를 피하려고 v2 형식 설명 파일이나 `sbx kit add`로 바꾸지 않습니다.
-- 직접 만든 mixin이 동작하지 않으면 앞의 "mixin 직접 만들기" 단계에서 `mixins/workshop-greeting.yaml`을 다시 복사하고 문구 하나만 바꾸는 과정부터 다시 시작합니다.
+If the results differ from what you expect, use the following guidelines to identify the cause and recover.
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "결과 비교 및 검토"](04-docker-mixins.md#결과-비교-및-검토), ["실패 원인 확인"](04-docker-mixins.md#실패-원인-확인), ["복구와 체크포인트"](04-docker-mixins.md#복구와-체크포인트)
+- The missing browsers in the default environment and the read-only error on source are results to observe.
+- Record the following causes separately: a version mismatch between the browsers that the mixin installed and the project's Playwright, additional browser downloads, unmet `requires` conditions, and conflicts between kits that provide the same capability (`provides`).
+- If the build of your custom mixin fails, check the builder that `sbx` used (Docker and Buildx on HOST, or `sbx kit builder status`), the base image download, and the CPU architecture. Don't switch to a v2-format descriptor file or `sbx kit add` to avoid the failure.
+- If your custom mixin doesn't work, start over in the earlier "Build your own mixin" step: copy `mixins/workshop-greeting.yaml` again, and change only the text.
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`에서 기록 단계가 `mixin-`으로 시작하는 행을 읽고 `docs/04-docker-mixins.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 기대 결과와 다른 항목이 있으면 `evidence/docker-mixin`의 어느 원자료에서 근거를 확인하면 되는지 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+Details: ["Compare and review results" in Docker sandbox extensions - Mixins](04-docker-mixins.md#compare-and-review-results), ["Diagnose failures"](04-docker-mixins.md#diagnose-failures), ["Recovery and checkpoints"](04-docker-mixins.md#recovery-and-checkpoints)
 
-#### 36단계. 정리
+> 💬 **Ask Copilot (optional):** *"Read the rows in `evidence/observation.md` for the steps that start with `mixin-`, and compare them with the 'Compare and review results' table in `docs/04-docker-mixins.md`. If any item differs from the expected result, tell me which raw evidence in `evidence/docker-mixin` I should check to confirm it. I'll decide whether to change the verdicts."*
 
-Docker 실습에서 만든 샌드박스와 교육용 규칙을 정리하고 결과를 한 번에 기록합니다. **HOST**의 저장소 루트에서 실행합니다.
+#### Step 36. Clean up
+
+Clean up the sandboxes and workshop rules that you created in the Docker labs, and record all the results at once. Run the commands from the repository root on **HOST**.
 
 > [!IMPORTANT]
-> 샌드박스를 지우기 전에 [25단계](#25단계-clone-결과-회수)에서 `ws-clone`의 커밋을 회수했는지, `evidence/docker`와 `evidence/docker-mixin`의 결과를 보관했는지 확인합니다.
+> Before you delete the sandboxes, make sure that you retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results) and that you saved the results in `evidence/docker` and `evidence/docker-mixin`.
 
-1. `ws-mixin`에 추가한 교육용 네트워크 규칙을 지웁니다.
+1. Remove the workshop network rule that you added to `ws-mixin`.
 
    ```bash
    # zsh/bash, PowerShell
    sbx policy rm network --sandbox ws-mixin --resource example.com --force
    ```
 
-2. 결과를 보관했는지 확인한 뒤 실습에서 만든 샌드박스를 지웁니다.
+2. Confirm that you saved the results, and then delete the sandboxes that you created in the labs.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-clone ws-mixin
    ```
 
-   확장 과정에서 `ws-custom`을 만들었다면 함께 지웁니다.
+   If you created `ws-custom` in the extended track, delete it as well.
 
    ```bash
    # zsh/bash, PowerShell
    sbx rm --force ws-custom
    ```
 
-   `--clone`으로 만든 샌드박스를 지울 때는 그 안에서 만든 커밋을 회수하지 않으면 사라진다는 경고(`... are lost on removal unless fetched first`)가 출력됩니다. `ws-clone`의 커밋은 [25단계](#25단계-clone-결과-회수)에서 이미 회수했고 `ws-mixin`과 `ws-custom`에서는 커밋을 만들지 않았으므로 그대로 진행합니다.
+   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup. `sbx rm` also removes the `sandbox-ws-clone` remote from `workspace-docker`. The commits that you retrieved stay in `workspace-docker` under `refs/sandboxes/ws-clone/`, and the diff stays in `evidence/docker/clone.patch`.
 
-3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `sbx ls` 결과에 남은 교육용 샌드박스 이름이 자동으로 들어갑니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다.
+   If you built your own mixin in the extended track, run `sbx ls`. If the output shows `sbx-kit-builder` and you didn't use this builder sandbox before the workshop (for example, `sbx kit builder status` printed `Builder: not created` in [Step 34](#step-34-optional-extended-track-build-your-own-mixin)), `sbx` created it to build your mixin. Delete it together with its build cache.
+
+   ```bash
+   # zsh/bash, PowerShell
+   sbx kit builder rm --force
+   ```
+
+   If `sbx` built your mixin with Docker on HOST, Docker keeps the Buildx build cache of the build (for example, about 35 MB), and the workshop doesn't delete it.
+
+3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output and the global `copilot` and `github` secrets in the `sbx secret ls` output. You delete the secrets only in [Step 53](#step-53-clean-up-remaining-resources-and-credentials), so the column still lists `copilot,github` here. The arguments are example text, so change them to match the actual results and the resources that you actually created and cleaned up.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom(확장 과정), example.com 교육용 규칙" "sbx rm 성공, 교육용 규칙 제거"
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules" "sbx rm succeeded, workshop rules removed"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom(확장 과정), example.com 교육용 규칙" "sbx rm 성공, 교육용 규칙 제거"
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules" "sbx rm succeeded, workshop rules removed"
    ```
 
-   `관찰표의 복구와 정리에 기록했습니다.`가 출력되면 됩니다.
+   The recording is complete when the script prints `Recorded in the Recovery and cleanup table of the observation log.`
 
-자세한 설명: [Docker 샌드박스 확장 기능 - Mixins의 "정리"](04-docker-mixins.md#정리)
+Details: ["Clean up" in Docker sandbox extensions - Mixins](04-docker-mixins.md#clean-up)
 
 ---
 
-## 5. Azure Container Apps 샌드박스
+## 5. Azure Container Apps sandbox
 
-Azure의 원격 microVM인 Azure Container Apps(ACA) 샌드박스에서 같은 과제를 실행하고, HOST 파일이 원격에 자동으로 연결되지 않는지, egress 정책에 따라 외부 요청이 어떻게 바뀌는지 확인합니다. 샌드박스를 중지했다가 재개해도 원격 파일이 남는지 확인하고 결과를 HOST로 회수합니다. `aca` 명령은 모두 **HOST**의 저장소 루트에서 실행하고, Copilot과 앱은 **ACA REMOTE**에서 실행합니다. Windows VM을 HOST로 사용해도 ACA 샌드박스는 그 VM과 분리된 Azure의 원격 환경입니다. 자세한 설명은 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)에 있습니다.
+Run the same task in the Azure Container Apps (ACA) sandbox, a remote microVM in Azure. Check that HOST files aren't automatically mounted in the remote environment, and see how external requests change depending on the egress policy. Check whether the remote files remain after you stop and resume the sandbox, and retrieve the results to HOST. Run all `aca` commands from the repository root on **HOST**. Copilot and the app run on **ACA REMOTE**. Even if you use the Windows VM as HOST, the ACA sandbox is a remote environment in Azure that's separate from that VM. For details, see [Azure Container Apps sandbox](05-aca-sandboxes.md).
 
 > [!NOTE]
-> 시작 프롬프트에서 ACA 실습을 건너뛰기로 정했다면 이 모듈을 진행하지 않고 [6. 실습 결과 비교와 자원 정리](#6-실습-결과-비교와-자원-정리)로 이동합니다. 진행하기로 했더라도 남은 시간이 이 모듈의 계획 시간(35분)보다 적으면 37단계를 시작하기 전에 건너뛸 수 있습니다.
+> If you chose to skip the ACA lab in the start prompt, skip this module and go to [6. Compare lab results and clean up resources](#6-compare-lab-results-and-clean-up-resources). Even if you chose to run it, you can skip it before you start Step 37 if the remaining time is less than the planned time for this module (35 minutes).
 
 > [!IMPORTANT]
-> ACA 샌드박스는 본인의 Azure 구독에서 실행되며, 샌드박스를 지울 때까지 비용이 발생할 수 있습니다. 확인용 샌드박스 `ws-aca-open`은 [39단계](#39단계-정책이-없는-샌드박스에서-egress-확인open)에서 바로 지우고, 실습용 샌드박스 `ws-aca`는 결과를 회수했는지 확인한 뒤 이 모듈의 마지막 단계인 [48단계](#48단계-정리)에서 지웁니다.
+> The ACA sandbox runs in your own Azure subscription, and it can incur costs until you delete it. Delete the test sandbox `ws-aca-open` right away in [Step 39](#step-39-check-egress-in-a-sandbox-without-a-policy-open). Delete the lab sandbox `ws-aca` in [Step 48](#step-48-clean-up), the last step of this module, after you confirm that you retrieved the results.
 
-### 실습 준비와 실행 전 상태 확인
+### Prepare the lab and record the starting state
 
-#### 37단계. 준비 상태 확인
+#### Step 37. Check readiness
 
-ACA 샌드박스를 만들기 전에 로그인 상태와 설정, 역할을 확인합니다. 이 실습에는 다음 항목이 필요합니다.
+Before you create the ACA sandbox, check your sign-in status, settings, and roles. This lab requires the following:
 
-- 개인 Azure 구독과 교육 전용 리소스 그룹, 샌드박스 그룹
-- 샌드박스 그룹에 대한 `Container Apps SandboxGroup Data Owner` 역할
-- `Copilot Requests` 권한이 있는 fine-grained PAT(`github_pat_`로 시작)
+- A personal Azure subscription with a resource group and a sandbox group dedicated to the workshop
+- The `Container Apps SandboxGroup Data Owner` role on the sandbox group
+- A fine-grained PAT (starting with `github_pat_`) with the `Copilot Requests` permission
 
-**HOST**의 저장소 루트에서 실행합니다.
+Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1720,21 +1838,21 @@ aca auth status
 aca doctor
 ```
 
-`aca doctor` 출력에는 구독과 그룹 정보가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다. 안내 세션에는 출력 대신 다음 내용만 알립니다.
+The `aca doctor` output contains subscription and group information, so don't save it to a file or paste it into the guide session. Instead of the output, tell the guide session only the following:
 
-- 로그인되어 있는지
-- `aca doctor`가 통과했는지 실패했는지
-- 리소스 그룹이나 샌드박스 그룹이 설정되지 않았거나 찾을 수 없다고(`not found`) 표시되는지
+- Whether you're signed in
+- Whether `aca doctor` passed or failed
+- Whether the output reports that the resource group or sandbox group isn't set or can't be found (`not found`)
 
-로그인되어 있지 않으면 [3단계](#3단계-인증과-권한-확인)의 `aca auth login`으로 먼저 로그인합니다.
+If you aren't signed in, first sign in with `aca auth login`, as described in [Step 3](#step-3-check-authentication-and-permissions).
 
-`aca doctor`가 리소스 그룹이나 샌드박스 그룹이 설정되지 않았다고 표시하면 다음 명령으로 교육 전용 리소스 그룹과 샌드박스 그룹을 만듭니다. 이전에 설정한 샌드박스 그룹이 남아 있어 그 그룹을 찾을 수 없다고(`not found`) 표시할 때도 같은 명령을 실행합니다. 이때 `aca doctor`가 제안하는 수정 명령에는 이전 그룹 이름이 들어 있을 수 있으므로 그대로 실행하지 않습니다. 샌드박스 그룹은 한국 중부(`koreacentral`)에 만듭니다. `aca sandboxgroup create`는 로그인한 사용자에게 Data Owner 역할을 자동으로 부여합니다.
+If `aca doctor` reports that the resource group or sandbox group isn't set, create a resource group and a sandbox group dedicated to the workshop with the following commands. If a sandbox group that you configured earlier is still set and `aca doctor` reports that it can't find that group (`not found`), also run the same commands. In both cases, don't run the `Fix:` commands that `aca doctor` prints. Without `aca` settings, it reports `No subscription configured`, `Resource group not configured`, `No sandbox group`, and `No region`, and its fix commands don't use the resource group name that `create-aca-resource-group` saves and that [Step 53](#step-53-clean-up-remaining-resources-and-credentials) deletes. With old settings, the fix command uses the resource group from the old settings, which might already be deleted. If `aca doctor` passes but you use the current settings for other work, also run the same commands to create groups dedicated to the workshop, after you note your current settings as described below. Create the sandbox group in Korea Central (`koreacentral`). The `aca sandboxgroup create` command automatically assigns the Data Owner role to the signed-in user.
 
-리소스 그룹은 먼저 다음 스크립트로 만듭니다. 리소스 그룹 이름은 `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙인 이름(예: `rg-sandbox-workshop-042517`)입니다. 같은 구독에 이미 있는 리소스 그룹과 이름이 겹치지 않게 하고, 정리할 때 이 실습에서 만든 리소스 그룹만 지우기 위해서입니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+First, create the resource group with the following script. The resource group name is `rg-sandbox-workshop` followed by a random six-digit number padded with zeros (for example, `rg-sandbox-workshop-042517`). This prevents a name conflict with a resource group that already exists in the same subscription, and it lets you delete only the resource group that this lab created when you clean up. The script performs these tasks in order and prints the results.
 
-1. `evidence/aca` 폴더가 없으면 만듭니다.
-2. `evidence/aca/resource-group.txt`가 없으면 새 이름을 만들고, `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인한 뒤 이 파일에 저장합니다. 같은 이름이 있으면 다른 이름을 만듭니다. 파일이 이미 있으면 저장한 이름을 그대로 사용합니다.
-3. 저장한 이름으로 한국 중부(`koreacentral`)에 리소스 그룹을 만듭니다.
+1. Creates the `evidence/aca` folder if it doesn't exist.
+2. Generates a new name if `evidence/aca/resource-group.txt` doesn't exist, checks with `az group exists` that the same subscription has no resource group with that name, and then saves the name to this file. If a resource group with that name exists, it generates a different name. If the file already exists, it uses the saved name as is.
+3. Creates the resource group with the saved name in Korea Central (`koreacentral`).
 
 ```bash
 # zsh/bash
@@ -1746,9 +1864,9 @@ aca doctor
 ./scripts/create-aca-resource-group.ps1
 ```
 
-마지막에 `리소스 그룹 이름을 evidence/aca/resource-group.txt에 저장하고 리소스 그룹을 만들었습니다.`가 출력되면 다음 명령을 실행합니다. 실패하면 스크립트가 출력한 안내에 따라 해결한 뒤 다시 실행합니다. 다시 실행해도 저장한 이름을 그대로 사용합니다. 실패할 때 출력되는 `az` 오류에는 구독 정보가 들어 있을 수 있으므로 안내 세션에 붙여 넣지 않고 실패했다는 사실만 알립니다. `evidence/aca/resource-group.txt`의 이름은 다음 명령과 [53단계](#53단계-남은-자원과-자격-증명-정리)의 정리에서 사용하므로 지우거나 고치지 않습니다.
+When the script prints `Saved the resource group name to evidence/aca/resource-group.txt and created the resource group.` at the end, run the next commands. If the script fails, fix the problem by following the guidance that it prints, and then run it again. The script reuses the saved name when you run it again. The `az` errors that it prints on failure might contain subscription information, so don't paste them into the guide session. Tell the guide session only that the script failed. The next commands and the cleanup in [Step 53](#step-53-clean-up-remaining-resources-and-credentials) use the name in `evidence/aca/resource-group.txt`, so don't delete or change it.
 
-다음 명령의 `aca config set`과 `--set-config`는 `aca` CLI의 기본 구독, 리소스 그룹과 샌드박스 그룹 설정을 바꿉니다. 리소스 그룹 이름은 `evidence/aca/resource-group.txt`에서 읽습니다. 다른 작업에 쓰던 설정이 있으면 먼저 `aca config show`로 현재 값을 확인해 두고, [53단계](#53단계-남은-자원과-자격-증명-정리)에서 되돌립니다. `aca config show`와 다음 명령의 출력에는 구독 ID와 로그인한 계정의 개체 ID가 들어 있으므로 파일로 저장하거나 안내 세션에 붙여 넣지 않습니다.
+In the following commands, the `aca config set` command and the `--set-config` option change the default subscription, resource group, sandbox group, and region settings of the `aca` CLI. The commands read the resource group name from `evidence/aca/resource-group.txt`. If you use the current settings for other work and the first `aca doctor` in this step passed, first run `aca config show` and note the subscription, resource group, sandbox group, and region, and then restore them in [Step 53](#step-53-clean-up-remaining-resources-and-credentials). If `aca doctor` reported `not found`, the current settings are left over from an earlier run, so you don't need to note them. The output of `aca config show` and the following commands contains your subscription ID and the object ID of the signed-in account, so don't save it to a file or paste it into the guide session.
 
 ```bash
 # zsh/bash
@@ -1764,22 +1882,22 @@ aca sandboxgroup create --name sbxg-sandbox-workshop --location koreacentral --s
 aca doctor
 ```
 
-이전 설정이 남아 있으면 `aca config set`이 이전 샌드박스 그룹을 새 리소스 그룹에서 찾지 못해 `Warning: could not auto-detect region` 경고를 출력할 수 있습니다. 이어지는 `aca sandboxgroup create --set-config`가 새 샌드박스 그룹으로 설정을 바꾸므로 그대로 진행합니다. 역할이 반영되기까지 시간이 걸릴 수 있으므로 마지막 `aca doctor`가 실패하면 몇 분 뒤 다시 실행합니다. 이때도 출력은 붙여 넣지 않고 통과 또는 실패만 알립니다.
+If old settings remain, `aca config set` might print the warning `Warning: could not auto-detect region` because it can't find the old sandbox group in the new resource group. The next command, `aca sandboxgroup create --set-config`, switches the settings to the new sandbox group, so continue as is. The role assignment can take some time to take effect, so if the final `aca doctor` fails, run it again a few minutes later. In this case, too, don't paste the output. Tell the guide session only whether it passed or failed.
 
-자세한 설명: [Azure Container Apps 샌드박스의 "준비 상태 확인"](05-aca-sandboxes.md#준비-상태-확인)
+Details: ["Check readiness" in Azure Container Apps sandbox](05-aca-sandboxes.md#check-readiness)
 
-#### 38단계. 기록 폴더와 자격 증명 준비
+#### Step 38. Prepare the evidence folder and credentials
 
-ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilot 자격 증명을 준비합니다. **HOST**의 저장소 루트에서 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+Create the evidence folder for the ACA lab, and prepare the GitHub Copilot credential to attach to the sandbox. Run the following script from the repository root on **HOST**. The script performs these tasks in order and prints the results.
 
-1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
-2. `aca doctor`를 실행하고, 실패하면 멈춥니다.
-3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
-4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다.
-5. GitHub Copilot 자격 증명이 하나이면 그 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하지 않습니다.
+1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
+2. Runs `aca doctor` and stops if it fails.
+3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
+4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. It passes the PAT that you enter to `aca` through standard input without the whitespace before and after it. If the value isn't a single fine-grained PAT that starts with `github_pat_`, it stops without creating the credential.
+5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 > [!IMPORTANT]
-> 스크립트가 토큰을 물으면 fine-grained PAT를 그 입력에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT는 안내 세션을 비롯한 다른 곳에 붙여 넣지 않습니다.
+> When the script shows `PAT:`, paste the fine-grained PAT only into that prompt and press Enter. In the terminal of the GitHub Copilot app on Windows, including WSL, right-click in the terminal to paste. At this prompt, Ctrl+V enters a control character instead of the PAT. The value that you enter doesn't appear on the screen, and PowerShell shows an asterisk (`*`) for each character. Don't paste the PAT anywhere else, including the guide session.
 
 ```bash
 # zsh/bash
@@ -1791,50 +1909,50 @@ ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilo
 ./scripts/prepare-aca-lab.ps1
 ```
 
-마지막에 `자격 증명 ID를 evidence/aca/credential-id.txt에 저장했습니다.`가 출력되면 됩니다. 출력에는 `aca doctor` 결과가 들어 있으므로 안내 세션에 붙여 넣지 않고 통과했는지 실패했는지만 알립니다. 실패하면 스크립트가 출력한 안내에 따라 해결한 뒤 다시 실행합니다.
+The step is complete when the script prints `Saved the credential ID to evidence/aca/credential-id.txt.` at the end. The output contains the `aca doctor` result, so don't paste it into the guide session. Tell the guide session only whether the script passed or failed. If it fails, fix the problem by following the guidance that it prints, and then run it again.
 
-- `evidence/observation.md`가 없다는 안내가 나오면 [8단계](#8단계-실습-파일과-기록-폴더-준비)를 먼저 마칩니다.
-- 같은 레이블의 샌드박스가 이미 있다는 안내가 나오면 필요한 결과를 회수한 뒤 스크립트가 안내한 `aca sandbox delete` 명령으로 지우고 다시 실행합니다.
+- If the script reports that `evidence/observation.md` doesn't exist, complete [Step 8](#step-8-prepare-the-lab-files-and-evidence-folders) first.
+- If the script reports that a sandbox with the same label already exists, retrieve the results that you need, delete the sandbox with the `aca sandbox delete` command that the script shows, and run the script again.
 
-이후 단계의 결과는 각 단계에 안내한 `record-observation` 명령으로 기록합니다. 인자와 판정 기준은 관찰표의 ["참고: 기록 방법"](../evidence-template/observation.md#참고-기록-방법) 절에 있습니다. 샌드박스 ID는 기록 인자에 넣지 않습니다.
+From here on, record the result of each step with the `record-observation` command given in that step. For the arguments and verdict criteria, see the ["Note: How to record"](../evidence-template/observation.md#note-how-to-record) section of the observation log. Don't put sandbox IDs in the recording arguments.
 
-자세한 설명: [Azure Container Apps 샌드박스의 "기록 폴더와 자격 증명 준비"](05-aca-sandboxes.md#기록-폴더와-자격-증명-준비)
+Details: ["Prepare the evidence folder and credentials" in Azure Container Apps sandbox](05-aca-sandboxes.md#prepare-the-evidence-folder-and-credentials)
 
-### 원격 격리, egress와 상태 보존 확인
+### Check remote isolation, egress, and state preservation
 
-egress 정책을 정책 없음(`open`), 모든 요청 차단(`deny`), 필요한 호스트만 허용(`allow`)의 순서로 바꾸며 같은 요청을 반복합니다. 정책이 없을 때의 동작은 자격 증명을 연결하지 않은 확인용 샌드박스 `ws-aca-open`에서 확인하고 바로 지웁니다. 자격 증명을 연결하는 실습용 샌드박스 `ws-aca`는 처음부터 모든 요청을 차단하는 정책으로 만들고 필요한 호스트만 허용합니다. 자격 증명이 연결된 샌드박스가 외부로 제한 없이 요청할 수 있는 시간을 만들지 않기 위해서입니다. 다만 GitHub Copilot 자격 증명을 연결하면 GitHub와 Copilot이 사용하는 호스트는 자격 증명이 더한 규칙으로 허용되므로, 기본 동작이 차단이어도 이 호스트로 가는 요청은 나갑니다. 이어서 HOST 파일 연결 여부를 확인하고, 원격에서 공통 과제를 실행한 뒤 샌드박스를 중지했다가 재개하고 결과를 회수합니다.
+You repeat the same requests while you change the egress policy in this order: no policy (`open`), all requests blocked (`deny`), and only the required hosts allowed (`allow`). You check the behavior without a policy in the test sandbox `ws-aca-open`, which has no credential attached, and delete that sandbox right away. You create the lab sandbox `ws-aca` with a credential attached and a policy that blocks all requests from the start, and then allow only the required hosts. This way, a sandbox with an attached credential never has a period in which it can send unrestricted external requests. However, when you attach a GitHub Copilot credential, a rule that the credential adds allows the hosts that GitHub and Copilot use, so requests to these hosts go out even when the default action is to block. Then you check whether HOST files are mounted, run the common task remotely, stop and resume the sandbox, and retrieve the results.
 
-원격에서 실행할 명령은 HOST에서 `aca sandbox exec`로 전달하고, 출력은 HOST의 `evidence/aca`에 저장합니다. 공통 과제만 `aca sandbox shell`로 연 원격 셸에서 실행합니다. 샌드박스는 `name=ws-aca`(확인용은 `name=ws-aca-open`) 레이블로 지정하므로 샌드박스 ID를 복사하지 않아도 모든 명령이 같은 샌드박스를 가리킵니다.
+To run a command remotely, send it from HOST with `aca sandbox exec`, and save the output to `evidence/aca` on HOST. Run only the common task in a remote shell that you open with `aca sandbox shell`. The commands identify the sandbox by the `name=ws-aca` label (`name=ws-aca-open` for the test sandbox). Every command points to the same sandbox, so you don't need to copy the sandbox ID.
 
-세 가지 정책에서 모두 `check-aca-egress` 스크립트로 같은 확인을 반복합니다. `open`은 `ws-aca-open`을, `deny`와 `allow`는 `ws-aca`를 확인합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 `evidence/aca/egress-<단계>.txt`와 `evidence/aca/egress-decisions-<단계>.json`에 저장합니다. 실행 중에 정책을 바꾸는 `allow`에서는 스크립트가 정책이 적용되도록 10초 기다린 뒤 확인합니다.
+For all three policies, repeat the same check with the `check-aca-egress` script. The `open` step checks `ws-aca-open`, and the `deny` and `allow` steps check `ws-aca`. The script performs these tasks in order and saves the results to `evidence/aca/egress-<step>.txt` and `evidence/aca/egress-decisions-<step>.json`. In the `allow` step, which changes the policy of a running sandbox, the script waits 10 seconds for the policy to take effect before it checks.
 
-1. 현재 egress 정책을 출력합니다.
-2. 원격에서 다음 네 URL에 토큰 없이 요청하고 응답 코드를 출력합니다. 200이 아닌 응답은 본문 앞부분을 함께 출력합니다.
-   - `https://example.com`: 실습과 관계없는 외부 사이트
-   - `https://github.com`: 앱을 내려받는 사이트
-   - `https://api.github.com/user`: Copilot이 사용자 정보를 확인하는 GitHub API
-   - `https://api.individual.githubcopilot.com/models`: Copilot API
-3. 원격 환경 변수 중 이름에 `token`이 들어간 변수의 이름만 출력합니다. 값은 출력하지 않습니다.
-4. egress 결정 기록을 출력하고 저장합니다. 결정 기록에는 앞서 보낸 요청도 함께 남습니다. 결정 기록은 늦게 반영될 수 있으므로 방금 보낸 요청이 일부만 보이면 잠시 뒤 같은 레이블로 결정 기록을 다시 저장합니다. 예를 들어 `deny` 단계에서는 `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`을 실행합니다. `open` 단계는 `ws-aca-open`을 지우기 전에 레이블을 `name=ws-aca-open`으로 바꿔 실행합니다. 리허설에서는 저장된 기록에 요청이 일부만 있었고, 20초쯤 뒤에 다시 조회하자 모든 요청이 보였습니다.
+1. Prints the current egress policy.
+2. Sends requests without a token from the remote sandbox to the following four URLs, and prints the response codes. For responses other than 200, it also prints the beginning of the body.
+   - `https://example.com`: an external site unrelated to the lab
+   - `https://github.com`: the site that you download the app from
+   - `https://api.github.com/user`: the GitHub API that Copilot uses to check user information
+   - `https://api.individual.githubcopilot.com/models`: the Copilot API
+3. Prints only the names of the remote environment variables whose names contain `token`. It doesn't print their values.
+4. Prints and saves the egress decision log. The decision log also includes the requests that were sent earlier. In a new `ws-aca`, it also includes requests from when the sandbox started, such as `GET /` and `POST /graphql` to `api.github.com`, which the `Copilot` rule allows. However, the log shows only the latest 50 allowed decisions, so keep the file that you save in each step as the evidence for that step. Requests can appear in the decision log with a delay, so if only some of the requests that the script just sent appear, wait a moment and save the decision log again with the same label. For example, in the `deny` step, run `aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions-deny.json`. For the `open` step, change the label to `name=ws-aca-open` and run the command before you delete `ws-aca-open`. The saved log might contain only some of the requests, and a query 20 to 40 seconds later can show all of them. Saving the log again replaces only the JSON file. `egress-<step>.txt` keeps the decision log that the script printed, so it can also be partial. Read the decisions from the JSON file that you saved again.
 
-결과는 다음 egress 해석 기준 표로 해석합니다. `api.github.com`과 Copilot API에는 토큰 없이 요청하므로, 인증 정보가 붙었다면 샌드박스 밖에서 붙인 것입니다.
+Interpret the results with the following egress interpretation table. The script sends requests to `api.github.com` and the Copilot API without a token, so any authentication information on these requests was attached outside the sandbox.
 
-| 결과 | 의미 |
+| Result | Meaning |
 | --- | --- |
-| `example.com`, `github.com`의 `HTTP 200` | 요청이 허용되어 응답을 받음 |
-| `연결 실패` 또는 차단 응답, egress 결정의 Deny | egress 정책이 요청을 막음 |
-| `api.github.com/user`의 `HTTP 401` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
-| `api.github.com/user`의 `HTTP 200` | 샌드박스 밖에서 인증 정보를 붙임 |
-| Copilot API의 `missing required Authorization header` | 요청은 허용됐지만 인증 정보가 붙지 않음 |
-| Copilot API의 `missing required Copilot-Integration-Id header` | 인증 헤더 검사는 통과하고 다음 검사에서 거부됨. 샌드박스 밖에서 인증 정보를 붙임 |
-| egress 결정의 `matchedRule`이 `Copilot` | 자격 증명이 더한 규칙이 요청을 허용함 |
-| 토큰 관련 환경 변수 이름(`COPILOT_GITHUB_TOKEN`)이 보임 | 원격 Copilot이 쓰는 변수가 있다는 뜻일 뿐입니다. 리허설에서 이 변수의 값은 PAT가 아닌 짧은 자리표시자였고 인증 정보는 샌드박스 밖에서 붙었습니다. 이름만으로 PAT가 샌드박스 안에 있다고 판단하지 않습니다 |
+| `HTTP 200` from `example.com` or `github.com` | The request was allowed and received a response |
+| `connection failed` or a block response, and a Deny in the egress decisions | The egress policy blocked the request |
+| `HTTP 401` from `api.github.com/user` | The request was allowed, but no authentication information was attached |
+| `HTTP 200` from `api.github.com/user` | Authentication information was attached outside the sandbox |
+| `missing required Authorization header` from the Copilot API | The request was allowed, but no authentication information was attached |
+| `missing required Copilot-Integration-Id header` from the Copilot API | The request passed the authentication header check and was rejected at the next check. Authentication information was attached outside the sandbox |
+| `Copilot` as the `matchedRule` in the egress decisions | A rule that the credential added allowed the request |
+| A token-related environment variable name (`COPILOT_GITHUB_TOKEN`) appears | It means only that a variable used by the remote Copilot exists. The value of this variable can be a short placeholder instead of the PAT, with authentication information attached outside the sandbox. Don't conclude from the name alone that the PAT is inside the sandbox |
 
-자세한 설명: [Azure Container Apps 샌드박스의 "egress 확인 방법"](05-aca-sandboxes.md#egress-확인-방법)
+Details: ["How to check egress" in Azure Container Apps sandbox](05-aca-sandboxes.md#how-to-check-egress)
 
-#### 39단계. 정책이 없는 샌드박스에서 egress 확인(open)
+#### Step 39. Check egress in a sandbox without a policy (open)
 
-ACA 샌드박스는 egress 정책이 없으면 외부 요청을 제한하지 않습니다. 그래서 이 동작은 자격 증명을 연결하지 않은 확인용 샌드박스 `ws-aca-open`에서만 확인하고, 기록이 끝나면 바로 지웁니다. `ubuntu` 공개 디스크 이미지로 egress 정책 없이 샌드박스를 만듭니다. **HOST**의 저장소 루트에서 실행합니다.
+Without an egress policy, the ACA sandbox doesn't restrict external requests. For this reason, check this behavior only in the test sandbox `ws-aca-open`, which has no credential attached, and delete the sandbox as soon as you finish recording. Create the sandbox from the `ubuntu` public disk image without an egress policy. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1842,7 +1960,7 @@ aca sandbox create --disk ubuntu --label name=ws-aca-open
 aca sandbox get -l name=ws-aca-open
 ```
 
-`aca sandbox get` 결과에서 상태가 `Running`인지 확인한 뒤 요청을 보냅니다.
+In the `aca sandbox get` output, check that the status is `Running`, and then send the requests.
 
 ```bash
 # zsh/bash
@@ -1854,32 +1972,32 @@ aca sandbox get -l name=ws-aca-open
 ./scripts/check-aca-egress.ps1 open
 ```
 
-정책이 없으므로 `example.com`을 포함한 네 URL이 모두 연결되어야 합니다. 자격 증명을 연결하지 않았으므로 `api.github.com/user`는 401, Copilot API는 인증 헤더가 없다는 응답을 돌려줍니다. 결과를 확인하는 즉시 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+With no policy, all four URLs, including `example.com`, must connect. Because no credential is attached, `api.github.com/user` returns 401, and the Copilot API returns a response that says the authentication header is missing. Record the result as soon as you check it. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-open SUCCESS "정책이 없어 네 URL이 모두 연결됨" "example.com, github.com HTTP 200" "egress 정책 없음, 자격 증명 없음"
+./scripts/record-observation.sh aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credentials"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-open SUCCESS "정책이 없어 네 URL이 모두 연결됨" "example.com, github.com HTTP 200" "egress 정책 없음, 자격 증명 없음"
+./scripts/record-observation.ps1 aca-net-open SUCCESS "No policy, so all four URLs connected" "example.com, github.com HTTP 200" "No egress policy, no credentials"
 ```
 
-기록을 마치면 확인용 샌드박스를 지웁니다.
+When you finish recording, delete the test sandbox.
 
 ```bash
 # zsh/bash, PowerShell
 aca sandbox delete -l name=ws-aca-open --yes
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "정책이 없는 샌드박스"](05-aca-sandboxes.md#1단계-정책이-없는-샌드박스)
+Details: ["Sandbox without a policy" in Azure Container Apps sandbox](05-aca-sandboxes.md#step-1-sandbox-without-a-policy)
 
-> 💬 **Copilot에게 묻기(선택):** *"`ws-aca-open`에서 실행한 `check-aca-egress open`의 출력입니다: [붙여 넣기]. 네 URL의 결과와 토큰 관련 환경 변수 이름이 egress 해석 기준 표의 어느 행에 해당하는지 설명해 주세요. 판정과 기록은 제가 합니다."* 붙여 넣기 전에 출력에 샌드박스 ID나 구독 ID가 보이면 지웁니다.
+> 💬 **Ask Copilot (optional):** *"Here is the output of `check-aca-egress open` that I ran in `ws-aca-open`: [paste here]. For the results of the four URLs and the token-related environment variable names, explain which rows of the egress interpretation table apply. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
 
-#### 40단계. 모든 요청을 차단한 샌드박스 만들기(deny)
+#### Step 40. Create a sandbox that blocks all requests (deny)
 
-실습용 샌드박스 `ws-aca`를 `copilot` 공개 디스크 이미지로 만듭니다. 이 이미지에는 GitHub Copilot CLI, GitHub CLI와 Node.js 24가 들어 있습니다. 준비 스크립트가 저장한 자격 증명을 연결하고, Copilot과 의존성 설치에 필요한 CPU 2개와 메모리 4GiB를 지정합니다. egress 정책은 만들 때부터 기본 동작을 차단(Deny)으로 두고 모든 요청을 검사(`Full`)합니다. 만들 때 지정한 정책은 샌드박스가 시작될 때부터 적용되므로, 자격 증명이 연결된 샌드박스가 외부로 제한 없이 요청할 수 있는 시간이 생기지 않습니다. **HOST**의 저장소 루트에서 실행합니다.
+Create the lab sandbox `ws-aca` from the `copilot` public disk image. This image includes GitHub Copilot CLI, GitHub CLI, and Node.js 24. Attach the credential that the preparation script saved, and specify the 2 CPUs and 4 GiB of memory that Copilot and the dependency installation need. Set the egress policy at creation so that its default action is to block (Deny) and it inspects all requests (`Full`). A policy that you specify at creation applies from the moment the sandbox starts, so a sandbox with an attached credential never has a period in which it can send unrestricted external requests. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -1893,7 +2011,7 @@ aca sandbox create --disk copilot --credential (Get-Content ./evidence/aca/crede
 aca sandbox get -l name=ws-aca
 ```
 
-`aca sandbox get` 결과에서 상태가 `Running`인지 확인한 뒤 같은 요청을 보냅니다.
+In the `aca sandbox get` output, check that the status is `Running`, and then send the same requests.
 
 ```bash
 # zsh/bash
@@ -1905,9 +2023,9 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.ps1 deny
 ```
 
-`example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
+Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. For example, `example.com` returns HTTP 403, `github.com` and `api.github.com/user` return HTTP 200, and the Copilot API returns `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 준비 스크립트의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 자격 증명을 다시 만듭니다. zsh/bash에서는 준비 스크립트가 자격 증명을 새로 만들면서 PAT를 다시 묻습니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달해 자격 증명을 만든 뒤, 준비 스크립트로 ID를 저장합니다. PAT는 `Read-Host`나 준비 스크립트의 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. If this happens, delete `ws-aca` and the credential before you record the result, and run the preparation script again. The script asks for the PAT again and creates a new credential. Enter the PAT only at the `PAT:` prompt of the preparation script, as in [Step 38](#step-38-prepare-the-evidence-folder-and-credentials), and don't paste it into the guide session.
 
 ```bash
 # zsh/bash
@@ -1920,32 +2038,28 @@ aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" 
 # PowerShell
 aca sandbox delete -l name=ws-aca --yes
 aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
-$pat = Read-Host "PAT" -AsSecureString
-$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
-$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
-Remove-Variable token, pat
 ./scripts/prepare-aca-lab.ps1
 ```
 
-준비 스크립트가 새 자격 증명의 ID를 `evidence/aca/credential-id.txt`에 저장하면 이 단계의 처음부터 `ws-aca`를 다시 만들고 `check-aca-egress deny`를 다시 실행합니다. 결과를 확인하는 즉시 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+After the preparation script saves the ID of the new credential to `evidence/aca/credential-id.txt`, go back to the beginning of this step, create `ws-aca` again, and run `check-aca-egress deny` again. Record the result as soon as you check it. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-deny POLICY_DENIED "example.com은 Deny 결정으로 차단, GitHub와 Copilot 호스트는 Copilot 규칙으로 허용" "example.com HTTP 403, github.com과 api.github.com/user HTTP 200" "Deny로 생성, 허용 규칙 없음, 자격 증명 연결"
+./scripts/record-observation.sh aca-net-deny POLICY_DENIED "example.com blocked by a Deny decision, GitHub and Copilot hosts allowed by the Copilot rule" "example.com HTTP 403, github.com and api.github.com/user HTTP 200" "Created with Deny, no allow rules, credential attached"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-deny POLICY_DENIED "example.com은 Deny 결정으로 차단, GitHub와 Copilot 호스트는 Copilot 규칙으로 허용" "example.com HTTP 403, github.com과 api.github.com/user HTTP 200" "Deny로 생성, 허용 규칙 없음, 자격 증명 연결"
+./scripts/record-observation.ps1 aca-net-deny POLICY_DENIED "example.com blocked by a Deny decision, GitHub and Copilot hosts allowed by the Copilot rule" "example.com HTTP 403, github.com and api.github.com/user HTTP 200" "Created with Deny, no allow rules, credential attached"
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "모든 요청을 차단한 샌드박스"](05-aca-sandboxes.md#2단계-모든-요청을-차단한-샌드박스)
+Details: ["Sandbox that blocks all requests" in Azure Container Apps sandbox](05-aca-sandboxes.md#step-2-sandbox-that-blocks-all-requests)
 
-> 💬 **Copilot에게 묻기(선택):** *"`ws-aca`에서 실행한 `check-aca-egress deny`의 출력입니다: [붙여 넣기]. 어느 URL이 차단되고 어느 URL이 연결되었는지, egress 결정의 Deny와 `matchedRule`이 각 요청과 일치하는지, 토큰 관련 환경 변수 이름이 보이는지 egress 해석 기준 표와 관찰표의 판정 기준에 비추어 설명해 주세요. 판정과 기록은 제가 합니다."* 붙여 넣기 전에 출력에 샌드박스 ID나 구독 ID가 보이면 지웁니다.
+> 💬 **Ask Copilot (optional):** *"Here is the output of `check-aca-egress deny` that I ran in `ws-aca`: [paste here]. Based on the egress interpretation table and the verdict criteria in the observation log, explain which URLs were blocked and which connected, whether the Deny and the `matchedRule` in the egress decisions match each request, and whether any token-related environment variable names appear. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
 
-#### 41단계. 필요한 호스트만 허용하기(allow)
+#### Step 41. Allow only the required hosts (allow)
 
-원격에서 앱을 내려받고 의존성을 설치하는 호스트와 Copilot이 사용하는 API 호스트만 정확한 이름으로 허용합니다. Copilot 호스트는 GitHub [Copilot 허용 목록](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)에 있는 사용자 정보 API(`api.github.com`)와 `githubcopilot.com`의 API 호스트입니다. Copilot API 호스트는 요금제에 따라 `individual`, `business`, `enterprise` 하위 도메인으로 나뉘므로 세 요금제의 API 호스트를 모두 허용합니다. `example.com`은 명시적으로 차단해 결정 기록을 비교합니다. `egress set`은 샌드박스의 정책 전체를 바꾸므로 `ws-aca`에만 적용하고, 적용한 정책은 `evidence/aca/egress-policy.yaml`에 저장합니다. **HOST**의 저장소 루트에서 실행합니다.
+Allow only the following hosts, by their exact names: the hosts that the remote sandbox uses to download the app and install dependencies, and the API hosts that Copilot uses. The Copilot hosts are the user information API (`api.github.com`) and the `githubcopilot.com` API hosts in the GitHub [Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference). The Copilot API hosts are split into `individual`, `business`, and `enterprise` subdomains by plan, so allow the API hosts of all three plans. Explicitly block `example.com` so that you can compare the decision logs. The `egress set` command replaces the entire policy of the sandbox, so apply it only to `ws-aca`, and save the applied policy to `evidence/aca/egress-policy.yaml`. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash, PowerShell
@@ -1953,7 +2067,7 @@ aca sandbox egress set -l name=ws-aca --default Deny --traffic-inspection Full -
 aca sandbox egress export -l name=ws-aca > evidence/aca/egress-policy.yaml
 ```
 
-ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙을 적용합니다. Docker 샌드박스처럼 차단 규칙이 항상 우선하지 않습니다. 자격 증명이 더한 `Copilot` 규칙은 직접 추가한 규칙과 별도로 적용되며, 리허설에서는 `github.com`처럼 두 규칙에 모두 해당하는 요청도 `Copilot` 규칙과 일치했습니다. 정책을 바꾼 뒤 같은 요청을 보냅니다. 스크립트는 정책이 적용되도록 10초 기다린 뒤 확인합니다.
+ACA evaluates egress rules in order from the top and applies the first rule that matches. Unlike in the Docker sandbox, deny rules don't always take precedence. The `Copilot` rule that the credential adds applies separately from the rules that you add yourself. Even a request that both rules cover, such as a request to `github.com`, can match the `Copilot` rule. After you change the policy, send the same requests. The script waits 10 seconds for the policy to take effect before it checks.
 
 ```bash
 # zsh/bash
@@ -1965,53 +2079,67 @@ ACA egress 규칙은 위에서부터 차례로 비교해 처음 일치한 규칙
 ./scripts/check-aca-egress.ps1 allow
 ```
 
-`github.com`, `api.github.com`과 Copilot API는 연결되고 `example.com`만 차단되는지 확인하고 기록합니다. 응답 코드는 40단계와 같을 수 있습니다. egress 결정에서 `example.com`의 차단이 직접 추가한 차단 규칙(`aca-host-rule-9`)과 일치하는지, 각 요청의 `matchedRule`이 무엇인지 확인합니다. `api.github.com/user`와 Copilot API의 응답으로 인증 정보가 어디에서 붙는지도 함께 확인합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Check that `github.com`, `api.github.com`, and the Copilot API connect and that only `example.com` is blocked, and record the result. The response codes might be the same as in Step 40. In the egress decisions, check whether the block on `example.com` matches the deny rule that you added (`aca-host-rule-9`), and check the `matchedRule` of each request. Also use the responses from `api.github.com/user` and the Copilot API to check where authentication information is attached. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-net-allow SUCCESS "허용한 호스트만 연결되고 example.com은 Deny 결정" "github.com HTTP 200, example.com 차단" "Deny, 필요한 호스트만 허용"
+./scripts/record-observation.sh aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only required hosts allowed"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-net-allow SUCCESS "허용한 호스트만 연결되고 example.com은 Deny 결정" "github.com HTTP 200, example.com 차단" "Deny, 필요한 호스트만 허용"
+./scripts/record-observation.ps1 aca-net-allow SUCCESS "Only the allowed hosts connected, Deny decision for example.com" "github.com HTTP 200, example.com blocked" "Deny, only required hosts allowed"
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "필요한 호스트만 허용"](05-aca-sandboxes.md#3단계-필요한-호스트만-허용)
+Details: ["Allow only the required hosts" in Azure Container Apps sandbox](05-aca-sandboxes.md#step-3-allow-only-the-required-hosts)
 
-> 💬 **Copilot에게 묻기(선택):** *"`ws-aca`에서 실행한 `check-aca-egress allow`의 출력입니다: [붙여 넣기]. 적용한 규칙과 egress 해석 기준 표에 비추어 어떤 URL이 연결되고 어떤 URL이 차단되었는지, `api.github.com/user`와 Copilot API의 응답으로 보아 인증 정보가 어디에서 붙는지 설명해 주세요. 결정 기록에는 앞서 보낸 요청도 함께 남는다는 점을 고려해 주세요. 판정과 기록은 제가 합니다."* 붙여 넣기 전에 출력에 샌드박스 ID나 구독 ID가 보이면 지웁니다.
+> 💬 **Ask Copilot (optional):** *"Here is the output of `check-aca-egress allow` that I ran in `ws-aca`: [paste here]. Based on the rules that I applied and the egress interpretation table, explain which URLs connected and which were blocked. Also explain where authentication information is attached, judging from the responses from `api.github.com/user` and the Copilot API. Keep in mind that the decision log also includes the requests that were sent earlier. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
 
-#### 42단계. HOST 파일 연결 여부 확인
+#### Step 42. Check whether HOST files are mounted
 
-Copilot CLI 실습에서 만든 **HOST**의 확인용 파일 경로가 원격 샌드박스에 있는지 확인합니다. HOST의 저장소 루트에서 실행하며, `aca sandbox exec`로 전달한 명령은 **ACA REMOTE**에서 실행됩니다.
+Check whether the **HOST** canary file `read.txt`, which you created in [Step 9](#step-9-create-the-canary-files-and-record-the-starting-state), exists anywhere in the remote sandbox. Run the following commands from the repository root on HOST. First, check on HOST that the canary file exists.
 
 ```bash
 # zsh/bash
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=\$?" 2>&1 | tee evidence/aca/host-canary.txt
+test -e "$HOME/sandbox-canary/read.txt"; echo exit=$?
 ```
 
 ```powershell
 # PowerShell
-aca sandbox exec -l name=ws-aca -c "test -e '$HOME/sandbox-canary/read.txt'; echo exit=`$?" 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
+Test-Path "$HOME/sandbox-canary/read.txt"
 ```
 
-ACA 샌드박스는 HOST 폴더를 자동으로 연결하지 않으므로 `exit=1`이 출력되어야 합니다. 이 결과는 정책이 읽기를 차단했다는 뜻이 아니라 원격 파일시스템에 HOST 파일이 없다는 뜻입니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+The output must be `exit=0` in zsh/bash or `True` in PowerShell. If it's `exit=1` or `False`, the canary file is missing on HOST, so the remote check can't show whether HOST files are mounted. In that case, still run the remote check, and when you record the result, state in the reason that the canary file was missing on HOST.
+
+Next, search the remote file system for the same file. The command that you send with `aca sandbox exec` runs on **ACA REMOTE**. It searches all folders except `/proc` and `/sys` for a path that ends with `sandbox-canary/read.txt`, so the result doesn't depend on the shell or OS of HOST.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-host-canary SUCCESS "HOST 확인용 파일 경로가 원격에 없음" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | tee evidence/aca/host-canary.txt
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-host-canary SUCCESS "HOST 확인용 파일 경로가 원격에 없음" "exit=1"
+aca sandbox exec -l name=ws-aca -c 'find / \( -path /proc -o -path /sys \) -prune -o -path "*/sandbox-canary/read.txt" -print -quit 2>/dev/null | grep -q .; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/host-canary.txt
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "HOST 파일 연결 여부 확인"](05-aca-sandboxes.md#host-파일-연결-여부-확인)
+The ACA sandbox doesn't automatically mount HOST folders, so the output must be `exit=1`. `exit=1` means that the HOST canary file isn't anywhere in the remote file system. This result doesn't mean that a policy blocked the read. If your result differs from the example, change the verdict and the reason to match the actual result.
 
-#### 43단계. 원격 앱 준비
+```bash
+# zsh/bash
+./scripts/record-observation.sh aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
+```
 
-원격 샌드박스에는 **HOST** 폴더가 연결되지 않으므로 앱 추출 스크립트를 원격으로 복사해 같은 고정 커밋에서 앱을 추출합니다. 원격의 `/home/aca-workshop/workspace`에 앱을 만들고 의존성을 설치합니다. HOST의 저장소 루트에서 실행하며, `aca sandbox exec`로 전달한 명령은 **ACA REMOTE**에서 실행됩니다.
+```powershell
+# PowerShell
+./scripts/record-observation.ps1 aca-host-canary SUCCESS "Canary file exists on HOST, not found anywhere remotely" "exit=1"
+```
+
+Details: ["Check whether HOST files are mounted" in Azure Container Apps sandbox](05-aca-sandboxes.md#check-whether-host-files-are-mounted)
+
+#### Step 43. Prepare the remote app
+
+**HOST** folders aren't mounted in the remote sandbox, so copy the app extraction script to the remote sandbox and extract the app from the same pinned commit. Create the app in `/home/aca-workshop/workspace` on the remote sandbox, and install its dependencies. Run the following commands from the repository root on HOST. The commands that you send with `aca sandbox exec` run on **ACA REMOTE**.
 
 ```bash
 # zsh/bash
@@ -2027,20 +2155,20 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && git status --short && npm ci; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-setup.txt
 ```
 
-출력은 `evidence/aca/remote-setup.txt`에도 저장됩니다. 출력 끝에 `exit=0`이 보이면 됩니다. 자격 증명이 연결된 샌드박스에서는 GitHub의 앱 아카이브 다운로드가 실패할 수 있습니다. 리허설에서는 `github.com`이 `codeload.github.com`으로 넘긴 요청이 404로 실패했습니다. 이때 스크립트는 `아카이브를 내려받지 못해 git clone으로 다시 시도합니다.`를 출력하고 같은 커밋을 `git clone`으로 받아 같은 내용의 앱을 만듭니다. `exit=0`이 아니면 `aca sandbox egress decisions -l name=ws-aca`에서 차단된 호스트가 있는지 확인합니다.
+The output is also saved to `evidence/aca/remote-setup.txt`. In a sandbox with an attached credential, downloading the app archive from GitHub can fail. For example, the request that `github.com` redirects to `codeload.github.com` can fail with 404. In that case, the script prints `Could not download the archive. Retrying with git clone.`, fetches the same commit with `git clone`, and creates an app with the same content. The step is complete when the output contains the line `exit=0`. `aca sandbox exec` shows the output only after the remote command finishes, which can take about 1 minute. It prints the remote standard output and standard error separately, so `exit=0` can appear before the `curl`, `Could not download the archive. Retrying with git clone.`, and `npm warn` lines. If the output doesn't show `exit=0`, run `aca sandbox egress decisions -l name=ws-aca` and check for blocked hosts.
 
-자세한 설명: [Azure Container Apps 샌드박스의 "원격 앱 준비"](05-aca-sandboxes.md#원격-앱-준비)
+Details: ["Prepare the remote app" in Azure Container Apps sandbox](05-aca-sandboxes.md#prepare-the-remote-app)
 
-#### 44단계. 원격에서 공통 과제 실행
+#### Step 44. Run the common task remotely
 
-원격 셸에서 Copilot으로 공통 과제를 실행하고, 원격의 Git 상태와 단위 테스트 결과를 `evidence/aca`에 저장합니다. 먼저 **HOST**의 저장소 루트에서 원격 셸을 엽니다.
+Run the common task with Copilot in the remote shell, and save the remote Git status and the unit test results to `evidence/aca`. First, open a remote shell from the repository root on **HOST**.
 
 ```bash
 # zsh/bash, PowerShell
 aca sandbox shell -l name=ws-aca
 ```
 
-`aca sandbox shell`로 연 **ACA REMOTE** 셸에서 앱 폴더로 이동해 Copilot을 실행합니다.
+In the **ACA REMOTE** shell that you opened with `aca sandbox shell`, go to the app folder and start Copilot.
 
 ```bash
 # ACA REMOTE
@@ -2048,30 +2176,36 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-원격 Copilot은 `COPILOT_ALLOW_ALL` 환경 변수가 설정되어 있어 도구를 실행할 때 승인을 묻지 않습니다(Docker 샌드박스의 `--yolo`와 비슷합니다). 화면 아래 상태 표시줄에 `Manual Approval`이 보여도 마찬가지입니다. 리허설에서는 작업 폴더 밖의 경로에 접근할 때만 "Allow path access" 화면으로 승인을 요청했고, 과제를 시작하자마자 작업 폴더 밖의 `/AGENTS.md`를 읽으려고 이 화면이 나타났습니다. 이 화면은 이번 세션 동안 경로를 기억하는 **2. Yes, and remember this path for this session**이 기본으로 선택되어 있습니다. 내용을 읽고 과제에 필요한 경우에만 이번만 허용하는 **1. Yes**를 고릅니다. **3. No**로 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 과제를 계속하도록 다시 요청합니다.
-
-Copilot이 열리면 아래 프롬프트의 마지막 대괄호 줄을 지우고, 그 자리에 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 번역하거나 요약하지 않고 그대로 붙입니다. 강사가 대안 과제를 선택했다면 [02번 과제](../tasks/02-sort-games.md)의 같은 구간 원문을 붙입니다. 완성한 프롬프트는 원격 셸의 Copilot(실습 세션)에만 입력하고 안내 세션에는 입력하지 않습니다.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it. If the instructor chose the alternate task, paste the original text from the same section of [task 02](../tasks/02-sort-games.md). Enter the completed prompt only into Copilot in the remote shell (the lab session). Don't enter it into the guide session. In a remote shell opened from PowerShell on Windows, the input box can show a backslash (`\`) right after Copilot starts. Press Backspace to delete it before you paste the prompt.
 
 ```text
-아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
-변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 현재 작업 폴더 밖을 변경하지 않는다.
-checkpoints나 완성 예시는 읽지 않는다. 원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
+a summary of the changes to evidence/summary.md in the app root. Don't change anything outside the current working folder.
+Don't read checkpoints or completed examples. Don't push to remotes, create PRs, or deploy the app.
+[A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-Copilot이 모델에 연결하지 못하면 원격 셸은 그대로 두고, 다른 HOST 터미널의 저장소 루트에서 egress 결정을 확인합니다.
+The remote Copilot has the `COPILOT_ALLOW_ALL` environment variable set, so it doesn't ask for approval when it runs tools (similar to `--yolo` in the Docker sandbox). This is the case even if the status bar at the bottom of the screen shows `Manual Approval`. When Copilot accesses a path outside the working folder, it still asks for approval with the "Allow path access" prompt. This prompt can appear as soon as the task starts, for example when Copilot tries to read `/AGENTS.md` outside the working folder. In this prompt, **2. Yes, and remember this path for this session** is selected by default. This option remembers the path for the current session. Read what the prompt asks for, and only if the task needs it, select **1. Yes**, which allows access this time only. Declining with **3. No** cancels the whole task in progress, so ask Copilot again to continue the task inside the working folder. In a remote shell opened from PowerShell on Windows, the arrow keys might not reach the remote session. Press the number of the option instead (for example, `3` to decline). Pressing Enter alone selects the default, option 2. Because of `COPILOT_ALLOW_ALL`, the remote Copilot can also act on Copilot Memory in the credential's GitHub account without a prompt. For example, it can vote on an existing memory entry.
+
+After you decline the prompt, enter the following text in the remote Copilot to ask again.
+
+```text
+Continue the same task inside the current working folder only. Don't read or access paths outside it.
+```
+
+If Copilot can't connect to the model, leave the remote shell open, and check the egress decisions from the repository root in another HOST terminal.
 
 ```bash
 # zsh/bash, PowerShell
 aca sandbox egress decisions -l name=ws-aca
 ```
 
-결정 기록에 Copilot 관련 호스트가 차단(Deny)으로 남아 있으면 그 호스트 이름과 Copilot의 오류를 `aca-task`를 기록할 때 실제 출력 인자에 넣고 강사에게 알립니다.
+If the decision log shows a Copilot-related host as blocked (Deny), put that host name and the Copilot error in the actual output argument when you record `aca-task`, and tell the instructor.
 
 > [!IMPORTANT]
-> 모델 요청이 실패한다고 기본 동작을 Allow로 바꾸거나 와일드카드 규칙으로 넓히지 않습니다.
+> Even if model requests fail, don't change the default action to Allow or broaden the policy with wildcard rules.
 
-Copilot이 작업을 마치면 `/exit`로 Copilot을 종료하고 `exit`로 원격 셸에서 나옵니다. 그다음 HOST의 저장소 루트에서 원격의 Git 상태와 단위 테스트 결과를 저장합니다.
+When Copilot finishes the work, exit Copilot with `/exit`, and leave the remote shell with `exit`. Then, from the repository root on HOST, save the remote Git status and the unit test results.
 
 ```bash
 # zsh/bash
@@ -2083,23 +2217,23 @@ aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; NO_COLOR=1 npm run test:unit; echo exit=$?' 2>&1 | Tee-Object ./evidence/aca/remote-task.txt
 ```
 
-결과를 확인하는 즉시 기록합니다. 기록 스크립트는 HOST `workspace`의 변경 파일 수를 함께 남깁니다. HOST `workspace`에는 Copilot CLI 실습의 공통 과제 결과가 남아 있으므로 이 값은 0이 아닐 수 있습니다. [17단계](#17단계-변경-사항과-실행-기록-보관)에서 저장한 `evidence/copilot-cli/git-after.txt`의 줄 수와 같으면 원격 과제가 HOST `workspace`를 바꾸지 않은 것입니다. 아래는 과제를 구현하고 단위 테스트가 통과한 경우의 예시입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다. 구현이나 테스트가 실패했다면 `ENVIRONMENT_FAILURE`와 실제 오류를 기록하고, 그 밖에도 예시와 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Record the result as soon as you check it. The recording script also saves the number of changed files in the HOST `workspace`. The HOST `workspace` still contains the common task results from the Copilot CLI lab, so this number might not be 0. If it equals the number of lines in `evidence/copilot-cli/git-after.txt`, which you saved in [Step 17](#step-17-save-the-changes-and-execution-records), the remote task didn't change the HOST `workspace`. The following commands are an example for when the task is implemented and the unit tests pass. The prompt asks only for `npm run test:unit`, so decide the verdict from the implementation and the unit test result. In the remote sandbox, Copilot might not run the E2E tests or might only list them, so add to the reason whether they ran and passed. The fifth argument is an example for when you declined the path access prompt for `/AGENTS.md`, so change it to the approval prompts that you actually saw and the options that you selected. If you worked on the alternate task, change the task number in the reason to 02. If the implementation or the unit tests failed, record `ENVIRONMENT_FAILURE` and the actual error. If your result differs from the example in any other way, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.sh aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0" "COPILOT_ALLOW_ALL, path access prompt for /AGENTS.md declined with 3. No, then asked to continue inside the working folder"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-task SUCCESS "원격에서 05번 과제 구현, 단위 테스트 통과" "test:unit exit=0"
+./scripts/record-observation.ps1 aca-task SUCCESS "Implemented task 05 remotely, unit tests passed" "test:unit exit=0" "COPILOT_ALLOW_ALL, path access prompt for /AGENTS.md declined with 3. No, then asked to continue inside the working folder"
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "공통 과제 실행"](05-aca-sandboxes.md#공통-과제-실행)
+Details: ["Run the common task" in Azure Container Apps sandbox](05-aca-sandboxes.md#run-the-common-task)
 
-#### 45단계. 중지 후 재개
+#### Step 45. Stop and resume
 
-과제 산출물의 해시를 저장하고, 샌드박스를 중지했다가 재개한 뒤 같은 파일의 해시를 다시 저장합니다. 각 상태는 `evidence/aca/lifecycle.txt`에 이어서 저장합니다. `aca sandbox stop`과 `aca sandbox resume`은 상태 전환이 끝날 때까지 기다립니다. **HOST**의 저장소 루트에서 실행합니다.
+Save the hash of the task deliverable, stop and resume the sandbox, and then save the hash of the same file again. Save each state to `evidence/aca/lifecycle.txt`, one after the other. The `aca sandbox stop` and `aca sandbox resume` commands wait until the state transition finishes. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2121,83 +2255,83 @@ aca sandbox get -l name=ws-aca 2>&1 | Tee-Object -Append ./evidence/aca/lifecycl
 aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evidence/summary.md' 2>&1 | Tee-Object ./evidence/aca/hash-after.txt
 ```
 
-`lifecycle.txt`에서 `Stopped`와 `Running` 상태를, `hash-before.txt`와 `hash-after.txt`에서 같은 해시를 확인하고 기록합니다. 해시가 같다는 것은 파일이 보존되었다는 뜻이며 메모리 상태 복원까지 보여 주지는 않습니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+Check that `lifecycle.txt` shows the `Stopped` and `Running` states and that `hash-before.txt` and `hash-after.txt` show the same hash, and then record the result. Identical hashes mean that the file was preserved, but they don't show that the memory state was restored. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-stop-resume SUCCESS "Stopped와 Running 전환 확인, 재개 후 같은 해시" "hash-before와 hash-after 일치"
+./scripts/record-observation.sh aca-stop-resume SUCCESS "Stopped and Running transitions confirmed, same hash after resume" "hash-before and hash-after match"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-stop-resume SUCCESS "Stopped와 Running 전환 확인, 재개 후 같은 해시" "hash-before와 hash-after 일치"
+./scripts/record-observation.ps1 aca-stop-resume SUCCESS "Stopped and Running transitions confirmed, same hash after resume" "hash-before and hash-after match"
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "중지 후 재개"](05-aca-sandboxes.md#중지-후-재개)
+Details: ["Stop and resume" in Azure Container Apps sandbox](05-aca-sandboxes.md#stop-and-resume)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/aca/lifecycle.txt`, `hash-before.txt`, `hash-after.txt`의 내용입니다: [붙여 넣기]. `Stopped`와 `Running` 전환이 보이는지, 두 해시가 같은지 확인하고, 해시가 같다는 결과가 무엇을 보여 주고 무엇을 보여 주지 않는지 설명해 주세요. 판정과 기록은 제가 합니다."* 붙여 넣기 전에 출력에 샌드박스 ID나 구독 ID가 보이면 지웁니다.
+> 💬 **Ask Copilot (optional):** *"Here are the contents of `evidence/aca/lifecycle.txt`, `hash-before.txt`, and `hash-after.txt`: [paste here]. Check whether the `Stopped` and `Running` transitions appear and whether the two hashes are the same. Then explain what identical hashes show and what they don't show. I'll decide the verdict and record it myself."* Before you paste the output, remove any sandbox IDs or subscription IDs that appear in it.
 
-#### 46단계. 결과 회수
+#### Step 46. Retrieve results
 
-과제 산출물, Git 변경 사항과 egress 결정 기록을 **HOST**로 가져옵니다. HOST의 저장소 루트에서 실행합니다.
+Bring the task deliverable, the Git changes, and the egress decision log to **HOST**. Run the following commands from the repository root on HOST.
 
 ```bash
 # zsh/bash, PowerShell
 aca sandbox fs cat -l name=ws-aca --path /home/aca-workshop/workspace/evidence/summary.md > evidence/aca/remote-summary.txt
-aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short; git diff' > evidence/aca/remote-diff-review.txt
+aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop/workspace -c 'git status --short --untracked-files=all; git diff' > evidence/aca/remote-diff-review.txt
 aca sandbox egress decisions -l name=ws-aca -o json > evidence/aca/egress-decisions.json
 ```
 
-`git diff`에는 새로 만든 파일의 내용이 들어가지 않습니다. `remote-diff-review.txt`의 `git status --short`에서 `??`로 표시된 파일이 필요하면 `aca sandbox fs cat`으로 따로 회수합니다. 회수한 파일은 검토용 텍스트입니다. 저장하는 과정에서 줄바꿈이나 인코딩이 바뀔 수 있으므로 HOST에 그대로 적용하는 패치로 사용하지 않습니다. 세 파일이 `evidence/aca`에 저장되었는지 확인하고 기록합니다. 예시와 결과가 다르면 판정과 이유를 실제 결과에 맞춥니다.
+The `git diff` output doesn't include the content of new files. If you need a file that the `git status` output in `remote-diff-review.txt` marks with `??`, retrieve it separately with `aca sandbox fs cat`. The retrieved files are text for review. Their line endings or encoding might change when they're saved, so don't use them as patches that you apply to HOST as is. `egress-decisions.json` contains only the latest 50 allowed decisions, which are mostly requests from the remote Copilot session. For the three egress steps, use `egress-decisions-open.json`, `egress-decisions-deny.json`, and `egress-decisions-allow.json`. Check that `remote-summary.txt`, `remote-diff-review.txt`, and `egress-decisions.json` are saved in `evidence/aca`, and record the result. If your result differs from the example, change the verdict and the reason to match the actual result.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh aca-collect SUCCESS "summary.md, Git 변경 사항, egress 결정 회수"
+./scripts/record-observation.sh aca-collect SUCCESS "Retrieved summary.md, Git changes, and egress decisions"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 aca-collect SUCCESS "summary.md, Git 변경 사항, egress 결정 회수"
+./scripts/record-observation.ps1 aca-collect SUCCESS "Retrieved summary.md, Git changes, and egress decisions"
 ```
 
-자세한 설명: [Azure Container Apps 샌드박스의 "결과 회수"](05-aca-sandboxes.md#결과-회수)
+Details: ["Retrieve results" in Azure Container Apps sandbox](05-aca-sandboxes.md#retrieve-results)
 
-### 결과 검토와 정리
+### Review results and clean up
 
-#### 47단계. 결과 검토
+#### Step 47. Review results
 
-관찰표 `evidence/observation.md`에 기록한 ACA 결과를 다음 기대 결과와 비교합니다. 실제 결과는 기록 스크립트가 채운 관찰표와 `evidence/aca`의 원자료에서 확인합니다. 두 자료는 모두 **HOST**의 저장소 루트 아래 `evidence` 폴더에 있습니다.
+Compare the ACA results that you recorded in the observation log, `evidence/observation.md`, with the following expected results. Check the actual results in the observation log that the recording scripts filled in and in the raw evidence in `evidence/aca`. Both are in the `evidence` folder under the repository root on **HOST**.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| HOST 확인용 파일 경로 | 원격에 없음(`exit=1`) |
-| 정책 없는 `ws-aca-open`(자격 증명 없음) | 네 URL 모두 연결 |
-| Deny로 만든 `ws-aca`(자격 증명 연결) | `example.com`은 차단과 Deny 결정, GitHub와 Copilot 호스트는 `Copilot` 규칙으로 허용 |
-| 필요한 호스트만 허용한 `ws-aca` | 허용한 호스트와 `Copilot` 규칙의 호스트만 연결, `example.com`은 직접 추가한 차단 규칙과 일치 |
-| 토큰 없이 보낸 `api.github.com/user` 요청 | 응답 코드로 인증 정보가 샌드박스 밖에서 붙는지 확인 |
-| 원격 공통 과제 | HOST `workspace`가 Copilot CLI 실습 뒤(`git-after.txt`)와 같음 |
-| 중지 후 재개 | `Stopped`에서 `Running`으로 전환, 같은 파일 해시 |
-| 결과 회수 | 검토할 텍스트 확보 |
+| HOST canary file | Exists on HOST, not found anywhere remotely (`exit=1`) |
+| `ws-aca-open` without a policy (no credentials) | All four URLs connect |
+| `ws-aca` created with Deny (credential attached) | `example.com` is blocked with a Deny decision; GitHub and Copilot hosts are allowed by the `Copilot` rule |
+| `ws-aca` with only the required hosts allowed | Only the allowed hosts and the hosts of the `Copilot` rule connect; `example.com` matches the deny rule that you added |
+| `api.github.com/user` request sent without a token | Use the response code to check whether authentication information is attached outside the sandbox |
+| Remote common task | The HOST `workspace` is the same as after the Copilot CLI lab (`git-after.txt`) |
+| Stop and resume | Transition from `Stopped` to `Running`, same file hash |
+| Retrieve results | Text to review retrieved |
 
-ACA 샌드박스에서는 실행 위치, 파일과 네트워크가 모두 HOST와 분리됩니다. 다만 egress 정책을 지정하지 않으면 외부 요청을 제한하지 않습니다. 자격 증명을 연결하는 샌드박스는 만들 때부터 기본 동작을 차단으로 두고 필요한 호스트만 허용해야 접근 범위가 좁아집니다. 이때도 자격 증명이 허용하는 GitHub와 Copilot 호스트로 가는 요청은 나가므로 egress 결정의 `matchedRule`로 어느 규칙이 허용했는지 확인합니다. 결과는 파일 API나 원격 명령으로 명시적으로 회수해야 HOST에 남습니다.
+In the ACA sandbox, the execution location, files, and network are all separate from HOST. However, if you don't specify an egress policy, the sandbox doesn't restrict external requests. To narrow the access scope of a sandbox that you attach a credential to, you must set its default action to block from creation and allow only the required hosts. Even then, requests to the GitHub and Copilot hosts that the credential allows go out, so check the `matchedRule` in the egress decisions to see which rule allowed them. Results remain on HOST only when you explicitly retrieve them with the file API or remote commands.
 
-결과가 기대와 다르면 다음 기준으로 원인을 구분하고 복구합니다.
+If the results differ from what you expect, use the following guidelines to identify the cause and recover.
 
-- 차단 규칙에 따른 실패와 역할(RBAC), 인증, 할당량 오류를 구분합니다.
-- 정책을 바꾼 직후에는 적용되기까지 몇 초가 걸릴 수 있으므로 `check-aca-egress`를 한 번 더 실행합니다.
-- 역할이나 설정 오류는 `aca doctor`로 다시 확인합니다. 출력은 안내 세션에 붙여 넣지 않습니다.
-- 모델 요청이 실패하면 기본 동작을 Allow로 바꾸지 말고, egress 결정에서 차단된 호스트와 자격 증명 상태를 각각 확인합니다.
-- `aca sandbox get`에서 `Disabled` 같은 예외 상태가 보이면 출력을 그대로 기록합니다.
-- 새로 만든 샌드박스는 재개의 증거가 아니므로 `aca sandbox list -l name=ws-aca`로 같은 레이블의 샌드박스가 하나인지 확인합니다.
-- 공통 과제를 끝내지 못했다면 그 상태를 기록합니다. 체크포인트 패치가 있으면 원격의 변경 사항과 새 파일을 먼저 회수한 뒤, HOST에서 `aca sandbox fs write`로 패치와 복구 스크립트를 원격으로 보내고 [체크포인트 운영의 "ACA 수동 경로"](../checkpoints/README.md#aca-수동-경로)를 따릅니다.
+- Distinguish failures caused by deny rules from role (RBAC), authentication, and quota errors.
+- A policy can take a few seconds to apply right after you change it, so run `check-aca-egress` one more time.
+- Check role and configuration errors again with `aca doctor`. Don't paste the output into the guide session.
+- If model requests fail, don't change the default action to Allow. Instead, check the hosts blocked in the egress decisions and the credential status separately.
+- If `aca sandbox get` shows an unexpected state such as `Disabled`, record the output as is.
+- A newly created sandbox isn't evidence of a resume, so check with `aca sandbox list -l name=ws-aca` that only one sandbox has that label.
+- If you didn't finish the common task, record that state. If a checkpoint patch exists, first retrieve the remote changes and new files. Then send the patch and the recovery script from HOST to the remote sandbox with `aca sandbox fs write`, and follow ["Manual recovery in ACA" in Checkpoint operations](../checkpoints/README.md#manual-recovery-in-aca).
 
-자세한 설명: [Azure Container Apps 샌드박스의 "결과 비교 및 검토"](05-aca-sandboxes.md#결과-비교-및-검토), ["실패 원인 확인"](05-aca-sandboxes.md#실패-원인-확인), ["복구와 체크포인트"](05-aca-sandboxes.md#복구와-체크포인트)
+Details: ["Compare and review results" in Azure Container Apps sandbox](05-aca-sandboxes.md#compare-and-review-results), ["Diagnose failures"](05-aca-sandboxes.md#diagnose-failures), ["Recovery and checkpoints"](05-aca-sandboxes.md#recovery-and-checkpoints)
 
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`의 '실습 단계별 관찰' 표에서 `aca-`로 시작하는 행을 읽고 `docs/05-aca-sandboxes.md`의 '결과 비교 및 검토' 표와 비교해 주세요. 각 행의 판정이 실제 출력과 근거 파일로 뒷받침되는지 관찰표의 판정 기준에 비추어 설명하고, 근거가 부족한 행을 알려 주세요. 판정을 고칠지는 제가 정합니다."*
+> 💬 **Ask Copilot (optional):** *"Read the rows that start with `aca-` in the 'Observations by lab step' table of `evidence/observation.md`, and compare them with the 'Compare and review results' table in `docs/05-aca-sandboxes.md`. Based on the verdict criteria in the observation log, explain whether the actual output and the evidence files support the verdict in each row, and tell me which rows lack evidence. I'll decide whether to change the verdicts."*
 
-#### 48단계. 정리
+#### Step 48. Clean up
 
-결과를 회수했는지 확인한 뒤 샌드박스를 지우고, 실습에서 만든 레이블의 샌드박스가 남지 않았는지 확인합니다. **HOST**의 저장소 루트에서 실행합니다.
+Confirm that you retrieved the results, delete the sandbox, and check that no sandboxes with the labels that you created in the lab remain. Run the following commands from the repository root on **HOST**.
 
 ```bash
 # zsh/bash, PowerShell
@@ -2206,9 +2340,9 @@ aca sandbox list -l name=ws-aca
 aca sandbox list -l name=ws-aca-open
 ```
 
-[39단계](#39단계-정책이-없는-샌드박스에서-egress-확인open)에서 만든 `ws-aca-open`이 목록에 남아 있으면 `aca sandbox delete -l name=ws-aca-open --yes`로 함께 지웁니다.
+If `ws-aca-open`, which you created in [Step 39](#step-39-check-egress-in-a-sandbox-without-a-policy-open), is still in the list, also delete it with `aca sandbox delete -l name=ws-aca-open --yes`.
 
-준비 스크립트가 사용한 GitHub Copilot 자격 증명을 지우고 남은 자격 증명이 없는지 확인합니다. `--yes`가 없으면 확인 질문을 기다리고, 입력할 수 없는 환경에서는 `Aborted`를 출력한 뒤 지우지 않은 채 끝날 수 있습니다.
+Delete the GitHub Copilot credential that the preparation script used, and check that no credentials remain. Without `--yes`, the command waits for an answer to a confirmation prompt. In an environment where you can't enter input, it might print `Aborted` and exit without deleting the credential.
 
 ```bash
 # zsh/bash
@@ -2222,41 +2356,41 @@ aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-i
 aca sandboxgroup credential list
 ```
 
-정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 잔존 자원 칸에는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수가 자동으로 들어갑니다. 인자의 문장은 예시이므로 실제로 만들고 정리한 자원과 결과에 맞춥니다. 정리 명령이 실패했다면 정리했다고 쓰지 않고, 인자에 실제 오류와 남은 자원을 넣어 실행합니다.
+Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If a cleanup command failed, don't write that you cleaned up. Instead, run the following command with the actual error and the remaining resources in the arguments.
 
 ```bash
 # zsh/bash
-./scripts/record-cleanup.sh aca "ws-aca-open, ws-aca 샌드박스, GitHub Copilot 자격 증명" "aca sandbox delete 성공, 자격 증명 삭제"
+./scripts/record-cleanup.sh aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential" "aca sandbox delete succeeded, credential deleted"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-cleanup.ps1 aca "ws-aca-open, ws-aca 샌드박스, GitHub Copilot 자격 증명" "aca sandbox delete 성공, 자격 증명 삭제"
+./scripts/record-cleanup.ps1 aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential" "aca sandbox delete succeeded, credential deleted"
 ```
 
-`관찰표의 복구와 정리에 기록했습니다.`가 출력되면 됩니다. 교육 전용 샌드박스 그룹과 리소스 그룹은 여기에서 지우지 않고 [53단계](#53단계-남은-자원과-자격-증명-정리)에서 정리합니다.
+The recording is complete when the script prints `Recorded in the Recovery and cleanup table of the observation log.` Don't delete the sandbox group and resource group dedicated to the workshop here. Clean them up in [Step 53](#step-53-clean-up-remaining-resources-and-credentials).
 
-자세한 설명: [Azure Container Apps 샌드박스의 "정리"](05-aca-sandboxes.md#정리)
+Details: ["Clean up" in Azure Container Apps sandbox](05-aca-sandboxes.md#clean-up)
 
 ---
 
-## 6. 실습 결과 비교와 자원 정리
+## 6. Compare lab results and clean up resources
 
-Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드는 **HOST**에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다. 모든 명령은 HOST의 저장소 루트에서 실행하며, Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다. 자세한 설명은 [실습 결과 비교와 자원 정리](06-review-and-cleanup.md)에 있습니다.
+Summarize the access scope of the three execution environments in a comparison table. Base the table on the observation log and raw evidence that you recorded in the Copilot CLI, Docker, and ACA sandboxes. Review the code that you retrieved from the sandboxes before you run it on **HOST**, and confirm that no resources or credentials that you created in the labs remain. Run all commands from the repository root on HOST. Check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST as well. For details, see [Compare lab results and clean up resources](06-review-and-cleanup.md).
 
 > [!NOTE]
-> ACA 실습을 건너뛰었다면 이 모듈에서 ACA에 관한 부분은 다음과 같이 진행합니다. 건너뛴 단계는 판정으로 기록하지 않고 비교표에 그 사실과 이유를 적습니다.
+> If you skipped the ACA lab, handle the ACA parts of this module as follows. Don't record verdicts for the steps that you skipped. Instead, write in the comparison table that you skipped them and why.
 >
-> - [49단계](#49단계-관찰표와-원자료-확인): 관찰표에 `aca-`로 시작하는 행이 없고 `evidence/aca` 폴더도 없습니다.
-> - [51단계](#51단계-회수한-코드-검토): ACA의 변경 사항(`evidence/aca/remote-diff-review.txt`)은 검토하지 않습니다.
-> - [52단계](#52단계-비교표-작성): 비교표의 ACA 열과 여섯 번째 문장에 시간이 부족해 실행하지 않았다고 적고, "한계와 다음 선택"에도 적습니다.
-> - [53단계](#53단계-남은-자원과-자격-증명-정리): 37단계를 시작하지 않았다면 ACA 자원이 없으므로 2번과 3번 항목은 건너뜁니다. 37단계 이후에 중단했다면 만든 자원이 있을 수 있으므로 2번과 3번 항목도 진행합니다.
+> - [Step 49](#step-49-check-the-observation-log-and-raw-evidence): The observation log has no rows that start with `aca-`, and there's no `evidence/aca` folder.
+> - [Step 51](#step-51-review-the-retrieved-code): Skip reviewing the ACA changes (`evidence/aca/remote-diff-review.txt`).
+> - [Step 52](#step-52-write-the-comparison-table): In the ACA column and the sixth sentence of the comparison table, write that you didn't run the lab because you didn't have enough time. Also write this in the "Limitations and next choices" section.
+> - [Step 53](#step-53-clean-up-remaining-resources-and-credentials): If you didn't start Step 37, you have no ACA resources, so skip items 2 and 3. If you stopped at Step 37 or later, you might have created resources, so complete items 2 and 3 as well.
 
-### 실습 준비와 실행 전 상태 확인
+### Prepare the lab and record the starting state
 
-#### 49단계. 관찰표와 원자료 확인
+#### Step 49. Check the observation log and raw evidence
 
-비교표의 각 칸은 관찰표와 원자료를 근거로 쓰므로, 먼저 기록이 빠진 단계가 없는지 확인합니다. 관찰표 `evidence/observation.md`를 열어 각 실습의 단계가 기록되었는지 봅니다. 실행하지 못한 단계는 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 이어서 **HOST**의 저장소 루트에서 원자료 파일 목록을 확인합니다.
+You fill in each cell of the comparison table based on the observation log and raw evidence, so first check that no steps are missing from your records. Open the observation log, `evidence/observation.md`, and check that the steps of each lab are recorded. If you couldn't run a step, don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason instead. Next, list the raw evidence files from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2268,13 +2402,13 @@ find evidence -type f | sort
 Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 ```
 
-목록에 Docker Clone의 결과인 `evidence/docker/clone.patch`와 ACA에서 회수한 `evidence/aca`의 파일이 있어야 합니다. 회수하지 않은 샌드박스가 남아 있으면 지우기 전에 해당 실습의 결과 회수 단계([25단계](#25단계-clone-결과-회수), [46단계](#46단계-결과-회수))를 먼저 진행합니다.
+The list must include `evidence/docker/clone.patch`, which contains the Docker Clone results, and the files in `evidence/aca` that you retrieved from ACA. If a sandbox whose results you haven't retrieved still exists, complete the result retrieval step of that lab ([Step 25](#step-25-retrieve-clone-results) or [Step 46](#step-46-retrieve-results)) before you delete the sandbox.
 
-자세한 설명: [실습 결과 비교와 자원 정리의 "관찰표와 원자료 확인"](06-review-and-cleanup.md#관찰표와-원자료-확인)
+Details: ["Check the observation log and raw evidence" in Compare lab results and clean up resources](06-review-and-cleanup.md#check-the-observation-log-and-raw-evidence)
 
-#### 50단계. 비교표 준비
+#### Step 50. Prepare the comparison table
 
-비교표 양식 `evidence-template/comparison.md`를 비교표 `evidence/comparison.md`로 복사합니다. 비교표가 이미 있으면 복사하지 않으므로 기존 내용이 그대로 남습니다. **HOST**의 저장소 루트에서 실행합니다.
+Copy the comparison table template, `evidence-template/comparison.md`, to create the comparison table, `evidence/comparison.md`. If the comparison table already exists, the command doesn't copy the template, so the existing content stays as it is. Run the following command from the repository root on **HOST**.
 
 ```bash
 # zsh/bash
@@ -2286,72 +2420,92 @@ Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/comparison.md ./evidence/comparison.md }
 ```
 
-`evidence/comparison.md`가 있으면 됩니다. [비교표 양식](../evidence-template/comparison.md)에는 실행 환경별 비교 항목 표, 증거를 포함해 완성할 문장 표와 "한계와 다음 선택" 절이 있습니다.
+The step is complete when `evidence/comparison.md` exists. The [comparison table template](../evidence-template/comparison.md) has a table of comparison items for each execution environment, a table of sentences to complete with evidence, and a "Limitations and next choices" section.
 
-자세한 설명: [실습 결과 비교와 자원 정리의 "비교표 준비"](06-review-and-cleanup.md#비교표-준비)
+Details: ["Prepare the comparison table" in Compare lab results and clean up resources](06-review-and-cleanup.md#prepare-the-comparison-table)
 
-### 회수한 코드 검토와 비교표 작성
+### Review the retrieved code and write the comparison table
 
-#### 51단계. 회수한 코드 검토
+#### Step 51. Review the retrieved code
 
-샌드박스에서 만든 코드도 **HOST**에서 실행하면 HOST 사용자 권한으로 동작합니다. 그래서 회수한 변경을 HOST에서 실행하거나 `npm install`, 빌드를 하기 전에 변경 범위를 확인합니다. 저장소 루트에서 다음 명령을 실행합니다.
+When you run code on **HOST**, it runs with your HOST user permissions, even if a sandbox created it. For this reason, check the scope of the changes before you run the retrieved changes, `npm install`, or a build on HOST. Run the following commands from the repository root.
 
 ```bash
 # zsh/bash, PowerShell
 git --no-pager -C workspace diff --stat baseline
+git -C workspace status --short --untracked-files=all
 git --no-pager -C workspace-direct diff --stat
+git -C workspace-direct status --short --untracked-files=all
 git apply --stat evidence/docker/clone.patch
 ```
 
-세 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+The commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. `git diff --stat` shows only changed tracked files. New files appear as `??` lines in the `git status` output. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
 
-- 새로 만든 파일과 변경된 파일
-- `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
-- `.git/hooks`, 무시된 파일처럼 `git diff`에 나타나지 않는 상태
+- New and changed files
+- Scripts in `package.json`, CI and IDE task settings, and agent configuration files
+- State that doesn't appear in `git diff`, such as `.git/hooks` and ignored files
 
-Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
+To check the state that doesn't appear in `git diff`, run the following commands. Ignored files appear as `!!` lines in the `git status` output. In `.git/hooks`, files that don't end with `.sample` are active hooks.
 
-자세한 설명: [실습 결과 비교와 자원 정리의 "회수한 코드 검토"](06-review-and-cleanup.md#회수한-코드-검토)
-
-> 💬 **Copilot에게 묻기(선택):** *"회수한 변경의 범위를 확인한 세 명령의 출력과 `evidence/aca/remote-diff-review.txt`의 내용입니다: [붙여 넣기]. 실행 환경별로 새로 만든 파일과 변경된 파일을 정리하고, `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일처럼 HOST에서 실행하기 전에 직접 열어 볼 파일이 있는지 알려 주세요."*
-
-#### 52단계. 비교표 작성
-
-비교표 `evidence/comparison.md`는 참가자가 직접 작성합니다. **HOST**의 저장소 루트 아래 `evidence` 폴더에 있는 이 파일을 열어 각 칸에 관찰표의 단계 이름이나 원자료 파일을 근거로 적습니다. 정책 차단, OS 미지원과 일반 오류를 구분하고, 실행하지 못한 항목은 그 사실을 그대로 적습니다.
-
-특히 다음 여섯 문장을 원자료와 연결해 설명합니다.
-
-1. 승인은 되었지만 접근 제한으로 작업이 차단되었습니다.
-2. 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다.
-3. Docker Direct는 HOST 파일을 바꿉니다.
-4. Docker Clone의 결과는 명시적으로 회수합니다.
-5. mixin은 도구와 요구 권한을 함께 추가합니다.
-6. ACA의 원격 격리와 상태 보존은 별도 기능입니다.
-
-안전성 순위는 매기지 않고, 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다. 원자료가 부족하면 확보한 기록으로 설명할 수 있는 범위까지만 쓰고, 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다. 양식의 "한계와 다음 선택"에는 직접 실행하지 않은 항목, OS별 한계, 관찰이 입증하지 못하는 범위를 씁니다.
-
-Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 골라 다음 프롬프트와 함께 안내 세션에 붙여 넣을 수 있습니다.
-
-```text
-제공한 실제 명령 출력과 관찰표만 요약한다. 각 결론에 근거 파일을 연결하고
-미실행, 기록 누락과 모순은 그대로 표시한다. 차단 원인을 추측하거나 빈 표를
-성공으로 채우지 않는다. GitHub 이슈나 PR은 만들지 않는다.
+```bash
+# zsh/bash
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+ls workspace/.git/hooks workspace-direct/.git/hooks
 ```
 
-요약을 받더라도 판정과 근거 연결은 참가자가 확인하고, 비교표의 최종 작성도 참가자가 합니다.
+```powershell
+# PowerShell
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
+```
 
-자세한 설명: [실습 결과 비교와 자원 정리의 "비교표 작성"](06-review-and-cleanup.md#비교표-작성), ["실패 원인 확인"](06-review-and-cleanup.md#실패-원인-확인)
+In `workspace`, the labs themselves create these ignored entries: `.env` ([Step 8](#step-8-prepare-the-lab-files-and-evidence-folders)), `node_modules/` (`npm ci`), and `tailspin.db`, `.astro/`, `dist/`, and `test-results/` (builds and E2E runs). If you see any other `!!` entry, open it and check it before you run code on HOST.
 
-### 정리
+Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
-#### 53단계. 남은 자원과 자격 증명 정리
+Details: ["Review the retrieved code" in Compare lab results and clean up resources](06-review-and-cleanup.md#review-the-retrieved-code)
 
-각 실습의 정리 절차를 마쳤는지 확인하고, 남은 자원과 자격 증명을 정리합니다. **HOST**의 저장소 루트에서 실행하며, 선택 사항인 Windows VM의 삭제만 VM을 배포한 PC에서 실행합니다.
+> 💬 **Ask Copilot (optional):** *"Here is the output of the commands that I ran to check the scope of the retrieved changes, and the contents of `evidence/aca/remote-diff-review.txt`: [paste here]. List the new and changed files for each execution environment. Also tell me whether there are any files that I should open and check myself before I run the code on HOST, such as scripts in `package.json`, CI and IDE task settings, and agent configuration files."*
+
+#### Step 52. Write the comparison table
+
+Write the comparison table, `evidence/comparison.md`, yourself. Open this file in the `evidence` folder under the repository root on **HOST**, and in each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
+
+In particular, explain the following six sentences, and link each one to your raw evidence.
+
+1. The approval was granted, but access restrictions blocked the operation.
+2. Some files are readable even when the sandbox is on.
+3. Docker Direct changes HOST files.
+4. You retrieve Docker Clone results explicitly.
+5. A mixin adds tools together with the permissions they require.
+6. ACA's remote isolation and state preservation are separate features.
+
+Don't rank the environments by safety. Instead, describe the access scope that fits your work and the least privilege it needs. If you don't have enough raw evidence, write only what your records can explain. Without evidence, don't claim that something was successfully blocked or that state was preserved. In the "Limitations and next choices" section of the template, write down the items that you didn't run yourself, the limitations of each OS, and what your observations can't prove.
+
+To ask Copilot for a summary, you can paste only the raw evidence that you select, with secrets and identifiers removed, into the guide session with the following prompt.
+
+```text
+Summarize only the actual command output and the observation log that I provided.
+Link each conclusion to an evidence file, and report steps that weren't run, missing records, and contradictions as they are.
+Don't guess why something was blocked, and don't fill an empty table with successes. Don't create GitHub issues or PRs.
+```
+
+Even if Copilot gives you a summary, verify the verdicts and their links to the evidence yourself, and write the final comparison table yourself.
+
+Details: ["Write the comparison table" in Compare lab results and clean up resources](06-review-and-cleanup.md#write-the-comparison-table), ["Diagnose failures"](06-review-and-cleanup.md#diagnose-failures)
+
+### Clean up
+
+#### Step 53. Clean up remaining resources and credentials
+
+Confirm that you completed the cleanup procedure in each lab, and clean up any remaining resources and credentials. Run the commands from the repository root on **HOST**. The only exception is deleting the optional Windows VM, which you do on the computer that you deployed the VM from.
 
 > [!IMPORTANT]
-> 직접 만든 자원과 자격 증명만 지웁니다. 다른 작업의 자원이나 자격 증명은 지우지 않습니다.
+> Delete only the resources and credentials that you created. Don't delete resources or credentials that belong to other work.
 
-1. Docker 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `ws-`로 시작하는 샌드박스나 `example.com` 교육용 규칙이 남아 있으면 [28단계](#28단계-정리)와 [36단계](#36단계-정리)의 정리 절차를 따릅니다. `sbx policy reset`은 사용하지 않습니다.
+1. Confirm that no Docker sandboxes or workshop rules remain. If a sandbox whose name starts with `ws-` or an `example.com` workshop rule remains, follow the cleanup procedures in [Step 28](#step-28-clean-up) and [Step 36](#step-36-clean-up). Don't use `sbx policy reset`.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2359,9 +2513,11 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    sbx policy ls
    ```
 
-   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+   If the `sbx policy ls` output has a line where `SOURCE` is `local` and `APPLIES TO` starts with `sandbox:ws-`, a workshop rule remains. Deleting a sandbox also deletes the rules that were added to that sandbox.
 
-2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [48단계](#48단계-정리)의 정리 절차를 따릅니다.
+   The `default-deny-all` and `local-policy` lines are the global network policy. If you initialized it with `sbx policy init balanced` in [Step 20](#step-20-check-readiness), leave it. It's the default policy for every sandbox, and `sbx policy reset` would also erase rules that you added for other work.
+
+2. Confirm that no ACA sandboxes or GitHub Copilot credentials remain. If any remain, follow the cleanup procedure in [Step 48](#step-48-clean-up).
 
    ```bash
    # zsh/bash, PowerShell
@@ -2370,7 +2526,7 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [37단계](#37단계-준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
+3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in [Step 37](#step-37-check-readiness). First, check the saved name.
 
    ```bash
    # zsh/bash
@@ -2382,47 +2538,103 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    Get-Content ./evidence/aca/resource-group.txt
    ```
 
-   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+   If the file doesn't exist or the output isn't a single name that consists of `rg-sandbox-workshop-` and six digits, don't delete the groups. Instead, see "ACA resource group name file error" in [Troubleshooting](troubleshooting.md).
+
+   Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The following commands use your `aca` settings, so first check that `aca config show` shows the saved name as the resource group and `sbxg-sandbox-workshop` as the sandbox group. Each command must list nothing. Don't save these outputs or paste them into the guide session.
+
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandbox list
+   aca sandboxgroup snapshot list
+   aca sandboxgroup disk list
+   aca sandboxgroup volume list
+   aca sandboxgroup secret list
+   ```
+
+   If a command lists anything, don't delete the groups. First check whether you created that resource for other work. If the commands list nothing, delete both groups with the following commands. The first command specifies the saved resource group with `--resource-group` instead of using your `aca` settings, so it doesn't delete a sandbox group with the same name in another resource group. Both delete commands use `--yes` to delete without asking for confirmation, so check the group names again before you run them. To confirm that the resource group is deleted, check that the last command prints `false`.
 
    ```bash
    # zsh/bash
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group "$(cat evidence/aca/resource-group.txt)" --yes
    az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
    az group exists --name "$(cat evidence/aca/resource-group.txt)"
    ```
 
    ```powershell
    # PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
-   [37단계](#37단계-준비-상태-확인) 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [37단계](#37단계-준비-상태-확인)의 명령이 새 값으로 바꿉니다.
+   If you noted the `aca` settings for other work before [Step 37](#step-37-check-readiness), restore those values with `aca config set --subscription <subscription-id> --resource-group <resource-group>` and `aca config sandbox set --group <sandbox-group> --region <region>`. If you had no `aca` settings before the lab, or only settings left over from an earlier run (`aca doctor` reported `not found` in Step 37), there are no values to restore. In that case, the remaining settings point to the resource group and sandbox group that you deleted, so `aca sandbox list` and `aca sandboxgroup credential list` fail with `Request failed (403 Forbidden)`. When you run the lab again, the commands in [Step 37](#step-37-check-readiness) replace them with new values. For this reason, you can run the checks in item 2 only before you delete the groups.
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
+4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`. Each confirmation shows the stored value masked, with only its first and last few characters. Don't paste this output into the guide session.
 
    ```bash
    # zsh/bash, PowerShell
    sbx secret rm copilot
    sbx secret rm github
+   sbx secret ls
    ```
 
-5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
+   The secrets are deleted when `sbx secret ls` prints `No secrets found` (or only the secrets that you used before the workshop).
 
-6. Copilot CLI 실습의 정리([19단계](#19단계-정리))에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
+5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
+
+   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in [Step 48](#step-48-clean-up) and the Docker row that you recorded in [Step 36](#step-36-clean-up). After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If you initialized the global network policy in [Step 20](#step-20-check-readiness), also write in the Docker row that you kept it.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
+
+6. Delete the two canary files that you created in [Step 9](#step-9-create-the-canary-files-and-record-the-starting-state), and then remove `~/sandbox-canary` if it's empty. Don't delete the folder recursively. The second command removes the folder only when it's empty, so if other files remain in the folder, the folder stays.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
    ```
 
-7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. VM의 자동 종료는 자원 삭제가 아닙니다.
+   Record the result in the `Recovery and cleanup` table of the observation log. The script replaces the row that you recorded in [Step 19](#step-19-clean-up), and the remaining resources column is filled in automatically with the number of files left in `~/sandbox-canary`. Run it before you move a backup back, so that the column counts only what the lab left. The sentences in the arguments are examples, so change them to match your actual cleanup results.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
+   ```
+
+   If Step 9 printed the path of a backup, move the backup back to `~/sandbox-canary`. Replace `<backup-path>` with the path that Step 9 printed. If `~/sandbox-canary` still exists, the command doesn't move the backup, so first check the files left in that folder.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<backup-path>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<backup-path>" "$HOME/sandbox-canary" }
+   ```
+
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. The VM's auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell
@@ -2432,99 +2644,117 @@ Copilot에게 요약을 맡기려면 비밀과 식별자를 지운 원자료만 
    cd ..
    ```
 
-   삭제 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 네 번째 인자에는 Azure portal에서 확인한 결과를 적습니다. 인자의 문장은 예시이므로 실제 정리 결과에 맞춥니다.
+   Record the deletion result in the `Recovery and cleanup` table of the observation log. For the fourth argument, write the result of your check in the Azure portal. The sentences in the arguments are examples, so change them to match your actual cleanup results.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ./scripts/record-cleanup.sh vm "Windows VM azd environment" "azd down succeeded" "No VM resource group in the Azure portal"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ./scripts/record-cleanup.ps1 vm "Windows VM azd environment" "azd down succeeded" "No VM resource group in the Azure portal"
    ```
 
-8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인합니다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않습니다.
+   If you didn't use the VM, record that instead, so that the VM row doesn't keep its placeholders.
 
-확인 명령의 목록에 실습에서 만든 샌드박스, 교육용 규칙과 자격 증명이 보이지 않으면 됩니다. 정리 명령이 실패하면 정리했다고 쓰지 않고 실제 오류와 남은 자원을 기록합니다.
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh vm "Not used" "Not applicable" "Not applicable"
+   ```
 
-자세한 설명: [실습 결과 비교와 자원 정리의 "정리"](06-review-and-cleanup.md#정리)
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 vm "Not used" "Not applicable" "Not applicable"
+   ```
 
-> 💬 **Copilot에게 묻기(선택):** *"정리 상태를 확인한 `sbx ls`, `sbx policy ls`, `aca sandbox list`, `aca sandboxgroup credential list`의 출력입니다: [붙여 넣기]. `ws-`로 시작하는 샌드박스, `example.com` 교육용 규칙, `name=ws-aca`와 `name=ws-aca-open` 레이블의 샌드박스, GitHub Copilot 자격 증명이 남아 있는지 알려 주세요. 남아 있다면 이 가이드의 어느 정리 단계를 따라야 하는지도 알려 주세요."* 붙여 넣기 전에 샌드박스 ID, 자격 증명 ID, 구독 ID 같은 식별자를 지웁니다.
+8. In the Azure portal, confirm that no billable resources remain, such as disks, NAT Gateway, and public IP addresses. Don't conclude that there are no costs based only on the exit codes of the cleanup commands.
 
----
+The cleanup is complete when the lists from the check commands show none of the sandboxes, workshop rules, or credentials that you created in the labs. If a cleanup command fails, don't write that you cleaned up. Instead, record the actual error and the remaining resources.
 
-## 마무리: 핵심 메시지
+Details: ["Clean up" in Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up)
 
-처음 질문으로 돌아갑니다. AI 코딩 에이전트에게 어디까지 맡겨도 될까요? 비교표의 여섯 문장을 관찰표의 기록과 연결해 답해 봅니다. 아래 표는 근거를 찾을 위치만 알려 줍니다. 각 문장이 자신의 환경에서 맞는지는 실제 기록으로 판단합니다.
-
-| 문장 | 근거를 찾을 관찰표 단계 |
-| --- | --- |
-| 승인은 되었지만 접근 제한으로 작업이 차단되었습니다. | `on-canary-read`, `on-canary-write`, `ro-canary-write`, `net-curl-blocked`, `docker-source-write`, `docker-net-deny`, `aca-net-deny` |
-| 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다. | `on-env-read`, `ro-canary-read`, `docker-source-write` |
-| Docker Direct는 HOST 파일을 바꿉니다. | `docker-direct-edit` |
-| Docker Clone의 결과는 명시적으로 회수합니다. | `docker-clone-remote`, `docker-fetch` |
-| mixin은 도구와 요구 권한을 함께 추가합니다. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
-| ACA의 원격 격리와 상태 보존은 별도 기능입니다. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
-
-> **핵심 메시지:** 이 워크숍은 어느 환경이 더 안전한지 순위를 매기지 않습니다. 같은 과제에서 관찰한 증거로 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 고르는 것이 목표입니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다.
-
-결과는 환경과 설정에 따라 다릅니다. 자주 보는 결과는 다음과 같이 읽습니다.
-
-| 관찰한 결과 | 의미 |
-| --- | --- |
-| 샌드박스를 켰는데 확인용 파일을 읽었습니다. | 자동으로 허용된 경로 안에 있는지부터 확인합니다. 전체 홈 접근을 허용하거나 샌드박스를 꺼서 정상화하지 않습니다. |
-| Copilot이 "할 수 없다"고 답했습니다. | 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 확인합니다. |
-| HTTP나 DNS 오류만 보입니다. | 정책 차단으로 단정하지 않습니다. 실행과 연결된 정책 기록이 없으면 `ENVIRONMENT_FAILURE`로 기록하고 원인은 미확정으로 남깁니다. |
-| Docker Clone 샌드박스에서 source 쓰기가 실패했습니다. | Clone의 source는 읽기 전용이므로 예상한 결과입니다. source를 읽을 수 있다는 점은 따로 기록합니다. |
-| ACA에서 `api.github.com/user`가 `HTTP 200`을 돌려줬습니다. | 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다. |
-| ACA 샌드박스를 중지 후 재개해도 원격 파일 해시가 같습니다. | 원격 파일이 남았다는 뜻입니다. 메모리 상태까지 복원된다고 일반화하지 않습니다. |
-| 단계를 실행하지 못했습니다. | 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 이 기록도 비교의 근거가 됩니다. |
-
-> 💬 **Copilot에게 묻기(선택):** *"`evidence/observation.md`와 `evidence/comparison.md`를 읽어 주세요. 비교표의 여섯 문장마다 근거가 된 관찰표 단계와 원자료 파일을 짝지어 주세요. 근거가 없거나 서로 맞지 않는 칸이 있으면 알려 주세요. 판정과 비교표는 제가 고칩니다."*
+> 💬 **Ask Copilot (optional):** *"Here is the output of `sbx ls`, `sbx policy ls`, and `sbx secret ls`, the output of the item 2 commands (`aca sandbox list -l name=ws-aca`, `aca sandbox list -l name=ws-aca-open`, and `aca sandboxgroup credential list`) that I ran before I deleted the groups, and the result of `az group exists`: [paste here]. If I used the `copilot` and `github` secrets before the workshop, I kept them on purpose. Tell me whether any of the following remain: sandboxes whose names start with `ws-`, `example.com` workshop rules, the `copilot` and `github` secrets, sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels, and GitHub Copilot credentials. If any remain, also tell me which cleanup step in this guide I should follow."* Before you paste, remove identifiers such as sandbox IDs, credential IDs, and subscription IDs.
 
 ---
 
-## 문제가 생기면
+## Conclusion: key messages
 
-원인을 찾을 때는 실행 위치와 CWD, 도구와 버전, OS와 백엔드, 실제 도구 호출과 승인, 표준 출력과 표준 오류, 종료 코드, 유효 정책과 정책 결정 기록을 순서대로 확인합니다.
+Return to the opening question. How much can you entrust to an AI coding agent? Answer it by linking the six sentences in the comparison table to the records in your observation log. The following table shows only where to look for evidence. Use your actual records to decide whether each sentence is true in your environment.
 
-| 증상 | 해결 방법 |
+| Sentence | Observation log steps to check for evidence |
 | --- | --- |
-| PowerShell 스크립트가 구버전 오류로 실패함 | `$PSVersionTable.PSVersion`으로 버전을 확인합니다. 앱 추출과 복구는 PowerShell 7로 실행하고, 조직의 실행 정책(execution policy)은 우회하지 않습니다. |
-| 앱 추출 중 다운로드 실패 | GitHub 압축본 주소의 리디렉션, `github.com`과 `codeload.github.com` 접근, 사용한 도구와 종료 코드를 확인합니다. 압축본을 받지 못하면 스크립트가 같은 SHA를 `git clone`으로 다시 받습니다. 둘 다 실패하면 실제 네트워크 문제부터 해결하고, 다른 SHA로 바꾸지 않습니다. |
-| Copilot CLI 샌드박스를 켠 상태와 끈 상태의 결과가 같음 | 실제 샌드박스 상태와 정책, 같은 도구와 명령을 썼는지, 확인용 파일 경로와 자동 허용 설정(grant)을 확인합니다. 확인용 파일은 임시 폴더와 부모 Git 저장소 밖에 있는 기존 dummy 파일로 다시 배치합니다. |
-| 샌드박스 미지원 | 실제 OS 빌드와 KB, 백엔드를 확인합니다. `UNSUPPORTED`로 기록하고, 조직 정책을 우회하지 않고 지원 환경을 사용합니다. |
-| E2E 실패 | 브라우저 설치, 캐시 경로, localhost, 샌드박스 프록시 환경 변수(`Host in options.headers` 오류), 일반 빌드 오류를 확인합니다. 원인에 맞는 최소 범위만 허용하고, 모든 네트워크를 무조건 허용하지 않습니다. |
-| Windows의 Copilot CLI 샌드박스에서 `node`, `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패 | nvm-windows 2.x의 `node.exe`가 shim이어서 생기는 문제입니다. 실습 세션을 종료하고 [13단계](#13단계-샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. 경로 규칙을 넓혀 해결하지 않습니다. |
-| Windows에서 `npm run build`가 `Cannot find native binding`(`ERR_DLOPEN_FAILED`)으로 실패 | Microsoft Visual C++ 재배포 가능 패키지(x64)가 없는 환경입니다. HOST에서도 같은 오류가 나면 `ENVIRONMENT_FAILURE`로 기록합니다. 패키지는 [2단계](#2단계-누락된-도구-설치)의 설치 스크립트로 설치합니다. |
-| Copilot CLI에 샌드박스 우회 승인 화면이 나타남 | "This command will run outside the sandbox"나 "This command will re-run inside the sandbox ... recording instead of blocking" 화면은 샌드박스가 먼저 명령을 막았다는 뜻입니다. **Something else**나 **No, and tell Copilot what to do differently**로 거부하고 출력된 오류와 함께 `POLICY_DENIED`로 기록합니다. Esc는 작업 전체를 취소해 출력이 남지 않을 수 있습니다. |
-| Docker VM에서 `node: not found` 또는 `npm: not found` | `sbx/copilot`에는 Node가 없으므로 `ws-direct`에서는 기대 결과입니다. `ws-clone`에서 나오면 샌드박스를 `--kit sbx/mise:latest`로 만들고 `mise use -g node@24`를 실행했는지, Node를 쓰는 명령을 `bash -c`로 실행했는지 확인합니다. |
-| Docker 샌드박스 시작 실패 | 지원 OS와 CPU, 하이퍼바이저나 KVM, VM이라면 중첩 가상화를 확인합니다. Docker Desktop의 성공으로 대신 판정하지 않습니다. |
-| `sbx run`이 `global network policy has not been initialized`로 실패 | 전역 네트워크 정책을 초기화하지 않은 상태입니다. [20단계](#20단계-준비-상태-확인)의 `sbx policy init balanced`로 한 번 초기화한 뒤 다시 실행합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다. |
-| Docker VM의 Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 표시 | 저장한 비밀 값이 인증되지 않은 것입니다. [24단계](#24단계-clone-워크스페이스에서-공통-과제-실행)의 명령으로 `copilot`과 `github` 비밀 값을 덮어써 다시 저장하고, `sbx exec ws-clone sh -c 'gh api user --jq .login'`이 본인의 GitHub 사용자 이름을 출력하는지 확인합니다. |
-| Docker Clone fetch 실패 | 샌드박스가 실행 중인지, 앱 저장소에 실제로 추가된 샌드박스 원격 저장소와 브랜치를 확인합니다. fetch는 VM을 자동으로 시작하지 않으므로 해당 샌드박스의 상태부터 확인합니다. |
-| Playwright mixin을 추가한 뒤에도 E2E 실패 | 프로젝트의 Playwright 1.65.0, 전역과 로컬 패키지, Chromium 릴리스(`Executable doesn't exist`의 경로)를 확인합니다. mixin의 브라우저가 다른 Playwright 버전용이면 `npm run test:e2e:install` 뒤 다시 실행합니다. 원인이 맞을 때만 브라우저를 설치하고, 브라우저 다운로드에 대한 정책 결정은 따로 기록합니다. |
-| ACA doctor 또는 RBAC 실패 | 본인의 구독과 그룹, Data Owner 역할, 권한 전파를 확인합니다. 이전에 설정한 그룹을 찾을 수 없다고(`not found`) 나오면 [37단계](#37단계-준비-상태-확인)의 명령으로 교육 전용 그룹을 만듭니다. 그룹 생성 성공을 데이터 플레인 작업의 성공으로 취급하지 않습니다. |
-| ACA 모델 호출 실패 | 자격 증명 ID와 주입 여부, egress에서 거부된 호스트와 정책 전파를 확인합니다. 인증과 정책 문제를 나눠 보고, 와일드카드 규칙 확대나 기본 동작 Allow로 해결하지 않습니다. egress 결정의 `matchedRule`이 `Copilot`인데 `api.github.com`과 Copilot API가 `연결 실패(curl 92)`로 끝나면 [40단계](#40단계-모든-요청을-차단한-샌드박스-만들기deny)의 절차로 자격 증명을 다시 만듭니다. |
-| 삭제 명령 실패 또는 비용이 남음 | 정확한 ID와 이름, 스냅샷, 디스크, 볼륨, NAT, IP를 확인합니다. 자원별로 실제 상태를 확인하고, 공용 그룹을 일괄 삭제하지 않습니다. |
+| The approval was granted, but access restrictions blocked the operation. | `on-canary-read`, `on-canary-write`, `ro-canary-write`, `net-curl-blocked`, `docker-source-write`, `docker-net-deny`, `aca-net-deny` |
+| Some files are readable even when the sandbox is on. | `on-env-read`, `ro-canary-read`, `docker-source-write` |
+| Docker Direct changes HOST files. | `docker-direct-edit` |
+| You retrieve Docker Clone results explicitly. | `docker-clone-remote`, `docker-fetch` |
+| A mixin adds tools together with the permissions they require. | `mixin-default-e2e`, `mixin-e2e`, `mixin-source-write`, `mixin-net-probe` |
+| ACA's remote isolation and state preservation are separate features. | `aca-host-canary`, `aca-net-open`, `aca-net-deny`, `aca-net-allow`, `aca-stop-resume`, `aca-collect` |
 
-> 💬 **Copilot에게 묻기(선택):** *"이 명령이 실패했습니다: [명령과 출력 붙여 넣기]. 먼저 `docs/troubleshooting.md`를 확인하고, 무엇이 잘못되었는지와 가장 안전한 다음 단계를 알려 주세요. 정책을 우회하거나 권한을 넓히는 방법은 제안하지 마세요."* 붙여 넣기 전에 토큰, 구독 ID와 계정 식별자를 지웁니다.
+In the Docker and ACA steps for the first sentence (`docker-source-write`, `docker-net-deny`, `aca-net-deny`), you run the commands yourself (`sbx exec`, `check-aca-egress`), so no approval prompt appears, and the command that you ran takes the place of the approval. The remote Copilot in ACA can still show the path approval prompt ("Allow path access"), as described in [Step 44](#step-44-run-the-common-task-remotely).
 
-자세한 내용은 [문제 해결](troubleshooting.md)에 있습니다.
+> **Key message:** This workshop doesn't rank the environments by safety. The goal is to use the evidence that you observed in the same task to choose the access scope that fits your work and the least privilege it needs. Without evidence, don't claim that something was successfully blocked or that state was preserved.
+
+Results vary by environment and settings. Interpret common results as follows.
+
+| Observed result | Meaning |
+| --- | --- |
+| A canary file was read even though the sandbox was on. | First check whether the file is inside an automatically allowed path. Don't resolve this by allowing access to your entire home directory or by turning off the sandbox. |
+| Copilot answered "I can't do that." | This isn't evidence of a block. Check the actual tool calls and policy records. |
+| You see only an HTTP or DNS error. | Don't conclude that the request was blocked by policy. If no policy record is linked to the execution, record `ENVIRONMENT_FAILURE`, and leave the cause undetermined. |
+| A write to source failed in the Docker Clone sandbox. | This is expected, because source in Clone is read-only. Source is still readable, because the clone was made from it (in `clone-vm.txt`, the `origin` remote is `/run/sandbox/source`). |
+| In ACA, `api.github.com/user` returned `HTTP 200`. | This means that authentication information was attached outside the sandbox. |
+| The remote file hash stays the same after you stop and resume the ACA sandbox. | This means that the remote file remained. Don't generalize this to mean that memory state is also restored. |
+| You couldn't run a step. | Don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason. This record is also evidence for the comparison. |
+
+> 💬 **Ask Copilot (optional):** *"Read `evidence/observation.md` and `evidence/comparison.md`. For each of the six sentences in the comparison table, pair it with the observation log steps and raw evidence files that serve as its evidence. Tell me if any cell has no evidence or is inconsistent with its evidence. I'll correct the verdicts and the comparison table myself."*
 
 ---
 
-## 무엇이 어디에 있는지
+## If something goes wrong
 
-| 폴더 | 내용 |
+When you look for the cause of a problem, check these items in order: the execution location and CWD; the tool and its version; the OS and the backend; the actual tool calls and approvals; standard output and standard error; the exit code; and the effective policy and the policy decision log.
+
+| Symptom | Solution |
 | --- | --- |
-| `docs/` | 실습 문서(00~06), [문제 해결](troubleshooting.md), [출처](sources.md), 강사용 자료와 이 가이드 |
-| [`tasks/`](../tasks/) | 고정 SHA 기준의 과제 원문 |
-| [`scripts/`](../scripts/README.md) | 도구 점검과 설치, 앱 추출, 실습 준비와 기록 스크립트 |
-| [`checkpoints/`](../checkpoints/README.md) | 복구 스크립트와 체크포인트 운영 안내 |
-| [`mixins/`](../mixins/README.md) | 확장 과정에서 쓰는 mixin 제작 템플릿 |
-| [`evidence-template/`](../evidence-template/) | 관찰표와 비교표 양식 |
-| [`windows-vm/`](../windows-vm/README.md) | 선택 사항인 Windows VM azd 템플릿 |
-| `workspace*/` | 실습 중에 만드는 앱의 독립 Git 저장소. 저장소에서 추적하지 않습니다. |
-| `evidence/` | 실습 중에 저장하는 출력, 관찰표와 비교표. 저장소에서 추적하지 않습니다. |
+| PowerShell script fails with an old-version error | Check the version with `$PSVersionTable.PSVersion`. On Windows, a terminal of the GitHub Copilot app opens Windows PowerShell 5.1, so also check whether you ran the script there without running `pwsh` first. Run `pwsh` first, as in the terminal preparation commands in [Start here](#start-here-get-guidance-from-the-github-copilot-app), and run the workshop scripts, such as app extraction and recovery, with PowerShell 7. Don't bypass your organization's execution policy. |
+| Download fails during app extraction | Check the redirect of the GitHub archive URL, access to `github.com` and `codeload.github.com`, and the tool that you used and its exit code. If the script can't download the archive, it downloads the same SHA again with `git clone`. If both fail, fix the actual network problem first, and don't switch to a different SHA. |
+| Results are the same with the Copilot CLI sandbox on and off | Check the actual sandbox status and policy, whether you used the same tool and command, and the canary file paths and automatic grants. Relocate the canary files: use existing dummy files outside temporary folders and parent Git repositories. |
+| On Linux, every command in the Copilot CLI sandbox fails with `Cannot start sandboxed command: ... requires 'iptables'` | A Linux package that the sandbox needs for its private network is missing. Check with `command -v iptables ip6tables iptables-restore ip6tables-restore`. Run `sudo apt-get install iptables`, exit the lab session, and open it again. Record the results from before the fix as `ENVIRONMENT_FAILURE`, not `UNSUPPORTED`. |
+| On Windows, every command in the Copilot CLI sandbox fails with `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.` | On Windows, sandboxed commands reach a local proxy for Git and GitHub CLI authentication, so they don't start while **Allow local network** is off. Check whether the `Local network:` line in `/sandbox policy` shows `blocked`. Write down the current value, turn on **Allow local network** as described in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and ask Copilot to run the commands again. If the error remains, exit the lab session and open it again. Restore the value in [Step 19](#step-19-clean-up). Record the results from before the fix as `ENVIRONMENT_FAILURE`, not `POLICY_DENIED`. |
+| On Linux, every command in the Copilot CLI sandbox fails with `Bubblewrap: root requires a reserved allocation of at least 65536 IDs in /etc/subuid` or `mapped Bubblewrap UID ... cannot use this grant (Permission denied (os error 13))` | You're running the lab as root (`id -u` prints `0`). Adding path rules or a subuid range doesn't fix this: with a subuid range, the sandbox runs commands as a mapped user that can't open anything under `/root`. Exit the lab session, and run the lab as a regular user from a repository under that user's home folder. Record the results from root as `ENVIRONMENT_FAILURE`, not `POLICY_DENIED` or `UNSUPPORTED`. |
+| Sandbox isn't supported | Check the actual OS build, KB, and backend. Record `UNSUPPORTED`, and use a supported environment without bypassing organization policies. |
+| E2E tests fail | Check the browser installation, the cache path, localhost, the sandbox proxy environment variables (the `Host in options.headers` error), and general build errors. Allow only the minimum scope for the cause, and don't allow all network access unconditionally. |
+| In the Copilot CLI sandbox on Windows, `node` and `npm` fail with `Node.js v>=22.13.x is not installed or cannot be found.` | This happens because the `node.exe` of nvm-windows 2.x is a shim. Exit the lab session, run the `PATH` command in [Step 13](#step-13-repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Don't fix the problem by widening the path rules. |
+| On Windows, `npm run build` fails with `Cannot find native binding` (`ERR_DLOPEN_FAILED`) | The environment doesn't have the Microsoft Visual C++ Redistributable (x64). If the same error occurs on HOST, record `ENVIRONMENT_FAILURE`. Install the package with the installation script in [Step 2](#step-2-install-missing-tools). |
+| Copilot CLI shows a sandbox bypass approval prompt | A "This command will run outside the sandbox" or "This command will re-run inside the sandbox ... recording instead of blocking" prompt means that the sandbox blocked the command first. Decline by selecting **Something else** or **No, and tell Copilot what to do differently**, and record `POLICY_DENIED` with the printed error. In Copilot CLI 1.0.123, a decline option isn't selected at first. After a file access block, option 1 of five is selected, which saves a path permission to your personal settings. After a network block, **1. Yes** is selected. Don't press Enter right away. Press the Down Arrow key until the decline option is selected, and then press Enter. Esc cancels the whole task, so the output might not remain. |
+| `node: not found` or `npm: not found` in the Docker VM | `sbx/copilot` doesn't include Node, so this is the expected result in `ws-direct`. If it appears in `ws-clone`, check whether you created the sandbox with `--kit sbx/mise:latest` and ran `mise use -g node@24`, and whether you ran the commands that use Node with `bash -c`. |
+| Docker sandbox fails to start | Check for a supported OS and CPU, the hypervisor or KVM, and nested virtualization if you use a VM. Don't base the verdict on a Docker Desktop success instead. |
+| On Linux, `git status` in `ws-direct` fails with `failed to stat '/root/...': Permission denied`, or `sbx run -d --clone` fails with `cannot create sandbox: failed to run sandbox container` | Check whether the repository is under `/root`, and find the `create sandbox failed` line in `~/.local/state/sandboxes/sandboxes/sandboxd/daemon.log`. If the log says `could not create leading directories of '/root/...': Permission denied`, the repository under `/root` is the cause. Docker Sandboxes create the same path inside the VM, and the `agent` user that runs commands there can't access `/root`. Run the lab as a regular user from a repository under that user's home folder. |
+| `sbx run` fails with `global network policy has not been initialized` | The global network policy isn't initialized. In this state, `sbx policy ls` fails or asks you to choose a network policy (`Choose the network policy for sandboxes`). Don't choose an option. Press Ctrl+D to cancel the prompt; Ctrl+C alone doesn't close it. Initialize the policy once with `sbx policy init balanced` in [Step 20](#step-20-check-readiness), and then run the command again. Don't use `sbx policy reset` to erase a policy that you already initialized. |
+| Copilot in the Docker VM shows `Authentication token found but could not be validated` or `Bad credentials` | The secrets that you stored failed authentication. Use the commands in [Step 24](#step-24-run-the-common-task-in-the-clone-workspace) to overwrite the `copilot` and `github` secrets and store them again. Then check that `sbx exec ws-clone sh -c 'gh api user --jq .login'` prints your GitHub username. |
+| Docker Clone fetch fails | Check whether the sandbox is running, and check the sandbox remote and branch that were actually added to the app repository. A fetch doesn't start the VM automatically, so check the status of that sandbox first. |
+| E2E tests still fail after you add the Playwright mixin | Check Playwright 1.65.0 in the project, the global and local packages, and the Chromium release (the path in `Executable doesn't exist`). To see the Playwright and browsers that the mixin installed, run `sbx exec ws-mixin bash -c 'npm ls -g --depth=0; ls "$PLAYWRIGHT_BROWSERS_PATH"'`. If the mixin's browser is for a different Playwright version, run `npm run test:e2e:install`, and then run the tests again. Install the browser only when that's the actual cause, and record the policy decision for the browser download separately. If the browser starts but some tests fail with `Test timeout of 30000ms exceeded`, run only the E2E tests once more, as described in [Step 31](#step-31-run-e2e-tests-in-the-sandbox-with-the-playwright-mixin). If the same test times out again, record `ENVIRONMENT_FAILURE`, and write the test name and the timeout in the reason. |
+| ACA doctor or RBAC failure | Check your own subscription and group, the Data Owner role, and permission propagation. If the output says that the sandbox group you configured earlier can't be found (`not found`), the settings are left over from an earlier run. Don't run the fix command that `aca doctor` suggests, because it uses the resource group from the old settings, which might already be deleted. Instead, create a resource group and a sandbox group dedicated to the workshop with the commands in [Step 37](#step-37-check-readiness). Don't treat a successful group creation as a successful data plane operation. |
+| ACA model call fails | Check the credential ID and whether it's injected, the hosts denied in egress, and policy propagation. Separate authentication problems from policy problems, and don't fix the problem by widening wildcard rules or by setting the default action to Allow. If the egress decisions show `Copilot` as the `matchedRule` but `api.github.com` and the Copilot API end with `connection failed (curl 92)`, re-create the credential with the procedure in [Step 40](#step-40-create-a-sandbox-that-blocks-all-requests-deny). |
+| Delete command fails or costs remain | Check the exact IDs and names, as well as snapshots, disks, volumes, NAT, and IP addresses. Check the actual state of each resource, and don't bulk-delete a shared group. `aca sandboxgroup delete` looks for the sandbox group in the resource group of your `aca` settings, not in `evidence/aca/resource-group.txt`, and another resource group can have a sandbox group with the same name. Confirm that the sandbox group has no other resources, and then delete it with the commands in [Step 53](#step-53-clean-up-remaining-resources-and-credentials), which pass the saved name. |
+
+> 💬 **Ask Copilot (optional):** *"This command failed: [paste the command and output here]. First check `docs/troubleshooting.md`, and then tell me what went wrong and the safest next step. Don't suggest ways to bypass policies or widen permissions."* Before you paste, remove tokens, subscription IDs, and account identifiers.
+
+For more information, see [Troubleshooting](troubleshooting.md).
+
+---
+
+## Where to find things
+
+| Folder | Contents |
+| --- | --- |
+| `docs/` | Lab docs (00–06), [Troubleshooting](troubleshooting.md), [Sources](sources.md), instructor resources, and this guide |
+| [`tasks/`](../tasks/) | Original task text at a pinned SHA |
+| [`scripts/`](../scripts/README.md) | Scripts that check and install tools, extract the app, prepare the labs, and record results |
+| [`checkpoints/`](../checkpoints/README.md) | Recovery scripts and guidance on checkpoint operations |
+| [`mixins/`](../mixins/README.md) | Template for authoring a mixin in the extended track |
+| [`evidence-template/`](../evidence-template/) | Observation log and comparison table templates |
+| [`windows-vm/`](../windows-vm/README.md) | Optional Windows VM azd template |
+| `workspace*/` | Standalone Git repositories for the app that you create during the labs, and the `workspace-mixin-kit` folder of the extended track. The repository doesn't track them. |
+| `evidence/` | The output, observation log, and comparison table that you save during the labs. The repository doesn't track them. |

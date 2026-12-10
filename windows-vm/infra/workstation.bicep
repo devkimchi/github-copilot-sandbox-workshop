@@ -1,4 +1,4 @@
-// appmod-box의 구성을 참고해 워크숍용으로 수정했다. 고지: ../LICENSE-UPSTREAM
+// Adapted for the workshop from the appmod-box configuration. Notice: ../LICENSE-UPSTREAM
 targetScope = 'resourceGroup'
 
 param location string
@@ -12,15 +12,16 @@ param vmSize string
 param imageSku string
 param imageVersion string
 
+// Embed the bilingual VM scripts as base64 so that the compiled ARM template stays ASCII.
 var stageScript = replace(
   replace(
     replace(
       loadTextContent('../scripts/stage-tools.ps1'),
       '__INSTALLER_BASE64__',
-      base64(loadTextContent('../scripts/install-vm-tools.ps1'))
+      loadFileAsBase64('../scripts/install-vm-tools.ps1')
     ),
     '__UPDATER_BASE64__',
-    base64(loadTextContent('../scripts/update-vm-tools.ps1'))
+    loadFileAsBase64('../scripts/update-vm-tools.ps1')
   ),
   '__ADMIN_USERNAME__',
   replace(adminUsername, '\'', '\'\'')

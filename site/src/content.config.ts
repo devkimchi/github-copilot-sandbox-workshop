@@ -1,12 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { DOCS, idForSource } from './site-config.mjs';
+import { PAGES, idForSource } from './site-config.mjs';
 
-// 저장소 루트의 원본 Markdown을 그대로 읽는다. 복사본이나 생성 파일을 만들지 않는다.
+// Reads the published Markdown in place: the source language from the repository root and
+// reviewed translations from localizations/<code>/. Creates no copies or generated files.
 const docs = defineCollection({
   loader: glob({
     base: '..',
-    pattern: DOCS.map((doc) => doc.source),
+    pattern: PAGES.map((page) => page.source),
     generateId: ({ entry }) => idForSource(entry),
   }),
 });

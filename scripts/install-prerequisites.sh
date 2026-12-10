@@ -9,6 +9,8 @@ INSTALL_SCRIPTS="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 source "$INSTALL_SCRIPTS/check-prerequisites.sh"
 
 NVM_INSTALL_VERSION=v0.41.0
+TERMINAL_RELOAD_NEEDED=0
+KVM_GROUP_MANUAL='[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in (in WSL, open a new terminal).'
 
 can_prompt() {
     [[ -t 0 && -t 1 && -z "${CI:-}" ]]
@@ -109,6 +111,7 @@ install_nvm() {
     if ! run_remote_installer "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_INSTALL_VERSION/install.sh" user bash NVM_DIR="$nvm_dir" NODE_VERSION= PROFILE="${PROFILE:-}"; then
         workshop_status_printf '%s\n' '[FAIL] nvm installation failed.' >&2; return 1
     fi
+    TERMINAL_RELOAD_NEEDED=1
 }
 
 install_node() {
@@ -132,10 +135,12 @@ install_node() {
             return 0
         fi
         if ! nvm install "$latest"; then workshop_status_printf '%s\n' '[FAIL] Node.js installation failed.' >&2; return 1; fi
+        TERMINAL_RELOAD_NEEDED=1
     fi
     if [[ $(nvm version default 2>/dev/null) != "$latest" ]] &&
         confirm_install "Node.js: Set nvm default to $latest so new terminals use it."; then
         nvm alias default "$latest" || { workshop_status_printf '%s\n' '[FAIL] Could not set the nvm default alias.' >&2; return 1; }
+        TERMINAL_RELOAD_NEEDED=1
     fi
     if ! nvm use "$latest" >/dev/null || [[ $(node --version) != "$latest" ]] || ! npm --version >/dev/null; then
         workshop_status_printf '%s\n' '[FAIL] Could not activate Node.js or verify npm.' >&2; return 1
@@ -156,7 +161,7 @@ install_copilot() {
 }
 
 install_sbx() {
-    local os="$1"
+    local os="$1" message
     if [[ "$os" == Darwin ]]; then
         if ! confirm_install 'Docker Sandboxes: Run brew trust docker/tap and brew install docker/tap/sbx. Network access is required.'; then return 0; fi
         if ! brew trust docker/tap || ! brew install docker/tap/sbx; then
@@ -165,7 +170,9 @@ install_sbx() {
         return 0
     fi
     ensure_apt sbx || return 1
-    if ! confirm_install "Docker Sandboxes: Add Docker's APT repository with sudo, then install docker-sbx. Network access is required and APT repositories will change. Source: https://get.docker.com"; then return 0; fi
+    message="Docker Sandboxes: Add Docker's APT repository with sudo, then install docker-sbx. Network access is required and APT repositories will change. Source: https://get.docker.com"
+    if is_wsl; then message+=$'\n'"On WSL, Docker's installation script prints WSL DETECTED and waits 20 seconds. Don't press Ctrl+C; sbx doesn't need Docker Desktop."; fi
+    if ! confirm_install "$message"; then return 0; fi
     if ! run_remote_installer 'https://get.docker.com' sudo sh REPO_ONLY=1 || ! sudo apt-get install -y docker-sbx; then
         workshop_status_printf '%s\n' '[FAIL] Docker Sandboxes installation failed.' >&2; return 1
     fi
@@ -192,18 +199,36 @@ install_linux_sandbox_packages() {
     local -a packages=()
     command -v bwrap >/dev/null 2>&1 || packages+=(bubblewrap)
     command -v slirp4netns >/dev/null 2>&1 || packages+=(slirp4netns)
+    missing_iptables_command >/dev/null && packages+=(iptables)
     if (( ${#packages[@]} )); then apt_install 'Local sandbox packages' "${packages[@]}" || return 1
-    else workshop_status_printf '%s\n' '[INFO] bubblewrap and slirp4netns: Found on PATH.'; fi
-    if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
-        workshop_status_printf '%s\n' '[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in.'
+    else workshop_status_printf '%s\n' '[INFO] bubblewrap, slirp4netns, and iptables: Found on PATH.'; fi
+    if kvm_access_missing; then workshop_status_printf '%s\n' "$KVM_GROUP_MANUAL"; fi
+}
+
+kvm_access_missing() {
+    [[ -e /dev/kvm ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]
+}
+
+# Repeat these at the very end: the final check loads nvm by itself, and the earlier kvm hint scrolls away.
+print_remaining_manual_steps() {
+    local -a steps=()
+    local step
+    if (( TERMINAL_RELOAD_NEEDED )); then
+        steps+=("[MANUAL] Open new terminals (or run: source \"${NVM_DIR:-$(nvm_directory)}/nvm.sh\") so that node and npm are on PATH.")
     fi
+    if kvm_access_missing; then steps+=("$KVM_GROUP_MANUAL"); fi
+    (( ${#steps[@]} )) || return 0
+    printf '\n'
+    check_group 'Remaining manual steps'
+    for step in "${steps[@]}"; do workshop_status_printf '%s\n' "$step"; done
 }
 
 install_tool() {
-    local os="$1" tool="$2" path
+    local os="$1" tool="$2" path note
     path=$(tool_path "$tool")
     if [[ -n "$path" ]]; then
         workshop_status_printf '[INFO] %s: Found on PATH (%s). It will not be installed or updated.\n' "$tool" "$path"
+        if note=$(windows_path_note "$tool"); then workshop_status_printf '[INFO] %s: %s\n' "$tool" "$note"; fi
         return 0
     fi
     case "$os:$tool" in
@@ -291,6 +316,7 @@ install_prerequisite_main() {
     prepare_azure_login || result=1
     workshop_status_printf '%s\n' '[INFO] Running read-only prerequisite checks from ./scripts/check-prerequisites.sh. Verify MANUAL items yourself.'
     prerequisite_main || result=1
+    print_remaining_manual_steps
     return "$result"
 }
 

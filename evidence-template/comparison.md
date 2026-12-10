@@ -1,31 +1,31 @@
-# 접근 범위 비교
+# Access scope comparison
 
-[실습 결과 비교와 자원 정리](../docs/06-review-and-cleanup.md)의 비교표 준비 단계에서 `evidence/comparison.md`로 복사해 **참가자가 직접** 작성합니다. 각 칸에는 관찰한 내용과 함께 `evidence/observation.md`의 단계 이름이나 `evidence/`의 원자료 파일을 근거로 적습니다. Copilot에게 원자료 요약을 맡길 수 있지만 판정과 근거 연결은 참가자가 확인합니다. GitHub 이슈로 기록하지 않습니다.
+In the "Prepare the comparison table" step of [Compare lab results and clean up resources](../docs/06-review-and-cleanup.md), copy this file to `evidence/comparison.md` and fill it in **yourself**. In each cell, write what you observed, and cite a step name from `evidence/observation.md` or a raw evidence file in `evidence/` as the evidence. You can ask Copilot to summarize the raw evidence, but verify the verdicts and their links to the evidence yourself. If no lab step checks a cell (for example, network or model authentication in Docker Direct), write `Not covered by the labs` instead of leaving it empty. Don't record the comparison as a GitHub issue.
 
-| 비교 항목 | Copilot 자체 샌드박스 | Docker Direct | Docker Clone/mixin | ACA |
+| Comparison item | Copilot built-in sandbox | Docker Direct | Docker Clone/mixin | ACA |
 | --- | --- | --- | --- | --- |
-| CLI와 셸 실행 위치 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| workspace 내부 읽기/쓰기 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| HOST 확인용 파일 또는 source 접근 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| 실제 승인과 정책 강제의 차이 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| 모델 인증과 Git/gh 인증 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| network request/decision과 한계 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| npm/unit/build/E2E와 도구 요구 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| HOST 변경과 결과 회수 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| 상태 보존과 삭제 후 남는 자원 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
-| 근거 파일 | 참가자 작성 | 참가자 작성 | 참가자 작성 | 참가자 작성 |
+| Where the CLI and the shell run | Fill in | Fill in | Fill in | Fill in |
+| Reads and writes inside the workspace | Fill in | Fill in | Fill in | Fill in |
+| Access to HOST canary files or source | Fill in | Fill in | Fill in | Fill in |
+| Difference between actual approvals and policy enforcement | Fill in | Fill in | Fill in | Fill in |
+| Model authentication and Git/gh authentication | Fill in | Fill in | Fill in | Fill in |
+| Network requests/decisions and limitations | Fill in | Fill in | Fill in | Fill in |
+| npm/unit/build/E2E and tool requirements | Fill in | Fill in | Fill in | Fill in |
+| HOST changes and result retrieval | Fill in | Fill in | Fill in | Fill in |
+| State preservation and resources left after deletion | Fill in | Fill in | Fill in | Fill in |
+| Evidence files | Fill in | Fill in | Fill in | Fill in |
 
-## 증거를 포함해 완성할 문장
+## Sentences to complete with evidence
 
-| 문장 | 내 설명 | 명령 출력/상태/정책 근거 |
+| Sentence | Your explanation | Command output/state/policy evidence |
 | --- | --- | --- |
-| 승인은 되었지만 접근 제한으로 작업이 차단되었습니다. | 참가자 작성 | 참가자 작성 |
-| 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다. | 참가자 작성 | 참가자 작성 |
-| Docker Direct는 HOST 파일을 바꿉니다. | 참가자 작성 | 참가자 작성 |
-| Docker Clone의 결과는 명시적으로 회수합니다. | 참가자 작성 | 참가자 작성 |
-| mixin은 도구와 요구 권한을 함께 추가합니다. | 참가자 작성 | 참가자 작성 |
-| ACA의 원격 격리와 상태 보존은 별도 기능입니다. | 참가자 작성 | 참가자 작성 |
+| The approval was granted, but access restrictions blocked the operation. | Fill in | Fill in |
+| Some files are readable even when the sandbox is on. | Fill in | Fill in |
+| Docker Direct changes HOST files. | Fill in | Fill in |
+| You retrieve Docker Clone results explicitly. | Fill in | Fill in |
+| A mixin adds tools together with the permissions they require. | Fill in | Fill in |
+| ACA's remote isolation and state preservation are separate features. | Fill in | Fill in |
 
-## 한계와 다음 선택
+## Limitations and next choices
 
-직접 실행하지 않은 항목, OS별 한계, 관찰이 입증하지 못하는 범위를 씁니다. 안전성 순위를 매기지 않고 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다.
+Write down the items you didn't run yourself, the limitations of each OS, and what your observations can't prove. Don't rank the environments by safety. Instead, explain the access scope that fits your work and the least privilege it needs.

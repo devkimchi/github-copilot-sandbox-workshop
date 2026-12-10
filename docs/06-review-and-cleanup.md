@@ -1,22 +1,22 @@
-# 실습 결과 비교와 자원 정리
+# Compare lab results and clean up resources
 
-## 목표
+## Goals
 
-Copilot CLI, Docker, ACA 샌드박스에서 기록한 관찰표와 원자료를 근거로 세 실행 환경의 접근 범위를 비교표로 정리합니다. 샌드박스에서 회수한 코드를 HOST에서 실행하기 전에 검토하고, 실습에서 만든 자원과 자격 증명이 남지 않았는지 확인합니다.
+Summarize the access scope of the three execution environments in a comparison table. Base the table on the observation log and raw evidence that you recorded in the Copilot CLI, Docker, and ACA sandboxes. Review the code that you retrieved from the sandboxes before you run it on HOST, and confirm that no resources or credentials that you created in the labs remain.
 
-[Azure Container Apps 샌드박스](05-aca-sandboxes.md) 실습을 건너뛰었다면 관찰표에 `aca-` 행이 없고 `evidence/aca` 폴더가 없는 것이 정상입니다. ACA의 변경 사항 검토와 ACA 자원 정리는 하지 않고, 비교표의 ACA 열과 여섯 번째 문장, "한계와 다음 선택"에 실행하지 않았다고 적습니다. ACA 실습을 시작했다가 중단했다면 만든 자원이 있을 수 있으므로 정리 절차는 그대로 따릅니다.
+If you skipped the [Azure Container Apps sandbox](05-aca-sandboxes.md) lab, the observation log has no `aca-` rows and there's no `evidence/aca` folder, which is expected. Skip reviewing the ACA changes and cleaning up ACA resources. In the ACA column, the sixth sentence, and the "Limitations and next choices" section of the comparison table, write that you didn't run the lab. If you started the ACA lab but didn't finish it, you might have created resources, so follow the cleanup procedure as written.
 
-## 실행 위치
+## Where to run
 
-모든 명령은 **HOST**의 저장소 루트에서 실행합니다. Docker와 ACA 자원도 HOST의 `sbx`, `aca` 명령으로 확인하고 정리합니다.
+Run all commands from the repository root on **HOST**. Check and clean up Docker and ACA resources with the `sbx` and `aca` commands on HOST as well.
 
-셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
+When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
-## 실습 준비와 실행 전 상태 확인
+## Prepare the lab and record the starting state
 
-### 관찰표와 원자료 확인
+### Check the observation log and raw evidence
 
-`evidence/observation.md`를 열어 각 실습의 단계가 기록되었는지 확인합니다. 실행하지 못한 단계는 빈칸으로 두지 않고 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`와 이유를 기록합니다. 원자료 파일 목록은 다음 명령으로 확인합니다.
+Open `evidence/observation.md` and check that the steps of each lab are recorded. If you couldn't run a step, don't leave it blank. Record `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and the reason instead. Run the following command to list the raw evidence files.
 
 ```bash
 # zsh/bash
@@ -28,11 +28,11 @@ find evidence -type f | sort
 Get-ChildItem ./evidence -Recurse -File | Resolve-Path -Relative
 ```
 
-Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evidence/aca`에 회수되어 있어야 합니다. 회수하지 않은 샌드박스가 남아 있으면 지우기 전에 해당 실습의 결과 회수 절차를 먼저 진행합니다.
+The retrieved Docker Clone results must be in `evidence/docker/clone.patch`, and the retrieved ACA results must be in `evidence/aca`. If a sandbox whose results you haven't retrieved still exists, follow the result retrieval procedure in that lab before you delete the sandbox.
 
-### 비교표 준비
+### Prepare the comparison table
 
-비교표 양식을 `evidence/comparison.md`로 복사합니다. 이미 있으면 기존 내용을 그대로 둡니다.
+Copy the comparison table template to `evidence/comparison.md`. If the file already exists, leave its content as it is.
 
 ```bash
 # zsh/bash
@@ -44,57 +44,79 @@ Docker Clone의 결과는 `evidence/docker/clone.patch`, ACA의 결과는 `evide
 if (-not (Test-Path ./evidence/comparison.md)) { Copy-Item ./evidence-template/comparison.md ./evidence/comparison.md }
 ```
 
-## 회수한 코드 검토
+## Review the retrieved code
 
-샌드박스에서 만든 코드도 HOST에서 실행하면 HOST 사용자 권한으로 동작합니다. 회수한 변경을 HOST에서 실행하거나 `npm install`, 빌드를 하기 전에 변경 범위를 확인합니다.
+When you run code on HOST, it runs with your HOST user permissions, even if a sandbox created it. Before you run the retrieved changes, `npm install`, or a build on HOST, check the scope of the changes.
 
 ```bash
 # zsh/bash, PowerShell
 git --no-pager -C workspace diff --stat baseline
+git -C workspace status --short --untracked-files=all
 git --no-pager -C workspace-direct diff --stat
+git -C workspace-direct status --short --untracked-files=all
 git apply --stat evidence/docker/clone.patch
 ```
 
-각 명령은 차례로 Copilot CLI, Docker Direct, Docker Clone의 변경 범위를 보여 줍니다. `--no-pager`는 출력을 페이저로 열지 않고 터미널에 바로 보여 줍니다. ACA의 변경 사항은 `evidence/aca/remote-diff-review.txt`에서 확인합니다. 다음 항목을 함께 검토합니다.
+The commands show the scope of the changes in Copilot CLI, Docker Direct, and Docker Clone, in that order. The `--no-pager` option shows the output directly in the terminal instead of opening it in a pager. `git diff --stat` shows only changed tracked files. New files appear as `??` lines in the `git status` output. Check the ACA changes in `evidence/aca/remote-diff-review.txt`. Review the following items as well.
 
-- 새로 만든 파일과 변경된 파일
-- `package.json`의 scripts, CI와 IDE 작업 설정, 에이전트 설정 파일
-- `.git/hooks`, 무시된 파일처럼 `git diff`에 나타나지 않는 상태
+- New and changed files
+- Scripts in `package.json`, CI and IDE task settings, and agent configuration files
+- State that doesn't appear in `git diff`, such as `.git/hooks` and ignored files
 
-Direct 워크스페이스의 변경은 이미 HOST 파일에 반영되어 있습니다. Clone의 fetch는 커밋만 가져오며 샌드박스의 `.git/hooks`를 복사하지 않습니다.
+To check the state that doesn't appear in `git diff`, run the following commands. Ignored files appear as `!!` lines in the `git status` output. In `.git/hooks`, files that don't end with `.sample` are active hooks.
 
-## 비교표 작성
-
-`evidence/comparison.md`는 참가자가 직접 작성합니다. 각 칸에는 관찰표의 단계 이름이나 원자료 파일을 근거로 적습니다. 정책 차단, OS 미지원과 일반 오류를 구분하고, 실행하지 못한 항목은 그 사실을 그대로 적습니다.
-
-특히 다음 여섯 문장을 원자료와 연결해 설명합니다.
-
-1. 승인은 되었지만 접근 제한으로 작업이 차단되었습니다.
-2. 샌드박스를 켠 상태에서도 읽을 수 있는 파일이 있습니다.
-3. Docker Direct는 HOST 파일을 바꿉니다.
-4. Docker Clone의 결과는 명시적으로 회수합니다.
-5. mixin은 도구와 요구 권한을 함께 추가합니다.
-6. ACA의 원격 격리와 상태 보존은 별도 기능입니다.
-
-안전성 순위는 매기지 않습니다. 자신의 작업에 맞는 접근 범위와 필요한 최소 권한을 설명합니다.
-
-Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료만 골라 제공합니다. 판정과 비교표의 최종 작성은 참가자가 합니다.
-
-```text
-제공한 실제 명령 출력과 관찰표만 요약한다. 각 결론에 근거 파일을 연결하고
-미실행, 기록 누락과 모순은 그대로 표시한다. 차단 원인을 추측하거나 빈 표를
-성공으로 채우지 않는다. GitHub 이슈나 PR은 만들지 않는다.
+```bash
+# zsh/bash
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+ls workspace/.git/hooks workspace-direct/.git/hooks
 ```
 
-## 실패 원인 확인
+```powershell
+# PowerShell
+git -C workspace status --short --ignored
+git -C workspace-direct status --short --ignored
+Get-ChildItem ./workspace/.git/hooks, ./workspace-direct/.git/hooks
+```
 
-원자료가 부족하면 확보한 기록으로 설명할 수 있는 범위까지만 씁니다. 근거가 없으면 차단 성공이나 상태 보존을 주장하지 않습니다. 정리 명령이 실패하면 정리했다고 쓰지 않고 실제 오류와 남은 자원을 기록합니다.
+In `workspace`, the labs themselves create these ignored entries: `.env` ([lab file preparation](02-copilot-cli-sandbox.md#prepare-the-lab-files-and-evidence-folders) in the Copilot CLI lab), `node_modules/` (`npm ci`), and `tailspin.db`, `.astro/`, `dist/`, and `test-results/` (builds and E2E runs). If you see any other `!!` entry, open it and check it before you run code on HOST.
 
-## 정리
+Changes in the Direct workspace are already applied to the files on HOST. A fetch from the Clone workspace brings in only commits and doesn't copy the sandbox's `.git/hooks`.
 
-각 실습의 정리 절차를 마쳤는지 확인하고, 남은 자원과 자격 증명을 정리합니다. 다른 작업의 자원이나 자격 증명은 지우지 않습니다.
+## Write the comparison table
 
-1. Docker 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `ws-`로 시작하는 샌드박스나 `example.com` 교육용 규칙이 남아 있으면 [Docker 샌드박스 확장 기능 - Mixins](04-docker-mixins.md)의 정리 절차를 따릅니다. `sbx policy reset`은 사용하지 않습니다.
+Write `evidence/comparison.md` yourself. In each cell, cite a step name from the observation log or a raw evidence file as evidence. Distinguish among policy denials, unsupported operating systems, and general errors. If you couldn't run an item, state that you couldn't run it.
+
+In particular, explain the following six sentences, and link each one to your raw evidence.
+
+1. The approval was granted, but access restrictions blocked the operation.
+2. Some files are readable even when the sandbox is on.
+3. Docker Direct changes HOST files.
+4. You retrieve Docker Clone results explicitly.
+5. A mixin adds tools together with the permissions they require.
+6. ACA's remote isolation and state preservation are separate features.
+
+In the Docker and ACA steps for the first sentence (`docker-source-write`, `docker-net-deny`, `aca-net-deny`), you run the commands yourself (`sbx exec`, `check-aca-egress`), so no approval prompt appears, and the command that you ran takes the place of the approval. The remote Copilot in ACA can still show the path approval prompt ("Allow path access"), as described in [Run the common task](05-aca-sandboxes.md#run-the-common-task).
+
+Don't rank the environments by safety. Describe the access scope that fits your work and the least privilege it needs.
+
+To ask Copilot for a summary, provide only the raw evidence that you select, with secrets and identifiers removed. You decide the verdicts and write the final comparison table yourself.
+
+```text
+Summarize only the actual command output and the observation log that I provided.
+Link each conclusion to an evidence file, and report steps that weren't run, missing records, and contradictions as they are.
+Don't guess why something was blocked, and don't fill an empty table with successes. Don't create GitHub issues or PRs.
+```
+
+## Diagnose failures
+
+If you don't have enough raw evidence, write only what your records can explain. Without evidence, don't claim that something was successfully blocked or that state was preserved. If a cleanup command fails, don't write that you cleaned up. Instead, record the actual error and the remaining resources.
+
+## Clean up
+
+Confirm that you completed the cleanup procedure in each lab, and clean up any remaining resources and credentials. Don't delete resources or credentials that belong to other work.
+
+1. Confirm that no Docker sandboxes or workshop rules remain. If a sandbox whose name starts with `ws-` or an `example.com` workshop rule remains, follow the cleanup procedure in [Docker sandbox extensions - Mixins](04-docker-mixins.md). Don't use `sbx policy reset`.
 
    ```bash
    # zsh/bash, PowerShell
@@ -102,9 +124,11 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    sbx policy ls
    ```
 
-   `sbx policy ls` 출력에 `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-`로 시작하는 줄이 있으면 교육용 규칙이 남은 것입니다. 리허설에서는 샌드박스를 지우자 그 샌드박스에 추가한 규칙도 함께 지워졌습니다.
+   If the `sbx policy ls` output has a line where `SOURCE` is `local` and `APPLIES TO` starts with `sandbox:ws-`, a workshop rule remains. Deleting a sandbox also deletes the rules that were added to that sandbox.
 
-2. ACA 샌드박스와 GitHub Copilot 자격 증명이 남지 않았는지 확인합니다. 남아 있으면 [Azure Container Apps 샌드박스](05-aca-sandboxes.md)의 정리 절차를 따릅니다.
+   The `default-deny-all` and `local-policy` lines are the global network policy. If you initialized it with `sbx policy init balanced` in the [Check readiness](03-docker-workspaces-and-network.md#check-readiness) section of the Docker lab, leave it. It's the default policy for every sandbox, and `sbx policy reset` would also erase rules that you added for other work.
+
+2. Confirm that no ACA sandboxes or GitHub Copilot credentials remain. If any remain, follow the cleanup procedure in the [Azure Container Apps sandbox](05-aca-sandboxes.md) lab.
 
    ```bash
    # zsh/bash, PowerShell
@@ -113,7 +137,7 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    aca sandboxgroup credential list
    ```
 
-3. ACA 실습에서 교육 전용 샌드박스 그룹과 리소스 그룹을 만들었다면 두 그룹을 지웁니다. 샌드박스 그룹을 지우면 그 안의 샌드박스, 디스크 이미지, 스냅샷, 볼륨과 비밀 값이 모두 지워지므로 다른 자원이 없는지 먼저 확인합니다. 리소스 그룹 이름은 [ACA 실습의 준비 상태 확인](05-aca-sandboxes.md#준비-상태-확인)에서 저장한 `evidence/aca/resource-group.txt`에서 읽습니다. 먼저 저장한 이름을 확인합니다.
+3. If you created a sandbox group and a resource group dedicated to the workshop in the ACA lab, delete both groups. The commands below read the resource group name from `evidence/aca/resource-group.txt`, which you saved in the [Check readiness](05-aca-sandboxes.md#check-readiness) section of the ACA lab. First, check the saved name.
 
    ```bash
    # zsh/bash
@@ -125,47 +149,103 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    Get-Content ./evidence/aca/resource-group.txt
    ```
 
-   `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나가 출력되면 다음 명령으로 두 그룹을 지웁니다. 파일이 없거나 다른 내용이 출력되면 지우지 않고 [문제 해결](troubleshooting.md)의 "ACA 리소스 그룹 이름 파일 오류"를 확인합니다. 두 삭제 명령 모두 `--yes`로 확인 질문 없이 지우므로 그룹 이름을 다시 확인한 뒤 실행합니다. 리소스 그룹이 지워졌는지는 마지막 명령의 `false`로 확인합니다.
+   If the file doesn't exist or the output isn't a single name that consists of `rg-sandbox-workshop-` and six digits, don't delete the groups. Instead, see "ACA resource group name file error" in [Troubleshooting](troubleshooting.md).
+
+   Deleting the sandbox group deletes all of the sandboxes, disk images, snapshots, volumes, and secrets in it, so first confirm that the sandbox group has no other resources. The following commands use your `aca` settings, so first check that `aca config show` shows the saved name as the resource group and `sbxg-sandbox-workshop` as the sandbox group. Each command must list nothing. Don't save these outputs or paste them into the guide session.
+
+   ```bash
+   # zsh/bash, PowerShell
+   aca sandbox list
+   aca sandboxgroup snapshot list
+   aca sandboxgroup disk list
+   aca sandboxgroup volume list
+   aca sandboxgroup secret list
+   ```
+
+   If a command lists anything, don't delete the groups. First check whether you created that resource for other work. If the commands list nothing, delete both groups with the following commands. The first command specifies the saved resource group with `--resource-group` instead of using your `aca` settings, so it doesn't delete a sandbox group with the same name in another resource group. Both delete commands use `--yes` to delete without asking for confirmation, so check the group names again before you run them. To confirm that the resource group is deleted, check that the last command prints `false`.
 
    ```bash
    # zsh/bash
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group "$(cat evidence/aca/resource-group.txt)" --yes
    az group delete --name "$(cat evidence/aca/resource-group.txt)" --yes
    az group exists --name "$(cat evidence/aca/resource-group.txt)"
    ```
 
    ```powershell
    # PowerShell
-   aca sandboxgroup delete --name sbxg-sandbox-workshop --yes
+   aca sandboxgroup delete --name sbxg-sandbox-workshop --resource-group (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group delete --name (Get-Content ./evidence/aca/resource-group.txt) --yes
    az group exists --name (Get-Content ./evidence/aca/resource-group.txt)
    ```
 
-   ACA 실습 전에 다른 작업의 `aca` 설정을 확인해 두었다면 `aca config set --subscription <구독 ID> --resource-group <리소스 그룹>`과 `aca config sandbox set --group <샌드박스 그룹>`으로 그 값을 되돌립니다. 실습 전에 `aca` 설정이 없었다면 되돌릴 값이 없습니다. 이때 남은 설정은 지운 리소스 그룹과 샌드박스 그룹을 가리키지만, 다시 실습할 때 [ACA 실습 준비](05-aca-sandboxes.md#준비-상태-확인)의 명령이 새 값으로 바꿉니다.
+   If you noted the `aca` settings for other work before the ACA lab, restore those values with `aca config set --subscription <subscription-id> --resource-group <resource-group>` and `aca config sandbox set --group <sandbox-group> --region <region>`. If you had no `aca` settings before the lab, or only settings left over from an earlier run (`aca doctor` reported `not found` when you prepared the ACA lab), there are no values to restore. In that case, the remaining settings point to the resource group and sandbox group that you deleted, so `aca sandbox list` and `aca sandboxgroup credential list` fail with `Request failed (403 Forbidden)`. When you run the lab again, the commands for [preparing the ACA lab](05-aca-sandboxes.md#check-readiness) replace them with new values. For this reason, you can run the checks in item 2 only before you delete the groups.
 
-4. Docker Sandboxes에 저장한 `copilot`과 `github` 비밀 값을 지웁니다. 워크숍 전부터 다른 용도로 쓰던 값이면 지우지 않습니다. 명령마다 `Delete selected secret? (y/N)` 확인을 물으면 `y`를 입력합니다.
+4. Delete the `copilot` and `github` secrets that you stored in Docker Sandboxes. If you were already using these secrets for another purpose before the workshop, don't delete them. When each command asks for confirmation with `Delete selected secret? (y/N)`, enter `y`. Each confirmation shows the stored value masked, with only its first and last few characters. Don't paste this output into the guide session.
 
    ```bash
    # zsh/bash, PowerShell
    sbx secret rm copilot
    sbx secret rm github
+   sbx secret ls
    ```
 
-5. GitHub의 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) 화면에서 워크숍용 PAT를 삭제합니다.
+   The secrets are deleted when `sbx secret ls` prints `No secrets found` (or only the secrets that you used before the workshop).
 
-6. Copilot CLI 실습의 정리에서 확인용 파일을 지우지 않았다면 직접 만든 두 파일만 지웁니다. 폴더를 재귀 삭제하지 않습니다.
+5. On the GitHub [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens) page, delete the workshop PAT.
+
+   Record the results of items 3 to 5 in the `Recovery and cleanup` table of the observation log. The script replaces the ACA row that you recorded in the [Clean up](05-aca-sandboxes.md#clean-up) section of the ACA lab and the Docker row that you recorded in the [Clean up](04-docker-mixins.md#clean-up) section of the mixin lab. After you delete the groups, the `aca` list commands fail, so for the ACA row, pass the result of `az group exists` as the fourth argument. If you didn't start the ACA lab, run only the `docker` line. The sentences in the arguments are examples, so change them to match the resources that you actually created and cleaned up, and the cleanup results. If you initialized the global network policy in the [Check readiness](03-docker-workspaces-and-network.md#check-readiness) section of the Docker lab, also write in the Docker row that you kept it.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.sh docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 aca "ws-aca-open and ws-aca sandboxes, GitHub Copilot credential, sbxg-sandbox-workshop, workshop resource group, workshop PAT" "Sandboxes and credential deleted in Step 48, sandbox group and resource group deleted, PAT deleted" "az group exists: false"
+   ./scripts/record-cleanup.ps1 docker "ws-direct, ws-clone, ws-mixin, ws-custom (extended track), example.com workshop rules, copilot and github secrets" "sbx rm succeeded, workshop rules removed, secrets deleted"
+   ```
+
+6. Delete the two canary files that you created in the [Create the canary files and record the starting state](02-copilot-cli-sandbox.md#create-the-canary-files-and-record-the-starting-state) section of the Copilot CLI lab, and then remove `~/sandbox-canary` if it's empty. Don't delete the folder recursively. The second command removes the folder only when it's empty, so if other files remain in the folder, the folder stays.
 
    ```bash
    # zsh/bash
    rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   rmdir "$HOME/sandbox-canary"
    ```
 
    ```powershell
    # PowerShell
    Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   if (-not (Get-ChildItem -Force "$HOME/sandbox-canary")) { Remove-Item "$HOME/sandbox-canary" }
    ```
 
-7. 선택 사항인 Windows VM을 사용했다면 결과를 물리 PC로 먼저 회수합니다. VM을 배포한 PC의 저장소 루트에서 다음 명령을 실행합니다. `azd env list`에서 VM 환경이 기본값으로 표시되는지 확인한 뒤 `azd down`이 삭제할 자원을 확인하면 `y`를 입력합니다. 자동 종료는 자원 삭제가 아닙니다.
+   Record the result in the `Recovery and cleanup` table of the observation log. The script replaces the row that you recorded in the [Clean up](02-copilot-cli-sandbox.md#clean-up) section of the Copilot CLI lab, and the remaining resources column is filled in automatically with the number of files left in `~/sandbox-canary`. Run it before you move a backup back, so that the column counts only what the lab left. The sentences in the arguments are examples, so change them to match your actual cleanup results.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, the example.com deny rule, and the canary files" "Workshop rules removed in Step 19, canary files deleted in Step 53"
+   ```
+
+   If the script printed the path of a backup when you created the canary files, move the backup back to `~/sandbox-canary`. Replace `<backup-path>` with that path. If `~/sandbox-canary` still exists, the command doesn't move the backup, so first check the files left in that folder.
+
+   ```bash
+   # zsh/bash
+   [ -e "$HOME/sandbox-canary" ] || mv "<backup-path>" "$HOME/sandbox-canary"
+   ```
+
+   ```powershell
+   # PowerShell
+   if (-not (Test-Path "$HOME/sandbox-canary")) { Move-Item "<backup-path>" "$HOME/sandbox-canary" }
+   ```
+
+7. If you used the optional Windows VM, first retrieve your results to your physical computer. Run the following commands from the repository root on the computer that you deployed the VM from. In a terminal of the GitHub Copilot app, first run `export AZD_NON_INTERACTIVE=false` (zsh/bash) or `$env:AZD_NON_INTERACTIVE = "false"` (PowerShell) so that `azd down` can ask you to confirm. Check that `azd env list` shows the VM environment as the default. Then, after you review the resources that `azd down` will delete, enter `y`. Auto-shutdown doesn't delete resources.
 
    ```bash
    # zsh/bash, PowerShell
@@ -175,16 +255,28 @@ Copilot에게 요약을 요청하려면 비밀과 식별자를 지운 원자료�
    cd ..
    ```
 
-   삭제 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 네 번째 인자에는 Azure portal에서 확인한 결과를 적습니다.
+   Record the deletion result in the `Recovery and cleanup` table of the observation log. For the fourth argument, write the result of your check in the Azure portal.
 
    ```bash
    # zsh/bash
-   ./scripts/record-cleanup.sh vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ./scripts/record-cleanup.sh vm "Windows VM azd environment" "azd down succeeded" "No VM resource group in the Azure portal"
    ```
 
    ```powershell
    # PowerShell
-   ./scripts/record-cleanup.ps1 vm "Windows VM azd 환경" "azd down 성공" "Azure portal에서 VM 리소스 그룹 없음"
+   ./scripts/record-cleanup.ps1 vm "Windows VM azd environment" "azd down succeeded" "No VM resource group in the Azure portal"
    ```
 
-8. Azure portal에서 디스크, NAT Gateway, 공인 IP 같은 비용 자원이 남지 않았는지 확인합니다. 정리 명령의 종료 코드만으로 비용이 없다고 판단하지 않습니다.
+   If you didn't use the VM, record that instead, so that the VM row doesn't keep its placeholders.
+
+   ```bash
+   # zsh/bash
+   ./scripts/record-cleanup.sh vm "Not used" "Not applicable" "Not applicable"
+   ```
+
+   ```powershell
+   # PowerShell
+   ./scripts/record-cleanup.ps1 vm "Not used" "Not applicable" "Not applicable"
+   ```
+
+8. In the Azure portal, confirm that no billable resources remain, such as disks, NAT Gateway, and public IP addresses. Don't conclude that there are no costs based only on the exit codes of the cleanup commands.

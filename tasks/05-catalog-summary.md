@@ -1,10 +1,10 @@
-# 기본 과제: 카탈로그 요약
+# Main task: Catalog summary
 
-출처: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/.github/bootstrap-issues/05-catalog-summary.md>
+Source: <https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/.github/bootstrap-issues/05-catalog-summary.md>
 
-고정 SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
+Pinned SHA: `9cd9a450f923c7a084bd47d661877d82ff710826`
 
-아래 원문 구간을 번역하거나 요약하지 않고 공통 프롬프트 뒤에 붙입니다. 워크숍은 GitHub 이슈를 생성하지 않습니다. 원문은 요구 사항일 뿐이므로 구현이 맞는지는 각 실습에서 실행한 테스트 결과로 판단합니다.
+Paste the original text below after the common prompt without translating or summarizing it. The workshop doesn't create GitHub issues. The original text only states requirements, so use the results of the tests that you run in each lab to decide whether the implementation is correct.
 
 <!-- BEGIN ORIGINAL -->
 # Show a catalog summary on the home page
@@ -20,9 +20,9 @@ The home page jumps straight into the featured games grid without giving visitor
 - [ ] A data-access helper computes the summary deterministically, with unit test coverage, and Playwright e2e tests verify it renders on the home page
 <!-- END ORIGINAL -->
 
-## 원본 라이선스 고지
+## Original license notice
 
-원본 [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE)를 그대로 유지합니다.
+The original [LICENSE](https://github.com/github-samples/tailspin-toys/blob/9cd9a450f923c7a084bd47d661877d82ff710826/LICENSE) is kept unchanged.
 
 ```text
 MIT License

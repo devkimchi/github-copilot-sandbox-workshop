@@ -1,20 +1,23 @@
 ---
-import { DOCS, hrefFor, type SiteDoc } from '../site-config.mjs';
+import { UI } from '../i18n.mjs';
+import { PAGES, hrefFor, type SitePage } from '../site-config.mjs';
 
 interface Props {
-  doc: SiteDoc;
+  page: SitePage;
 }
 
-const { doc } = Astro.props;
+const { page } = Astro.props;
+const t = UI[page.lang].pageNav;
 const base = import.meta.env.BASE_URL;
-const sequence = DOCS.filter((item) => item.sequence);
-const index = sequence.findIndex((item) => item.source === doc.source);
+// Links the lab docs published in the language of the current page, in menu order.
+const sequence = PAGES.filter((item) => item.lang === page.lang && item.doc.sequence);
+const index = sequence.findIndex((item) => item.id === page.id);
 const previous = index > 0 ? sequence[index - 1] : undefined;
 const next = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined;
 ---
 {(previous || next) && (
-  <nav class="page-nav" aria-label="실습 문서 이동">
-    {previous && <a class="previous" href={hrefFor(base, previous)}><small>이전 문서</small>{previous.label}</a>}
-    {next && <a class="next" href={hrefFor(base, next)}><small>다음 문서</small>{next.label}</a>}
+  <nav class="page-nav" aria-label={t.label}>
+    {previous && <a class="previous" href={hrefFor(base, previous.doc, previous.lang)}><small>{t.previous}</small>{previous.doc.label[previous.lang]}</a>}
+    {next && <a class="next" href={hrefFor(base, next.doc, next.lang)}><small>{t.next}</small>{next.doc.label[next.lang]}</a>}
   </nav>
 )}

@@ -1,20 +1,20 @@
-# 체크포인트 운영
+# Checkpoint operations
 
-정답이나 채점 자료가 아니라 시간이 초과했을 때 같은 기준 파일에서 다음 비교를 시작하기 위한 복구 자료입니다.
+These files aren't answer keys or grading materials. They're recovery materials that let you start the next comparison from the same baseline files when you run out of time.
 
-| 파일 | 용도 |
+| File | Purpose |
 | --- | --- |
-| `task05-result.patch` | 기본 과제(카탈로그 요약) 결과 복구 |
-| `task02-result.patch` | 대안 과제(게임 정렬) 결과 복구 |
-| `mixin-example/` | 확장 과정에서 직접 만드는 mixin의 완성본 |
+| `task05-result.patch` | Recovers the result of the main task (Catalog summary) |
+| `task02-result.patch` | Recovers the result of the alternate task (Sort games) |
+| `mixin-example/` | The finished version of the custom mixin that you build in the extended track |
 
-체크포인트 패치가 없으면 복구하지 않고 변경 사항이 없는 별도 실습 폴더에서 다음 실습을 계속합니다. 빈 `.patch`를 성공 결과처럼 제공하지 않습니다. 실습마다 같은 baseline에서 공통 과제를 반복하므로 누적 패치는 두지 않습니다. 템플릿에 복사되지 않을 수 있는 제작 저장소 커밋 SHA/태그에 의존하지 않습니다. 앱 추출 스크립트가 각 workspace에 만든 `baseline` 태그와 파일 내용을 기준으로 삼습니다.
+If there's no checkpoint patch, skip recovery and continue the next lab in a separate lab folder that has no changes. Don't provide an empty `.patch` as if it were a successful result. Each lab repeats the common task from the same baseline, so this folder doesn't keep cumulative patches. Recovery doesn't depend on the authoring repository's commit SHAs or tags, which might not be copied to repositories created from the template. Instead, it relies on the `baseline` tag and the file contents that the app extraction scripts create in each workspace.
 
-## 사용 전
+## Before you use checkpoints
 
-Copilot 세션과 앱 프로세스를 종료합니다. 백업에는 **ignored 파일, node_modules와 .git도 포함**되므로 공간과 시간이 필요합니다. 교육용 dummy 외 실제 비밀을 넣지 않습니다. 백업에 민감 정보가 있으면 공유하지 않습니다.
+Exit the Copilot session and stop the app processes. The backup **also includes ignored files, node_modules, and .git**, so it needs disk space and time. Don't put any real secrets in the workspace; use only the workshop dummy values. If the backup contains sensitive information, don't share it.
 
-복구 대상은 `workspace` 또는 `workspace-이름`의 **독립 Git 저장소**여야 합니다. 워크숍 저장소 자체와 linked worktree는 받지 않습니다. 패치와 backup은 대상 밖에 둡니다. 다른 프로세스와 동시에 실행하지 않습니다.
+The recovery target must be a **standalone Git repository** named `workspace` or `workspace-<name>`. The script doesn't accept the workshop repository itself or a linked worktree. Keep the patch and the backup outside the target. Don't run the script at the same time as other processes.
 
 ```powershell
 # HOST, <REPOSITORY_ROOT>
@@ -25,26 +25,26 @@ pwsh -File ./checkpoints/restore-checkpoint.ps1 -Target ./workspace -Patch ./che
 bash checkpoints/restore-checkpoint.sh workspace checkpoints/task05-result.patch
 ```
 
-Linux/ACA Bash 복구에는 GNU `realpath`의 `-m`이 필요합니다. macOS에서 미지원이면 스크립트를 강행하지 말고 강사의 검증된 도구 경로 또는 수동 복구를 사용합니다.
+Recovery with Bash on Linux or ACA requires the `-m` option of GNU `realpath`. If macOS doesn't support it, don't force the script to run. Use the instructor's verified tool path or recover manually instead.
 
-## 동작과 한계
+## Behavior and limitations
 
-1. 대상, 패치와 `baseline`을 검사합니다.
-2. `evidence/backup/`의 고유 폴더에 전체 snapshot, baseline 대비 binary diff와 상태를 저장합니다. 백업 실패면 복구를 시작하지 않습니다.
-3. 사람이 정확한 대상과 백업 위치를 확인하고 **RESTORE**를 입력해야 진행합니다.
-4. untracked(ignored 제외) 파일을 백업 폴더로 옮깁니다. tracked 파일과 index를 `git restore --source=baseline --staged --worktree -- .`로 복구합니다. **HEAD와 브랜치는 움직이지 않으며 기존 commit 이력은 보존**합니다.
-5. `git apply --check`가 성공한 경우에만 `git apply`합니다. 실패하면 오류를 알리고 중단합니다. 자동 rollback 성공을 가장하지 않습니다.
+1. The script checks the target, the patch, and `baseline`.
+2. It saves a full snapshot, a binary diff against baseline, and the status to a unique folder in `evidence/backup/`. If the backup fails, it doesn't start the recovery.
+3. It continues only after a person checks the exact target and backup location and enters **RESTORE**.
+4. It moves untracked files (except ignored files) to the backup folder. It uses `git restore --source=baseline --staged --worktree -- .` to restore tracked files and the index. **It doesn't move HEAD or the branch, and it keeps the existing commit history**.
+5. It runs `git apply` only if `git apply --check` succeeds. If the check fails, it reports the error and stops. It doesn't pretend that an automatic rollback succeeded.
 
-ignored 파일은 백업하되 workspace에서 제거하지 않습니다. `node_modules`, DB와 cache는 필요 시 사람이 **정확한 파일/디렉터리**를 검토해 별도 정리합니다. staged/unstaged 상태와 ignored 파일까지 이전 상태로 돌아가려면 snapshot을 **새 별도 폴더**에 풀어 확인합니다. 기존 대상 위에 무작정 덮어쓰지 않습니다.
+The script backs up ignored files but doesn't remove them from the workspace. If you need to clean up `node_modules`, the database, or caches, review the **exact files and directories** yourself and clean them up separately. To return to the previous state, including staged and unstaged changes and ignored files, extract the snapshot to a **new, separate folder** and check it there. Don't blindly overwrite the existing target.
 
-복구 후 `git diff baseline`, `git status --short`와 실제 테스트를 확인하고 `record-observation` 스크립트의 이유 인자에 "제공 패치 사용"을 넣어 관찰표에 기록합니다. HEAD가 이전 feature commit에 남아 있으면 `git diff HEAD`는 baseline 대비 결과와 다를 수 있습니다.
+After recovery, check `git diff baseline`, `git status --short`, and the actual test results. Then record the recovery in the observation log, with "Used the provided patch" as the reason argument of the `record-observation` script. If HEAD remains on an earlier feature commit, `git diff HEAD` can differ from the result against baseline.
 
-## ACA 수동 경로
+## Manual recovery in ACA
 
-HOST에서 `aca sandbox fs write`로 실제 패치와 `.sh` 복구 스크립트를 전송합니다. [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md)의 원격 경로를 확인합니다. ACA REMOTE에서 예컨대 `bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`으로 실행합니다. 백업은 원격에 생기므로 필요한 증거를 삭제 전에 회수합니다.
+On HOST, transfer the actual patch and the `.sh` recovery script with `aca sandbox fs write`. Check the remote paths in [Azure Container Apps sandbox](../docs/05-aca-sandboxes.md). On ACA REMOTE, run the script with a command such as `bash restore-checkpoint.sh /home/aca-workshop/workspace /home/aca-workshop/task05-result.patch /home/aca-workshop/backup`. The script creates the backup in the remote sandbox, so retrieve the evidence that you need before you delete the sandbox.
 
-## 리허설에서 생성할 때
+## Create patches during a rehearsal
 
-clean baseline에 검증한 구현만 적용하고 새 파일도 staging한 뒤 `git diff --cached --binary baseline --output=<대상 밖 파일>`로 패치를 만듭니다. 별도 clean 추출본에서 `git apply --check`, 적용과 앱 테스트를 확인한 뒤 이 폴더에 배포합니다. 생성 도구/버전, 원본 SHA와 파일 목록, 검증 로그를 강사 기록에 남깁니다.
+Apply only a verified implementation to a clean baseline, stage new files as well, and then create the patch with `git diff --cached --binary baseline --output=<file-outside-the-target>`. In a separate clean extraction, verify `git apply --check`, the patch application, and the app tests. Then add the patch to this folder. Record the tool and version that created the patch, the original SHA, the file list, and the verification logs in the instructor records.
 
-Copilot은 이 폴더를 과제 해결에 참조하지 않습니다. 프롬프트 금지만으로 접근 통제가 된다고 주장하지 않습니다.
+Copilot must not use this folder to solve the task. Don't claim that a prohibition in the prompt alone provides access control.

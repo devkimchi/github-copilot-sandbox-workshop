@@ -9,7 +9,7 @@ $script:WorkshopNodeMinimum = [version]'24.0.0'
 $script:WorkshopNodeMajor = 24
 $script:WorkshopNvmMajor = 2
 $script:CheckFailures = 0
-$script:CheckContext = 'Windows PowerShell 7'
+$script:CheckContext = 'Windows, PowerShell 7'
 
 function Invoke-ToolProbe {
     param([string]$Name, [string[]]$Arguments = @())
@@ -42,6 +42,14 @@ function Get-ToolVersion {
     if ($Text -match '(\d+\.\d+(\.\d+)?)') { return [version]$Matches[1] }
 }
 
+# Keeps a prerelease suffix, such as 1.0.0-preview.5, from the first line of the output.
+function Get-FullToolVersion {
+    param([string]$Text)
+    $line = ($Text -split '\r?\n')[0].Trim()
+    if ($line -match '(\d+\.\d+(\.\d+)?(-[0-9A-Za-z.-]+)?)') { return $Matches[1] }
+    return $line
+}
+
 function Test-MinimumVersion {
     param([string]$Id, [version]$Minimum, [string]$Name, [string[]]$Arguments)
     $probe = Invoke-ToolProbe $Name $Arguments
@@ -70,14 +78,29 @@ function Test-WorkshopHost {
     $vcRuntime = Join-Path ([Environment]::SystemDirectory) 'vcruntime140.dll'
     if (Test-Path -LiteralPath $vcRuntime -PathType Leaf) { Add-Check PASS vc-runtime 'Microsoft Visual C++ Redistributable (vcruntime140.dll)' }
     else { Add-Check WARN vc-runtime 'vcruntime140.dll not found. npm run build fails with ERR_DLOPEN_FAILED. Run ./scripts/install-prerequisites.ps1 or install the Microsoft Visual C++ Redistributable (x64): https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist' }
+    Test-WorkshopHypervisor
+}
+
+function Test-WorkshopHypervisor {
+    # Win32_OptionalFeature answers in seconds without elevation. In PowerShell 7,
+    # Get-WindowsOptionalFeature can wait about two minutes and then fail with "Class not registered".
+    $features = [ordered]@{ 'HypervisorPlatform' = 'Windows Hypervisor Platform'; 'Microsoft-Hyper-V-Hypervisor' = 'Hyper-V' }
+    $filter = @($features.Keys | ForEach-Object { "Name='$_'" }) -join ' OR '
+    Write-Progress -Activity 'Checking prerequisites' -Status 'hypervisor-platform: Querying Windows features'
     try {
-        $feature = Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -ErrorAction Stop
-        if ($feature.State -eq 'Enabled') { Add-Check PASS hypervisor-platform 'Enabled' }
-        else { Add-Check FAIL hypervisor-platform "$($feature.State). In an elevated PowerShell, run: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All" }
+        $installed = @(Get-CimInstance -ClassName Win32_OptionalFeature -Filter $filter -OperationTimeoutSec 30 -ErrorAction Stop)
     }
     catch {
-        Add-Check MANUAL hypervisor-platform 'Could not query without elevation. Confirm Windows Hypervisor Platform is enabled.'
+        $reason = ($_.Exception.Message -replace '\s+', ' ').Trim().TrimEnd('.')
+        Add-Check MANUAL hypervisor-platform "Could not query Windows features ($reason). In 'Turn Windows features on or off', check that Windows Hypervisor Platform or Hyper-V is selected."
+        return
     }
+    finally { Write-Progress -Activity 'Checking prerequisites' -Completed }
+    $enabled = @(foreach ($name in $features.Keys) {
+        if ($installed | Where-Object { $_.Name -eq $name -and $_.InstallState -eq 1 }) { $features[$name] }
+    })
+    if ($enabled) { Add-Check PASS hypervisor-platform "$($enabled -join ' and ') enabled" }
+    else { Add-Check WARN hypervisor-platform 'Neither Windows Hypervisor Platform nor Hyper-V is enabled. If sbx can''t start a sandbox, enable Windows Hypervisor Platform in an elevated PowerShell: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All' }
 }
 
 function Test-WorkshopCoreTools {
@@ -102,13 +125,13 @@ function Test-WorkshopCopilot {
     Write-CheckGroup 'GitHub Copilot CLI'
     $probe = Invoke-ToolProbe copilot @('--version')
     if ($probe.Code -eq 0) { Add-Check PASS copilot "$(Get-ToolVersion $probe.Text)" } else { Add-Check FAIL copilot $probe.Text }
-    Add-Check MANUAL copilot-auth 'Confirm the Copilot license and sign in with /login in copilot, or prepare a fine-grained PAT with Copilot Requests.'
+    Add-Check MANUAL copilot-auth 'Confirm the Copilot license, then sign in with copilot login and check it with /user show in copilot. The Docker and ACA labs also need a fine-grained PAT with Copilot Requests.'
 }
 
 function Test-WorkshopDockerSandboxes {
     Write-CheckGroup 'Docker Sandboxes'
     $null = Test-MinimumVersion sbx ([version]'0.45.0') sbx @('--version')
-    Add-Check MANUAL sbx-auth 'Run sbx login, then store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh).'
+    Add-Check MANUAL sbx-auth 'Run sbx login and check it with sbx ls. Store your fine-grained PAT with sbx secret set copilot (Copilot) and sbx secret set github (git and gh) later, in Step 20 of the participant guide.'
 }
 
 function Test-WorkshopAzure {
@@ -124,18 +147,18 @@ function Test-WorkshopAzure {
     }
     finally { $env:AZURE_EXTENSION_USE_DYNAMIC_INSTALL = $saved }
     $aca = Invoke-ToolProbe aca @('--version')
-    if ($aca.Code -eq 0) { Add-Check PASS aca "$(Get-ToolVersion $aca.Text)" } else { Add-Check FAIL aca $aca.Text }
-    Add-Check MANUAL aca-config 'Run aca doctor and aca config show. Confirm the sandbox group, region, and RBAC.'
+    if ($aca.Code -eq 0) { Add-Check PASS aca (Get-FullToolVersion $aca.Text) } else { Add-Check FAIL aca $aca.Text }
+    Add-Check MANUAL aca-config 'Step 37 of the participant guide creates the sandbox group and checks it with aca doctor. Until then, don''t run the fix command that aca doctor suggests.'
 }
 
 function Test-WorkshopOptional {
-    Write-CheckGroup 'Optional (180-minute extension)'
+    Write-CheckGroup 'Optional (extended track)'
     $docker = Invoke-ToolProbe docker @('--version')
     if ($docker.Code -eq 0) { Add-Check PASS docker "$(Get-ToolVersion $docker.Text)" }
-    else { Add-Check WARN docker 'Not found. Required only to build the custom mixin in the 180-minute extension.' }
+    else { Add-Check WARN docker 'Not found. Optional: without it, sbx builds the custom mixin in its sbx-kit-builder sandbox.' }
     $buildx = Invoke-ToolProbe docker @('buildx', 'version')
     if ($buildx.Code -eq 0) { Add-Check PASS buildx "$(Get-ToolVersion $buildx.Text)" }
-    else { Add-Check WARN buildx 'Not found. Required only to build the custom mixin in the 180-minute extension.' }
+    else { Add-Check WARN buildx 'Not found. Optional: sbx builds the custom mixin with Docker and Buildx on HOST, or in its sbx-kit-builder sandbox when HOST has no docker command.' }
     Add-Check INFO docker-note 'Docker Desktop and az containerapp do not replace sbx or aca.'
 }
 
@@ -143,6 +166,8 @@ function Invoke-PrerequisiteMain {
     param([switch]$Help)
     if ($Help) { Write-Host './scripts/check-prerequisites.ps1'; return 0 }
     $script:CheckFailures = 0
+    # install-prerequisites.ps1 changes the label for its own messages before it runs this check.
+    $script:CheckContext = 'Windows, PowerShell 7'
     Update-ProcessPath
     Test-WorkshopHost
     Test-WorkshopCoreTools

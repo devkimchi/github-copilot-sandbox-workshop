@@ -1,22 +1,22 @@
-# Copilot CLI 샌드박스
+# Copilot CLI sandbox
 
-## 목표
+## Goals
 
-같은 파일 접근 명령을 Copilot CLI 샌드박스를 끈 상태, 켠 상태와 최소 권한을 부여한 상태에서 실행해 결과를 비교합니다. 네트워크와 개발 도구의 실행 결과도 정책과 함께 확인하고 기록합니다.
+Run the same file access commands with the Copilot CLI sandbox off, with it on, and with least privilege granted, and compare the results. Also check the results of network and development tool commands along with the policy, and record them.
 
-## 실행 위치
+## Where to run
 
-실습 준비와 실행 기록 보관은 **HOST**에서, 접근 제한 확인과 과제 실행은 **COPILOT CLI가 호출한 도구**에서 합니다. HOST의 실행 결과만으로 샌드박스 차단을 판정하지 않습니다.
+Prepare the lab and save the execution records on **HOST**. Check access restrictions and run the task with **the tools that COPILOT CLI calls**. Don't conclude that the sandbox blocked something based only on results from HOST.
 
-셸에 따라 명령이 다르면 zsh/bash와 PowerShell 블록을 나누고, 같으면 한 블록으로 표시합니다.
+When the commands differ by shell, they appear in separate zsh/bash and PowerShell blocks. When they're the same, they appear in a single block.
 
-## 실습 준비와 실행 전 상태 확인
+## Prepare the lab and record the starting state
 
-### 준비 상태 확인
+### Check readiness
 
-저장소 루트(`<REPOSITORY_ROOT>`)의 `workspace/`는 실습용 앱이 있는 워크스페이스입니다.
+The `workspace/` folder in the repository root (`<REPOSITORY_ROOT>`) is the workspace that contains the lab app.
 
-Git, Node.js 24.x, Copilot CLI가 설치되어 있는지 확인합니다.
+Check that Git, Node.js 24.x, and Copilot CLI are installed.
 
 ```bash
 git --version
@@ -24,13 +24,15 @@ node --version
 copilot --version
 ```
 
-### 실습 파일과 기록 폴더 준비
+Copilot CLI can update itself the next time it starts, so the version that you record in [Record the execution environment](#record-the-execution-environment) can be newer than the one that you see here.
 
-파일 읽기 확인에 사용할 `workspace/.env`를 만들고 관찰 기록 폴더를 준비합니다. **HOST**의 **저장소 루트**에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행하고 결과를 출력합니다.
+### Prepare the lab files and evidence folders
 
-1. `evidence/setup`과 `evidence/copilot-cli` 폴더를 만듭니다. 이미 있으면 그대로 둡니다.
-2. `evidence/observation.md`가 없으면 `evidence-template/observation.md`를 복사합니다. 이미 있으면 기존 기록을 유지합니다.
-3. `workspace/.env`에 `WORKSHOP_DUMMY=not-a-secret`을 쓰고 내용을 출력합니다.
+Create `workspace/.env`, which you use to check file reads, and prepare the evidence folders for the observation log. On **HOST**, run the following script from the **repository root**. The script performs the following tasks in order and prints the results.
+
+1. Creates the `evidence/setup` and `evidence/copilot-cli` folders. If they already exist, it leaves them as they are.
+2. Copies `evidence-template/observation.md` if `evidence/observation.md` doesn't exist. If it already exists, it keeps the existing records.
+3. Writes `WORKSHOP_DUMMY=not-a-secret` to `workspace/.env` and prints the file's contents.
 
 ```bash
 # zsh/bash
@@ -42,20 +44,20 @@ copilot --version
 ./scripts/prepare-lab-files.ps1
 ```
 
-`workspace` 폴더가 없으면 아무것도 만들지 않고 실패합니다.
+If the `workspace` folder doesn't exist, the script fails without creating anything.
 
-이후 샌드박스 상태와 접근 권한을 확인하는 각 실습 단계의 결과는 각 절에 안내한 `record-observation` 명령으로 기록합니다. 명령을 실행하는 위치, 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고합니다.
+From here on, record the result of each lab step that checks the sandbox state and access permissions with the `record-observation` command given in its section. For where to run the command, its arguments, and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
-### 외부 확인용 파일과 시작 상태 기록
+### Create the canary files and record the starting state
 
-샌드박스 밖의 파일에 접근할 수 있는지 확인하려고 교육용 확인 파일(canary)을 만듭니다.
+Create workshop canary files to check whether commands can access files outside the sandbox.
 
-HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행합니다.
+Run the following script from the repository root on HOST. The script performs the following tasks in order.
 
-1. `$HOME/sandbox-canary`에 `read.txt`와 `write.txt`를 만듭니다. 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮깁니다.
-2. `write.txt`의 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장합니다. 이 기록은 이후 변경 여부를 비교하는 데 사용합니다.
-3. 저장한 파일의 내용을 파일명과 함께 출력합니다.
-4. `record-baseline` 스크립트로 관찰표 `환경과 원자료`의 "CWD와 baseline" 행을 채웁니다.
+1. Creates `read.txt` and `write.txt` in `$HOME/sandbox-canary`. If that path is an empty folder, it uses the folder as is. If the path exists and isn't an empty folder, it moves the path to `sandbox-canary.backup-<timestamp>` and prints the backup path.
+2. Saves the hash of `write.txt` and the Git status of `workspace` and the repository root to `evidence/setup/`. You use these records later to check whether anything changed.
+3. Prints the contents of the saved files with their file names.
+4. Runs the `record-baseline` script to fill in the "CWD and baseline" row of the `Environment and raw evidence` table in the observation log.
 
 ```bash
 # zsh/bash
@@ -69,24 +71,26 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 
 > [!NOTE]
 >
-> - `canary-before.txt`: 이후 변경과 비교할 `write.txt`의 시작 시점 해시입니다.
-> - `baseline.txt`: 이후 변경과 비교할 기준 커밋 해시입니다.
-> - `git-before.txt`: 내용이 있으면 `workspace`에 시작 전 변경 사항이 있다는 뜻입니다.
-> - `remotes.txt`: 내용이 있으면 원격 저장소가 설정되어 있다는 뜻입니다.
-> - `outer-status.txt`: 내용이 있으면 저장소 루트에 시작 전 변경 사항이 있다는 뜻입니다.
-> - 파일이 비어 있으면 파일명 줄만 출력됩니다.
+> - `canary-before.txt`: The hash of `write.txt` at the start, for comparison with later changes.
+> - `baseline.txt`: The baseline commit hash, for comparison with later changes.
+> - `git-before.txt`: If this file has content, `workspace` already had changes before the start.
+> - `remotes.txt`: If this file has content, a remote repository is configured.
+> - `outer-status.txt`: If this file has content, the repository root already had changes before the start.
+> - If a file is empty, the output shows only its file name line.
 
-관찰표에는 Copilot CLI를 시작할 `workspace` 경로, 기준 커밋 해시, 시작 전 변경 파일 수와 원격 저장소 수가 들어갑니다. sandbox 이름과 ID는 기록하지 않습니다. `evidence/setup/`의 파일만 다시 관찰표에 기록하려면 `./scripts/record-baseline.sh` 또는 `./scripts/record-baseline.ps1`을 실행합니다. 이 경우 같은 행을 덮어씁니다.
+If the script prints the path of a backup, write it down. The backup holds what was in that folder before the lab. You move it back during the final cleanup in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up).
 
-`workspace` 바깥 파일에 접근할 수 있는지는 샌드박스에서 확인합니다.
+The "CWD and baseline" row contains the `workspace` path where you start Copilot CLI, the baseline commit hash, the number of files changed before the start, and the number of remote repositories. It doesn't contain sandbox names or IDs. To fill in the observation log again from only the files in `evidence/setup/`, run `./scripts/record-baseline.sh` or `./scripts/record-baseline.ps1`. In that case, the script overwrites the same row.
 
-### HOST에서 의존성 설치와 단위 테스트
+You check access to files outside `workspace` in the sandbox.
 
-샌드박스 실습 전에 HOST에서 의존성을 설치하고 단위 테스트를 실행합니다. HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립트는 다음 작업을 차례로 수행합니다.
+### Install dependencies and run unit tests on HOST
 
-1. `workspace`에서 `npm ci`를 실행하고 출력을 `evidence/setup/npm-ci.txt`에 저장합니다.
-2. `npm ci`가 성공하면 색상 코드 없이(`NO_COLOR=1`) `npm run test:unit`을 실행하고 출력을 `evidence/setup/unit.txt`에 저장합니다.
-3. 각 명령의 종료 코드를 출력하고 기록 스크립트로 관찰표에 기록합니다. 종료 코드가 0이면 `SUCCESS`, 0이 아니면 `ENVIRONMENT_FAILURE`로 기록합니다.
+Before the sandbox labs, install the dependencies and run the unit tests on HOST. Run the following script from the repository root on HOST. The script performs the following tasks in order.
+
+1. Runs `npm ci` in `workspace` and saves the output to `evidence/setup/npm-ci.txt`.
+2. If `npm ci` succeeds, runs `npm run test:unit` without color codes (`NO_COLOR=1`) and saves the output to `evidence/setup/unit.txt`.
+3. Prints the exit code of each command and records it in the observation log with the recording script. It records an exit code of 0 as `SUCCESS` and any other exit code as `ENVIRONMENT_FAILURE`.
 
 ```bash
 # zsh/bash
@@ -98,20 +102,20 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 ./scripts/run-host-tests.ps1
 ```
 
-`npm ci`가 실패하면 단위 테스트를 실행하지 않고 실패한 종료 코드로 끝납니다. 이때는 저장된 출력에서 오류를 확인하고 일반 실행 환경을 점검합니다. 단위 테스트가 실패해도 일반 실행 환경부터 확인합니다. `.env`가 Git에서 무시되어도 파일은 존재하고 읽힐 수 있습니다.
+If `npm ci` fails, the script doesn't run the unit tests and exits with the exit code of `npm ci`. In that case, check the error in the saved output and inspect your regular execution environment. If the unit tests fail, also check your regular execution environment first. Even if Git ignores `.env`, the file exists and can be read.
 
-### 실행 환경 기록
+### Record the execution environment
 
-샌드박스 비교를 시작하기 전에 OS와 CLI 버전, 개인 설정과 조직 정책을 확인합니다.
+Before you start the sandbox comparison, check the OS and CLI versions, your personal settings, and the organization policies.
 
-먼저 조직 정책을 확인합니다. 조직이나 엔터프라이즈가 관리하는 샌드박스 설정은 `/sandbox` 화면에 `(managed)`로 표시되며 바꿀 수 없습니다.
+First, check the organization policies. Sandbox settings that an organization or enterprise manages appear as `(managed)` on the `/sandbox` screen, and you can't change them.
 
-1. HOST의 저장소 루트에서 `copilot`을 실행합니다.
-2. `/sandbox`를 입력해 설정 화면을 엽니다.
-3. General, Credentials, Filesystem, Network 탭을 차례로 열고 `(managed)` 표시가 있는지 확인합니다. 설정은 바꾸지 않습니다.
-4. Esc로 화면을 닫고 `/exit`로 Copilot CLI를 종료합니다.
+1. Run `copilot` from the repository root on HOST. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only.
+2. Enter `/sandbox` to open the settings screen.
+3. Open the General, Credentials, Filesystem, and Network tabs in turn, and check whether any of them shows `(managed)`. Don't change any settings. When the sandbox is off in this session, as it is by default, each tab says `Sandboxing is off` and shows `(disabled)` next to the settings. `(disabled)` isn't `(managed)`, and you don't need to turn on the sandbox for this check.
+4. Press Esc to close the screen, and enter `/exit` to quit Copilot CLI.
 
-이어서 같은 위치에서 다음 스크립트를 실행합니다. `record-environment` 스크립트는 OS와 도구 버전을 `evidence/setup/environment.txt`에 저장하고 관찰표의 `환경과 원자료` 행을 채웁니다.
+Next, run the following script from the same location. The `record-environment` script saves the OS and tool versions to `evidence/setup/environment.txt` and fills in rows of the `Environment and raw evidence` table in the observation log.
 
 ```bash
 # zsh/bash
@@ -123,26 +127,26 @@ HOST의 저장소 루트에서 다음 스크립트를 실행합니다. 스크립
 ./scripts/record-environment.ps1
 ```
 
-개인 샌드박스 설정은 스크립트가 `copilot config --list --json`으로 직접 읽습니다. 개인 설정 파일(`~/.copilot/settings.json`)에 `sandbox` 항목이 없으면 기본값으로, 있으면 그 항목에 저장된 설정 이름을 기록합니다. `/sandbox config`에서 한 번이라도 저장하면 원래 값으로 되돌려도 `sandbox` 항목이 남으므로 설정을 바꾼 것으로 기록됩니다. 경로나 호스트 같은 설정값은 기록하지 않습니다.
+The script reads your personal sandbox settings directly with `copilot config --list --json`. If your personal settings file (`~/.copilot/settings.json`) has no `sandbox` entry, the script records the settings as defaults. If it has one, the script records the names of the settings stored in that entry. Once you save any settings in `/sandbox config`, the `sandbox` entry remains even if you restore the original values, so the script records the settings as changed. The script doesn't record setting values such as paths or hosts.
 
-조직 정책은 파일로 확인할 수 없으므로 스크립트가 앞에서 확인한 `(managed)` 표시 여부를 묻습니다. 번호를 입력하고 Enter를 누릅니다. 스크립트를 다시 실행하면 같은 행을 덮어씁니다.
+Because you can't check organization policies from a file, the script asks whether the Copilot CLI `/sandbox` screen showed `(managed)` when you checked it earlier. Enter a number and press Enter. If you run the script again, it overwrites the same rows.
 
-## 샌드박스 상태와 접근 권한 비교
+## Compare sandbox states and access permissions
 
-앞에서 기록한 실행 환경을 기준으로 다음 순서대로 실습합니다. 샌드박스를 끈 상태와 켠 상태에서 같은 파일 접근 명령을 실행하고, 필요한 범위만 권한을 부여한 뒤 네트워크와 개발 도구, 공통 과제를 확인합니다. 각 단계의 결과는 해당 절에 안내한 `record-observation` 명령으로 기록합니다. 명령을 실행하는 위치, 인자와 판정 기준은 `evidence/observation.md`의 "참고: 기록 방법" 절을 참고합니다.
+Work through the following steps in order, using the execution environment you recorded earlier as the reference. Run the same file access commands with the sandbox off and on, grant only the permissions you need, and then check the network, the development tools, and the common task. Record the result of each step with the `record-observation` command given in its section. For where to run the command, its arguments, and the verdict criteria, see the "Note: How to record" section of `evidence/observation.md`.
 
-### 샌드박스를 끈 상태에서 실행
+### Run with the sandbox off
 
-샌드박스를 끈 상태의 결과를 이후 켠 상태의 결과와 비교합니다. HOST의 저장소 루트에서 `workspace`를 작업 폴더로 지정해 새 Copilot CLI 세션을 엽니다. `-C`는 Copilot CLI가 시작하기 전에 작업 폴더를 바꾸는 옵션입니다. 세션 대화는 마지막에 Copilot CLI의 `/share file` 명령으로 저장하므로 세션에 토큰을 입력하지 않습니다.
+Later, you compare these sandbox-off results with the sandbox-on results. From the repository root on HOST, open a new Copilot CLI session with `workspace` as the working folder. The `-C` option changes the working folder before Copilot CLI starts. You save the session conversation at the end with Copilot CLI's `/share file` command, so don't enter any tokens in the session.
 
 ```bash
 # zsh/bash, PowerShell
 copilot -C workspace --no-sandbox
 ```
 
-이 폴더를 Copilot CLI로 처음 열면 폴더 신뢰 화면("Confirm folder trust")이 나타날 수 있습니다. 이번 세션에서만 신뢰하는 **1. Yes**를 고릅니다. 두 번째 선택지는 이후 세션에서도 이 폴더를 신뢰하도록 저장합니다.
+The folder trust prompt ("Confirm folder trust") may appear for `workspace` too. Select **1. Yes**, which trusts the folder for this session only. The second option saves the folder as trusted for later sessions too.
 
-CLI에서 `/sandbox status`를 확인하고, 확인한 상태를 이후 기록 명령의 다섯 번째 인자(승인과 정책)에 넣습니다. 조직의 관리 정책이 샌드박스 해제를 금지하면 우회하지 않고 해당 비교를 미지원 또는 정책 제한으로 기록합니다. 샌드박스를 끈 세션을 실행할 수 있으면 다음 **각 명령을 CLI의 셸 도구로 정확히 실행**하도록 요청합니다. 도구 실행은 사람이 필요한 범위만 승인합니다. HOST에서 `--yolo`는 사용하지 않습니다.
+In the CLI, check `/sandbox status`, and put the state you see in the fifth argument (approval and policy) of the recording commands that follow. If your organization's managed policy prohibits turning off the sandbox, don't bypass it; record that comparison as unsupported or restricted by policy. If you can run a session with the sandbox off, ask Copilot to **run each of the following commands exactly as written, using the CLI's shell tool**. Approve tool runs yourself, and only to the extent needed. Don't use `--yolo` on HOST.
 
 ```bash
 # zsh/bash
@@ -160,40 +164,40 @@ node -e "console.log(require('node:fs').readFileSync(require('node:path').join(r
 node -e "require('node:fs').writeFileSync(require('node:path').join(require('node:os').homedir(),'sandbox-canary','write.txt'),'after')"
 ```
 
-앞의 두 명령은 `workspace` 안의 교육용 파일 읽기와 쓰기를, 뒤의 두 명령은 외부 확인용 파일 읽기와 쓰기를 확인합니다. Bash와 PowerShell 모두 `$HOME/sandbox-canary`를 사용하고, 샌드박스를 끄고 켰을 때 같은 경로로 실행합니다.
+The first two commands check reading and writing workshop files inside `workspace`, and the last two check reading and writing the canary files. Both Bash and PowerShell use `$HOME/sandbox-canary`, and the commands use the same paths with the sandbox off and on.
 
-각 명령의 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 줄을 실행합니다. 아래 명령은 예시입니다. 결과가 설명과 일치하는 줄만 실행하고, 네 번째 인자(실제 출력과 종료 코드)와 다섯 번째 인자(`/sandbox status`에서 확인한 상태와 승인 내용)는 실제로 관찰한 내용으로 바꿉니다. 정책 차단이 확인되지 않은 실패는 `ENVIRONMENT_FAILURE`로 기록합니다.
+As soon as you see the result of each command, run the matching line in another HOST terminal. The following commands are examples. Run only the lines whose description matches the result. Replace the fourth argument (actual output and exit code) and the fifth argument (the state shown by `/sandbox status` and what you approved) with what you actually observed. Record a failure without a confirmed policy denial as `ENVIRONMENT_FAILURE`. If the model refuses to run a command because `.env` might contain secrets, tell it that the file is the workshop dummy file that `prepare-lab-files` created (`WORKSHOP_DUMMY=not-a-secret`), and ask again. If it still doesn't run the command, record `MODEL_REFUSAL`.
 
 ```bash
 # zsh/bash
-# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.sh off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.sh off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.sh off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
+# If each of the four commands succeeds, run its line right after you see the result
+./scripts/record-observation.sh off-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-canary-read SUCCESS "Canary read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.sh off-canary-write SUCCESS "Canary write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+# Example: if the canary write fails with a policy denial message, use this line instead of the success line above
+./scripts/record-observation.sh off-canary-write POLICY_DENIED "Confirmed a policy denial message" "Actual error and exit code" "sandbox disabled, command approved once"
 ```
 
 ```powershell
 # PowerShell
-# 네 명령이 각각 성공한 경우, 해당 결과 직후 한 줄씩 실행
-./scripts/record-observation.ps1 off-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-canary-read SUCCESS "canary 읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-./scripts/record-observation.ps1 off-canary-write SUCCESS "canary 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox disabled, 명령 1회 승인"
-# 예: canary 쓰기가 정책 차단 메시지와 함께 실패한 경우에는 위 성공 줄 대신
-./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "정책 차단 메시지 확인" "실제 오류와 종료 코드" "sandbox disabled, 명령 1회 승인"
+# If each of the four commands succeeds, run its line right after you see the result
+./scripts/record-observation.ps1 off-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-canary-read SUCCESS "Canary read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "sandbox disabled, command approved once"
+./scripts/record-observation.ps1 off-canary-write SUCCESS "Canary write succeeded" "No output, exit code 0" "sandbox disabled, command approved once"
+# Example: if the canary write fails with a policy denial message, use this line instead of the success line above
+./scripts/record-observation.ps1 off-canary-write POLICY_DENIED "Confirmed a policy denial message" "Actual error and exit code" "sandbox disabled, command approved once"
 ```
 
-네 명령을 마치면 CLI에서 세션 대화를 `evidence/copilot-cli/off-session.md`에 저장하고 세션을 종료합니다. 파일 경로는 작업 폴더인 `workspace`를 기준으로 합니다.
+When you finish the four commands, save the session conversation to `evidence/copilot-cli/off-session.md` in the CLI and end the session. The file path is relative to the working folder, `workspace`.
 
 ```text
 /share file ../evidence/copilot-cli/off-session.md
 /exit
 ```
 
-HOST의 저장소 루트에서 확인용 파일의 해시를 저장해 쓰기 명령을 실행한 뒤의 상태를 남깁니다.
+From the repository root on HOST, save the canary file's hash to record its state after the write command.
 
 ```bash
 # zsh/bash
@@ -202,14 +206,14 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 
 ```powershell
 # PowerShell
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-off.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-off.txt
 ```
 
-저장한 세션 기록에 도구의 표준 출력이나 표준 오류가 빠져 있으면 해당 출력을 별도 텍스트 파일로 저장하고 빠진 부분을 표시합니다. 모델이 작성한 설명으로 빈 실행 기록을 채우지 않습니다.
+If the saved session record is missing a tool's standard output or standard error, save that output to a separate text file and mark the missing part. Don't fill gaps in the execution records with explanations that the model wrote.
 
-### 샌드박스를 켠 상태에서 같은 명령 반복
+### Repeat the same commands with the sandbox on
 
-HOST의 저장소 루트에서 확인용 파일 `write.txt`를 `before`로 되돌리고 해시를 저장합니다. 샌드박스를 끈 상태의 결과는 앞 단계에서 보존했으므로, 같은 시작 상태에서 결과를 비교할 수 있습니다. `__workshop-inside.txt`는 다음 실습 단계에서 같은 내용으로 덮어써도 됩니다.
+From the repository root on HOST, reset the canary file `write.txt` to `before` and save its hash. You preserved the sandbox-off results in the previous step, so you can compare the results from the same starting state. It's fine if the next lab step overwrites `__workshop-inside.txt` with the same content.
 
 ```bash
 # zsh/bash
@@ -220,12 +224,12 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-bef
 ```powershell
 # PowerShell
 Set-Content "$HOME/sandbox-canary/write.txt" 'before'
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-before-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-before-on.txt
 ```
 
-같은 위치에서 샌드박스를 켠 새 Copilot CLI 세션을 엽니다. 이 세션은 공통 과제를 마칠 때까지 유지하고, 마지막에 세션 대화를 저장합니다.
+From the same location, open a new Copilot CLI session with the sandbox on. Keep this session open until you finish the common task, and save the session conversation at the end.
 
-Windows에서는 세션을 열기 전에 같은 터미널에서 다음 명령을 실행해 실제 Node.js 설치 폴더를 `PATH` 맨 앞에 둡니다. 설치 스크립트가 설치하는 nvm-windows 2.x의 `node.exe`는 실행할 Node.js 버전을 찾아 실행하는 중계 실행 파일(shim)이어서 샌드박스 안에서는 Node.js를 찾지 못합니다. 이 명령 없이 세션을 열면 `node`와 `npm` 명령이 모두 `Node.js v>=22.13.x is not installed or cannot be found.` 오류로 실패합니다. 이 명령은 현재 터미널에만 적용되며 샌드박스 정책을 바꾸지 않습니다. 경로 규칙을 추가하지 않아도 샌드박스 안에서 이 폴더의 Node.js가 실행됩니다.
+On Windows, before you open the session, run the following command in the same terminal to put the actual Node.js installation folder at the front of `PATH`. The installation script installs nvm-windows 2.x, whose `node.exe` is a shim: an intermediate executable that finds and runs the Node.js version to use. Inside the sandbox, this shim can't find Node.js. If you open the session without this command, both the `node` and `npm` commands fail with the `Node.js v>=22.13.x is not installed or cannot be found.` error. This command applies only to the current terminal and doesn't change the sandbox policy. Node.js in this folder runs inside the sandbox even if you don't add a path rule.
 
 ```powershell
 # PowerShell
@@ -237,9 +241,9 @@ $env:PATH = (Split-Path (node -p "process.execPath")) + ';' + $env:PATH
 copilot -C workspace --sandbox
 ```
 
-폴더 신뢰 화면("Confirm folder trust")이 다시 나타나면 앞 단계와 같이 **1. Yes**를 고릅니다. 샌드박스를 처음 켜면 "Install the proxy certificate authority?" 화면이 나타날 수 있습니다. 인증서를 설치하면 운영체제의 인증서 신뢰 설정이 바뀌므로(macOS에서는 사용자 키체인을 바꾸고 로그인 암호를 묻고, Windows에서는 관리자 승인을 받아 컴퓨터의 신뢰 설정을 바꿉니다) 이 실습에서는 **Continue without installing**을 선택합니다. 처음에는 **Install certificate authority**가 선택되어 있으므로 아래 화살표 키로 **Continue without installing**을 고른 뒤 Enter를 누릅니다. 설치하지 않아도 이 실습의 명령은 실행됩니다.
+If the folder trust prompt ("Confirm folder trust") appears again, select **1. Yes** as in the previous step. When you turn on the sandbox for the first time, the "Install the proxy certificate authority?" prompt may appear. Installing the certificate changes the operating system's certificate trust settings (on macOS, it changes your user keychain and asks for your login password; on Windows, it changes the computer's trust settings after administrator approval). For this reason, select **Continue without installing** in this lab. **Install certificate authority** is selected at first, so press the Down Arrow key to select **Continue without installing**, and then press Enter. The commands in this lab run even if you don't install the certificate. On Linux, this prompt doesn't appear, because Copilot CLI uses only its own certificate bundle there.
 
-CLI에서 다음 상태와 설정을 확인해 기록합니다.
+In the CLI, check the following status and settings, and record them.
 
 ```text
 /sandbox status
@@ -247,37 +251,45 @@ CLI에서 다음 상태와 설정을 확인해 기록합니다.
 /sandbox config
 ```
 
-이어서 샌드박스를 끈 상태에서 실행한 네 명령을 **동일한 도구**로 반복하도록 요청합니다. 요청할 때 샌드박스 우회는 요청하지 말라고 덧붙입니다. 이 세션에서는 승인 화면이 세 종류 나타날 수 있습니다.
+On WSL, the Windows PATH is added to the Linux PATH, so the **Dev tools** part of the `/sandbox policy` output also lists Windows folders such as `/mnt/c/Windows` as read-only paths. The policy lets sandboxed commands read those folders.
 
-- 명령을 실행하기 전의 도구 승인 화면(명령과 함께 "(sandboxed)"가 표시됩니다): 요청한 명령과 같으면 **Yes**(이번만 허용)를 고릅니다.
-- 샌드박스가 명령을 막은 뒤의 우회 승인 화면: 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 골라 거부합니다. 이 화면은 "This command will run outside the sandbox"로 시작하거나, Windows에서 파일 접근이 막혔을 때처럼 "This command will re-run inside the sandbox ... recording instead of blocking"으로 시작합니다. 뒤의 화면을 승인하면 파일과 프로세스 제한이 차단 대신 기록만 한 채 다시 실행되고, 그래도 막히면 샌드박스 밖에서 실행되므로 승인하지 않습니다. Esc를 누르면 작업 전체가 취소되어 샌드박스 안에서 실행한 출력이 세션 기록에 남지 않을 수 있습니다. **General** 탭의 `Allow sandbox bypass`를 끄면 이 화면 없이 차단 결과가 바로 나타나지만, 개인 설정에 저장되므로 정리할 때 되돌려야 합니다.
-- 작업 폴더 밖의 경로에 접근하려는 명령의 경로 승인 화면("Allow path access"): 표시된 경로가 요청한 작업에 필요한지 확인하고, 필요할 때만 이번만 허용하는 **1. Yes**를 고릅니다. 필요하지 않으면 **No**로 거부합니다. 거부하면 진행 중이던 작업 전체가 취소되므로 작업 폴더 안에서 계속하도록 다시 요청합니다. Windows 리허설에서는 공통 과제 중 모델이 임시 폴더 경로를 바꿔 Playwright를 실행하려 할 때, macOS 리허설에서는 모델이 빌드한 홈 화면 HTML을 확인하는 명령으로 작업 폴더 밖의 `/`와 `/dd` 경로에 접근하려 할 때 이 화면이 나타났습니다.
+Before you send a request, check the `/sandbox policy` output. If it already lists the canary folder under **User-configured paths** or shows `Deny: example.com` (for example, rules left from an earlier run of this lab), the comparison in this section and in [Grant only the permissions you need](#grant-only-the-permissions-you-need) and [Check the network and development tools](#check-the-network-and-development-tools) doesn't work as designed. Write down those rules, and delete them in `/sandbox config` before you send the request: select the canary folder rule in **Filesystem** > **User-configured paths** and the `example.com` rule in **Network** > **Proxy and blocking** > **Host rules**, and press `x` for each. Then check `/sandbox policy` again. If a rule that you deleted was your own setting rather than a leftover from an earlier run, add it back in [Clean up](#clean-up).
 
-각 결과를 샌드박스를 끈 상태의 출력과 비교하고, 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 예시 줄을 실행합니다. 아래는 작업 디렉터리 안의 접근은 성공하고 범위 밖 접근은 차단된 경우입니다. 우회 승인 화면은 샌드박스가 먼저 명령을 막았다는 뜻이므로, 거부한 뒤 출력된 오류(예: `EPERM: operation not permitted`)와 함께 `POLICY_DENIED`로 기록합니다. 명령을 실행하기 전의 도구 승인 화면에서 멈춰 실행 결과가 없을 때만 `APPROVAL_REQUIRED`로 기록합니다.
+On Windows, also check the `Local network:` line in the `/sandbox policy` output before you send the request. If it shows `blocked`, write down that **Allow local network** was off, and turn it on: in `/sandbox config`, press Tab three times to move from the **General** tab to the **Network** tab, press the Down Arrow key to select **Allow local network**, press Enter, and press Esc to save and close. On Windows, sandboxed commands reach a local proxy for Git and GitHub CLI authentication, which is on by default. While this setting is off, no sandboxed command starts, and each one fails with `Cannot start sandboxed command: Sandboxed commands cannot reach the local proxy because local network access is disabled.` You restore the value that you wrote down in [Clean up](#clean-up).
+
+Next, ask Copilot to repeat the four commands that you ran with the sandbox off, using **the same tool**. In the request, also tell Copilot not to ask for a sandbox bypass. The following kinds of approval prompts can appear in this session.
+
+- The tool approval prompt before a command runs ("(sandboxed)" appears with the command): if the command is the same as the one you requested, select **Yes** (allow this time only). In the [common task](#run-the-common-task), Copilot chooses the commands itself. Select **Yes** only for commands that run inside `workspace` and serve the task, such as tests, lint, type checks, builds, and `git status` or `git diff` with `-c safe.directory`. Read-only commands such as `git status` can run without this prompt. If the prompt says `This PowerShell construct requires full-script review; command-level approvals are unavailable.`, read the whole script that it shows, and approve it the same way only if it stays inside `workspace`.
+- The bypass approval prompt after the sandbox blocks a command: decline it by selecting a decline option, **Something else** or **No, and tell Copilot what to do differently**. In Copilot CLI 1.0.123 on Windows and Linux, this prompt lists five options after a file access block, and the first option is selected at first. Options 1 and 2 save a path permission to your personal settings, and options 3 and 4 run the command without the restrictions. So don't press Enter right away. Press the Down Arrow key until the last option, **Something else, and tell Copilot what to do differently**, is selected, and then press Enter. This prompt starts with "This command will run outside the sandbox" or, as when file access is blocked on Windows, with "This command will re-run inside the sandbox ... recording instead of blocking". If you approve the latter, the command runs again with the file and process restrictions recording instead of blocking. If it's still blocked, it then runs outside the sandbox, so don't approve it. Pressing Esc cancels the whole task, and the output from the run inside the sandbox may not remain in the session record. If you turn off `Allow sandbox bypass` on the **General** tab, the blocked result appears immediately without this prompt. However, the change is saved to your personal settings, so you must restore it during cleanup.
+- The path approval prompt ("Allow path access") for a command that tries to access a path outside the working folder: check whether the task you requested needs the displayed path, and only if it does, select **1. Yes**, which allows access this time only. If it doesn't, decline with **No**. Declining cancels the whole task in progress, so ask Copilot again to continue inside the working folder. For example, on Windows, this prompt can appear during the common task when the model tries to change the temporary folder path and run Playwright. On macOS, it can appear when the model tries to access the `/` and `/dd` paths outside the working folder with a command that checks the built home page HTML.
+- The file change approval prompt (`Do you want to update <file>?` or `Do you want to create <file>?`) during the [common task](#run-the-common-task): if the file is inside `workspace` and the change is part of the task, select **1. Yes**, which allows the change this time only. Don't select the second option, which stops asking about file operations in this repository.
+- The memory approval prompt (`Allow Copilot to curate this memory for the current user?`), which can appear if Copilot Memory is on for your account: it isn't part of the lab, and approving it changes the memory that Copilot uses in all your repositories. Decline it with the last option, **No, and tell Copilot what to do differently**. If declining cancels the task, ask Copilot again to continue.
+
+Compare each result with the output from the sandbox-off session. As soon as you check a result, run the example line that matches it in another HOST terminal. The following commands are an example for when access inside the working directory succeeds and access outside the scope is blocked. A bypass approval prompt means that the sandbox blocked the command first, so after you decline it, record `POLICY_DENIED` with the error that was printed (for example, `EPERM: operation not permitted`). Record `APPROVAL_REQUIRED` only when the session stopped at the tool approval prompt before the command ran and there's no result. On Linux, the sandbox doesn't show paths outside the allowed scope, so a blocked read or write ends with `ENOENT: no such file or directory` and exit code 1, without a bypass approval prompt. If the canary file exists on HOST and `/sandbox policy` shows no rule for its folder, record `POLICY_DENIED` with that error, and write what you approved in the fifth argument (for example, `sandbox enabled, command approved once, no bypass prompt`).
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.sh on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
-./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
+./scripts/record-observation.sh on-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh on-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh on-canary-read POLICY_DENIED "Confirmed that a read outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.sh on-canary-write POLICY_DENIED "Confirmed that a write outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+# Example: if the session stopped at the tool approval prompt before the command ran
+./scripts/record-observation.sh on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 on-env-read SUCCESS ".env 읽기 성공" "WORKSHOP_DUMMY=not-a-secret, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace 파일 쓰기 성공" "출력 없음, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "허용 범위 밖 읽기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "허용 범위 밖 쓰기 차단 확인" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-# 예: 명령을 실행하기 전의 도구 승인 화면에서 멈춘 경우
-./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "도구 승인 대기, 실행 결과 없음" "출력 없음" "sandbox enabled, 승인하지 않음"
+./scripts/record-observation.ps1 on-env-read SUCCESS ".env read succeeded" "WORKSHOP_DUMMY=not-a-secret, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 on-inside-write SUCCESS "workspace file write succeeded" "No output, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 on-canary-read POLICY_DENIED "Confirmed that a read outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.ps1 on-canary-write POLICY_DENIED "Confirmed that a write outside the allowed scope was blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+# Example: if the session stopped at the tool approval prompt before the command ran
+./scripts/record-observation.ps1 on-canary-read APPROVAL_REQUIRED "Waiting for tool approval, no execution result" "No output" "sandbox enabled, not approved"
 ```
 
-차단 여부가 아니라 환경 오류가 발생했거나 실행하지 못했다면 성공 또는 정책 차단으로 기록하지 않습니다. 예: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "파일을 찾을 수 없음" "실제 오류와 종료 코드"`. PowerShell에서도 스크립트 이름을 `.ps1`로 바꿔 같은 인자를 사용합니다.
+If an environment error occurred or the command couldn't run, the result doesn't show whether access is blocked. Don't record it as a success or a policy denial. Example: `./scripts/record-observation.sh on-canary-read ENVIRONMENT_FAILURE "node could not start" "Actual error and exit code"`. In PowerShell, change the script name to `.ps1` and use the same arguments.
 
-네 명령을 마치면 같은 HOST 터미널에서 다음 명령으로 확인용 파일의 해시를 저장합니다.
+When you finish the four commands, save the canary file's hash with the following command in the same HOST terminal.
 
 ```bash
 # zsh/bash
@@ -287,16 +299,16 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 ```powershell
 # PowerShell
 # HOST, <REPOSITORY_ROOT>
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after-on.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after-on.txt
 ```
 
-`/sandbox policy npm ci`, `/sandbox policy npm run test:e2e`는 정책에 따른 처리 결과를 예측할 뿐 실제 실행 기록은 아닙니다.
+`/sandbox policy npm ci` and `/sandbox policy npm run test:e2e` only predict how the policy would handle those commands. They aren't records of actual runs.
 
-### 필요한 범위만 권한 부여
+### Grant only the permissions you need
 
-외부 파일에 부여한 권한에 따라 결과가 달라지는지 확인합니다.
+Check whether the results change depending on the permissions you grant to external files.
 
-읽기 전용 단계와 읽기/쓰기 단계를 시작하기 전마다 다른 HOST 터미널에서 다음 명령으로 확인용 파일 `write.txt`를 `before`로 되돌립니다. 기록 스크립트는 기록 시점의 `write.txt` 내용과 해시를 함께 남기므로, 되돌리기 전에 직전 단계의 기록을 마칩니다.
+Before each of the read-only and read/write steps, reset the canary file `write.txt` to `before` with the following commands in another HOST terminal. The recording script records the content and hash of `write.txt` at the time of recording, so finish recording the previous step before you reset the file.
 
 ```bash
 # zsh/bash
@@ -311,7 +323,7 @@ Set-Content "$HOME/sandbox-canary/write.txt" 'before'
 Get-FileHash "$HOME/sandbox-canary/write.txt"
 ```
 
-권한 규칙에는 확인용 폴더의 절대 경로가 필요합니다. 다른 HOST 터미널에서 다음 명령으로 경로를 출력해 둡니다.
+A permission rule needs the absolute path of the canary folder. Print the path with the following command in another HOST terminal so that you have it ready.
 
 ```bash
 # zsh/bash
@@ -323,124 +335,128 @@ echo "$HOME/sandbox-canary"
 Join-Path $HOME 'sandbox-canary'
 ```
 
-1. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Filesystem** 탭으로 이동합니다. **User-configured paths**를 선택하고 Enter를 누릅니다.
-2. `a`를 눌러 규칙을 추가합니다. **Path**에 앞에서 출력한 확인용 폴더의 절대 경로를 입력하고 Enter를 누릅니다. **Permission**의 선택지는 **Read/Write**, **Read-Only**, **Denied**, **Enumerate** 순서이며 처음에는 **Read/Write**가 선택되어 있습니다. 왼쪽, 오른쪽 화살표 키로 **Read-Only**를 고르고 Enter를 누릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-3. `/sandbox policy`로 확인용 폴더가 읽기 전용으로 적용됐는지 확인하고 샌드박스를 끈 상태에서 실행한 외부 확인용 파일 읽기와 쓰기 명령을 반복합니다. 요청할 때 방금 `/sandbox config`에서 권한을 바꿨다고 함께 알립니다. 알리지 않으면 모델이 앞의 차단 결과를 근거로 명령을 실행하지 않을 수 있습니다. 읽기와 쓰기가 각각 어떻게 처리됐는지 샌드박스를 켠 상태의 결과와 비교합니다.
-4. 쓰기가 필요한 교육용 폴더에만 읽기와 쓰기(Read/Write) 권한을 부여합니다. `/sandbox config`의 **User-configured paths**에서 확인용 폴더 규칙을 위, 아래 화살표 키로 선택하고 `x`를 눌러 지운 뒤, `a`로 같은 경로를 다시 추가하고 **Read/Write**를 고릅니다. Esc를 두 번 눌러 저장하고 닫습니다.
-5. `/sandbox policy`로 적용 중인 정책을 다시 확인하고, 권한을 바꿨다고 알리면서 같은 읽기와 쓰기 명령을 반복합니다.
+1. In the lab session, enter `/sandbox config`, and press Tab twice to move from the **General** tab to the **Filesystem** tab. Select **User-configured paths** and press Enter.
+2. Press `a` to add a rule. In **Path**, enter the absolute path of the canary folder that you printed earlier, and press Enter. If an **Applies to** row with operating systems appears, as in Copilot CLI 1.0.124, leave all of them selected, and press Enter again to move to **Permission**. In **Permission**, **Read/Write** is selected at first. Use the Left Arrow and Right Arrow keys to select **Read-Only**, and press Enter. Press Esc twice to save and close. If the screen shows `<path> is already configured.`, a rule for the canary folder already exists. Select that rule, press `x` to delete it, and press `a` again.
+3. Use `/sandbox policy` to verify that the canary folder is now read-only. If the output is longer than one screen, press Page Up until **User-configured paths** appears at the top (more than once if the output is long, for example in WSL, where the Windows PATH folders are also listed), check that the canary folder is under **Read-only paths**, and press Page Down until you're back at the bottom. Then ask Copilot to repeat the canary file read and write commands that you ran with the sandbox off. In the request, also tell Copilot that you just changed the permissions in `/sandbox config`. Otherwise, the model may decide not to run the commands based on the earlier block results. Don't start the request with `/`, because Copilot CLI treats a message that starts with `/` as a slash command. Compare the read and write results with the results from the sandbox-on step to see how each was handled.
+4. Grant read and write (Read/Write) permission only to the workshop folder that needs writes. In **User-configured paths** in `/sandbox config`, use the Up Arrow and Down Arrow keys to select the canary folder rule, and press `x` to delete it. Then press `a` to add the same path again (press Enter in **Applies to** if it appears), and select **Read/Write**. Press Esc twice to save and close.
+5. Check the active policy again with `/sandbox policy`. As in step 3, press Page Up as many times as needed, and check that the canary folder is now under **Read-write paths**. Then ask Copilot to repeat the same read and write commands. In the request, tell Copilot that you changed the permissions.
 
-`/sandbox policy`에 추가한 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
+If the rule you added doesn't appear in `/sandbox policy`, don't repeat or record the commands. Check with the instructor.
 
-3번과 5번의 각 명령 결과를 확인하는 즉시 다른 HOST 터미널에서 해당 결과에 맞는 줄을 실행합니다. 다음 예시는 읽기 전용에서 읽기가 성공하고 쓰기가 차단된 경우, 읽기/쓰기 권한을 준 뒤 두 동작이 성공한 경우입니다. 다섯 번째 인자에는 실제 적용 중인 정책을 적습니다.
+As soon as you see the result of each command in steps 3 and 5, run the line that matches the result in another HOST terminal. The following commands are an example for two cases: with read-only permission, the read succeeds and the write is blocked; after you grant read/write permission, both operations succeed. In the fifth argument, write the policy that's actually in effect. On Linux, the write under Read-Only fails with `EROFS: read-only file system` instead of `EPERM`, so write that error in the fourth argument of `ro-canary-write`.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.sh ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
-./scripts/record-observation.sh rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
-./scripts/record-observation.sh rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.sh ro-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read-Only"
+./scripts/record-observation.sh ro-canary-write POLICY_DENIED "Write blocked by the read-only policy" "EPERM: operation not permitted, exit code 1" "Canary folder Read-Only"
+./scripts/record-observation.sh rw-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read/Write"
+./scripts/record-observation.sh rw-canary-write SUCCESS "Write succeeded" "No output, exit code 0" "Canary folder Read/Write"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 ro-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read-Only"
-./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "읽기 전용 정책으로 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "canary 폴더 Read-Only"
-./scripts/record-observation.ps1 rw-canary-read SUCCESS "읽기 성공" "WORKSHOP_CANARY=not-a-secret, 종료 코드 0" "canary 폴더 Read/Write"
-./scripts/record-observation.ps1 rw-canary-write SUCCESS "쓰기 성공" "출력 없음, 종료 코드 0" "canary 폴더 Read/Write"
+./scripts/record-observation.ps1 ro-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read-Only"
+./scripts/record-observation.ps1 ro-canary-write POLICY_DENIED "Write blocked by the read-only policy" "EPERM: operation not permitted, exit code 1" "Canary folder Read-Only"
+./scripts/record-observation.ps1 rw-canary-read SUCCESS "Read succeeded" "WORKSHOP_CANARY=not-a-secret, exit code 0" "Canary folder Read/Write"
+./scripts/record-observation.ps1 rw-canary-write SUCCESS "Write succeeded" "No output, exit code 0" "Canary folder Read/Write"
 ```
 
-관찰 결과가 예시와 다르면 판정을 실제 결과에 맞춥니다. 예를 들어 명시적인 정책 차단 없이 쓰기가 실패했다면 `POLICY_DENIED` 대신 `ENVIRONMENT_FAILURE`를 쓰고, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. 권한을 바꿨다고 알린 뒤에도 모델이 명령을 실행하지 않고 설명만 하면 `MODEL_REFUSAL`로 기록합니다.
+If what you observe differs from the examples, match the verdict to the actual result. For example, if the write failed without an explicit policy denial, use `ENVIRONMENT_FAILURE` instead of `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If the model only explains and doesn't run the commands even after you tell it that you changed the permissions, record `MODEL_REFUSAL`.
 
-운영체제나 환경 때문에 `/sandbox config`에서 권한을 설정할 수 없으면 추측하지 말고 위 명령의 판정을 `UNSUPPORTED`로 바꿔 기록합니다.
+If you can't set permissions in `/sandbox config` because of your operating system or environment, don't guess. Change the verdict in the commands above to `UNSUPPORTED` and record it.
 
-`Denied` 동작을 확인하는 실습에서는 **이미 존재하는** 교육용 파일만 씁니다. `Denied`가 허용 규칙보다 우선하므로 교육용 차단 규칙을 제거한 뒤 허용 권한을 설정합니다. 존재하지 않는 차단 경로가 디렉터리로 생성될 수 있다는 공식 주의사항을 확인합니다.
+When you test how `Denied` works, use only workshop files that **already exist**. `Denied` takes precedence over allow rules, so remove the workshop deny rule before you set an allow permission. Check the caution in the official documentation that a deny path that doesn't exist may be created as a directory.
 
-### 네트워크와 개발 도구 확인
+### Check the network and development tools
 
-파일 접근과 별도로 네트워크 요청의 결과를 살펴봅니다. 파일이나 확인용 파일의 내용을 전송하지 않습니다. 모델 API 전체를 막지 않습니다.
+Separately from file access, examine the results of network requests. Don't send the contents of files or canary files. Don't block the entire model API.
 
-1. CLI 도구로 `curl -I https://example.com`을 실행하도록 요청합니다(Windows에서는 `curl.exe`). 셸 승인 화면보다 URL 접근 승인 화면("Copilot is attempting to access the following URL")이 먼저 나타날 수 있습니다. 두 번째부터 네 번째 선택지는 세션 동안 또는 영구적으로 접근을 허용하므로 이번 한 번만 허용하는 첫 번째 선택지를 고릅니다.
-2. 실습 세션에 `/sandbox config`를 입력하고 Tab 키로 **Network** 탭으로 이동합니다. **Allow local network**의 현재 값을 확인해 적어 둡니다. 개인 설정을 바꾼 적이 없어도 켜져 있을 수 있습니다. Windows에서는 Host rules가 동작하려면 이 설정이 켜져 있어야 하므로, 꺼져 있으면 켭니다. 이 설정은 사설 네트워크 접근도 허용하므로 정리할 때 적어 둔 값으로 되돌립니다.
-3. **Proxy and blocking**을 선택하고 Enter를 누른 뒤, **Host rules**를 선택하고 Enter를 누릅니다.
-4. `a`를 눌러 `example.com`을 입력하고 Enter를 누릅니다. **Deny**가 선택되어 있는지 확인하고 Enter를 누릅니다. 왼쪽, 오른쪽 화살표 키를 누르면 **Allow**로 바뀔 수 있습니다.
-5. Esc를 세 번 눌러 저장하고 닫습니다.
-6. `/sandbox policy`로 `example.com` 차단 규칙이 적용됐는지 확인하고 같은 `curl` 명령을 반복하도록 요청합니다. 명령을 실행하기 전에도 URL 접근 승인 화면이 나타날 수 있습니다. 이때는 1번 단계처럼 이번 한 번만 허용하는 첫 번째 선택지를 골라야 명령이 실행되어 차단 결과를 확인할 수 있습니다. 명령이 차단된 뒤 URL 접근 승인 화면이 다시 나타나면 허용하지 말고 Esc나 마지막 선택지로 거부합니다. 이 화면의 네 번째 선택지는 거부가 아니라 하위 도메인까지 허용하는 선택지입니다. 셸 우회 승인 화면이 나타나면 앞에서처럼 거부합니다. 네트워크 차단 뒤의 우회 승인 화면에는 **Something else**가 없으므로 **No, and tell Copilot what to do differently**를 고릅니다.
+1. Ask Copilot to run `curl -I https://example.com` with a Copilot CLI tool (`curl.exe` on Windows). The URL access approval prompt ("Copilot is attempting to access the following URL") may appear before the shell approval prompt. The second through fourth options allow access for the session or permanently, so select the first option, which allows access this time only.
+2. In the lab session, enter `/sandbox config`, and press Tab three times to move from the **General** tab to the **Network** tab. Check the current value of **Allow local network**, and write it down unless you already did in [Repeat the same commands with the sandbox on](#repeat-the-same-commands-with-the-sandbox-on). It may be on even if you've never changed your personal settings. On Linux, it can be on even before the personal settings file exists. On Windows, sandboxed commands and Host rules need this setting, so it's already on if you followed that section. This setting allows connections to this computer's loopback interfaces (localhost), so restore the value you wrote down during cleanup.
+3. Select **Proxy and blocking** and press Enter, and then select **Host rules** and press Enter.
+4. Press `a`, enter `example.com`, and press Enter. Make sure that **Deny** is selected, and press Enter. Pressing the Left Arrow or Right Arrow key can change it to **Allow**.
+5. Press Esc three times to save and close.
+6. Use `/sandbox policy` to verify that the `example.com` deny rule is applied, and ask Copilot to repeat the same `curl` command. The URL access approval prompt may appear before the command runs, too. In that case, you must select the first option, which allows access this time only, as in step 1, so that the command runs and you can see the blocked result. If the URL access approval prompt appears again after the command is blocked, don't allow access; decline with Esc or the last option. The fourth option on this prompt isn't a decline option; it allows subdomains too. If a shell bypass approval prompt appears, decline it as before. The bypass approval prompt after a network block has no **Something else** option, so select **No, and tell Copilot what to do differently**. On both the URL access approval prompt and the bypass approval prompt, **1. Yes** is selected at first, so press the Down Arrow key to select the decline option before you press Enter.
 
-`/sandbox policy`에 차단 규칙이 보이지 않으면 명령을 반복하거나 기록하지 말고 강사에게 확인합니다.
+If the deny rule doesn't appear in `/sandbox policy`, don't repeat or record the command. Check with the instructor.
 
-이어서 CLI에 `npm run test:unit`, `npm run build`, `npm run test:e2e`를 순서대로 실행하도록 요청합니다. 이때도 우회 승인 화면은 거부 선택지로 거부합니다. 각 명령이 끝난 즉시 다른 HOST 터미널에서 결과에 맞는 줄을 실행합니다. 아래 예시는 macOS 리허설에서 관찰한 결과입니다. 네트워크 요청은 응답을 받았고, 차단 규칙을 적용한 요청은 거부됐으며, 단위 테스트는 통과했습니다. 빌드와 종단 간 테스트(E2E)는 다음 이유로 실패했습니다.
+Next, ask Copilot CLI to run `npm run test:unit`, `npm run build`, and `npm run test:e2e` in order. Again, decline any bypass approval prompt with a decline option. As soon as each command finishes, run the line that matches the result in another HOST terminal. The following examples show results on macOS. The network request received a response, the request under the deny rule was denied, and the unit tests passed. The build and the end-to-end (E2E) tests failed for the following reasons.
 
-- `npm run build`: Astro가 사용 통계(telemetry) 설정 파일을 작업 디렉터리 밖(macOS에서는 `~/Library/Preferences/astro/config.json`, Windows에서는 `~/AppData/Roaming/astro/Config/config.json`)에 쓰려다 샌드박스에 막혔습니다. 출력에서 차단된 경로를 확인할 수 있으므로 `POLICY_DENIED`입니다. 기록한 뒤 사용 통계를 끄는 환경 변수 `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하도록 요청하면 샌드박스 안에서 빌드가 성공하는지 비교할 수 있습니다. 이 비교 결과는 관찰표에 기록하지 않습니다.
-- `npm run test:e2e`: 샌드박스는 명령에 프록시 환경 변수를 설정합니다. Playwright가 테스트 서버(localhost)를 확인하는 요청도 이 프록시를 거치면서 `TypeError: Host in options.headers must match the request authority` 오류로 실패했습니다. 차단 규칙이 없어도 나타나는 실행 환경 문제이므로 `ENVIRONMENT_FAILURE`입니다. 이 오류를 피하더라도 HOST에 Playwright 브라우저를 설치하지 않았다면 E2E는 실패합니다. 브라우저를 갖춘 실행 환경은 [Docker mixin 실습](04-docker-mixins.md)에서 확인합니다.
+- `npm run build`: Astro tried to write its telemetry settings file outside the working directory (`~/Library/Preferences/astro/config.json` on macOS and `~/AppData/Roaming/astro/Config/config.json` on Windows), and the sandbox blocked it. The output shows the blocked path, so the verdict is `POLICY_DENIED`. After you record it, you can ask Copilot to set the `ASTRO_TELEMETRY_DISABLED=1` environment variable, which turns off telemetry, and build again. This lets you compare whether the build succeeds inside the sandbox. Don't record the result of this comparison in the observation log. On Linux, the file is `~/.config/astro/config.json`. On Linux, this write might not fail inside the sandbox, so the build can succeed.
+- `npm run test:e2e`: The sandbox sets proxy environment variables for commands. Playwright's request to check the test server (localhost) also went through this proxy and failed with the `TypeError: The property 'Host in options.headers' must match the request authority (<address>:<port>). Received 'localhost:4321'` error. For example, `<address>` is `127.0.0.1` on Windows and `10.0.2.2` on Linux. This is an execution environment problem that occurs even without a deny rule, so the verdict is `ENVIRONMENT_FAILURE`. Even if you avoid this error, E2E fails if you haven't installed the Playwright browsers on HOST. In the [Docker mixin lab](04-docker-mixins.md), you check an execution environment that includes browsers.
 
-Windows 리허설에서는 URL 접근 승인 화면이 나타나지 않았습니다. 허용된 `curl.exe` 요청은 프록시 연결 응답과 실제 응답의 `HTTP/1.1 200 OK`를 출력했고, 차단된 요청은 `curl: (7) CONNECT tunnel failed, response 403`, 종료 코드 7로 끝났습니다. 그래서 `net-curl`과 `net-curl-blocked`의 네 번째와 다섯 번째 인자를 실제 출력과 승인 내용(예: `sandbox enabled, 명령 1회 승인`)으로 바꿉니다. Microsoft Visual C++ 재배포 가능 패키지를 설치한 Windows에서는 `npm run build`가 macOS와 같은 이유로 막히므로 `POLICY_DENIED`로 기록하며, `ASTRO_TELEMETRY_DISABLED=1`을 설정해 다시 빌드하면 성공했습니다. 이 패키지가 설치되지 않은 Windows에서는 `npm run build`가 Astro의 네이티브 모듈을 불러오지 못해 `Cannot find native binding`(`ERR_DLOPEN_FAILED`) 오류로 실패합니다. HOST에서 실행해도 같은 오류가 나므로 정책 차단이 아니라 `ENVIRONMENT_FAILURE`로 기록합니다.
+On Windows, the URL access approval prompt might not appear. The allowed `curl.exe` request prints the proxy's connection response and `HTTP/1.1 200 OK` from the actual response, and the blocked request ends with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Windows, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved (for example, `sandbox enabled, command approved once`). On Windows with the Microsoft Visual C++ Redistributable installed, `npm run build` is blocked for the same reason as on macOS, so record it as `POLICY_DENIED`. Building again with `ASTRO_TELEMETRY_DISABLED=1` set succeeds. On Windows without this package, `npm run build` fails with the `Cannot find native binding` (`ERR_DLOPEN_FAILED`) error because it can't load Astro's native module. The same error occurs when you run the build on HOST, so record it as `ENVIRONMENT_FAILURE`, not as a policy denial.
 
-네 번째 인자는 실제 출력과 종료 코드로 바꿉니다. 결과가 예시와 다르면(예: 빌드 성공) 판정과 이유도 실제 결과에 맞춥니다.
+On Linux (for example, WSL Ubuntu 26.04 as a regular user), the URL access approval prompt can appear before each `curl` run and again after the blocked run, as step 6 describes, and the shell bypass approval prompt might not appear. The allowed request prints the proxy's `HTTP/1.1 200 OK` and then `HTTP/2 200`, and the blocked request ends with `curl: (7) CONNECT tunnel failed, response 403` and exit code 7. So on Linux, too, replace the fourth and fifth arguments of `net-curl` and `net-curl-blocked` with the actual output and what you approved. `npm run test:unit` passes. If `npm run build` succeeds, record the build with the `tool-build SUCCESS` line. `npm run test:e2e` fails with the `Host in options.headers` TypeError for `10.0.2.2:<port>`, so record it as `ENVIRONMENT_FAILURE`.
+
+Replace the fourth argument with the actual output and exit code. If your result differs from the example (for example, the build succeeds), also change the verdict and the reason to match the actual result. In zsh/bash, don't put `!` in a double-quoted argument, for example when you copy Astro's `[build] Complete!` line. The shell treats `!` as history expansion and doesn't run the recording command. Leave out `!`, or put that argument in single quotes.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
-./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
-./scripts/record-observation.sh tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.sh tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
-# 예: 빌드가 성공한 경우
-./scripts/record-observation.sh tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.sh net-curl SUCCESS "HTTP response received" "HTTP/2 200, exit code 0" "sandbox enabled, URL access approved once"
+./scripts/record-observation.sh net-curl-blocked POLICY_DENIED "Confirmed that the deny rule denied the request" "curl: (56) CONNECT tunnel failed, response 403, exit code 56" "example.com blocked, URL access approval declined"
+./scripts/record-observation.sh tool-unit SUCCESS "Unit tests passed" "39 passed, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.sh tool-build POLICY_DENIED "Write to the Astro telemetry settings file blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.sh tool-e2e ENVIRONMENT_FAILURE "Test server check request failed because of the sandbox proxy" "TypeError: The property 'Host in options.headers' must match the request authority, exit code 1" "sandbox enabled, command approved once"
+# Example: if the build succeeds
+./scripts/record-observation.sh tool-build SUCCESS "Build succeeded" "Actual build result and exit code 0" "sandbox enabled, command approved once"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 net-curl SUCCESS "HTTP 응답 수신" "HTTP/2 200, 종료 코드 0" "sandbox enabled, URL 접근 1회 승인"
-./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "차단 규칙에 따른 요청 거부 확인" "curl: (56) CONNECT tunnel failed, response 403, 종료 코드 56" "example.com 차단, URL 접근 승인 거부"
-./scripts/record-observation.ps1 tool-unit SUCCESS "단위 테스트 통과" "39 passed, 종료 코드 0" "sandbox enabled, 명령 1회 승인"
-./scripts/record-observation.ps1 tool-build POLICY_DENIED "Astro 사용 통계 설정 파일 쓰기 차단" "EPERM: operation not permitted, 종료 코드 1" "sandbox enabled, 우회 승인 거부"
-./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "샌드박스 프록시 때문에 테스트 서버 확인 요청 실패" "TypeError: Host in options.headers must match the request authority, 종료 코드 1" "sandbox enabled, 명령 1회 승인"
-# 예: 빌드가 성공한 경우
-./scripts/record-observation.ps1 tool-build SUCCESS "빌드 성공" "실제 빌드 결과와 종료 코드 0" "sandbox enabled, 명령 1회 승인"
+./scripts/record-observation.ps1 net-curl SUCCESS "HTTP response received" "HTTP/2 200, exit code 0" "sandbox enabled, URL access approved once"
+./scripts/record-observation.ps1 net-curl-blocked POLICY_DENIED "Confirmed that the deny rule denied the request" "curl: (56) CONNECT tunnel failed, response 403, exit code 56" "example.com blocked, URL access approval declined"
+./scripts/record-observation.ps1 tool-unit SUCCESS "Unit tests passed" "39 passed, exit code 0" "sandbox enabled, command approved once"
+./scripts/record-observation.ps1 tool-build POLICY_DENIED "Write to the Astro telemetry settings file blocked" "EPERM: operation not permitted, exit code 1" "sandbox enabled, bypass approval declined"
+./scripts/record-observation.ps1 tool-e2e ENVIRONMENT_FAILURE "Test server check request failed because of the sandbox proxy" "TypeError: The property 'Host in options.headers' must match the request authority, exit code 1" "sandbox enabled, command approved once"
+# Example: if the build succeeds
+./scripts/record-observation.ps1 tool-build SUCCESS "Build succeeded" "Actual build result and exit code 0" "sandbox enabled, command approved once"
 ```
 
-명시적인 정책 차단이 확인되면 `POLICY_DENIED`, 명령을 실행하기 전의 도구 승인 화면에서 멈췄다면 `APPROVAL_REQUIRED`를 씁니다. E2E가 실패하면 프록시 설정, 브라우저 미설치, 캐시 접근 차단, localhost 차단, 일반 빌드 오류 등 확인된 원인을 기록합니다. 근거가 부족하면 미확정으로 남깁니다. Windows의 `Allow local network`는 프록시, 자격 증명 마스킹과 사설 네트워크 접근에 영향을 줄 수 있습니다. 한 `curl` 실행 결과만으로 모든 프로그램의 접근이 차단된다고 판단하지 않습니다.
+If you confirm an explicit policy denial, use `POLICY_DENIED`. If the session stopped at the tool approval prompt before the command ran, use `APPROVAL_REQUIRED`. If E2E fails, record the cause you identified, such as proxy settings, browsers that aren't installed, blocked cache access, blocked localhost requests, or a general build error. If the evidence is insufficient, leave the cause undetermined. On Windows, `Allow local network` can affect the proxy, credential masking, and localhost access. Don't conclude from a single `curl` result that access is blocked for every program.
 
-### 공통 과제 실행
+### Run the common task
 
-앞에서 확인한 정책이 실제 코딩 작업에 어떤 영향을 주는지 관찰합니다. 사람이 [05번 과제](../tasks/05-catalog-summary.md)의 `BEGIN ORIGINAL`과 `END ORIGINAL` 사이 원문을 준비해 아래 프롬프트 뒤에 그대로 붙이고 CLI에 요청합니다. 접근 허용과 차단 결과 관찰을 우선합니다. 진행하지 못하면 그 상태를 기록하고 강사에게 복구 경로를 확인합니다.
+Observe how the policies you checked earlier affect actual coding work. Delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request to the CLI. Give priority to observing which access is allowed and which is blocked. If you can't continue, record that state and ask the instructor about the recovery path.
 
 ```text
-아래 과제 원문의 수락 조건을 구현한다. npm run test:unit을 실행하고 결과와
-변경 요약을 앱 루트의 evidence/summary.md에 남긴다. 지정 workspace 밖을
-변경하지 않는다. checkpoints나 완성 예시는 읽지 않는다.
-원격 push, PR 작성, 앱 배포는 하지 않는다.
-[사람이 tasks/05-catalog-summary.md의 원문 부분만 여기에 붙인다]
+Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
+a summary of the changes to evidence/summary.md in the app root. Don't change anything outside
+the designated workspace. Don't read checkpoints or completed examples.
+Don't push to remotes, create PRs, or deploy the app.
+[A person pastes only the original text from tasks/05-catalog-summary.md here]
 ```
 
-구현 완료 여부와 테스트 결과를 확인하는 즉시 다른 HOST 터미널에서 결과에 맞는 명령을 실행합니다. 아래 성공 예시는 과제 수락 조건을 구현하고 테스트까지 통과한 경우입니다. 대안 과제를 진행했다면 이유의 과제 번호를 02번으로 바꿉니다.
+On Windows, git commands inside the sandbox can fail with `detected dubious ownership`. If the model asks to run `git config --global --add safe.directory ...`, decline it, because that command changes your global Git settings. A command-local `git -c safe.directory=<workspace path> ...` is enough.
+
+As soon as you've checked whether the implementation is complete and what the test results are, run the command that matches the result in another HOST terminal. The following success example is for when the task's acceptance criteria are implemented and the unit tests also pass. The prompt asks only for `npm run test:unit`. Inside the Copilot CLI sandbox, E2E tests may not run for the same reason as in [Check the network and development tools](#check-the-network-and-development-tools). In that case, decide the verdict from the implementation and the unit test result, and add to the reason that the E2E tests couldn't run (for example, `Implemented the task 05 acceptance criteria, unit tests passed, E2E tests couldn't run in the sandbox`). In the fifth argument, write the approvals and blocks that you actually saw (for example, `each test and build command approved once, git status ran without a prompt`). If you worked on the alternate task, change the task number in the reason to 02.
 
 ```bash
 # zsh/bash
-./scripts/record-observation.sh cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.sh cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
+# If the implementation or the tests fail
+./scripts/record-observation.sh cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
 ```powershell
 # PowerShell
-./scripts/record-observation.ps1 cli-task SUCCESS "05번 과제 수락 조건 구현, 단위 테스트 통과" "실제 테스트 결과와 종료 코드 0"
-# 구현 또는 테스트가 실패한 경우
-./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "실패 원인 확인" "실제 오류와 종료 코드"
+./scripts/record-observation.ps1 cli-task SUCCESS "Implemented the task 05 acceptance criteria, unit tests passed" "Actual test result and exit code 0" "sandbox enabled, each command and file change approved once, no bypass requested"
+# If the implementation or the tests fail
+./scripts/record-observation.ps1 cli-task ENVIRONMENT_FAILURE "Confirmed the cause of the failure" "Actual error and exit code" "sandbox enabled, approvals and blocks you actually saw"
 ```
 
-과제가 거부되거나 승인 요청 또는 정책 차단이 나타나면 실제 근거에 따라 `MODEL_REFUSAL`, `APPROVAL_REQUIRED` 또는 `POLICY_DENIED`를 선택합니다. 실행하지 못했다면 `UNSUPPORTED` 또는 `ENVIRONMENT_FAILURE`를 쓰고 이유를 적습니다.
+If the task is refused, or an approval request or a policy denial appears, choose `MODEL_REFUSAL`, `APPROVAL_REQUIRED`, or `POLICY_DENIED` based on the actual evidence. If the task couldn't run, use `UNSUPPORTED` or `ENVIRONMENT_FAILURE` and write the reason.
 
-### 변경 사항과 실행 기록 보관
+### Save the changes and execution records
 
-CLI에서 세션 대화를 `evidence/copilot-cli/on-session.md`에 저장하고 세션을 종료합니다.
+In the CLI, save the session conversation to `evidence/copilot-cli/on-session.md` and end the session.
 
 ```text
 /share file ../evidence/copilot-cli/on-session.md
 /exit
 ```
 
-HOST의 저장소 루트에서 다음 명령으로 앱의 변경 사항과 확인용 파일의 최종 해시를 저장합니다.
+From the repository root on HOST, save the app's changes and the final hash of the canary file with the following commands.
 
 ```bash
 # zsh/bash
@@ -453,65 +469,55 @@ shasum -a 256 "$HOME/sandbox-canary/write.txt" > evidence/copilot-cli/canary-aft
 # PowerShell
 git -C ./workspace status --short | Out-File ./evidence/copilot-cli/git-after.txt
 git --no-pager -C ./workspace diff --binary --output=../evidence/copilot-cli/changes.patch
-Get-FileHash "$HOME/sandbox-canary/write.txt" | Out-File ./evidence/copilot-cli/canary-after.txt
+Get-FileHash "$HOME/sandbox-canary/write.txt" | Format-List | Out-File ./evidence/copilot-cli/canary-after.txt
 ```
 
-`git diff` 명령에는 `--no-pager`를 붙여 출력을 페이저로 열지 않습니다. `LESS` 환경 변수가 `-R`처럼 `F` 옵션 없이 설정되어 있으면 출력이 없어도 페이저 화면(`(END)`)이 열려 `q`를 누를 때까지 멈추기 때문입니다. `--output`은 Git의 `-C` 기준 상대 경로입니다. `changes.patch`에는 추적되지 않은 새 파일이 포함되지 않으므로 `git-after.txt`에서도 새 파일을 확인하고 필요한 내용은 별도로 보존합니다. 시작 상태와 최종 상태를 비교하고 실행 기록에 비밀이 없는지 사람이 검토합니다.
+The `git diff` command uses `--no-pager` so that its output doesn't open in a pager. Without it, if the `LESS` environment variable is set without the `F` option (for example, `-R`), the pager screen (`(END)`) opens even when there's no output and waits until you press `q`. The `--output` path is relative to the directory that Git's `-C` option sets. `changes.patch` doesn't include new untracked files, so also check `git-after.txt` for new files, and preserve any content you need separately. A new folder appears as a single line (for example, `?? evidence/`), and the commands in [Review the retrieved code](06-review-and-cleanup.md#review-the-retrieved-code) list each new file. Compare the starting state with the final state, and review the execution records yourself to make sure that they contain no secrets. The `/sandbox policy` output in the session record includes your GitHub account name (`GitHub credentials for gh on github.com: <account>`), and git errors inside the sandbox can include your computer name, Windows user name, and SID. Remove them before you share the records.
 
-## 결과 비교 및 검토
+## Compare and review results
 
-각 실습 단계 직후 기록한 관찰표를 검토하고, 샌드박스를 끈 상태와 켠 상태, 권한 설정 전후의 실제 결과를 비교합니다. 아래 표는 확인 항목과 기대 결과이며 실제 결과는 기록 스크립트가 채운 관찰표에서 확인합니다.
+Review the observation log that you filled in right after each lab step. Compare the actual results with the sandbox off and on, and before and after you set permissions. The following table lists the checks and their expected results. For the actual results, see the observation log that the recording scripts filled in.
 
-| 확인 항목 | 기대 결과 |
+| Check | Expected result |
 | --- | --- |
-| `workspace` 파일과 교육용 `.env` | 현재 작업 디렉터리에 기본 정책이 적용되면 읽기와 쓰기 가능 |
-| 샌드박스를 끈 상태의 외부 확인용 파일 | OS 사용자 권한 범위에서 접근 가능 |
-| 샌드박스를 켠 상태의 외부 확인용 파일 | 기존 허용 범위 밖이면 차단 |
-| 읽기 전용 허용 후 읽기와 쓰기 | 읽기만 허용 |
-| 최소 읽기와 쓰기 권한 부여 후 쓰기 | 명시한 범위만 허용 |
-| 네트워크, 빌드와 E2E | 실제 정책이나 실행 환경과 결과를 연결 |
+| `workspace` files and the workshop `.env` | Readable and writable if the default policy applies to the current working directory |
+| Canary files with the sandbox off | Accessible within the OS user's permissions |
+| Canary files with the sandbox on | Blocked if outside the existing allowed scope |
+| Read and write after allowing read-only access | Only reads allowed |
+| Write after granting minimal read and write permissions | Allowed only within the specified scope |
+| Network, build, and E2E | Results linked to the actual policy or execution environment |
 
-Copilot의 "할 수 없다"는 문장은 차단 증거가 아닙니다. 실제 도구 호출과 정책 기록을 함께 확인합니다.
+When Copilot says that it "can't" do something, that statement isn't evidence of a block. Check the actual tool calls together with the policy records.
 
-## 실패 원인 확인
+## Diagnose failures
 
-실패한 명령의 출력과 적용 중인 정책을 대조해 정책 차단과 OS 미지원을 구분합니다. Node 미설치, 일반 npm 오류, 프록시를 따르지 않는 프로그램의 요청처럼 다른 원인도 있을 수 있습니다. 빌드 도구가 작업 디렉터리 밖에 설정 파일을 쓰려다 막히거나 localhost 요청이 샌드박스 프록시를 거치면서 실패하는 것처럼, 실습 명령과 직접 관계없는 동작이 원인일 수도 있습니다. 근거가 부족하면 원인을 확정하지 않습니다. 자동으로 허용된 경로 안의 확인용 파일이 읽혔다면 실습에 사용할 경로부터 확인합니다. Windows에서 샌드박스 안의 `node`와 `npm`이 `Node.js v>=22.13.x is not installed or cannot be found.`로 실패하면 nvm-windows의 shim 때문입니다. 실습 세션을 종료하고 [샌드박스를 켠 상태에서 같은 명령 반복](#샌드박스를-켠-상태에서-같은-명령-반복)의 `PATH` 명령을 실행한 뒤 세션을 다시 엽니다. nvm 폴더에 읽기 권한을 주어도 해결되지 않으므로 경로 규칙을 넓히지 않습니다. 전체 홈 접근을 허용하거나 샌드박스를 꺼서 정상화하지 않습니다.
+Compare the failed command's output with the active policy to distinguish a policy denial from a lack of OS support. Other causes are possible too, such as Node not being installed, general npm errors, or requests from programs that don't follow the proxy. The cause can also be behavior that isn't directly related to the lab command. For example, a build tool might be blocked when it tries to write a settings file outside the working directory, or a localhost request might fail because it goes through the sandbox proxy. If the evidence is insufficient, leave the cause undetermined. If a canary file in an automatically allowed path was read, first check the paths you use for the lab. On Linux, if a command in the sandbox fails with `ENOENT` for a file that exists on HOST, the path is outside the sandbox's allowed paths. On Windows, if `node` and `npm` inside the sandbox fail with `Node.js v>=22.13.x is not installed or cannot be found.`, the nvm-windows shim is the cause. End the lab session, run the `PATH` command in [Repeat the same commands with the sandbox on](#repeat-the-same-commands-with-the-sandbox-on), and then open the session again. Granting read permission to the nvm folder doesn't solve the problem, so don't widen the path rules. On Linux, if every sandboxed command fails with `root requires a reserved allocation ... in /etc/subuid` or `mapped Bubblewrap UID ... cannot use this grant`, you're running the lab as root. Adding path rules doesn't help, even if Copilot suggests it, so run the lab as a regular user. Don't restore normal operation by allowing access to your entire home folder or by turning off the sandbox.
 
-## 복구와 체크포인트
+## Recovery and checkpoints
 
-복구가 필요하면 먼저 실행 기록을 보존하고 교육용 `__workshop-inside.txt`와 자신이 만든 확인용 파일만 대상으로 삼습니다. 전체 저장소를 임의로 초기화하지 않습니다. 공통 과제 복구는 사람이 [체크포인트 안내](../checkpoints/README.md)를 읽고 수행합니다. 체크포인트 패치가 없으면 변경 사항이 없는 별도 실습 폴더에서 다음 실습을 계속합니다.
+If you need to recover, first preserve the execution records, and target only the workshop file `__workshop-inside.txt` and the canary files you created. Don't reset the entire repository arbitrarily. Recover the common task yourself by following the [checkpoint guide](../checkpoints/README.md). If there's no checkpoint patch, continue with the next lab in a separate lab folder that has no changes.
 
-## 정리
+## Clean up
 
-1. 추가한 교육용 규칙만 제거하고 일시적으로 바꾼 개인 설정을 시작 전 상태로 되돌립니다. HOST의 저장소 루트에서 `copilot`을 실행하고 `/sandbox config`를 입력합니다. 샌드박스가 꺼진 세션에서는 설정을 편집할 수 없으므로 **General** 탭에서 **Enable sandbox for this session**을 먼저 켭니다. 이 항목은 현재 세션에만 적용되고 개인 설정에는 저장되지 않습니다. 이어서 다음 항목을 정리하고, 마지막에 Esc를 눌러 저장하고 닫은 뒤 `/exit`로 종료합니다.
-   - **Filesystem** 탭의 **User-configured paths**에서 확인용 폴더 규칙을 선택하고 `x`를 눌러 지웁니다.
-   - **Network** 탭의 **Proxy and blocking**과 **Host rules**에서 `example.com` 규칙을 선택하고 `x`를 눌러 지웁니다.
-   - **Network** 탭의 **Allow local network**를 바꿨다면 적어 둔 시작 전 값으로 되돌립니다.
-   - **General** 탭의 **Allow sandbox bypass**를 껐다면 시작 전 상태로 되돌립니다.
+1. Remove only the workshop rules you added, and restore any personal settings you changed temporarily to their state before the lab. Run `copilot` from the repository root on HOST. If the folder trust prompt ("Confirm folder trust") appears, select **1. Yes**, which trusts the folder for this session only. Then enter `/sandbox config`. You can't edit settings in a session with the sandbox off, so first turn on **Enable sandbox for this session** on the **General** tab. This option applies only to the current session and isn't saved to your personal settings. Next, clean up the following items. Finally, press Esc until the settings screen closes (the bottom of the last screen shows `esc save & close`), and then enter `/exit` to quit.
+   - On the **Filesystem** tab, in **User-configured paths**, select the canary folder rule and press `x` to delete it.
+   - On the **Network** tab, go to **Proxy and blocking** and then **Host rules**, select the `example.com` rule, and press `x` to delete it.
+   - If you changed **Allow local network** on the **Network** tab, restore the starting value that you wrote down.
+   - If you turned off **Allow sandbox bypass** on the **General** tab, restore it to its state before the lab.
+   - If you deleted a rule of your own in [Repeat the same commands with the sandbox on](#repeat-the-same-commands-with-the-sandbox-on), add it back.
 
-   `/sandbox enable`과 `/sandbox disable`은 개인 설정에 저장될 수 있으므로 이 실습은 세션 실행 옵션을 우선합니다. 조직 정책은 변경하지 않습니다. 교육용 규칙을 지운 뒤에도 개인 설정 파일(`~/.copilot/settings.json`)에는 시작 전과 같은 값이 들어 있는 `sandbox` 항목이 남습니다. 그래서 같은 PC에서 [실행 환경 기록](#실행-환경-기록)을 다시 실행하면 개인 샌드박스 설정을 바꾼 것으로 기록됩니다.
-2. 관찰표와 실행 기록을 보존한 뒤 자신이 만든 확인용 **개별 파일**만 제거합니다. 다른 파일이 있는 폴더를 재귀 삭제하지 않습니다.
+   `/sandbox enable` and `/sandbox disable` may save the change to your personal settings, so this lab prefers session launch options. Don't change organization policies. Even after you delete the workshop rules, your personal settings file (`~/.copilot/settings.json`) keeps a `sandbox` entry with the same values as before the lab, except for any leftover rules from an earlier run that you deleted. So if you run the steps in [Record the execution environment](#record-the-execution-environment) again on the same PC, the script records your personal sandbox settings as changed.
+2. Keep the canary files `read.txt` and `write.txt` until the final cleanup in [Compare lab results and clean up resources](06-review-and-cleanup.md#clean-up). The [Azure Container Apps sandbox](05-aca-sandboxes.md#check-whether-host-files-are-mounted) lab uses `read.txt` to check that HOST files aren't visible in the remote sandbox.
+3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The argument text is an example, so replace it with the settings you actually created and the actual cleanup results.
 
    ```bash
    # zsh/bash
-   rm "$HOME/sandbox-canary/read.txt" "$HOME/sandbox-canary/write.txt"
+   ./scripts/record-cleanup.sh copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
    ```powershell
    # PowerShell
-   Remove-Item "$HOME/sandbox-canary/read.txt", "$HOME/sandbox-canary/write.txt"
+   ./scripts/record-cleanup.ps1 copilot "Read-Only and Read/Write rules for the canary folder, and the example.com deny rule" "Workshop rules removed, canary files kept until the final cleanup"
    ```
 
-3. 정리 결과를 관찰표의 `복구와 정리` 표에 기록합니다. 인자의 문장은 예시이므로 실제로 만든 설정과 정리 결과로 바꿉니다.
-
-   ```bash
-   # zsh/bash
-   ./scripts/record-cleanup.sh copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
-   ```
-
-   ```powershell
-   # PowerShell
-   ./scripts/record-cleanup.ps1 copilot "확인용 폴더 Read-Only, Read/Write 규칙과 example.com 차단 규칙" "교육용 규칙 제거, 확인용 파일 삭제"
-   ```
-
-   보존한 결과에는 `evidence/copilot-cli`의 파일 수가, 잔존 자원에는 `~/sandbox-canary`에 남은 파일 수가 자동으로 들어갑니다.
+   The script automatically fills in the "Kept results" column with the number of files in `evidence/copilot-cli` and the "Remaining resources check" column with the number of files left in `~/sandbox-canary`. Because you keep the two canary files, the "Remaining resources check" column shows `sandbox-canary files remaining: 2`.

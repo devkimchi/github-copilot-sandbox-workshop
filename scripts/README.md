@@ -1,13 +1,31 @@
-# 스크립트
+# Scripts
 
-## 사전 준비 확인과 설치
+## Output language
 
-저장소 루트에서 실행합니다. 점검은 Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. 설치는 Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes 순으로 진행합니다. Linux에서는 Local sandbox packages도 점검하고 설치합니다. 상태와 그룹 안내는 PASS, FAIL, WARN, MANUAL, INFO에 따라 색으로 구분합니다.
+`check-prerequisites` and `install-prerequisites` print messages only in English. The other scripts print their messages in English (`en`) or Korean (`ko`), and the default language is English. When you save a language in the `.workshop-lang` file at the repository root, the scripts that you run afterward use that language. To print messages in Korean, run the following command with `<language>` replaced by `ko`. Git doesn't track the `.workshop-lang` file.
 
-| 스크립트 | 동작 |
+```powershell
+Set-Content -Path ./.workshop-lang -Value <language>
+```
+
+```bash
+echo <language> > .workshop-lang
+```
+
+To change the language only in the current terminal, set the `WORKSHOP_LANG` environment variable. For example, run `export WORKSHOP_LANG=ko` in zsh/bash or `$env:WORKSHOP_LANG = 'ko'` in PowerShell. The environment variable takes precedence over the `.workshop-lang` file. If you set a value other than `en` or `ko`, the scripts print a warning in both languages and use the default language. `workshop-language.sh` and `workshop-language.ps1` handle the language selection.
+
+The `prepare-lab-files` script copies the observation log template for the language: `evidence-template/observation.md` for English and `localizations/ko/evidence-template/observation.md` for Korean. The recording scripts detect the language of the observation log from the table headers in `evidence/observation.md` and record rows in that language, but they print console messages in the output language.
+
+The following scripts don't read the `.workshop-lang` file and check only the `WORKSHOP_LANG` environment variable: `download-sample.sh` and `checkpoints/restore-checkpoint.sh`, which run standalone in ACA sandboxes, and `windows-vm/scripts/install-vm-tools.ps1` and `update-vm-tools.ps1`, which run in the lab Windows VM.
+
+## Check and install prerequisites
+
+Run these scripts from the repository root. They print messages only in English. The check runs in this order: Host, Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, Docker Sandboxes, and Optional (extended track). The installation runs in this order: Core tools, GitHub Copilot CLI, Azure Container Apps Sandboxes, and Docker Sandboxes. On Linux, the scripts also check and install Local sandbox packages after Docker Sandboxes. The last group of the check, Optional (extended track), checks Docker and Buildx, which sbx can use to build the custom mixin in the extended track of [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md). A `WARN` in this group doesn't block the other labs. Status and group messages are color-coded by PASS, FAIL, WARN, MANUAL, and INFO.
+
+| Script | What it does |
 | --- | --- |
-| `check-prerequisites.ps1`, `check-prerequisites.sh` | 읽기 전용으로 OS와 Windows PowerShell 7, Windows의 Microsoft Visual C++ 재배포 가능 패키지(x64), Git, GitHub CLI, Node.js 관리자와 버전, npm, Copilot CLI, `sbx`, Azure CLI, `aca`와 로그인 상태를 확인합니다. GitHub 로그인은 `gh auth status`로 직접 확인하도록 표시합니다. Linux에서는 `bubblewrap`, `slirp4netns`, KVM 접근도 확인합니다. 필수 항목이 실패하면 0이 아닌 코드로 끝납니다. |
-| `install-prerequisites.ps1`, `install-prerequisites.sh` | 대화형 터미널에서 그룹별로 항목을 확인하고 PATH에 없는 도구만 설치합니다. Windows PowerShell 7과 GitHub CLI도 설치하고, Windows에서 `vcruntime140.dll`이 없으면 Microsoft Visual C++ 재배포 가능 패키지(x64)를 설치합니다. Linux에서는 로컬 샌드박스 패키지를 설치합니다. 마지막에 check 스크립트를 다시 실행합니다. 비대화형 환경에서는 설치하지 않고 실패합니다. |
+| `check-prerequisites.ps1`, `check-prerequisites.sh` | Checks the following without changing anything: the OS, PowerShell 7 on Windows, the Microsoft Visual C++ Redistributable (x64) on Windows, Git, GitHub CLI, the Node.js version manager and version, npm, Copilot CLI, `sbx`, Azure CLI, `aca`, and the sign-in status. For GitHub sign-in, it tells you to check it yourself with `gh auth status`. On Windows, it also checks that Windows Hypervisor Platform or Hyper-V is enabled. On Linux, it also checks that you run it as a regular user, not as root, and it checks `bubblewrap`, `slirp4netns`, `iptables`, and KVM access. In WSL, it tells you when `az` or `docker` is a Windows command from the Windows PATH. If a required item fails, it exits with a nonzero code. |
+| `install-prerequisites.ps1`, `install-prerequisites.sh` | In an interactive terminal, checks the items group by group and installs only the tools that aren't on the PATH. It also installs GitHub CLI and, on Windows, PowerShell 7. On Windows, it installs the Microsoft Visual C++ Redistributable (x64) if `vcruntime140.dll` is missing. On Linux, it installs the local sandbox packages (`bubblewrap`, `slirp4netns`, and `iptables`). At the end, it runs the check script again. On macOS and Linux, it then repeats the manual steps that remain, such as opening new terminals after it installs nvm or Node.js and, on Linux, adding your user to the `kvm` group. In a noninteractive environment, it fails without installing anything. |
 
 ```powershell
 # Windows, PowerShell 7
@@ -21,13 +39,13 @@
 ./scripts/install-prerequisites.sh
 ```
 
-Git, GitHub CLI, Azure CLI, Copilot CLI, `sbx`와 `aca`는 설치 시점에 패키지 저장소나 공식 설치 프로그램에서 제공하는 버전을 설치합니다. 기존 설치는 자동 업데이트하지 않으며 필요한 업데이트는 원래 설치 경로로 직접 수행합니다. check 스크립트는 설치 여부와 최소 요구 사항을 검사하며 최신 버전인지 판정하지 않습니다.
+For Git, GitHub CLI, Azure CLI, Copilot CLI, `sbx`, and `aca`, the install script installs the version that the package repository or the official installer provides at installation time. It doesn't update existing installations automatically; when you need an update, apply it yourself through the original installation method. The check script checks whether the tools are installed and meet the minimum requirements, but it doesn't check whether they're the latest versions.
 
-Node.js는 macOS와 Linux에서 nvm으로, Windows에서 nvm-windows 2.x로 24.x 최신 버전을 설치합니다. nvm 밖에서 설치한 Node.js는 자동 제거하지 않습니다. Windows는 WinGet, macOS는 Homebrew, Linux는 Ubuntu 계열의 apt를 사용합니다. Windows Hypervisor Platform 활성화와 재부팅은 사람이 직접 합니다. `terminal-output.sh`와 `powershell-bootstrap.ps1`은 공통 출력과 초기화 도우미입니다.
+The install script installs the latest Node.js 24.x with nvm on macOS and Linux, and with nvm-windows 2.x on Windows. It doesn't automatically remove Node.js that was installed outside nvm. It uses WinGet on Windows, Homebrew on macOS, and apt on Ubuntu-based Linux. If neither Windows Hypervisor Platform nor Hyper-V is enabled, enable Windows Hypervisor Platform and restart the computer yourself. `terminal-output.sh` and `powershell-bootstrap.ps1` are shared helpers for output and initialization.
 
-## 앱 추출
+## Extract the app
 
-PowerShell 7 이상 또는 Bash에서 저장소 루트를 현재 위치로 사용합니다. Git, curl과 tar가 필요합니다. Windows PowerShell 5.1의 `curl` 별칭을 피하려고 `.ps1`은 `curl.exe`와 `tar.exe`를 명시합니다.
+Run the scripts from the repository root in PowerShell 7 or later, or in Bash. The scripts require Git, curl, and tar. To avoid the `curl` alias in Windows PowerShell 5.1, the `.ps1` script calls `curl.exe` and `tar.exe` explicitly.
 
 ```powershell
 pwsh -File ./scripts/download-sample.ps1
@@ -37,13 +55,13 @@ pwsh -File ./scripts/download-sample.ps1
 bash scripts/download-sample.sh
 ```
 
-기본 대상은 현재 폴더 바로 아래 `workspace`입니다. Docker 샌드박스 실습처럼 별도 폴더가 필요하면 `-Target workspace-이름` 또는 첫 번째 인자로 `workspace-이름`을 지정합니다. 기존 대상은 덮어쓰지 않습니다. 다운로드/추출 임시 폴더만 자동 정리합니다. Git 단계에서 실패해 생긴 부분 workspace는 보존하며 오류를 보고합니다. 실패한 대상은 사람이 확인하고 **다른 이름으로 다시 시작**합니다.
+The default target is `workspace` directly under the current folder. If you need a separate folder, as in the Docker sandbox lab, specify `-Target workspace-<name>`, or pass `workspace-<name>` as the first argument. The scripts don't overwrite an existing target. They automatically clean up only the temporary download and extraction folder. If a Git step fails and leaves a partial workspace, they keep it and report the error. Check a failed target yourself and **start again with a different name**.
 
-고정 SHA `9cd9a450f923c7a084bd47d661877d82ff710826`의 압축본을 받고 명시 목록만 추출합니다. 네트워크에서는 전체 스냅샷 압축본을 받지만 최종 폴더에는 앱 파일만 남습니다. 압축본을 받지 못하면 같은 저장소를 `git clone`으로 받아 고정 SHA를 `git archive`로 묶은 뒤 같은 목록을 추출합니다. 자격 증명을 연결한 ACA 샌드박스처럼 압축본 다운로드가 막힌 환경을 위한 경로입니다. `.github/`, `.vscode/`, `.devcontainer/`와 원본 문서는 제외합니다. 원본 `.gitignore`와 MIT `LICENSE`는 유지합니다.
+The scripts download the archive at the pinned SHA `9cd9a450f923c7a084bd47d661877d82ff710826` and extract only the listed paths. They download the archive of the whole snapshot over the network, but only the app files remain in the final folder. If the archive download fails, they get the same repository with `git clone`, package the pinned SHA with `git archive`, and extract the same list. This fallback is for environments that block archive downloads, such as an ACA sandbox with a credential attached. The scripts exclude `.github/`, `.vscode/`, `.devcontainer/`, and the original documents. They keep the original `.gitignore` and the MIT `LICENSE`.
 
-새 독립 Git 저장소의 `main`에 기준 커밋과 `baseline` 태그를 만들고 remote는 추가하지 않습니다. 원본 SHA와 로컬 기준 commit SHA는 다르며 참가자끼리 로컬 SHA를 같게 만들 필요는 없습니다. `core.autocrlf=false`는 새 workspace 로컬 설정입니다. 원본 내용은 고정 SHA로 고정하며 압축본의 checksum은 검사하지 않습니다.
+The scripts create a baseline commit and the `baseline` tag on `main` in a new standalone Git repository, and they don't add a remote. The original SHA differs from the SHA of the local baseline commit, and participants don't need to have the same local SHA. `core.autocrlf=false` is a local setting of the new workspace. The pinned SHA fixes the original content; the scripts don't verify the checksum of the archive.
 
-추출이 끝나면 다음 명령으로 결과를 확인합니다.
+When the extraction finishes, check the result with the following commands.
 
 ```powershell
 git -C ./workspace status --short
@@ -53,36 +71,36 @@ git -C ./workspace rev-parse baseline
 git status --short --ignored
 ```
 
-정상이면 workspace에 변경 사항과 remote가 없고 앱 파일만 추적됩니다. 바깥 저장소에서는 `workspace/`가 무시된 항목으로 표시됩니다.
+If the extraction succeeded, the workspace has no changes and no remote, and it tracks only the app files. In the outer repository, `workspace/` appears as an ignored item.
 
-`npm ci`, 테스트, Copilot, Docker와 Azure는 실행하지 않습니다. [Copilot CLI 샌드박스 실습](../docs/02-copilot-cli-sandbox.md)에서 다음 절차를 확인합니다.
+The scripts don't run `npm ci`, tests, Copilot, Docker, or Azure. For the next procedure, see the [Copilot CLI sandbox lab](../docs/02-copilot-cli-sandbox.md).
 
-## 관찰 기록
+## Observation log
 
-Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-sandbox.md)~[05](../docs/05-aca-sandboxes.md))에서 명령 하나를 실행한 직후, HOST 터미널의 저장소 루트에서 실행합니다. `evidence/observation.md`의 "실습 단계별 관찰" 표에 단계마다 행 하나를 기록합니다. 같은 단계의 행이 있으면 그 행을 바꾸고, 없으면 표 끝에 추가합니다.
+In the Copilot CLI, Docker Sandboxes, and ACA Sandboxes labs ([02](../docs/02-copilot-cli-sandbox.md) through [05](../docs/05-aca-sandboxes.md)), run the following script from the repository root in a HOST terminal right after you run a command. The script records one row per step in the "Observations by lab step" table of `evidence/observation.md`. If a row for the same step exists, the script replaces that row; otherwise, it appends the row to the end of the table.
 
 ```powershell
-./scripts/record-observation.ps1 <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+./scripts/record-observation.ps1 <step> <verdict> "<reason>" ["<actual-output-and-exit-code>"] ["<approval-and-policy>"]
 ```
 
 ```bash
-./scripts/record-observation.sh <단계> <판정> "<이유>" ["<실제 출력과 종료 코드>"] ["<승인과 정책>"]
+./scripts/record-observation.sh <step> <verdict> "<reason>" ["<actual-output-and-exit-code>"] ["<approval-and-policy>"]
 ```
 
-판정과 이유는 참가자가 인자로 정합니다. 스크립트는 단계에 맞는 위치와 명령, 기대 결과와 근거 파일 경로를 채웁니다. 단계 이름은 `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-`(Copilot CLI), `cli-task`(Copilot CLI 공통 과제), `docker-`(Docker), `mixin-`(mixin), `aca-`(ACA)로 시작하며 인자 없이 실행하면 전체 목록을 출력합니다.
+You decide the verdict and the reason and pass them as arguments. The script fills in the location, the command, the expected result, and the evidence file path for the step. Step names start with `host-`, `off-`, `on-`, `ro-`, `rw-`, `net-`, `tool-` (Copilot CLI), `cli-task` (the Copilot CLI common task), `docker-` (Docker), `mixin-` (mixin), or `aca-` (ACA). If you run the script without arguments, it prints the full list.
 
-전후 상태 칸은 실습에 따라 다르게 채웁니다.
+The script fills in the before/after state cell differently for each lab.
 
-| 단계 | 기록하는 HOST 상태 |
+| Step | HOST state recorded |
 | --- | --- |
-| Copilot CLI | `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, `workspace` 변경 파일 수 |
-| `docker-direct-edit` | `workspace-direct/package.json` SHA-256 앞부분과 변경 파일 수 |
-| 그 밖의 `docker-`, `mixin-` | `workspace-docker` 변경 파일 수, `node_modules`와 `tailspin.db` 유무 |
-| `aca-` | 원격 실행 표시와 HOST `workspace` 변경 파일 수 |
+| Copilot CLI | The content of `~/sandbox-canary/write.txt` and the beginning of its SHA-256 hash, whether `workspace/__workshop-inside.txt` exists, and the number of changed files in `workspace` |
+| `docker-direct-edit` | The beginning of the SHA-256 hash of `workspace-direct/package.json` and the number of changed files |
+| Other `docker-` and `mixin-` steps | The number of changed files in `workspace-docker`, and whether `node_modules` and `tailspin.db` exist |
+| `aca-` | A note that the target is the remote sandbox, and the number of changed files in the HOST `workspace` |
 
-선택 인자를 생략하면 "근거 파일 참조"로 기록합니다. 표 구분 문자 `|`는 이스케이프합니다. 단계나 판정이 목록에 없으면 기록하지 않고 실패합니다.
+If you omit the optional arguments, the script records "See the evidence file". It escapes the table separator `|`. If the step or the verdict isn't in the list, the script fails without recording anything.
 
-실습 파일과 기록 폴더는 "실습 파일과 기록 폴더 준비" 절에서 준비합니다.
+Prepare the lab files and the evidence folders in the "Prepare the lab files and evidence folders" section.
 
 ```powershell
 ./scripts/prepare-lab-files.ps1
@@ -92,9 +110,9 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/prepare-lab-files.sh
 ```
 
-스크립트는 `evidence/setup`과 `evidence/copilot-cli` 폴더를 만들고, `evidence/observation.md`가 없을 때만 양식을 복사합니다. `workspace/.env`를 쓴 뒤 각 작업 결과와 `.env` 내용을 출력합니다. `workspace` 폴더가 없으면 아무것도 만들지 않고 실패합니다.
+The script creates the `evidence/setup` and `evidence/copilot-cli` folders, and it copies the template only if `evidence/observation.md` doesn't exist. It writes `workspace/.env` and then prints the result of each action and the content of `.env`. If the `workspace` folder doesn't exist, the script fails without creating anything.
 
-시작 상태는 "외부 확인용 파일과 시작 상태 기록" 절에서 한 번에 준비하고 기록합니다.
+In the "Create the canary files and record the starting state" section, prepare and record the starting state in a single run.
 
 ```powershell
 ./scripts/prepare-start-state.ps1
@@ -104,9 +122,9 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/prepare-start-state.sh
 ```
 
-스크립트는 `$HOME/sandbox-canary`에 확인용 파일을 만들고, 같은 경로가 이미 있으면 `sandbox-canary.backup-<시각>`으로 옮깁니다. `write.txt` 해시와 `workspace`, 저장소 루트의 Git 상태를 `evidence/setup/`에 저장하고 내용을 출력합니다. 마지막으로 `record-baseline` 스크립트를 실행합니다. `workspace` 저장소나 `baseline` 태그가 없으면 아무것도 만들지 않고 실패합니다.
+The script creates the canary files in `$HOME/sandbox-canary`. If that path is an empty folder, the script uses it as is. If the path already exists and isn't an empty folder, the script first moves it to `sandbox-canary.backup-<timestamp>` and prints the path of the backup. Write the path down. The backup holds what was in that path before the lab, and you move it back in [Clean up](../docs/06-review-and-cleanup.md#clean-up) at the end of the workshop. The script saves the `write.txt` hash and the Git status of `workspace` and the repository root to `evidence/setup/`, and it prints their content. Finally, it runs the `record-baseline` script. If the `workspace` repository or the `baseline` tag doesn't exist, the script fails without creating anything.
 
-`record-baseline` 스크립트는 `evidence/observation.md`의 `환경과 원자료` 표에서 "CWD와 baseline" 행을 채웁니다. 저장한 파일만 다시 기록할 때는 단독으로 실행합니다.
+The `record-baseline` script fills in the "CWD and baseline" row of the `Environment and raw evidence` table in `evidence/observation.md`. To record the row again from the saved files only, run the script on its own.
 
 ```powershell
 ./scripts/record-baseline.ps1
@@ -116,9 +134,9 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 ./scripts/record-baseline.sh
 ```
 
-스크립트는 `workspace` 경로, `baseline.txt`의 기준 커밋 해시, `git-before.txt`와 `outer-status.txt`의 변경 파일 수, `remotes.txt`의 원격 저장소 수를 기록합니다. 다시 실행하면 같은 행을 덮어씁니다. sandbox 이름과 ID는 기록하지 않습니다. 시작 상태 파일이 없거나 기준 커밋 해시가 비어 있으면 실패합니다.
+The script records the `workspace` path, the baseline commit hash in `baseline.txt`, the numbers of changed files in `git-before.txt` and `outer-status.txt`, and the number of remotes in `remotes.txt`. If you run it again, it overwrites the same row. It doesn't record sandbox names or IDs. It fails if a starting state file is missing or the baseline commit hash is empty.
 
-HOST 의존성 설치와 단위 테스트는 "HOST에서 의존성 설치와 단위 테스트" 절에서 실행합니다.
+Install the dependencies and run the unit tests on HOST in the "Install dependencies and run unit tests on HOST" section.
 
 ```powershell
 ./scripts/run-host-tests.ps1
@@ -128,9 +146,9 @@ HOST 의존성 설치와 단위 테스트는 "HOST에서 의존성 설치와 단
 ./scripts/run-host-tests.sh
 ```
 
-스크립트는 `workspace`에서 `npm ci`와 `NO_COLOR=1 npm run test:unit`을 차례로 실행하고 출력을 `evidence/setup/npm-ci.txt`, `evidence/setup/unit.txt`에 저장합니다. 종료 코드에 따라 `host-npm-ci`, `host-unit` 단계를 `SUCCESS` 또는 `ENVIRONMENT_FAILURE`로 관찰표에 기록합니다. `npm ci`가 실패하면 단위 테스트를 건너뛰고 실패한 종료 코드로 끝납니다. `workspace/package.json`이나 `evidence/observation.md`가 없으면 실행하지 않고 실패합니다.
+The script runs `npm ci` and then `NO_COLOR=1 npm run test:unit` in `workspace`, and it saves their output to `evidence/setup/npm-ci.txt` and `evidence/setup/unit.txt`. Based on the exit codes, it records the `host-npm-ci` and `host-unit` steps in the observation log as `SUCCESS` or `ENVIRONMENT_FAILURE`. If `npm ci` fails, the script skips the unit tests and exits with the failing exit code. If `workspace/package.json` or `evidence/observation.md` doesn't exist, the script fails without running anything.
 
-OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `환경과 원자료` 표에 기록합니다.
+Record the OS, the tool versions, and the initial settings in the `Environment and raw evidence` table with the `record-environment` script.
 
 ```powershell
 ./scripts/record-environment.ps1
@@ -140,29 +158,29 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-environment.sh
 ```
 
-스크립트는 OS와 아키텍처, HOST 셸, `copilot`, `node`, `npm`, `git`, `sbx`, `aca`의 버전을 수집해 `evidence/setup/environment.txt`에 저장하고 세 행을 덮어씁니다. 설치하지 않은 도구는 "설치 안 됨"으로 기록합니다. 개인 샌드박스 설정은 `copilot config --list --json`에서 `sandbox` 항목을 읽어, 항목이 없으면 기본값으로, 있으면 항목에 저장된 설정 이름을 기록합니다. 원래 값으로 되돌려도 항목이 남아 있으면 설정을 바꾼 것으로 기록합니다. 켬과 끔 값만 기록하고 경로나 호스트 같은 값은 설정 이름만 남깁니다. 조직 정책은 Copilot CLI의 `/sandbox` 화면에 `(managed)` 표시가 있었는지 번호로 선택받습니다. 입력을 받을 수 없으면 "조직 정책 확인하지 않음"으로 기록합니다.
+The script collects the OS and the architecture, the HOST shell, and the versions of `copilot`, `node`, `npm`, `git`, `sbx`, and `aca`. It saves them to `evidence/setup/environment.txt` and overwrites three rows. It records a tool that isn't installed as "not installed". For the personal sandbox settings, it reads the `sandbox` entries from `copilot config --list --json`. If there are no entries, it records that the settings are at their defaults; otherwise, it records the names of the stored settings. If an entry remains after you restore the original value, the script records the setting as changed. It records only on and off values; for values such as paths or hosts, it keeps only the setting name. For the organization policy, it asks you to select by number whether the Copilot CLI `/sandbox` screen showed `(managed)`. If it can't read input, it records "Organization policy not checked".
 
-실습을 정리한 뒤에는 `record-cleanup` 스크립트로 `복구와 정리` 표의 대상 행을 덮어씁니다.
+After you clean up a lab, overwrite the row for the target in the `Recovery and cleanup` table with the `record-cleanup` script.
 
 ```powershell
-./scripts/record-cleanup.ps1 <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
+./scripts/record-cleanup.ps1 <copilot|docker|aca|vm> "<resources-and-settings-you-created>" "<cleanup-or-recovery-commands-and-actual-results>" ["<remaining-resources-check>"]
 ```
 
 ```bash
-./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
+./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<resources-and-settings-you-created>" "<cleanup-or-recovery-commands-and-actual-results>" ["<remaining-resources-check>"]
 ```
 
-보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록합니다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)을, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록합니다. `vm`은 자동으로 확인하지 않으므로 인자로 넘깁니다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않습니다.
+In the "Kept results" cell, the script automatically records the number of files in the `evidence/` folder for the target. If you omit the remaining resources check, the script records the following instead: for `copilot`, the number of files left in `~/sandbox-canary`; for `docker`, the names of the workshop sandboxes (`ws-direct`, `ws-clone`, `ws-mixin`, and `ws-custom`) and the mixin builder sandbox (`sbx-kit-builder`) in the `sbx ls -q` output, and the global `copilot` and `github` secrets in the `sbx secret ls` output; and for `aca`, the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The script doesn't check `vm` automatically, so pass your check result as an argument. Don't put sandbox IDs, subscription IDs, or tokens in the arguments.
 
-## Docker와 ACA 실습 준비
+## Prepare the Docker and ACA labs
 
-각 실습의 "실습 준비와 실행 전 상태 확인" 절에서 HOST의 저장소 루트에서 실행합니다. 세 스크립트 모두 `evidence/observation.md`가 없으면 실패합니다.
+Run these scripts from the repository root on HOST in the "Prepare the lab and record the starting state" section of each lab. All three scripts fail if `evidence/observation.md` doesn't exist.
 
-| 스크립트 | 실습 | 동작 |
+| Script | Lab | What it does |
 | --- | --- | --- |
-| `prepare-docker-lab.ps1`, `prepare-docker-lab.sh` | [Docker 샌드박스](../docs/03-docker-workspaces-and-network.md) | `ws-direct`, `ws-clone` 샌드박스가 이미 있으면 실패합니다. `workspace-direct`, `workspace-docker`가 없으면 앱 추출 스크립트로 만들고, 있으면 `baseline` 태그를 확인해 다시 사용합니다. `evidence/docker`에 두 앱의 Git 상태, `workspace-direct/package.json` 해시와 `workspace-docker`의 원격 저장소 목록을 저장하고 출력합니다. |
-| `prepare-mixin-lab.ps1`, `prepare-mixin-lab.sh` | [Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md) | `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 실패합니다. `evidence/docker-mixin`에 `workspace-docker`의 Playwright 패키지 버전과 `sbx policy ls` 결과를 저장하고 출력합니다. `ws-clone`이 없으면 경고합니다. |
-| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행합니다. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 실패합니다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만들고, 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하거나 출력하지 않습니다. |
+| `prepare-docker-lab.ps1`, `prepare-docker-lab.sh` | [Docker sandbox](../docs/03-docker-workspaces-and-network.md) | Fails if the `ws-direct` or `ws-clone` sandbox already exists. If `workspace-direct` or `workspace-docker` doesn't exist, creates it with the app extraction script; if it exists, checks its `baseline` tag and reuses it. Saves the Git status of both apps, the `workspace-direct/package.json` hash, and the list of `workspace-docker` remotes to `evidence/docker`, and prints them. |
+| `prepare-mixin-lab.ps1`, `prepare-mixin-lab.sh` | [Docker sandbox extensions - Mixins](../docs/04-docker-mixins.md) | Fails if the `ws-mixin` or `ws-custom` sandbox already exists. Saves the Playwright package versions of `workspace-docker` and the `sbx policy ls` output to `evidence/docker-mixin`, and prints them. Warns if `ws-clone` doesn't exist. |
+| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps sandbox](../docs/05-aca-sandboxes.md) | Saves the `aca --version` output to `evidence/aca` and runs `aca doctor`. Fails if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists. If the sandbox group has no GitHub Copilot credential, creates one with `aca sandboxgroup credential create`. It reads the PAT as hidden input and passes it through standard input without the whitespace before and after it. If you pipe the PAT to the script, the script uses that value instead of asking. Saves the credential ID to `evidence/aca/credential-id.txt` only when exactly one credential exists. Doesn't save or print the token value. |
 
 ```powershell
 ./scripts/prepare-docker-lab.ps1
@@ -176,7 +194,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/prepare-aca-lab.sh
 ```
 
-ACA 실습의 [준비 상태 확인](../docs/05-aca-sandboxes.md#준비-상태-확인)에서 교육 전용 리소스 그룹을 만들 때는 `create-aca-resource-group` 스크립트를 실행합니다. 이 스크립트는 `prepare-aca-lab`보다 먼저 실행하며, `evidence/observation.md`가 없어도 실행됩니다.
+When you create the dedicated workshop resource group in the [Check readiness](../docs/05-aca-sandboxes.md#check-readiness) section of the ACA lab, run the `create-aca-resource-group` script. Run this script before `prepare-aca-lab`. It runs even if `evidence/observation.md` doesn't exist.
 
 ```powershell
 ./scripts/create-aca-resource-group.ps1
@@ -186,9 +204,9 @@ ACA 실습의 [준비 상태 확인](../docs/05-aca-sandboxes.md#준비-상태-�
 ./scripts/create-aca-resource-group.sh
 ```
 
-스크립트는 `evidence/aca` 폴더가 없으면 만들고, `rg-sandbox-workshop` 뒤에 0으로 채운 6자리 무작위 숫자를 붙여 리소스 그룹 이름을 만듭니다(예: `rg-sandbox-workshop-042517`). 숫자는 Bash에서 `/dev/urandom`, PowerShell에서 `Get-Random`으로 만듭니다. `az group exists`로 같은 구독에 같은 이름의 리소스 그룹이 없는지 확인하고, 있으면 최대 10번까지 다른 이름을 만듭니다. 이름을 `evidence/aca/resource-group.txt`에 저장한 뒤 `az group create`로 한국 중부(`koreacentral`)에 리소스 그룹을 만들며, 구독 ID가 든 `az group create` 결과는 출력하지 않습니다. 파일이 이미 있으면 새 이름을 만들지 않고 저장한 이름을 다시 사용하므로, 리소스 그룹을 만들지 못해 다시 실행해도 같은 이름을 씁니다. 파일에 `rg-sandbox-workshop-`과 6자리 숫자로 된 이름 하나만 있지 않거나, `az group exists`로 이름을 확인하지 못했거나, 10번 모두 이름이 겹치면 실패합니다. 이후 `aca config set --resource-group`과 정리 명령은 이 파일에서 이름을 읽습니다.
+The script creates the `evidence/aca` folder if it doesn't exist. It creates a resource group name by appending a random six-digit number, padded with zeros, to `rg-sandbox-workshop` (for example, `rg-sandbox-workshop-042517`). It generates the number with `/dev/urandom` in Bash and with `Get-Random` in PowerShell. It checks with `az group exists` that the subscription has no resource group with the same name; if one exists, it generates another name, up to 10 times. It saves the name to `evidence/aca/resource-group.txt` and then creates the resource group in Korea Central (`koreacentral`) with `az group create`. It doesn't print the `az group create` result, which contains the subscription ID. If the file already exists, the script reuses the saved name instead of generating a new one, so it uses the same name when you run it again after the resource group creation fails. The script fails if the file doesn't contain exactly one name that consists of `rg-sandbox-workshop-` and six digits, if `az group exists` can't check the name, or if all 10 names are already taken. Later, `aca config set --resource-group` and the cleanup commands read the name from this file.
 
-ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확인을 반복합니다. 인자는 `open`(자격 증명과 egress 정책 없이 만든 `ws-aca-open`), `deny`(Deny 정책으로 만든 `ws-aca`), `allow`(필요한 호스트만 허용한 `ws-aca`) 중 하나입니다.
+In each egress step of the ACA lab, repeat the same check with the `check-aca-egress` script. The argument is one of `open` (`ws-aca-open`, created without a credential or an egress policy), `deny` (`ws-aca`, created with the Deny policy), or `allow` (`ws-aca` with only the required hosts allowed).
 
 ```powershell
 ./scripts/check-aca-egress.ps1 <open|deny|allow>
@@ -198,4 +216,4 @@ ACA 실습의 egress 단계마다 `check-aca-egress` 스크립트로 같은 확�
 ./scripts/check-aca-egress.sh <open|deny|allow>
 ```
 
-스크립트는 인자에 맞는 샌드박스의 egress 정책을 출력하고, 원격에서 `https://example.com`, `https://github.com`, `https://api.github.com/user`, `https://api.individual.githubcopilot.com/models`에 토큰 없이 요청한 응답 코드를 출력합니다. 200이 아닌 응답은 본문 앞 120바이트를 함께 출력하고, 이름에 `token`이 들어간 원격 환경 변수는 이름만 출력합니다. 결과와 egress 결정 기록은 `evidence/aca/egress-<단계>.txt`, `evidence/aca/egress-decisions-<단계>.json`에 저장합니다. 실행 중에 정책을 바꾸는 `allow` 단계에서는 정책이 적용되도록 10초 기다린 뒤 확인합니다.
+The script prints the egress policy of the sandbox that matches the argument. Then it sends requests without a token from the remote sandbox to `https://example.com`, `https://github.com`, `https://api.github.com/user`, and `https://api.individual.githubcopilot.com/models`, and prints the response codes. For responses other than 200, it also prints the first 120 bytes of the body. For remote environment variables whose names contain `token`, it prints only the names. It saves the results and the egress decision log to `evidence/aca/egress-<step>.txt` and `evidence/aca/egress-decisions-<step>.json`. In the `allow` step, which changes the policy while the sandbox runs, the script waits 10 seconds for the policy to take effect before it checks.

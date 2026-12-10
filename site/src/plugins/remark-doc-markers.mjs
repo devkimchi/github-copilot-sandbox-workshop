@@ -1,11 +1,13 @@
-// 문서 요소를 꾸밀 수 있도록 표시를 붙인다. 텍스트는 바꾸지 않는다.
-// - GitHub 알림(> [!NOTE] 등): 알림 상자와 한국어 제목
-// - 💬로 시작하는 인용문: Copilot에게 묻기 상자
-// - 굵게 쓴 실행 위치(HOST 등): 실행 위치 배지
-import { LOCATIONS } from '../site-config.mjs';
+// Marks document elements so the site can style them. The document text doesn't change.
+// - GitHub alerts (> [!NOTE] and others): alert box with a title in the page language
+// - Blockquotes that start with 💬: Ask Copilot box
+// - Bold execution locations (HOST and others): execution location badges
+import { UI } from '../i18n.mjs';
+import { LOCATIONS, SOURCE_LANGUAGE, docBySource, sourceOfFile } from '../site-config.mjs';
 
-const ALERT_TITLES = { NOTE: '참고', TIP: '팁', IMPORTANT: '중요', WARNING: '경고', CAUTION: '주의' };
 const ALERT_MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\r?\n|$)/;
+// Bold labels of the Ask Copilot box in each language, such as **Copilot에게 묻기(선택):** and **Ask Copilot (optional):**
+const ASK_LABELS = ['Copilot에게 묻기', 'Ask Copilot'];
 
 /** @param {any} node @param {(node: any) => void} visit */
 function walk(node, visit) {
@@ -13,7 +15,7 @@ function walk(node, visit) {
   for (const child of node.children ?? []) walk(child, visit);
 }
 
-function markBlockquote(node) {
+function markBlockquote(node, titles) {
   const paragraph = node.children[0];
   const text = paragraph?.type === 'paragraph' ? paragraph.children[0] : undefined;
   if (text?.type !== 'text') return;
@@ -28,7 +30,7 @@ function markBlockquote(node) {
     node.children.unshift({
       type: 'paragraph',
       data: { hProperties: { className: ['alert-title'] } },
-      children: [{ type: 'text', value: ALERT_TITLES[kind] }],
+      children: [{ type: 'text', value: titles[kind] }],
     });
     return;
   }
@@ -43,15 +45,16 @@ function markStrong(node) {
   const value = node.children[0].value;
   if (LOCATIONS[value]) {
     node.data = { ...node.data, hProperties: { className: ['loc'], dataLoc: LOCATIONS[value] } };
-  } else if (value.startsWith('Copilot에게 묻기')) {
+  } else if (ASK_LABELS.some((label) => value.startsWith(label))) {
     node.data = { ...node.data, hProperties: { className: ['ask-label'] } };
   }
 }
 
 export default function remarkDocMarkers() {
-  return (tree) => {
+  return (tree, file) => {
+    const titles = UI[docBySource(sourceOfFile(file))?.lang ?? SOURCE_LANGUAGE].content.alerts;
     walk(tree, (node) => {
-      if (node.type === 'blockquote') markBlockquote(node);
+      if (node.type === 'blockquote') markBlockquote(node, titles);
       else if (node.type === 'strong') markStrong(node);
     });
   };

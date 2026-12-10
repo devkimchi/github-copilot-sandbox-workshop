@@ -4,29 +4,30 @@ import PrevNext from '../components/PrevNext.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SourceInfo from '../components/SourceInfo.astro';
 import Toc from '../components/Toc.astro';
-import { SITE_TITLE, type SiteDoc } from '../site-config.mjs';
+import { SITE_TITLE, type SitePage } from '../site-config.mjs';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
-  doc: SiteDoc;
+  page: SitePage;
   headings: MarkdownHeading[];
 }
 
-const { doc, headings } = Astro.props;
-const title = doc.source === 'README.md' ? SITE_TITLE : doc.label;
+const { page, headings } = Astro.props;
+const { doc, lang } = page;
+const title = doc.source === 'README.md' ? SITE_TITLE[lang] : doc.label[lang];
 const tocItems = headings.filter((heading) => heading.depth >= 2 && heading.depth <= doc.tocDepth);
 ---
-<BaseLayout title={title} description={doc.description}>
+<BaseLayout title={title} description={doc.description[lang]} lang={lang} page={page}>
   <div class="layout">
-    <SiteNav current={doc.source} />
+    <SiteNav page={page} />
     <main id="main" tabindex="-1">
-      {tocItems.length > 0 && <Toc items={tocItems} variant="inline" />}
+      {tocItems.length > 0 && <Toc items={tocItems} variant="inline" lang={lang} />}
       <article class="prose" data-pagefind-body data-pagefind-meta={`title:${title}`}>
         <slot />
       </article>
-      {doc.sequence && <PrevNext doc={doc} />}
-      <SourceInfo source={doc.source} />
+      {doc.sequence && <PrevNext page={page} />}
+      <SourceInfo page={page} />
     </main>
-    {tocItems.length > 0 && <Toc items={tocItems} variant="aside" />}
+    {tocItems.length > 0 && <Toc items={tocItems} variant="aside" lang={lang} />}
   </div>
 </BaseLayout>

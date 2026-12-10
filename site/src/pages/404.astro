@@ -1,16 +1,30 @@
 ---
+import { UI, linkParts } from '../i18n.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { docBySource, hrefFor } from '../site-config.mjs';
+import { LANGUAGES, SOURCE_LANGUAGE, localizedHref } from '../site-config.mjs';
 
+// GitHub Pages serves this single 404.html for every missing address, so the page shows every
+// language, the source language first. Links go to each language's pages, or to the source
+// language where a translation isn't published.
 const base = import.meta.env.BASE_URL;
-const guide = docBySource('docs/guide.md');
+const sections = LANGUAGES.map((language) => {
+  const t = UI[language.code].notFound;
+  const hrefs = [localizedHref(base, 'README.md', language.code), localizedHref(base, 'docs/guide.md', language.code)];
+  return { language, title: t.title, parts: linkParts(t.body, hrefs) };
+});
+const title = sections.map((section) => section.title).join(' / ');
+const description = LANGUAGES.map((language) => UI[language.code].notFound.description).join(' ');
 ---
-<BaseLayout title="페이지를 찾을 수 없습니다" description="요청한 페이지를 찾을 수 없습니다.">
+<BaseLayout title={title} description={description} lang={SOURCE_LANGUAGE}>
   <div class="page-single">
     <main id="main" tabindex="-1">
       <article class="prose">
-        <h1>페이지를 찾을 수 없습니다</h1>
-        <p>주소가 바뀌었거나 없는 페이지입니다. <a href={base}>홈</a>이나 {guide && <a href={hrefFor(base, guide)}>참가자 가이드</a>}에서 다시 찾습니다.</p>
+        {sections.map(({ language, title: heading, parts }, index) => (
+          <section class="not-found" lang={language.htmlLang}>
+            {index === 0 ? <h1>{heading}</h1> : <h2>{heading}</h2>}
+            <p>{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}</p>
+          </section>
+        ))}
       </article>
     </main>
   </div>

@@ -1,17 +1,19 @@
 ---
 import { getEntry, render } from 'astro:content';
 import DocLayout from '../layouts/DocLayout.astro';
-import { DOCS, idForSource, type SiteDoc } from '../site-config.mjs';
+import { PAGES, type SitePage } from '../site-config.mjs';
 
+// Every published page except the source-language home page (index.astro), in every language.
+// The home page of another language is /<code>/.
 export function getStaticPaths() {
-  return DOCS.filter((doc) => doc.slug).map((doc) => ({ params: { slug: doc.slug }, props: { doc } }));
+  return PAGES.filter((page) => page.path).map((page) => ({ params: { slug: page.path }, props: { page } }));
 }
 
-const { doc } = Astro.props as { doc: SiteDoc };
-const entry = await getEntry('docs', idForSource(doc.source));
-if (!entry) throw new Error(`${doc.source}를 읽지 못했습니다.`);
+const { page } = Astro.props as { page: SitePage };
+const entry = await getEntry('docs', page.id);
+if (!entry) throw new Error(`Could not read ${page.source}.`);
 const { Content, headings } = await render(entry);
 ---
-<DocLayout doc={doc} headings={headings}>
+<DocLayout page={page} headings={headings}>
   <Content />
 </DocLayout>
