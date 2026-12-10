@@ -1644,7 +1644,7 @@ This step is for the extended track only. In the standard track, skip this step 
 
 [`mixins/workshop-greeting.yaml`](../mixins/workshop-greeting.yaml) is a minimal template that takes one argument and creates one file inside the VM. Copy the template to a lab folder and edit the copy there. Don't edit the original. Run all commands from the repository root on **HOST**.
 
-The Docker Sandboxes CLI (`sbx`) builds the mixin from its source file. If HOST has Docker and Buildx, `sbx` uses them for the build. In WSL, `docker` can be Docker Desktop's Windows command on the Windows PATH; in that case, the build runs in Docker Desktop on Windows. If HOST has no `docker` command, `sbx` builds the mixin in a builder sandbox named `sbx-kit-builder` instead. Check which applies with the following commands. `sbx kit builder status` only shows the state of the builder sandbox and doesn't create it. If it prints `Builder: not created`, the builder sandbox doesn't exist yet. You use this result when you clean up in [Step 36](#step-36-clean-up).
+The Docker Sandboxes CLI (`sbx`) builds the mixin from its source file. If HOST has Docker and Buildx, `sbx` uses them for the build. In WSL, `docker` can be Docker Desktop's Windows command on the Windows PATH; in that case, the build runs in Docker Desktop on Windows. If HOST has no `docker` command, `sbx` builds the mixin in a builder sandbox named `sbx-kit-builder` instead. Check which applies with the following commands. `sbx kit builder status` only shows the state of the builder sandbox and doesn't create it. If it prints `Builder: not created`, the builder sandbox doesn't exist yet. The line can end with `(the first source-form kit build creates it)`, but when HOST has Docker and Buildx, `sbx` builds with them and doesn't create the builder sandbox. You use this result when you clean up in [Step 36](#step-36-clean-up).
 
 ```bash
 # zsh/bash, PowerShell
@@ -1777,7 +1777,7 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
    sbx rm --force ws-custom
    ```
 
-   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup.
+   When you delete a sandbox that you created with `--clone`, a warning (`... are lost on removal unless fetched first`) says that the commits made inside it are lost unless you retrieve them first. You already retrieved the commits from `ws-clone` in [Step 25](#step-25-retrieve-clone-results), and you didn't make any commits in `ws-mixin` or `ws-custom`, so continue with the cleanup. `sbx rm` also removes the `sandbox-ws-clone` remote from `workspace-docker`. The commits that you retrieved stay in `workspace-docker` under `refs/sandboxes/ws-clone/`, and the diff stays in `evidence/docker/clone.patch`.
 
    If you built your own mixin in the extended track, run `sbx ls`. If the output shows `sbx-kit-builder` and you didn't use this builder sandbox before the workshop (for example, `sbx kit builder status` printed `Builder: not created` in [Step 34](#step-34-optional-extended-track-build-your-own-mixin)), `sbx` created it to build your mixin. Delete it together with its build cache.
 
