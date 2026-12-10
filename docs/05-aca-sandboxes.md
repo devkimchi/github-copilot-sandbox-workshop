@@ -77,7 +77,7 @@ Run the following script from the repository root on HOST. The script performs t
 1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
 2. Runs `aca doctor`. If it fails, the script stops.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
-4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. When the script asks for the token, paste the fine-grained PAT and press Enter. The value that you enter doesn't appear on the screen.
+4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. When the script shows `PAT:`, paste the fine-grained PAT and press Enter. The value that you enter doesn't appear on the screen. The script passes the PAT to `aca` through standard input without the whitespace before and after it.
 5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 ```bash
@@ -195,7 +195,7 @@ In the `aca sandbox get` output, check that the status is `Running`, and then se
 
 Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of `aca`, which the preparation script used at the time. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. The preparation script now creates the credential this way. If this happens, delete `ws-aca` and the credential before you record the result, and run the preparation script again. The script asks for the PAT again and creates a new credential.
 
 ```bash
 # zsh/bash
@@ -208,10 +208,6 @@ aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" 
 # PowerShell
 aca sandbox delete -l name=ws-aca --yes
 aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
-$pat = Read-Host "PAT" -AsSecureString
-$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
-$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
-Remove-Variable token, pat
 ./scripts/prepare-aca-lab.ps1
 ```
 

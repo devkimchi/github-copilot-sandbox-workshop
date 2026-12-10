@@ -1014,16 +1014,43 @@ If `sbx policy ls` fails, or shows the `Choose the network policy for sandboxes`
 sbx policy init balanced
 ```
 
-Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, run `sbx secret ls` in the following block. Then use the `sbx secret set copilot` and `sbx secret set github` commands to store only the secrets whose names are missing from the output.
-
-> [!IMPORTANT]
-> When the `sbx secret set` command asks for a token, paste your own fine-grained PAT, which you prepared before you began, only into that `sbx` input prompt. Don't paste the PAT into the guide session.
+Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, check which secrets are stored.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
+```
+
+If either name is missing from the output, store only the missing secrets. First, run the following command by itself.
+
+> [!IMPORTANT]
+> When `PAT:` appears, paste your own fine-grained PAT, which you prepared before you began, only into that prompt, and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT into the guide session.
+
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+```
+
+Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
 ```
 
 On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in [Step 53](#step-53-clean-up-remaining-resources-and-credentials).
@@ -1164,17 +1191,29 @@ sbx run --name ws-clone
 
 Copilot in the Docker sandbox starts with the `--yolo` option, so it doesn't ask for execution approval for each command. Even without approvals, VM isolation and the network rules still apply.
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The updated secrets also apply to the running sandbox.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Step 20](#step-20-check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```powershell
 # PowerShell
 $pat = Read-Host "PAT" -AsSecureString
+```
+
+Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f
@@ -1848,11 +1887,11 @@ Create the evidence folder for the ACA lab, and prepare the GitHub Copilot crede
 1. Creates the `evidence/aca` folder if it doesn't exist, and saves the output of `aca --version` to `aca-version.txt`.
 2. Runs `aca doctor` and stops if it fails.
 3. Fails without creating anything if a sandbox with the `name=ws-aca` or `name=ws-aca-open` label already exists.
-4. Creates a GitHub Copilot credential if the sandbox group doesn't have one.
+4. Creates a GitHub Copilot credential if the sandbox group doesn't have one. It passes the PAT that you enter to `aca` through standard input without the whitespace before and after it.
 5. Saves the credential ID to `evidence/aca/credential-id.txt` if there's exactly one GitHub Copilot credential. It doesn't save the token value.
 
 > [!IMPORTANT]
-> When the script asks for the token, paste the fine-grained PAT only into that prompt and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT anywhere else, including the guide session.
+> When the script shows `PAT:`, paste the fine-grained PAT only into that prompt and press Enter. The value that you enter doesn't appear on the screen. Don't paste the PAT anywhere else, including the guide session.
 
 ```bash
 # zsh/bash
@@ -1980,7 +2019,7 @@ In the `aca sandbox get` output, check that the status is `Running`, and then se
 
 Check that `example.com` is blocked and that the egress decisions record a Deny. Because a credential is attached, `github.com`, `api.github.com`, and the Copilot API connect even without allow rules, and the egress decisions record `Copilot` as the `matchedRule`. In the rehearsal, `example.com` returned HTTP 403, `github.com` and `api.github.com/user` returned HTTP 200, and the Copilot API returned `missing required Copilot-Integration-Id header` (HTTP 400). Because the request to `api.github.com/user` carried no token, its 200 response means that authentication information was attached outside the sandbox.
 
-If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of the preparation script. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. If this happens, delete `ws-aca` and the credential before you record the result, and create the credential again. In zsh/bash, the preparation script asks for the PAT again as it creates a new credential. In PowerShell, remove the leading and trailing whitespace from the PAT that you enter through hidden input, pass it through standard input to create the credential, and then save the ID with the preparation script. Enter the PAT only at the `Read-Host` prompt or the input prompt of the preparation script, and don't paste it into the guide session.
+If `api.github.com/user` and the Copilot API end with `connection failed (curl 92)` and an HTTP/2 `INTERNAL_ERROR` while the egress decisions show `Copilot` as the `matchedRule`, the policy allowed the requests. In that case, the PAT stored in the credential might have a problem. In the Windows rehearsal, this symptom appeared with a credential created through the hidden input of `aca`, which the preparation script used at the time. It was resolved by removing the leading and trailing whitespace from the same PAT and re-creating the credential through standard input. The preparation script now creates the credential this way. If this happens, delete `ws-aca` and the credential before you record the result, and run the preparation script again. The script asks for the PAT again and creates a new credential. Enter the PAT only at the `PAT:` prompt of the preparation script, and don't paste it into the guide session.
 
 ```bash
 # zsh/bash
@@ -1993,10 +2032,6 @@ aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" 
 # PowerShell
 aca sandbox delete -l name=ws-aca --yes
 aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
-$pat = Read-Host "PAT" -AsSecureString
-$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
-$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
-Remove-Variable token, pat
 ./scripts/prepare-aca-lab.ps1
 ```
 

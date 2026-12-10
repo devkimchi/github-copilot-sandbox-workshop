@@ -12,14 +12,22 @@
 
 ## Common problems
 
-- Copilot or gh shows `Bad credentials` or `Authentication token found but could not be validated`. Store the secrets again, overwriting the old values. The new values also apply to sandboxes that are already running.
+- Copilot or gh shows `Bad credentials` or `Authentication token found but could not be validated`. Store the secrets again, overwriting the old values: when `PAT:` appears, paste the PAT. The new values also apply to sandboxes that are already running.
 
   ```bash
-  sbx secret set copilot -f
+  printf 'PAT: '; read -rs pat; echo
   ```
 
   ```bash
-  sbx secret set github -f
+  printf '%s' "$pat" | sbx secret set copilot -f
+  ```
+
+  ```bash
+  printf '%s' "$pat" | sbx secret set github -f
+  ```
+
+  ```bash
+  unset pat
   ```
 
 - `sbx run` fails with `global network policy has not been initialized`. Initialize the global policy once. Don't use `sbx policy reset` to delete a policy that you already initialized.

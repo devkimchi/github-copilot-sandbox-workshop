@@ -1028,16 +1028,43 @@ sbx policy ls
 sbx policy init balanced
 ```
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 다음 블록의 `sbx secret ls`를 먼저 실행하고, 결과에 없는 이름만 `sbx secret set copilot`, `sbx secret set github` 명령으로 저장합니다.
-
-> [!IMPORTANT]
-> `sbx secret set` 명령이 토큰을 물으면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 `sbx` 입력 프롬프트에만 붙여 넣습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
+샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 먼저 저장된 비밀 값을 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
+```
+
+결과에 두 이름이 없으면 없는 것만 저장합니다. 먼저 다음 명령만 따로 실행합니다.
+
+> [!IMPORTANT]
+> `PAT:`가 표시되면 시작하기 전에 준비한 본인의 fine-grained PAT를 그 입력 프롬프트에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT를 안내 세션에 붙여 넣지 않습니다.
+
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+```
+
+그다음 아래 명령을 실행합니다. 이 명령은 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `sbx secret set`에 전달하고 변수를 지웁니다. 이미 저장된 비밀 값의 줄은 건너뜁니다.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
 ```
 
 Linux(WSL 포함)에서 키체인을 사용할 수 없으면 `sbx secret set`도 `no keychain detected` 경고를 출력하고 PAT를 디스크에 저장합니다. 비밀 값은 [53단계](#53단계-남은-자원과-자격-증명-정리)에서 지웁니다.
@@ -1178,17 +1205,29 @@ sbx run --name ws-clone
 
 Docker 샌드박스의 Copilot은 `--yolo` 옵션으로 시작하므로 명령마다 실행 승인을 묻지 않습니다. 승인을 생략해도 VM 격리와 네트워크 규칙은 그대로 적용됩니다.
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [20단계](#20단계-준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여 넣고 Enter를 누릅니다.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```powershell
 # PowerShell
 $pat = Read-Host "PAT" -AsSecureString
+```
+
+그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f
@@ -1862,11 +1901,11 @@ ACA 실습의 기록 폴더를 만들고 샌드박스에 연결할 GitHub Copilo
 1. `evidence/aca` 폴더가 없으면 만들고 `aca --version` 결과를 `aca-version.txt`에 저장합니다.
 2. `aca doctor`를 실행하고, 실패하면 멈춥니다.
 3. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 아무것도 만들지 않고 실패합니다.
-4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다.
+4. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 새로 만듭니다. 입력한 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `aca`에 전달합니다.
 5. GitHub Copilot 자격 증명이 하나이면 그 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하지 않습니다.
 
 > [!IMPORTANT]
-> 스크립트가 토큰을 물으면 fine-grained PAT를 그 입력에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT는 안내 세션을 비롯한 다른 곳에 붙여 넣지 않습니다.
+> 스크립트가 `PAT:`를 표시하면 fine-grained PAT를 그 입력에만 붙여 넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다. PAT는 안내 세션을 비롯한 다른 곳에 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash
@@ -1994,7 +2033,7 @@ aca sandbox get -l name=ws-aca
 
 `example.com`이 차단되고 egress 결정에 Deny가 남는지 확인합니다. 자격 증명을 연결했으므로 `github.com`, `api.github.com`과 Copilot API는 허용 규칙이 없어도 연결되고, egress 결정의 `matchedRule`이 `Copilot`으로 남습니다. 리허설에서는 `example.com`이 HTTP 403, `github.com`과 `api.github.com/user`가 HTTP 200, Copilot API가 `missing required Copilot-Integration-Id header`(HTTP 400)를 돌려줬습니다. `api.github.com/user`가 토큰 없이 보낸 요청에도 200을 돌려준 것은 샌드박스 밖에서 인증 정보를 붙였다는 뜻입니다.
 
-`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 준비 스크립트의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 자격 증명을 다시 만듭니다. zsh/bash에서는 준비 스크립트가 자격 증명을 새로 만들면서 PAT를 다시 묻습니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달해 자격 증명을 만든 뒤, 준비 스크립트로 ID를 저장합니다. PAT는 `Read-Host`나 준비 스크립트의 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
+`api.github.com/user`와 Copilot API가 `연결 실패(curl 92)`와 HTTP/2 `INTERNAL_ERROR`로 끝나고 egress 결정의 `matchedRule`이 `Copilot`이면 정책은 요청을 허용했지만 자격 증명에 저장한 PAT에 문제가 있을 수 있습니다. Windows 리허설에서는 당시 준비 스크립트가 사용한 `aca`의 숨김 입력으로 만든 자격 증명에서 이 증상이 나타났고, 같은 PAT의 앞뒤 공백을 지워 표준 입력으로 자격 증명을 다시 만든 뒤 해결됐습니다. 지금은 준비 스크립트가 이 방식으로 자격 증명을 만듭니다. 이때는 기록하기 전에 `ws-aca`와 자격 증명을 지우고 준비 스크립트를 다시 실행합니다. 스크립트가 PAT를 다시 묻고 자격 증명을 새로 만듭니다. PAT는 준비 스크립트의 `PAT:` 입력 프롬프트에만 입력하고 안내 세션에는 붙여 넣지 않습니다.
 
 ```bash
 # zsh/bash
@@ -2007,10 +2046,6 @@ aca sandboxgroup credential delete --id "$(cat evidence/aca/credential-id.txt)" 
 # PowerShell
 aca sandbox delete -l name=ws-aca --yes
 aca sandboxgroup credential delete --id (Get-Content ./evidence/aca/credential-id.txt) --yes
-$pat = Read-Host "PAT" -AsSecureString
-$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
-$token | aca sandboxgroup credential create --type github-copilot -o json | Out-Null
-Remove-Variable token, pat
 ./scripts/prepare-aca-lab.ps1
 ```
 

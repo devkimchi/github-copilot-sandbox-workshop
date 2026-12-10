@@ -1,6 +1,10 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param()
+param(
+    # A PAT piped to the script. Without it, the script asks for the PAT as hidden input.
+    [Parameter(ValueFromPipeline)]
+    [string]$Token
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -63,9 +67,24 @@ foreach ($name in 'ws-aca', 'ws-aca-open') {
 
 $credentials = @(Get-CopilotCredential)
 if ($credentials.Count -eq 0) {
-    Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다.' -En 'No GitHub Copilot credential exists, so the script creates one. When prompted for a token, paste the fine-grained PAT that you created during setup and press Enter.')
-    & aca sandboxgroup credential create --type github-copilot
-    if ($LASTEXITCODE -ne 0) {
+    # Read the PAT here instead of at the aca prompt, so that whitespace around a pasted value never reaches aca.
+    if ($Token) {
+        Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 표준 입력으로 받은 PAT로 새로 만듭니다.' -En 'No GitHub Copilot credential exists, so the script creates one with the PAT from standard input.')
+    }
+    else {
+        Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. PAT: 입력 프롬프트에 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.' -En "No GitHub Copilot credential exists, so the script creates one. At the PAT: prompt, paste the fine-grained PAT that you created during setup and press Enter. The value that you enter doesn't appear on the screen.")
+        $secureToken = Read-Host 'PAT' -AsSecureString
+        $Token = [Net.NetworkCredential]::new('', $secureToken).Password
+        Remove-Variable secureToken
+    }
+    $Token = "$Token".Trim()
+    if (-not $Token) {
+        throw (Get-WorkshopText -Ko 'PAT가 입력되지 않았습니다. 스크립트를 다시 실행하고 PAT: 입력 프롬프트에 PAT를 붙여넣으세요.' -En 'No PAT was entered. Run the script again, and paste the PAT at the PAT: prompt.')
+    }
+    $Token | & aca sandboxgroup credential create --type github-copilot
+    $createExitCode = $LASTEXITCODE
+    Remove-Variable Token
+    if ($createExitCode -ne 0) {
         throw (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명을 만들지 못했습니다.' -En 'Could not create the GitHub Copilot credential.')
     }
     $credentials = @(Get-CopilotCredential)

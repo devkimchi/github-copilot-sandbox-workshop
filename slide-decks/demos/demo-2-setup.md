@@ -38,18 +38,26 @@ sbx policy init balanced
 
 ## 2. Store the secrets
 
-Copilot inside the sandbox uses the `copilot` secret, and git and gh use the `github` secret. Store only the secrets that aren't in the list. When you're asked for a token, paste the PAT.
+Copilot inside the sandbox uses the `copilot` secret, and git and gh use the `github` secret. Store only the secrets that aren't in the list. First, read the PAT into a variable: when `PAT:` appears, paste the PAT. Then pass it to each missing secret through standard input, and delete the variable.
 
 ```bash
 sbx secret ls
 ```
 
 ```bash
-sbx secret set copilot
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```bash
-sbx secret set github
+printf '%s' "$pat" | sbx secret set copilot
+```
+
+```bash
+printf '%s' "$pat" | sbx secret set github
+```
+
+```bash
+unset pat
 ```
 
 ## 3. Prepare the app folders

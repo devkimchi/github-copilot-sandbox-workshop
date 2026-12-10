@@ -35,13 +35,40 @@ If `sbx policy ls` fails, or shows the `Choose the network policy for sandboxes`
 sbx policy init balanced
 ```
 
-Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. If either name is missing from the `sbx secret ls` output, store only the missing secrets. When `sbx secret set` asks for a token, paste the fine-grained PAT that you created during setup.
+Copilot inside the sandbox authenticates with the `copilot` secret stored in Docker Sandboxes, and git and gh inside the sandbox use the `github` secret. First, check which secrets are stored.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
+```
+
+If either name is missing from the output, store only the missing secrets. First, run the following command by itself. When `PAT:` appears, paste the fine-grained PAT that you created during setup, and press Enter. The value that you enter doesn't appear on the screen.
+
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+```
+
+Then run the following commands. They pass the PAT to `sbx secret set` through standard input without the whitespace before and after it, and then delete the variable. Skip the line for a secret that's already stored.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
 ```
 
 On Linux, including WSL, if no keychain is available, `sbx secret set` also prints the `no keychain detected` warning and stores the PAT on disk. You delete the secrets in the [Clean up](06-review-and-cleanup.md#clean-up) section of the last lab.
@@ -171,17 +198,29 @@ On HOST, open the Copilot session for `ws-clone`.
 sbx run --name ws-clone
 ```
 
-If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. In PowerShell, the commands read the PAT as hidden input, trim leading and trailing whitespace, and pass it through standard input. The updated secrets also apply to the running sandbox.
+If Copilot shows an `Authentication token found but could not be validated` or `Bad credentials` error, the PAT that you stored failed to authenticate with GitHub. End the session with `/exit`, and on HOST, store both secrets again, overwriting the old values. As in [Check readiness](#check-readiness), first run the following command by itself, and when `PAT:` appears, paste the PAT and press Enter.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```powershell
 # PowerShell
 $pat = Read-Host "PAT" -AsSecureString
+```
+
+Then overwrite both secrets with the `-f` option. The updated secrets also apply to the running sandbox.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f

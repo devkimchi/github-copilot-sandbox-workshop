@@ -12,14 +12,22 @@
 
 ## 자주 생기는 문제
 
-- Copilot이나 gh가 `Bad credentials` 또는 `Authentication token found but could not be validated`를 표시합니다. 비밀 값을 덮어써 다시 저장합니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다.
+- Copilot이나 gh가 `Bad credentials` 또는 `Authentication token found but could not be validated`를 표시합니다. 비밀 값을 덮어써 다시 저장합니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. 다시 저장한 값은 실행 중인 샌드박스에도 적용됩니다.
 
   ```bash
-  sbx secret set copilot -f
+  printf 'PAT: '; read -rs pat; echo
   ```
 
   ```bash
-  sbx secret set github -f
+  printf '%s' "$pat" | sbx secret set copilot -f
+  ```
+
+  ```bash
+  printf '%s' "$pat" | sbx secret set github -f
+  ```
+
+  ```bash
+  unset pat
   ```
 
 - `sbx run`이 `global network policy has not been initialized`로 실패합니다. 전역 정책을 한 번 초기화합니다. 이미 초기화한 정책을 `sbx policy reset`으로 지우지 않습니다.

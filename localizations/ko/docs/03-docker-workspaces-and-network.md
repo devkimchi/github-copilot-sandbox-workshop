@@ -35,13 +35,40 @@ sbx policy ls
 sbx policy init balanced
 ```
 
-샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. `sbx secret ls`의 결과에 두 이름이 없으면 없는 것만 저장합니다. `sbx secret set`이 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣습니다.
+샌드박스 안의 Copilot은 Docker Sandboxes에 저장한 `copilot` 비밀 값으로 인증하고, 샌드박스 안의 git과 gh는 `github` 비밀 값을 사용합니다. 먼저 저장된 비밀 값을 확인합니다.
 
 ```bash
 # zsh/bash, PowerShell
 sbx secret ls
-sbx secret set copilot
-sbx secret set github
+```
+
+결과에 두 이름이 없으면 없는 것만 저장합니다. 먼저 다음 명령만 따로 실행합니다. `PAT:`가 표시되면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.
+
+```bash
+# zsh/bash
+printf 'PAT: '; read -rs pat; echo
+```
+
+```powershell
+# PowerShell
+$pat = Read-Host "PAT" -AsSecureString
+```
+
+그다음 아래 명령을 실행합니다. 이 명령은 PAT의 앞뒤 공백을 뺀 값을 표준 입력으로 `sbx secret set`에 전달하고 변수를 지웁니다. 이미 저장된 비밀 값의 줄은 건너뜁니다.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot
+printf '%s' "$pat" | sbx secret set github
+unset pat
+```
+
+```powershell
+# PowerShell
+$token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
+$token | sbx secret set copilot
+$token | sbx secret set github
+Remove-Variable token, pat
 ```
 
 Linux(WSL 포함)에서 키체인을 사용할 수 없으면 `sbx secret set`도 `no keychain detected` 경고를 출력하고 PAT를 디스크에 저장합니다. 비밀 값은 마지막 실습의 [정리](06-review-and-cleanup.md#정리)에서 지웁니다.
@@ -171,17 +198,29 @@ HOST에서 `ws-clone`의 Copilot 세션을 엽니다.
 sbx run --name ws-clone
 ```
 
-Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. PowerShell에서는 숨김 입력으로 받은 PAT의 앞뒤 공백을 지우고 표준 입력으로 전달합니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+Copilot이 `Authentication token found but could not be validated`나 `Bad credentials` 오류를 표시하면 저장한 PAT가 GitHub에서 인증되지 않은 것입니다. `/exit`로 세션을 종료하고 HOST에서 두 비밀 값을 덮어써 다시 저장합니다. [준비 상태 확인](#준비-상태-확인)에서처럼 먼저 다음 명령만 따로 실행하고, `PAT:`가 표시되면 PAT를 붙여넣고 Enter를 누릅니다.
 
 ```bash
 # zsh/bash
-sbx secret set copilot -f
-sbx secret set github -f
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```powershell
 # PowerShell
 $pat = Read-Host "PAT" -AsSecureString
+```
+
+그다음 `-f` 옵션으로 두 비밀 값을 덮어씁니다. 다시 저장한 비밀 값은 실행 중인 샌드박스에도 적용됩니다.
+
+```bash
+# zsh/bash
+printf '%s' "$pat" | sbx secret set copilot -f
+printf '%s' "$pat" | sbx secret set github -f
+unset pat
+```
+
+```powershell
+# PowerShell
 $token = [Net.NetworkCredential]::new("", $pat).Password.Trim()
 $token | sbx secret set copilot -f
 $token | sbx secret set github -f

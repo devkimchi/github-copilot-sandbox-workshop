@@ -38,18 +38,26 @@ sbx policy init balanced
 
 ## 2. 비밀 값 저장
 
-샌드박스 안의 Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. 목록에 없는 것만 저장합니다. 토큰을 물으면 PAT를 붙여 넣습니다.
+샌드박스 안의 Copilot은 `copilot`, git과 gh는 `github` 비밀 값을 씁니다. 목록에 없는 것만 저장합니다. 먼저 PAT를 변수에 받습니다. `PAT:`가 표시되면 PAT를 붙여 넣습니다. 그다음 없는 비밀 값마다 표준 입력으로 전달하고 변수를 지웁니다.
 
 ```bash
 sbx secret ls
 ```
 
 ```bash
-sbx secret set copilot
+printf 'PAT: '; read -rs pat; echo
 ```
 
 ```bash
-sbx secret set github
+printf '%s' "$pat" | sbx secret set copilot
+```
+
+```bash
+printf '%s' "$pat" | sbx secret set github
+```
+
+```bash
+unset pat
 ```
 
 ## 3. 앱 폴더 준비

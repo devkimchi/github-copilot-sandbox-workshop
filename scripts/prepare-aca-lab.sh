@@ -48,8 +48,22 @@ done
 
 credentials="$(copilot_credentials)" || { printf '%s\n' "$(workshop_text '자격 증명 목록을 확인하지 못했습니다. aca doctor 결과를 확인하세요.' 'Could not list the credentials. Check the aca doctor results.')" >&2; exit 1; }
 if [[ -z "$credentials" ]]; then
-  printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. 토큰을 물으면 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다.' 'No GitHub Copilot credential exists, so the script creates one. When prompted for a token, paste the fine-grained PAT that you created during setup and press Enter.')"
-  aca sandboxgroup credential create --type github-copilot
+  # Read the PAT here instead of at the aca prompt, so that whitespace around a pasted value never reaches aca.
+  token=''
+  if [[ -t 0 ]]; then
+    printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. PAT: 입력 프롬프트에 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.' "No GitHub Copilot credential exists, so the script creates one. At the PAT: prompt, paste the fine-grained PAT that you created during setup and press Enter. The value that you enter doesn't appear on the screen.")"
+    printf 'PAT: '
+    IFS= read -rs token || true
+    printf '\n'
+  else
+    printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명이 없어 표준 입력으로 받은 PAT로 새로 만듭니다.' 'No GitHub Copilot credential exists, so the script creates one with the PAT from standard input.')"
+    IFS= read -r token || true
+  fi
+  token="${token#"${token%%[![:space:]]*}"}"
+  token="${token%"${token##*[![:space:]]}"}"
+  [[ -n "$token" ]] || { printf '%s\n' "$(workshop_text 'PAT가 입력되지 않았습니다. 스크립트를 다시 실행하고 PAT: 입력 프롬프트에 PAT를 붙여넣으세요.' 'No PAT was entered. Run the script again, and paste the PAT at the PAT: prompt.')" >&2; exit 1; }
+  printf '%s' "$token" | aca sandboxgroup credential create --type github-copilot || { unset token; printf '%s\n' "$(workshop_text 'GitHub Copilot 자격 증명을 만들지 못했습니다.' 'Could not create the GitHub Copilot credential.')" >&2; exit 1; }
+  unset token
   credentials="$(copilot_credentials)"
 fi
 count="$(printf '%s\n' "$credentials" | grep -c . || true)"

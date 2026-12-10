@@ -180,7 +180,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 | --- | --- | --- |
 | `prepare-docker-lab.ps1`, `prepare-docker-lab.sh` | [Docker 샌드박스](../docs/03-docker-workspaces-and-network.md) | `ws-direct`, `ws-clone` 샌드박스가 이미 있으면 실패합니다. `workspace-direct`, `workspace-docker`가 없으면 앱 추출 스크립트로 만들고, 있으면 `baseline` 태그를 확인해 다시 사용합니다. `evidence/docker`에 두 앱의 Git 상태, `workspace-direct/package.json` 해시와 `workspace-docker`의 원격 저장소 목록을 저장하고 출력합니다. |
 | `prepare-mixin-lab.ps1`, `prepare-mixin-lab.sh` | [Docker 샌드박스 확장 기능 - Mixins](../docs/04-docker-mixins.md) | `ws-mixin`, `ws-custom` 샌드박스가 이미 있으면 실패합니다. `evidence/docker-mixin`에 `workspace-docker`의 Playwright 패키지 버전과 `sbx policy ls` 결과를 저장하고 출력합니다. `ws-clone`이 없으면 경고합니다. |
-| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행합니다. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 실패합니다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만들고, 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하거나 출력하지 않습니다. |
+| `prepare-aca-lab.ps1`, `prepare-aca-lab.sh` | [Azure Container Apps 샌드박스](../docs/05-aca-sandboxes.md) | `aca --version`을 `evidence/aca`에 저장하고 `aca doctor`를 실행합니다. `name=ws-aca` 또는 `name=ws-aca-open` 레이블의 샌드박스가 이미 있으면 실패합니다. 샌드박스 그룹에 GitHub Copilot 자격 증명이 없으면 `aca sandboxgroup credential create`로 만듭니다. 이때 PAT를 숨김 입력으로 받아 앞뒤 공백을 뺀 값을 표준 입력으로 전달합니다. PAT를 파이프로 스크립트에 넘기면 묻지 않고 그 값을 사용합니다. 자격 증명이 하나일 때만 ID를 `evidence/aca/credential-id.txt`에 저장합니다. 토큰 값은 저장하거나 출력하지 않습니다. |
 
 ```powershell
 ./scripts/prepare-docker-lab.ps1
