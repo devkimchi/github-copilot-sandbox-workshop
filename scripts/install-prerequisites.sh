@@ -10,7 +10,7 @@ source "$INSTALL_SCRIPTS/check-prerequisites.sh"
 
 NVM_INSTALL_VERSION=v0.41.0
 TERMINAL_RELOAD_NEEDED=0
-KVM_GROUP_MANUAL='[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in.'
+KVM_GROUP_MANUAL='[MANUAL] Run sudo usermod -aG kvm "$USER", then sign out and back in (in WSL, open a new terminal).'
 
 can_prompt() {
     [[ -t 0 && -t 1 && -z "${CI:-}" ]]

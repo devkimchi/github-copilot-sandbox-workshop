@@ -171,7 +171,7 @@ check_linux_host() {
     if (( EUID == 0 )); then check_result FAIL root "You're running as root. On Linux, run the workshop as a regular user. As root, the Copilot CLI sandbox can't run commands that use paths under /root, and Docker Sandboxes can't create a Clone sandbox from a path under /root."
     else check_result PASS root "Not running as root (uid $EUID)"; fi
     if [[ -r /dev/kvm && -w /dev/kvm ]]; then check_result PASS kvm '/dev/kvm is accessible'
-    elif [[ -e /dev/kvm ]]; then check_result FAIL kvm '/dev/kvm exists but is not accessible. Run sudo usermod -aG kvm "$USER", then sign out and back in. Docker Sandboxes needs this access.'
+    elif [[ -e /dev/kvm ]]; then check_result FAIL kvm '/dev/kvm exists but is not accessible. Run sudo usermod -aG kvm "$USER", then sign out and back in (in WSL, open a new terminal). Docker Sandboxes needs this access.'
     else check_result FAIL kvm '/dev/kvm is missing. Enable KVM or nested virtualization for local sandboxes.'; fi
 }
 
