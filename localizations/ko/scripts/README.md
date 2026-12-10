@@ -96,7 +96,7 @@ Copilot CLI, Docker Sandboxes, ACA Sandboxes 실습([02](../docs/02-copilot-cli-
 | Copilot CLI | `~/sandbox-canary/write.txt` 내용과 SHA-256 앞부분, `workspace/__workshop-inside.txt` 유무, `workspace` 변경 파일 수 |
 | `docker-direct-edit` | `workspace-direct/package.json` SHA-256 앞부분과 변경 파일 수 |
 | 그 밖의 `docker-`, `mixin-` | `workspace-docker` 변경 파일 수, `node_modules`와 `tailspin.db` 유무 |
-| `aca-` | 원격 실행 표시와 HOST `workspace` 변경 파일 수 |
+| `aca-` | 대상이 원격 샌드박스라는 표시와 HOST `workspace` 변경 파일 수 |
 
 선택 인자를 생략하면 "근거 파일 참조"로 기록합니다. 표 구분 문자 `|`는 이스케이프합니다. 단계나 판정이 목록에 없으면 기록하지 않고 실패합니다.
 
@@ -170,7 +170,7 @@ OS와 도구 버전, 시작 전 설정은 `record-environment` 스크립트로 `
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<내가 만든 자원/설정>" "<정리/복구 명령과 실제 결과>" ["<잔존 자원 확인>"]
 ```
 
-보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록합니다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 샌드박스 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)과 mixin 빌더 샌드박스(`sbx-kit-builder`)를, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록합니다. `vm`은 자동으로 확인하지 않으므로 인자로 넘깁니다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않습니다.
+보존한 결과 칸에는 대상별 `evidence/` 폴더의 파일 수를 자동으로 기록합니다. 잔존 자원 확인을 생략하면 `copilot`은 `~/sandbox-canary`에 남은 파일 수를, `docker`는 `sbx ls -q` 결과 중 교육용 샌드박스 이름(`ws-direct`, `ws-clone`, `ws-mixin`, `ws-custom`)과 mixin 빌더 샌드박스(`sbx-kit-builder`), `sbx secret ls` 결과의 전역 `copilot`, `github` 비밀 값을, `aca`는 `name=ws-aca`, `name=ws-aca-open` 레이블의 샌드박스 수와 GitHub Copilot 자격 증명 수를 기록합니다. `vm`은 자동으로 확인하지 않으므로 인자로 넘깁니다. sandbox ID, 구독 ID와 토큰은 인자에 넣지 않습니다.
 
 ## Docker와 ACA 실습 준비
 

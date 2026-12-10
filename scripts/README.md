@@ -96,7 +96,7 @@ The script fills in the before/after state cell differently for each lab.
 | Copilot CLI | The content of `~/sandbox-canary/write.txt` and the beginning of its SHA-256 hash, whether `workspace/__workshop-inside.txt` exists, and the number of changed files in `workspace` |
 | `docker-direct-edit` | The beginning of the SHA-256 hash of `workspace-direct/package.json` and the number of changed files |
 | Other `docker-` and `mixin-` steps | The number of changed files in `workspace-docker`, and whether `node_modules` and `tailspin.db` exist |
-| `aca-` | A note that the step ran remotely, and the number of changed files in the HOST `workspace` |
+| `aca-` | A note that the target is the remote sandbox, and the number of changed files in the HOST `workspace` |
 
 If you omit the optional arguments, the script records "See the evidence file". It escapes the table separator `|`. If the step or the verdict isn't in the list, the script fails without recording anything.
 
@@ -170,7 +170,7 @@ After you clean up a lab, overwrite the row for the target in the `Recovery and 
 ./scripts/record-cleanup.sh <copilot|docker|aca|vm> "<resources-and-settings-you-created>" "<cleanup-or-recovery-commands-and-actual-results>" ["<remaining-resources-check>"]
 ```
 
-In the "Kept results" cell, the script automatically records the number of files in the `evidence/` folder for the target. If you omit the remaining resources check, the script records the following instead: for `copilot`, the number of files left in `~/sandbox-canary`; for `docker`, the names of the workshop sandboxes (`ws-direct`, `ws-clone`, `ws-mixin`, and `ws-custom`) and the mixin builder sandbox (`sbx-kit-builder`) in the `sbx ls -q` output; and for `aca`, the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The script doesn't check `vm` automatically, so pass your check result as an argument. Don't put sandbox IDs, subscription IDs, or tokens in the arguments.
+In the "Kept results" cell, the script automatically records the number of files in the `evidence/` folder for the target. If you omit the remaining resources check, the script records the following instead: for `copilot`, the number of files left in `~/sandbox-canary`; for `docker`, the names of the workshop sandboxes (`ws-direct`, `ws-clone`, `ws-mixin`, and `ws-custom`) and the mixin builder sandbox (`sbx-kit-builder`) in the `sbx ls -q` output, and the global `copilot` and `github` secrets in the `sbx secret ls` output; and for `aca`, the number of sandboxes with the `name=ws-aca` and `name=ws-aca-open` labels and the number of GitHub Copilot credentials. The script doesn't check `vm` automatically, so pass your check result as an argument. Don't put sandbox IDs, subscription IDs, or tokens in the arguments.
 
 ## Prepare the Docker and ACA labs
 

@@ -1790,7 +1790,7 @@ Clean up the sandboxes and workshop rules that you created in the Docker labs, a
 
    If `sbx` built your mixin with Docker on HOST, Docker keeps the Buildx build cache of the build (for example, about 35 MB), and the workshop doesn't delete it.
 
-3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output. The arguments are example text, so change them to match the actual results and the resources that you actually created and cleaned up.
+3. Record the cleanup results in the `Recovery and cleanup` table of the observation log. The remaining resources column is filled in automatically with the names of the workshop sandboxes that remain in the `sbx ls` output and the global `copilot` and `github` secrets in the `sbx secret ls` output. You delete the secrets only in [Step 53](#step-53-clean-up-remaining-resources-and-credentials), so the column still lists `copilot,github` here. The arguments are example text, so change them to match the actual results and the resources that you actually created and cleaned up.
 
    ```bash
    # zsh/bash
