@@ -72,14 +72,23 @@ if ($credentials.Count -eq 0) {
         Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 표준 입력으로 받은 PAT로 새로 만듭니다.' -En 'No GitHub Copilot credential exists, so the script creates one with the PAT from standard input.')
     }
     else {
-        Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. PAT: 입력 프롬프트에 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않습니다.' -En "No GitHub Copilot credential exists, so the script creates one. At the PAT: prompt, paste the fine-grained PAT that you created during setup and press Enter. The value that you enter doesn't appear on the screen.")
+        Write-Output (Get-WorkshopText -Ko 'GitHub Copilot 자격 증명이 없어 새로 만듭니다. PAT: 입력 프롬프트에 사전 준비에서 만든 fine-grained PAT를 붙여넣고 Enter를 누릅니다. 입력한 값은 화면에 표시되지 않고 글자마다 별표(*)가 표시됩니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여넣습니다. Ctrl+V를 누르면 PAT 대신 제어 문자가 입력됩니다.' -En "No GitHub Copilot credential exists, so the script creates one. At the PAT: prompt, paste the fine-grained PAT that you created during setup and press Enter. The value that you enter doesn't appear on the screen. An asterisk (*) appears for each character. In the terminal of the GitHub Copilot app on Windows, including WSL, paste by right-clicking in the terminal. Ctrl+V enters a control character instead of the PAT.")
         $secureToken = Read-Host 'PAT' -AsSecureString
         $Token = [Net.NetworkCredential]::new('', $secureToken).Password
         Remove-Variable secureToken
     }
     $Token = "$Token".Trim()
     if (-not $Token) {
-        throw (Get-WorkshopText -Ko 'PAT가 입력되지 않았습니다. 스크립트를 다시 실행하고 PAT: 입력 프롬프트에 PAT를 붙여넣으세요.' -En 'No PAT was entered. Run the script again, and paste the PAT at the PAT: prompt.')
+        throw (Get-WorkshopText -Ko 'PAT가 입력되지 않았습니다. 스크립트를 다시 실행하고 PAT: 입력 프롬프트에 PAT를 붙여넣으세요. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여넣습니다.' -En 'No PAT was entered. Run the script again, and paste the PAT at the PAT: prompt. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so paste the PAT by right-clicking in the terminal.')
+    }
+    # Ctrl+V in the terminal of the GitHub Copilot app on Windows enters a control character instead of the PAT, and
+    # repeated pastes join several values. Accept only one fine-grained PAT, so that such a value never becomes a
+    # credential that fails authentication later. Case-sensitive matching keeps [A-Za-z] to ASCII letters.
+    if ($Token -cnotmatch '\Agithub_pat_[A-Za-z0-9_]+\z' -or [regex]::Matches($Token, 'github_pat_').Count -ne 1) {
+        $tokenLength = $Token.Length
+        Remove-Variable Token
+        $characters = if ($tokenLength -eq 1) { 'character' } else { 'characters' }
+        throw (Get-WorkshopText -Ko "입력한 값(${tokenLength}자)은 github_pat_로 시작하는 fine-grained PAT 하나가 아닙니다. Windows의 GitHub Copilot 앱 터미널에서는 WSL을 포함해 Ctrl+V를 누르면 PAT 대신 제어 문자가 입력되므로, 터미널 안에서 마우스 오른쪽 버튼을 클릭해 붙여넣습니다. 스크립트를 다시 실행하고 PAT를 한 번만 붙여넣으세요." -En "The value that you entered ($tokenLength $characters) isn't a single fine-grained PAT, which starts with github_pat_. In the terminal of the GitHub Copilot app on Windows, including WSL, Ctrl+V enters a control character instead of the PAT, so paste the PAT by right-clicking in the terminal. Run the script again, and paste the PAT once.")
     }
     $Token | & aca sandboxgroup credential create --type github-copilot
     $createExitCode = $LASTEXITCODE
