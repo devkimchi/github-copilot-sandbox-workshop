@@ -330,7 +330,7 @@ cd /home/aca-workshop/workspace
 copilot
 ```
 
-When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request.
+When Copilot opens, delete the last line of the following prompt, the line in square brackets. In its place, paste the original text between `BEGIN ORIGINAL` and `END ORIGINAL` in [task 05](../tasks/05-catalog-summary.md) as is, without translating or summarizing it, and send the request. In a remote shell opened from PowerShell on Windows, the input box can show a backslash (`\`) right after Copilot starts. Press Backspace to delete it before you paste the prompt.
 
 ```text
 Implement the acceptance criteria in the original task text below. Run npm run test:unit, and write the results and
