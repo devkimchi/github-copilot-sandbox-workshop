@@ -71,7 +71,7 @@ git -C workspace-docker update-ref -d refs/remotes/sandbox-ws-clone/workshop/tas
    sbx rm --force ws-clone
    ```
 
-2. 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없어야 합니다. 워크숍 리허설에서는 샌드박스를 지우자 그 샌드박스의 규칙도 함께 지워졌습니다.
+2. 샌드박스와 교육용 규칙이 남지 않았는지 확인합니다. `SOURCE`가 `local`이고 `APPLIES TO`가 `sandbox:ws-clone`인 줄이 없어야 합니다. 샌드박스를 지우면 그 샌드박스의 규칙도 함께 지워집니다.
 
    ```bash
    sbx ls

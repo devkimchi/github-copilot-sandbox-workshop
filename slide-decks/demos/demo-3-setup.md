@@ -93,7 +93,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'bash download-sample.sh workspace && cd workspace && node --version && npm ci; echo exit=$?'
 ```
 
-Expected result: `exit=0`. If the archive download fails, the script tries again with `git clone`. In the workshop rehearsal, this fallback created the same app.
+Expected result: `exit=0`. If the archive download fails, the script tries again with `git clone` and creates the same app.
 
 ## 6. Run the task remotely
 
@@ -166,6 +166,6 @@ aca sandbox stop -l name=ws-aca
 ## What to check in the rehearsal
 
 - Whether the `check-aca-egress.sh` output fits on the stage screen (font size)
-- How long stopping and resuming take. In the workshop rehearsal, stopping took 14 seconds, and resuming took 1 second.
+- How long stopping and resuming take
 - The output format of `aca sandbox get`
 - The actual time that each step takes

@@ -94,7 +94,7 @@ aca sandbox fs write -l name=ws-aca --path /home/aca-workshop/download-sample.sh
 aca sandbox exec -l name=ws-aca --working-directory /home/aca-workshop -c 'WORKSHOP_LANG=ko bash download-sample.sh workspace && cd workspace && node --version && npm ci; echo exit=$?'
 ```
 
-예상 결과: `exit=0`. 아카이브 다운로드가 실패하면 스크립트가 `git clone`으로 다시 시도합니다. 워크숍 리허설에서 이 경로로 같은 앱을 만들었습니다.
+예상 결과: `exit=0`. 아카이브 다운로드가 실패하면 스크립트가 `git clone`으로 다시 시도해 같은 앱을 만듭니다.
 
 ## 6. 원격에서 과제 실행
 
@@ -167,6 +167,6 @@ aca sandbox stop -l name=ws-aca
 ## 리허설에서 확인할 항목
 
 - `check-aca-egress.sh` 출력이 무대 화면에 들어오는지(글꼴 크기)
-- 중지와 재개에 걸리는 시간. 워크숍 리허설에서는 중지 14초, 재개 1초였습니다.
+- 중지와 재개에 걸리는 시간
 - `aca sandbox get` 출력 형식
 - 단계별 실제 소요 시간

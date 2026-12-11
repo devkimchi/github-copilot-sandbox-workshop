@@ -19,15 +19,14 @@
   - [B] Copilot 터미널: 데모 저장소 루트에서 Copilot CLI를 실행합니다. 데모 1에서만 씁니다.
 - `<...>`는 붙여 넣기 전에 바꿀 값입니다. 무대에서 쓰는 명령에는 자리표시자가 없습니다.
 - 토큰 값을 화면에 출력하는 명령은 넣지 않았습니다.
-- 예상 결과의 근거는 이 저장소 [강사용 가이드](../../docs/instructor-guide.md)의 2026-12-07 리허설 기록입니다. "리허설에서 확인"으로 표시한 값은 발표 리허설 뒤 실제 출력으로 바꿉니다.
 
 ## 공통 준비
 
-발표 전날까지 한 번 실행합니다. 워크숍 리허설 환경은 macOS 27.2.1 arm64와 zsh입니다.
+발표 전날까지 한 번 실행합니다. 명령은 macOS와 zsh 기준으로 작성했습니다.
 
 필요한 것:
 
-- 도구: git, gh, Node.js 24, Copilot CLI(리허설 1.0.121), sbx(리허설 v0.55.0), Azure CLI(리허설 2.94.0), aca(리허설 1.0.0-preview.4)
+- 도구: git, gh, Node.js 24, Copilot CLI, sbx, Azure CLI, aca
 - 계정: Copilot을 쓸 수 있는 GitHub 계정, Docker 계정, 비용을 감당할 Azure 구독
 - 데모 전용 fine-grained PAT: `Copilot Requests` 권한, 짧은 만료 기간
 

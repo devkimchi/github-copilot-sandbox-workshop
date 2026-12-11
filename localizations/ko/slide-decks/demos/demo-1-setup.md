@@ -60,7 +60,7 @@ copilot -C workspace --sandbox
 ```
 
 - **General** 탭의 **Allow sandbox bypass**는 켜 둡니다. 데모에서 우회 승인 화면을 보여 주고 거부합니다.
-- **Network** 탭의 **Allow local network** 값을 적어 둡니다. 워크숍 macOS 리허설에서는 개인 설정이 비어 있어도 켜져 있었습니다.
+- **Network** 탭의 **Allow local network** 값을 적어 둡니다. 개인 설정이 비어 있어도 켜져 있을 수 있습니다.
 
 세션을 닫습니다.
 

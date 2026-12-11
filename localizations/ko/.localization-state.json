@@ -53,8 +53,8 @@
     },
     "docs/instructor-guide.md": {
       "source_commit": null,
-      "source_sha256": "2319fd272c33b4a92f7d6231fcfcc1cccc8806bb6ea3a6bf4371c2782e2cf188",
-      "localized_sha256": "8218d461568afc4e3a8123712d247086f854b0921fa2bc97fbfc07192022b951"
+      "source_sha256": "c62b7c7347fb9d4e80f5d510e0fb64c3ffe9ffd01728e37a7818594eb46f5181",
+      "localized_sha256": "83dc54c90f32a0ad489162a0c6270677b166aed52e26f0b742cb81e7496f900e"
     },
     "docs/sources.md": {
       "source_commit": null,
@@ -63,8 +63,8 @@
     },
     "docs/troubleshooting.md": {
       "source_commit": null,
-      "source_sha256": "24844edd39cee1cc5a2d9aff596749a934a167b8baa8a1485726a05451537be9",
-      "localized_sha256": "4fa1f0a8a0685e16c5947dc38e04317a025d391b90d529ef28ea28df24b88d82"
+      "source_sha256": "418af8431c7126c769b4d78b0d268fcc8c1af3870dc6298e5289786b097790ec",
+      "localized_sha256": "f3068670ba05c8892f4ebd5754c100592979e01354ac09a19dd3b9633eb91971"
     },
     "evidence-template/comparison.md": {
       "source_commit": null,
@@ -88,18 +88,18 @@
     },
     "slide-decks/demos/README.md": {
       "source_commit": null,
-      "source_sha256": "68762eaf3aa3ce9aa8e09508be06c958aa7dd6eff8e5e3de3ab6dddd209c08aa",
-      "localized_sha256": "3b0669ac045938c872a6c5707679faf6046c71e82bd140702cc7da82eb62a9e7"
+      "source_sha256": "380548f9f1c03516daab66ffdebf3a521e72a4b422162e5f96f4a1e1c6f0a5e3",
+      "localized_sha256": "d588f5e53fa640b8492b1c10be6d161a84d6969f5942b72adfb01eccd575356a"
     },
     "slide-decks/demos/demo-1-runbook.md": {
       "source_commit": null,
-      "source_sha256": "a0ec836a3ab684eeb67978b06c69ceb51ba34e4f5d14fca247f3406c9f64ffc8",
-      "localized_sha256": "760e587af151e170f4c9551e07ae36b8c91a73e789bb6cfc1c7df0b2d59bf92c"
+      "source_sha256": "24e0e4aee219190c650b10c6a53fc150392b89e1b9a0f6451c4e9b89901dc473",
+      "localized_sha256": "ccb11e0a529e62e676d97032dd89e6eb817ede7cfaf27e32ca497ce914b4b489"
     },
     "slide-decks/demos/demo-1-setup.md": {
       "source_commit": null,
-      "source_sha256": "65beb73a00fbbb322866e64f87ddd44d224f964fef7270a2318732a7aa8abe5b",
-      "localized_sha256": "f031e092694d2f356956113cadb44f0186c495e1067d8a5fe322f6352d9b42e0"
+      "source_sha256": "da64c8f579ac0955397a2f7aa10d985bc197995a272565b4a083b576a301204a",
+      "localized_sha256": "7a8a6a991df7aca1054cbb80b31295d94eae420ef313267c6ac81d40fb34868f"
     },
     "slide-decks/demos/demo-1-validation-and-recovery.md": {
       "source_commit": null,
@@ -108,8 +108,8 @@
     },
     "slide-decks/demos/demo-2-runbook.md": {
       "source_commit": null,
-      "source_sha256": "ec7f74ff56d6f4470cc59696f985cb2ab97135f69f57a82438c4a92db57ed90c",
-      "localized_sha256": "8d7951688bf4c0664f3ada5930bc1562890af49fa1b54ad6bc744fad1e4d1dab"
+      "source_sha256": "568389dd9d7c8c9913e12a5c61a0403b7b2e58a2b5a17f117c01da45f104a06b",
+      "localized_sha256": "ad4f98a601ea33544471a94c7e0492604ee46e13e2567c324073c6e6f8ae36b3"
     },
     "slide-decks/demos/demo-2-setup.md": {
       "source_commit": null,
@@ -118,18 +118,18 @@
     },
     "slide-decks/demos/demo-2-validation-and-recovery.md": {
       "source_commit": null,
-      "source_sha256": "08847426f727727fce2da7de8e885af9ea3f481739b23297876420bc5ab43aaa",
-      "localized_sha256": "a67dfbc51fcd5713c8b5ff2f48a090a9157048b14497319f584c3d49d5e30479"
+      "source_sha256": "9dec647720b13661e1ab383a0ff4c8e88009822422ca243763ea7db472ee7c81",
+      "localized_sha256": "0e5942f746c52b8739a53d4e995daaa8e4e033b96576ee9c54aa156766e8e484"
     },
     "slide-decks/demos/demo-3-runbook.md": {
       "source_commit": null,
-      "source_sha256": "4df4180493ec82ac878dabe2c00180bfb79947d15f8d5cb8f83f6e5abbb79169",
-      "localized_sha256": "8a25e644a857856187892ff0e7cecf78f7b562649db26ee9573bb216d9774b8b"
+      "source_sha256": "87c105f4657743cb2c92fb56e6eed5bad7d603e0a8281a6dd8bb15782531d02c",
+      "localized_sha256": "567bf3346272e18a1950393b85ab0e77fc8d33a04eb0054380f793824fd40881"
     },
     "slide-decks/demos/demo-3-setup.md": {
       "source_commit": null,
-      "source_sha256": "1ca754bd21201620fdcb2b5422350eae236b822801963e1fd5e1c14bdef4ba3b",
-      "localized_sha256": "fc62744483ce6d8577f6b897908f1e78c47c5c8f03a79f0f81c1e77d7fac2a4b"
+      "source_sha256": "533d71453af72e41cdc6863833f4d3cf97d96f5d1e75bff2a1fef9796233e403",
+      "localized_sha256": "0c34624985d58677bff20bea421fc67b4d6bf7fc4601f44a074904aaf114f697"
     },
     "slide-decks/demos/demo-3-validation-and-recovery.md": {
       "source_commit": null,
