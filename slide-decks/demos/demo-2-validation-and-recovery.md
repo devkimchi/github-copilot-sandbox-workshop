@@ -71,7 +71,7 @@ git -C workspace-docker update-ref -d refs/remotes/sandbox-ws-clone/workshop/tas
    sbx rm --force ws-clone
    ```
 
-2. Check that the sandbox and the workshop rules are gone. There must be no line whose `SOURCE` is `local` and whose `APPLIES TO` is `sandbox:ws-clone`. In the workshop rehearsal, deleting the sandbox also deleted the rules for that sandbox.
+2. Check that the sandbox and the workshop rules are gone. There must be no line whose `SOURCE` is `local` and whose `APPLIES TO` is `sandbox:ws-clone`. Deleting the sandbox also deletes the rules for that sandbox.
 
    ```bash
    sbx ls

@@ -57,7 +57,7 @@ Talking points: Don't be misled by `exit=0`. With `-I`, curl doesn't treat an HT
 sbx policy log ws-clone | grep example.com
 ```
 
-Expected result: The example.com request is logged as `denied`. Confirm the output format in the rehearsal.
+Expected result: The example.com request is logged as `denied`.
 
 Delete the deny rule, and add an allow rule. In Docker, deny rules take precedence over allow rules, so delete the deny rule first.
 
@@ -83,7 +83,7 @@ Print only the names of the token-related environment variables. Don't print the
 sbx exec ws-clone sh -c 'env | cut -d= -f1 | grep -i token'
 ```
 
-Expected result: Token-related variable names. Confirm the actual names in the rehearsal.
+Expected result: Token-related variable names.
 
 ```bash
 sbx exec ws-clone sh -c 'gh api user --jq .login'

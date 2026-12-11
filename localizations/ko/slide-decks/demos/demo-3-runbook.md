@@ -29,7 +29,7 @@ aca sandbox get -l name=ws-aca
 ./scripts/check-aca-egress.sh open
 ```
 
-예상 결과(워크숍 리허설):
+예상 결과:
 
 - `example.com`, `github.com`: `HTTP 200`
 - `api.github.com/user`: `HTTP 401`
@@ -53,13 +53,13 @@ aca sandbox egress show -l name=ws-aca
 ./scripts/check-aca-egress.sh allow
 ```
 
-예상 결과(워크숍 리허설):
+예상 결과:
 
 - `example.com`: 차단. 결정 기록에서 직접 추가한 차단 규칙과 일치
 - `github.com`, `api.github.com/user`: `HTTP 200`
 - Copilot API: `missing required Copilot-Integration-Id header`(HTTP 400)
 - 결정 기록의 `matchedRule`: GitHub와 Copilot 호스트는 `Copilot`
-- 토큰 관련 환경 변수 이름: `COPILOT_GITHUB_TOKEN`. 워크숍 리허설에서 이 값은 PAT가 아닌 자리표시자였습니다.
+- 토큰 관련 환경 변수 이름: `COPILOT_GITHUB_TOKEN`. 이 값은 PAT가 아닌 자리표시자입니다.
 
 말할 것: 토큰 없이 보낸 요청에 200이 왔음. 인증 정보는 샌드박스 밖의 egress 프록시가 주입함. 자격 증명을 연결하면 GitHub와 Copilot 호스트를 허용하는 `Copilot` 규칙이 더해짐.
 
@@ -90,7 +90,7 @@ aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evide
 aca sandbox stop -l name=ws-aca
 ```
 
-예상 결과: 약 14초(워크숍 리허설)
+예상 결과: 약 14초
 
 ```bash
 aca sandbox get -l name=ws-aca
@@ -106,7 +106,7 @@ aca sandbox get -l name=ws-aca
 aca sandbox resume -l name=ws-aca
 ```
 
-예상 결과: 약 1초(워크숍 리허설)
+예상 결과: 약 1초
 
 ```bash
 aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evidence/summary.md'

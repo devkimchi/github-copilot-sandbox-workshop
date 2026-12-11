@@ -29,7 +29,7 @@ In `ws-aca-open`, which has neither a credential nor an egress policy, send requ
 ./scripts/check-aca-egress.sh open
 ```
 
-Expected results (workshop rehearsal):
+Expected results:
 
 - `example.com`, `github.com`: `HTTP 200`
 - `api.github.com/user`: `HTTP 401`
@@ -53,13 +53,13 @@ Send requests to the same four URLs. The script waits 10 seconds before it check
 ./scripts/check-aca-egress.sh allow
 ```
 
-Expected results (workshop rehearsal):
+Expected results:
 
 - `example.com`: Blocked. In the decision log, it matches the deny rule that you added yourself.
 - `github.com`, `api.github.com/user`: `HTTP 200`
 - Copilot API: `missing required Copilot-Integration-Id header` (HTTP 400)
 - `matchedRule` in the decision log: `Copilot` for the GitHub and Copilot hosts
-- Token-related environment variable names: `COPILOT_GITHUB_TOKEN`. In the workshop rehearsal, its value was a placeholder, not a PAT.
+- Token-related environment variable names: `COPILOT_GITHUB_TOKEN`. Its value is a placeholder, not a PAT.
 
 Talking points: A request sent without a token got 200. The egress proxy outside the sandbox injects the authentication information. Attaching a credential adds a `Copilot` rule that allows the GitHub and Copilot hosts.
 
@@ -90,7 +90,7 @@ Stop the sandbox. Wait until the state transition finishes.
 aca sandbox stop -l name=ws-aca
 ```
 
-Expected result: About 14 seconds (workshop rehearsal)
+Expected result: About 14 seconds
 
 ```bash
 aca sandbox get -l name=ws-aca
@@ -106,7 +106,7 @@ Resume the same sandbox.
 aca sandbox resume -l name=ws-aca
 ```
 
-Expected result: About 1 second (workshop rehearsal)
+Expected result: About 1 second
 
 ```bash
 aca sandbox exec -l name=ws-aca -c 'sha256sum /home/aca-workshop/workspace/evidence/summary.md'

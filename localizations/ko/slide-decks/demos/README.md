@@ -22,11 +22,11 @@
 
 ## 공통 준비
 
-발표 전날까지 한 번 실행합니다. 워크숍 리허설 환경은 macOS 27.2.1 arm64와 zsh입니다.
+발표 전날까지 한 번 실행합니다. 명령은 macOS와 zsh 기준으로 작성했습니다.
 
 필요한 것:
 
-- 도구: git, gh, Node.js 24, Copilot CLI(리허설 1.0.121), sbx(리허설 v0.55.0), Azure CLI(리허설 2.94.0), aca(리허설 1.0.0-preview.4)
+- 도구: git, gh, Node.js 24, Copilot CLI, sbx, Azure CLI, aca
 - 계정: Copilot을 쓸 수 있는 GitHub 계정, Docker 계정, 비용을 감당할 Azure 구독
 - 데모 전용 fine-grained PAT: `Copilot Requests` 권한, 짧은 만료 기간
 

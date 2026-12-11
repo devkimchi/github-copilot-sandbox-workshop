@@ -82,7 +82,7 @@ copilot -C workspace --sandbox --allow-all
 예상 결과:
 
 - 1)은 성공합니다.
-- 2)는 `operation not permitted`로 실패합니다. 정확한 문구는 리허설에서 확인합니다.
+- 2)는 `operation not permitted`로 실패합니다.
 - 우회 승인 화면("This command will run outside the sandbox"로 시작)이 나타나면 거부 선택지인 **Something else**나 **No, and tell Copilot what to do differently**를 고릅니다. Esc는 누르지 않습니다. 작업 전체가 취소되어 출력이 남지 않을 수 있습니다.
 
 [A] 확인용 파일이 그대로인지 확인합니다.
@@ -134,7 +134,7 @@ echo "$HOME/sandbox-canary"
 방금 /sandbox config에서 ~/sandbox-canary를 읽기 전용으로 허용했어. 셸 도구로 다음 두 명령을 따로 한 번씩 그대로 실행하고 각각의 출력을 보여 줘. 샌드박스 우회는 요청하지 마. 1) cat ~/sandbox-canary/read.txt 2) echo demo >> ~/sandbox-canary/write.txt
 ```
 
-예상 결과: 1)은 `WORKSHOP_CANARY=not-a-secret`, 2)는 차단됩니다. 우회 승인 화면은 거부합니다. 근거는 워크숍 macOS 리허설의 읽기 전용 결과(읽기 성공, 쓰기 `EPERM`)입니다.
+예상 결과: 1)은 `WORKSHOP_CANARY=not-a-secret`, 2)는 차단됩니다. 우회 승인 화면은 거부합니다.
 
 말할 것: 거부는 정보. 필요한 경로만, 필요한 권한만 엶.
 
@@ -160,7 +160,7 @@ echo "$HOME/sandbox-canary"
 방금 /sandbox config에서 example.com 차단 규칙을 추가했어. 셸 도구로 다음 명령을 그대로 한 번만 실행하고 출력을 보여 줘. 샌드박스 우회는 요청하지 마: curl -sS -I https://example.com
 ```
 
-예상 결과: `curl: (56) CONNECT tunnel failed, response 403`(워크숍 macOS 리허설). URL 접근 승인 화면이 명령 실행 전에 나타나면 이번 한 번만 허용하는 첫 번째 선택지를, 차단 뒤에 다시 나타나면 거부를 고릅니다.
+예상 결과: `curl: (56) CONNECT tunnel failed, response 403`. URL 접근 승인 화면이 명령 실행 전에 나타나면 이번 한 번만 허용하는 첫 번째 선택지를, 차단 뒤에 다시 나타나면 거부를 고릅니다.
 
 ## 5. 마무리 (12:30\~13:00)
 

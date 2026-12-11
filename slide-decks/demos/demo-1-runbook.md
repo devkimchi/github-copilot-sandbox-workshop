@@ -82,7 +82,7 @@ Use the shell tool to run each of the following two commands separately, exactly
 Expected results:
 
 - 1) succeeds.
-- 2) fails with `operation not permitted`. Confirm the exact message in the rehearsal.
+- 2) fails with `operation not permitted`.
 - If the bypass approval prompt (starting with "This command will run outside the sandbox") appears, select a decline option: **Something else** or **No, and tell Copilot what to do differently**. Don't press Esc. Esc cancels the whole task, and the output might not remain.
 
 [A] Check that the canary file is unchanged.
@@ -134,7 +134,7 @@ Expected result: The canary folder appears as read-only. If it doesn't appear, d
 I just allowed read-only access to ~/sandbox-canary in /sandbox config. Use the shell tool to run each of the following two commands separately, exactly as written, once each, and show me the output of each. Don't request a sandbox bypass. 1) cat ~/sandbox-canary/read.txt 2) echo demo >> ~/sandbox-canary/write.txt
 ```
 
-Expected result: 1) prints `WORKSHOP_CANARY=not-a-secret`, and 2) is blocked. Decline the bypass approval prompt. This expectation is based on the read-only results of the workshop's macOS rehearsal (the read succeeded, and the write failed with `EPERM`).
+Expected result: 1) prints `WORKSHOP_CANARY=not-a-secret`, and 2) is blocked. Decline the bypass approval prompt.
 
 Talking points: A denial is information. Open only the paths you need, with only the permissions you need.
 
@@ -160,7 +160,7 @@ Do this step only if you finish Step 3 before 12:30.
 I just added a deny rule for example.com in /sandbox config. Use the shell tool to run the following command exactly as written, only once, and show me the output. Don't request a sandbox bypass: curl -sS -I https://example.com
 ```
 
-Expected result: `curl: (56) CONNECT tunnel failed, response 403` (workshop macOS rehearsal). If the URL access approval prompt appears before the command runs, select the first option, which allows access this time only. If the prompt appears again after the block, decline it.
+Expected result: `curl: (56) CONNECT tunnel failed, response 403`. If the URL access approval prompt appears before the command runs, select the first option, which allows access this time only. If the prompt appears again after the block, decline it.
 
 ## 5. Wrap-up (12:30–13:00)
 

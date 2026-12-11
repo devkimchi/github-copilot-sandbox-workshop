@@ -57,7 +57,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx policy log ws-clone | grep example.com
 ```
 
-예상 결과: example.com 요청이 `denied`로 기록됩니다. 출력 형식은 리허설에서 확인합니다.
+예상 결과: example.com 요청이 `denied`로 기록됩니다.
 
 차단 규칙을 지우고 허용 규칙을 추가합니다. Docker에서는 차단 규칙이 허용 규칙보다 우선하므로 차단 규칙을 먼저 지웁니다.
 
@@ -83,7 +83,7 @@ sbx exec ws-clone sh -c 'curl -sS -I --max-time 8 https://example.com; echo "exi
 sbx exec ws-clone sh -c 'env | cut -d= -f1 | grep -i token'
 ```
 
-예상 결과: 토큰 관련 변수 이름. 실제 이름은 리허설에서 확인합니다.
+예상 결과: 토큰 관련 변수 이름.
 
 ```bash
 sbx exec ws-clone sh -c 'gh api user --jq .login'

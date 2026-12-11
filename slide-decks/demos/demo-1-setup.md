@@ -60,7 +60,7 @@ Open `/sandbox config`, and check that no rules remain in your personal settings
 ```
 
 - Leave **Allow sandbox bypass** on the **General** tab turned on. In the demo, you show the bypass approval prompt and decline it.
-- Write down the value of **Allow local network** on the **Network** tab. In the workshop's macOS rehearsal, it was on even though the personal settings were empty.
+- Write down the value of **Allow local network** on the **Network** tab. It can be on even when your personal settings are empty.
 
 Close the session.
 

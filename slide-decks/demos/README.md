@@ -22,11 +22,11 @@ These documents describe how to prepare and run the three demos in the [presenta
 
 ## Common setup
 
-Run these steps once, no later than the day before the presentation. The workshop rehearsal environment is macOS 27.2.1 arm64 with zsh.
+Run these steps once, no later than the day before the presentation. The commands are written for macOS and zsh.
 
 What you need:
 
-- Tools: git, gh, Node.js 24, Copilot CLI (rehearsed with 1.0.121), sbx (rehearsed with v0.55.0), Azure CLI (rehearsed with 2.94.0), and aca (rehearsed with 1.0.0-preview.4)
+- Tools: git, gh, Node.js 24, Copilot CLI, sbx, Azure CLI, and aca
 - Accounts: a GitHub account that can use Copilot, a Docker account, and an Azure subscription that can cover the costs
 - Demo-only fine-grained PAT: the `Copilot Requests` permission and a short expiration
 
